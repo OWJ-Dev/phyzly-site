@@ -2453,7 +2453,7 @@ function portHome(){
  const card=(ic,t,s,go)=>`<button class="opt" onclick="${go}"><div class="row"><b>${ic} ${t}</b><span>${s}</span></div></button>`;
  app.innerHTML=head()+tabs()+`<h1 style="font-size:1.6rem;margin:6px 0 2px">Portfolio</h1><p class="tag" style="margin:0 0 10px">Your learning, competencies and career in one place.</p>`+
  card("📒","CPD log",n+(n===1?" entry":" entries"),"pf='cpd';cp.v='list';home()")+(showPlc()?card("🏥","Placements",esc((()=>{const L=plcL(),n=L.find(x=>plcStat(x)==="now"),u=L.filter(x=>plcStat(x)==="up").sort((a,b)=>a.st.localeCompare(b.st))[0];return n?"Day "+(1-daysTo(n.st)):u?"Starts in "+daysTo(u.st)+" days":fmtHr(plcTot())+"h logged"})()),"pl.stg=null;openPlc('list')"):"")+(showPre()?card("🧭","Preceptorship",esc(ps),"pf='pre';pe=null;home();window.scrollTo(0,0)"):"")+(S.qualAt&&!showPlc()&&(plcL().length||(S.otj||[]).length||Object.keys(S.ksb||{}).length)?`<div class="sec">Pre-registration record</div>`+(plcL().length?card("🏥","Placements",fmtHr(plcTot())+"h logged","pl.stg=null;openPlc('list')"):"")+(!showApp()&&((S.otj||[]).length||Object.keys(S.ksb||{}).length)?card("🧾","Off-the-job log and KSBs","kept","pf='otj';kz=null;home()"):""):"")+card("✅","Competencies",ind+" of "+cs.length,"pf='comp';cmf=null;home()")+(showApp()?card("🧾","Off-the-job log and KSBs",esc(fmtH(otjEnt(isoD(new Date()).slice(0,7)).reduce((a,e)=>a+(e.m||0),0)))+" this month","pf='otj';kz=null;home()"):"")+
- (showHc()?`<div class="sec">Registration</div>`+card("🛡️","HCPC audit pack",(()=>{const H=S.hc;const go=!!H&&!!(H.setUp||String(H.name||"").trim()||String(H.hist||"").trim()||String(H.stmt||"").trim()||(H.pick||[]).length||Object.keys(H.ev||{}).length||H.reg||String(H.no||"").trim());if(!go)return "Start";const C=hcChecks();return C.every(c=>c[0])?"Ready":"In progress"})(),"openHc()"):"")+(showIv()?`<div class="sec">Career</div>`+card("💼","Interview prep",esc(ivPortSt()),"openIv()"):"")+`${card("📄","Appraisal pack",esc(apPortAl()||apPortN()),"apOpen()","Your year in one document, for your appraisal or PADR")}<button class="opt" style="text-align:center;margin-top:14px" ${n||P||Object.keys(V).length?"":"disabled"} onclick="cp.x='all';cp.v='export';pf='cpd';home()">Export everything</button><div class="note">Your own tracker. Your trust's records are the official ones, and sign-off has to come from a supervisor.</div><p class="tag">${showApp()&&showPre()&&showIv()?"":"Looking for "+[showApp()?"":"the off-the-job log",showPre()?"":"preceptorship",showIv()?"":"interview prep"].filter(Boolean).join(" or ")+"? Turn it on in Profile, under Portfolio tools."}</p><p class="tag">Saved on this device only. Export a copy now and then.</p>`;
+ (showHc()?`<div class="sec">Registration</div>`+card("🛡️","HCPC audit pack",(()=>{const H=S.hc;const go=!!H&&!!(H.setUp||String(H.name||"").trim()||String(H.hist||"").trim()||String(H.stmt||"").trim()||(H.pick||[]).length||Object.keys(H.ev||{}).length||H.reg||String(H.no||"").trim());if(!go)return "Start";const C=hcChecks();return C.every(c=>c[0])?"Ready":"In progress"})(),"openHc()"):"")+(showIv()?`<div class="sec">Career</div>`+card("💼","Interview prep",esc(ivPortSt()),"openIv()"):"")+`${card("📄","Appraisals",esc(apPortAl()||apPortN()),"apHome()","Prepare for each appraisal or PADR, and keep a record of them")}<button class="opt" style="text-align:center;margin-top:14px" ${n||P||Object.keys(V).length?"":"disabled"} onclick="cp.x='all';cp.v='export';pf='cpd';home()">Export everything</button><div class="note">Your own tracker. Your trust's records are the official ones, and sign-off has to come from a supervisor.</div><p class="tag">${showApp()&&showPre()&&showIv()?"":"Looking for "+[showApp()?"":"the off-the-job log",showPre()?"":"preceptorship",showIv()?"":"interview prep"].filter(Boolean).join(" or ")+"? Turn it on in Profile, under Portfolio tools."}</p><p class="tag">Saved on this device only. Export a copy now and then.</p>`;
 }
 /* preceptorship */
 const preReviewPts=L=>{const a=[["w1","Initial meeting (first week)",0],["m1","4-week review",1],["m3","3-month review",3],["m6","6-month review",6],["m9","9-month review",9]].filter(x=>x[2]<L);a.push(["fin","Final review",L]);return a};
@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v550";let rpCtx=null,rpCat=null;
+ const RP_VER="v551";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -10697,7 +10697,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    {ch:"Portfolio",g:"cpd",rr:1,pre:()=>{CPDRESET();pf="home";cp.v="list";home();window.scrollTo(0,0)},s:()=>{const h=[...document.querySelectorAll("#app .sec")].find(x=>/^Your tools/.test(x.textContent.trim()));if(!h)return[];const o=[h];let n=h.nextElementSibling;while(n&&!n.matches(".sec")&&o.length<4){o.push(n);n=n.nextElementSibling}return o},pos:"top",t:"Your tools",d:()=>"The tools you've chosen sit together on Portfolio. Choose which ones show in Profile."},
    {ch:"Portfolio",g:"cpd",rr:1,pre:()=>{CPDRESET();openGr("fb")},s:()=>{const t=document.querySelector("#app .seg[role=tablist]");if(!t)return[];const o=[t];let n=t.nextElementSibling;while(n&&o.length<3){o.push(n);n=n.nextElementSibling}return o},pos:"top",t:"Feedback",d:()=>"Keep feedback from colleagues, or send them a link so they can write it themselves.",
     fr:[{w:2200,act:()=>grTab("sw"),c:"SWOC: where you're strong, where you're growing, and what could help or get in the way."},{w:2600,act:()=>grTab("pl"),c:"Plan: what you want to work on next, and how."},{w:2400,act:()=>grTab("fb"),c:"Feedback, SWOC and Plan together are what an appraisal asks for."}]},
-   {ch:"Portfolio",g:"cpd",rr:1,pre:()=>{CPDRESET();apOpen()},s:()=>{const r=document.getElementById("apr-k");if(r)return [r.parentNode];const h=[...document.querySelectorAll("#app .sec,#app .cfl")].find(x=>/Which appraisal/.test(x.textContent));if(!h)return[];const o=[h];let n=h.nextElementSibling;while(n&&o.length<3){o.push(n);n=n.nextElementSibling}return o},pos:"top",t:"Appraisal pack",d:()=>"Your notes on the year and your record, put together in one document to share with your appraiser."},
+   {ch:"Portfolio",g:"cpd",rr:1,pre:()=>{CPDRESET();apHome()},s:()=>{const b=document.getElementById("apstart")||document.getElementById("apcont");if(!b)return[];const o=[b],n=b.nextElementSibling;if(n&&n.matches("p.tag"))o.push(n);return o},pos:"top",t:"Appraisals",d:()=>"Set up each appraisal, write your notes on the year, and keep a record of every one you finish."},
    {ch:"Portfolio",g:"cpd",rr:1,on:()=>showHc(),pre:()=>{CPDRESET();openHc()},s:()=>{const h=document.querySelector("#app .sec");if(!h)return[];const o=[h];let n=h.nextElementSibling;while(n&&!n.matches(".sec")&&o.length<4){o.push(n);n=n.nextElementSibling}return o},pos:"top",t:"HCPC audit pack",d:()=>"If you're picked for HCPC audit, this puts your CPD profile together: your summary of practice, your activities, how they meet the standards, and your evidence."},
    {ch:"Portfolio",g:"cpd",rr:1,on:()=>showPre(),pre:()=>{CPDRESET();tab="cpd";pf="home";cp.v="list";home();window.scrollTo(0,0)},s:()=>[...document.querySelectorAll("#app button")].find(b=>/^Preceptorship/.test((b.textContent||"").trim()))||[],t:"Preceptorship",d:()=>"Your review points, meetings with your preceptor and goals for your first year."},
    {ch:"Portfolio",g:"cpd",rr:1,pre:()=>{CPDRESET();tab="cpd";pf="cpd";cp.x="cpd";cp.v="list";home();window.scrollTo(0,0)},s:()=>{const m=document.getElementById("cpmore");if(m)return [m];return [...document.querySelectorAll("#app button")].filter(b=>/^(Export my log|Import existing)/.test(b.textContent.trim()))},t:"Export and import",d:()=>"Export your log to share it or keep a copy, or bring in CPD you've kept elsewhere, from Excel, a CSV file or a pasted table. Both are in this menu."},
@@ -10910,9 +10910,11 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    preceptorship:()=>({pre:S.pre||null}),
    competencies:()=>({cm:S.cm||null}),
    interview:()=>({iv:S.iv||null}),
+   appraisals:()=>({apPast:S.apPast||[],apTpl:S.apTpl||[]}),
    tools:()=>({gr:S.gr||null,ap:S.ap||null,about:S.about||null,role:S.role||null,band:S.band==null?null:S.band,nq:!!S.nq,oth:S.oth||null,yr:S.yr==null?null:S.yr,crs:S.crs||null})};
   /* per-group checks for values screens use as numbers */
   const FIX={
+   appraisals:v=>{try{v.apPast=apPastFix(v.apPast);v.apTpl=apTplFix(v.apTpl)}catch(e){v.apPast=[];v.apTpl=[]}},
    tools:v=>{if("about" in v){const A=v.about,o={};if(A&&typeof A==="object"&&!Array.isArray(A)){if(typeof A.area==="string"&&/^[a-z]{2,12}$/.test(A.area))o.area=A.area;if(typeof A.areaTx==="string")o.areaTx=A.areaTx.slice(0,60);if(typeof A.since==="string"&&/^\d{4}-\d{2}$/.test(A.since))o.since=A.since;if(typeof A.nf==="string"&&/^\d{4}-\d{2}$/.test(A.nf))o.nf=A.nf;if(typeof A.n==="string"&&A.n)o.n=A.n.slice(0,2000);if(typeof A.org==="string"&&A.org)o.org=A.org.slice(0,100);if(typeof A.uni==="string"&&A.uni)o.uni=A.uni.slice(0,100);if(A.lk&&typeof A.lk==="object"&&!Array.isArray(A.lk)){const L={};Object.keys(A.lk).slice(0,3000).forEach(k=>{const v=A.lk[k];if(/^[cfv]:[A-Za-z0-9_-]{1,64}$/.test(k)&&typeof v==="string"&&/^(none|cur|[a-z0-9]{4,24})$/.test(v))L[k]=v});o.lk=L}
      const M=/^\d{4}-(0[1-9]|1[0-2])$/,ST=["stu","app","q","5n","5","6","7","8","nb","oth"],ID=/^[a-z0-9]{4,24}$/;
      if(Array.isArray(A.hist))o.hist=A.hist.filter(e=>e&&typeof e==="object"&&ID.test(String(e.id))&&/^[a-z]{2,12}$/.test(String(e.a))&&M.test(e.f)&&M.test(e.t)&&e.f<=e.t&&ST.includes(e.st)).slice(0,200).map(e=>{const x={id:e.id,a:e.a,f:e.f,t:e.t,st:e.st};if(typeof e.ax==="string")x.ax=e.ax.slice(0,60);if(["rotation","placement","post"].includes(e.w))x.w=e.w;if(typeof e.n==="string"&&e.n)x.n=e.n.slice(0,2000);if(typeof e.o==="string"&&e.o)x.o=e.o.slice(0,100);if(typeof e.u==="string"&&e.u)x.u=e.u.slice(0,100);return x});
@@ -10934,7 +10936,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
   /* v452: what belongs to an account on this device. Removed when you sign out, and before a different
      account is used here, so one person's Portfolio can never be read by, or copied into, another's
      (security pass 10 Nov 2026, findings 1 and 3). v454: rotation, qualification and export dates added (R9). */
-  const ACCT_K=["shT","soV","soT","ap","cpd","plc","hc","otj","otjT","ksb","pre","cm","iv","gr","grV","rqT","pfp","role","band","nq","oth","crs","yr","pzAsk","pzAskIds","qualAt","prevRole","rot","rotDate","cpdX","about","cfDraft"];
+  const ACCT_K=["shT","soV","soT","ap","apPast","apTpl","cpd","plc","hc","otj","otjT","ksb","pre","cm","iv","gr","grV","rqT","pfp","role","band","nq","oth","crs","yr","pzAsk","pzAskIds","qualAt","prevRole","rot","rotDate","cpdX","about","cfDraft"];
   const dropAcct=()=>{ACCT_K.forEach(k=>delete S[k]);delete S.sy;try{pzDevReset()}catch(e){}};
   const photosIn=o=>{const out=new Set();(JSON.stringify(o||null).match(/"(?:ph|pd)[a-z0-9]{8,}"/g)||[]).forEach(x=>out.add(x.slice(1,-1)));return out};
   const wipePhotos=async()=>{try{const ks=await phKeys();for(const k of ks)await phDel(k)}catch(e){}};
@@ -10982,10 +10984,10 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
     (r2.data||[]).forEach(r=>{if(r.updated_at>maxS)maxS=r.updated_at;if(r.user_id&&r.user_id!==uid)return;if(!GROUPS[r.key])return;take(r.key,r.value||{},r.updated_at)});
     for(const k of Object.keys(GROUPS)){
      for(let tries=0;tries<4;tries++){const v=GROUPS[k](),h=hsh(v);if(sy.st[k]===h)break;
-      if(JSON.stringify(v).length>180000){big=k;break}
+      if(JSON.stringify(v).length>180000){if(k==="appraisals")window.pzApNoSync=1;big=k;break}
       const res=sy.sat[k]?await sb.from("user_state").update({value:v}).eq("user_id",uid).eq("key",k).eq("updated_at",sy.sat[k]).select("updated_at")
                          :await sb.from("user_state").insert({user_id:uid,key:k,value:v}).select("updated_at");
-      live();const dup=!!(res.error&&(res.error.code==="23505"||/duplicate/i.test(String(res.error.message||""))));if(res.error&&!dup)throw res.error;
+      live();const dup=!!(res.error&&(res.error.code==="23505"||/duplicate/i.test(String(res.error.message||""))));if(res.error&&!dup){if(k==="appraisals"&&String(res.error.code||"")==="23514"){window.pzApNoSync=1;break}throw res.error}
       const row=!res.error&&Array.isArray(res.data)&&res.data[0];
       if(row){sy.sat[k]=row.updated_at||null;sy.st[k]=h;sy.base[k]=mgCl(v);break}
       /* saved elsewhere in between (or this device didn't know the account's copy yet): fetch it and merge */
@@ -12736,7 +12738,7 @@ function portHome(){
   (S.qualAt&&!showPlc()&&(plcL().length||(S.otj||[]).length||Object.keys(S.ksb||{}).length)?(plcL().length?card("🏥","Placements",fmtHr(plcTot())+"h logged","pl.stg=null;openPlc('list')","Kept from your training"):"")+(!showApp()&&((S.otj||[]).length||Object.keys(S.ksb||{}).length)?card("🧾","Off-the-job log and KSBs","kept","pf='otj';kz=null;home()","Kept from your apprenticeship"):""):"");
  app.innerHTML=head()+tabs()+`<h1 style="font-size:1.6rem;margin:6px 0 2px">Portfolio</h1><p class="tag" style="margin:0 0 10px">Your learning, competencies and career in one place.</p>`+pfStrip()+pfHero()+
  (tools?`<div class="sec">Your tools</div>`+tools:"")+
- `${card("📄","Appraisal pack",esc(apPortAl()||apPortN()),"apOpen()","Your year in one document, for your appraisal or PADR")}<button class="opt" style="text-align:center;margin-top:14px" ${n||P||Object.keys(V).length?"":"disabled"} onclick="cp.x='all';cp.v='export';pf='cpd';home()">Export everything</button><div class="note">Your own tracker. Your trust's records are the official ones, and sign-off has to come from a supervisor.</div><p class="tag">${showApp()&&showPre()&&showIv()?"":"Looking for "+[showApp()?"":"the off-the-job log",showPre()?"":"preceptorship",showIv()?"":"interview prep"].filter(Boolean).join(" or ")+"? Turn it on in Profile, under Portfolio tools."}</p><p class="tag">Saved on this device only. Export a copy now and then.</p>`;
+ `${card("📄","Appraisals",esc(apPortAl()||apPortN()),"apHome()","Prepare for each appraisal or PADR, and keep a record of them")}<button class="opt" style="text-align:center;margin-top:14px" ${n||P||Object.keys(V).length?"":"disabled"} onclick="cp.x='all';cp.v='export';pf='cpd';home()">Export everything</button><div class="note">Your own tracker. Your trust's records are the official ones, and sign-off has to come from a supervisor.</div><p class="tag">${showApp()&&showPre()&&showIv()?"":"Looking for "+[showApp()?"":"the off-the-job log",showPre()?"":"preceptorship",showIv()?"":"interview prep"].filter(Boolean).join(" or ")+"? Turn it on in Profile, under Portfolio tools."}</p><p class="tag">Saved on this device only. Export a copy now and then.</p>`;
 }
 /* how XP works (web Portfolio) */
 function pfXpScreen(){const X=pfXp(),bar=window.segBar?segBar(Array.from({length:10},(_,j)=>Math.max(0,Math.min(1,X.f*10-j)))):"";
@@ -13205,7 +13207,7 @@ function pzlBack(){pzlPg=null;if(pzc.sent)pzc.sent=null;meScreen();window.scroll
 function pzlAfter(){const A=document.getElementById("app");if(!A||tab!=="me")return;
  if(pzlPg){const title=pzlPg==="updates"?"Updates":pzlPg==="about"?"About Phyzly":pzlPg==="terms"?"Terms of use":pzlPg==="complaint"?(pzc.back?(pzc.back.rc?"Report a comment":pzc.back.so?"Report an answer":"Report feedback"):"Make a complaint"):"Privacy policy",body=pzlPg==="updates"?upHtml():pzlPg==="about"?pzAboutHtml():pzlPg==="complaint"?pzcHtml():pzlDoc(pzlPg,true),band=A.querySelector(".nvband");
   if(band){[...A.children].forEach(e=>{if(e!==band)e.remove()});[...band.children].forEach(e=>{if(!e.matches(".top"))e.remove()});band.classList.remove("nvtab","nvme");band.classList.add("nvsubpg");
-   band.insertAdjacentHTML("beforeend",`<button class="lnk" onclick="pzlBack()">‹ ${pzlPg==="complaint"&&pzc.back?(pzc.back.rc?"Entry":pzc.back.ap?"Appraisal pack":pzc.back.so?"Preceptorship":"Feedback"):"Profile"}</button><h1>${title}</h1>`);const c=document.createElement("div");c.className="mcard";c.innerHTML=body;band.after(c)}
+   band.insertAdjacentHTML("beforeend",`<button class="lnk" onclick="pzlBack()">‹ ${pzlPg==="complaint"&&pzc.back?(pzc.back.rc?"Entry":pzc.back.ap?"Your appraisal":pzc.back.so?"Preceptorship":"Feedback"):"Profile"}</button><h1>${title}</h1>`);const c=document.createElement("div");c.className="mcard";c.innerHTML=body;band.after(c)}
   else{const top=A.querySelector(".top");A.innerHTML=(top?top.outerHTML:"")+`<button class="lnk" onclick="pzlBack()">‹ Profile</button><h1 style="font-size:1.5rem;margin:6px 0 10px">${title}</h1>${body}`}
   if(pzlPg==="complaint"&&pzc.foc){const t=document.getElementById("pzc-t");if(t){try{t.focus();t.setSelectionRange(t.value.length,t.value.length)}catch(e){}}}
   return}
@@ -13328,7 +13330,7 @@ function grUseSave(){grUseRd();const f=grf,G=grS(),k=f.src.k,id=f.src.id,clean=(
 const GL_MAX=100;
 function grGlNorm(G){const A=x=>Array.isArray(x)?x:[],str=(x,n)=>String(x==null?"":x).slice(0,n),okid=x=>/^[A-Za-z0-9_-]{1,40}$/.test(String(x==null?"":x)),day=x=>/^\d{4}-\d{2}-\d{2}$/.test(String(x)),today=isoD(new Date());
  G.gl=A(G.gl).filter(g=>g&&typeof g==="object"&&okid(g.id)).slice(0,GL_MAX);
- G.gl.forEach(g=>{g.id=String(g.id);g.t=str(g.t,200);g.m=str(g.m,300);g.by=day(g.by)?g.by:"";g.hp=str(g.hp,300);g.oc=str(g.oc,300);g.pre=!!g.pre;g.done=!!g.done;g.dn=g.done&&day(g.dn)?g.dn:(g.done?today:"");if(!day(g.d))g.d=today;
+ G.gl.forEach(g=>{g.id=String(g.id);g.t=str(g.t,200);g.m=str(g.m,300);g.by=day(g.by)?g.by:"";g.hp=str(g.hp,300);g.oc=str(g.oc,300);g.pre=!!g.pre;if(g.ap!==undefined&&!okid(g.ap))delete g.ap;g.done=!!g.done;g.dn=g.done&&day(g.dn)?g.dn:(g.done?today:"");if(!day(g.d))g.d=today;
   g.st=A(g.st).filter(x=>x&&typeof x==="object"&&okid(x.id)).slice(0,20).map(x=>Object.assign({id:String(x.id),t:str(x.t,160),done:!!x.done},x.done&&day(x.dn)?{dn:x.dn}:{}));
   g.sw=A(g.sw).filter(okid).map(String).slice(0,10);
   g.ev=A(g.ev).filter(e=>e&&(e.k==="fb"||e.k==="cpd")&&okid(e.id)).slice(0,20).map(e=>Object.assign({k:e.k,id:String(e.id)},e.n?{n:str(e.n,120)}:{}))});
@@ -13341,7 +13343,7 @@ const grGlSmart=g=>!grGlMiss(g).length;
 function grGlMissTxt(g){const m=grGlMiss(g);if(!m.length)return "";return "Not SMART yet: add "+(m.length===1?m[0]:m.slice(0,-1).join(", ")+" and "+m[m.length-1])+"."}
 function grGlOver(){const t=isoD(new Date());return grGl().filter(g=>!g.done&&g.by&&g.by<t)}
 function grGlLine(g){const n=g.st.length,d=g.st.filter(x=>x.done).length,ev=g.ev.filter(e=>grEv(e)).length;
- return [g.done?"Done "+dFmt(g.dn):g.by?"By "+dFmt(g.by):"No date",n?d+" of "+n+(n===1?" step":" steps"):"",ev?ev+(ev===1?" piece":" pieces")+" of progress":"",g.pre?"Preceptorship":""].filter(Boolean).join(" · ")}
+ return [g.done?"Done "+dFmt(g.dn):g.by?"By "+dFmt(g.by):"No date",n?d+" of "+n+(n===1?" step":" steps"):"",ev?ev+(ev===1?" piece":" pieces")+" of progress":"",g.pre?"Preceptorship":"",g.ap?apGoalSrc(g.ap):""].filter(Boolean).join(" · ")}
 function grGlRow(g,back){return `<button class="opt grgl" onclick="grGlOpen('${esc(g.id)}','${back||"pl"}')"><div class="row"><b>${esc(g.t)}</b>${grGlSmart(g)?`<span class="bd t">SMART</span>`:""}</div><small style="color:var(--mute)">${esc(grGlLine(g))}</small></button>`}
 /* the Plan tab */
 function grPlH(G){const t=isoD(new Date()),open=G.gl.filter(g=>!g.done).sort((a,b)=>(a.by||"9999").localeCompare(b.by||"9999")||a.d.localeCompare(b.d)),done=G.gl.filter(g=>g.done).sort((a,b)=>String(b.dn).localeCompare(String(a.dn)));
@@ -13371,7 +13373,7 @@ function grGlRd(){const f=grf;if(!f||f.k!=="gl")return;const g=id=>document.getE
 function grGlCk(){grGlRd();const e=document.getElementById("gl-ck");if(!e)return;const m=grGlMissTxt(grf);e.textContent=m||"SMART: specific, measurable, with steps and a date.";e.className="tag glck"+(m?"":" ok")}
 function grGlForm(){const f=grf,G=grS(),cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
  if(f.dv)return grGlDoneForm();
- const back=f.back==="pre"?"Preceptorship":f.back.indexOf("sw:")===0?"Back to the point":"Plan";
+ const back=f.back==="pre"?"Preceptorship":f.back.indexOf("sw:")===0?"Back to the point":f.back==="ap"?"Your appraisal":f.back.indexOf("ap:")===0?"Finished appraisal":"Plan";
  const pts=f.sw.map(id=>G.sw.find(x=>x.id===id)).filter(Boolean),more=G.sw.filter(x=>!f.sw.includes(x.id)).sort((a,b)=>"wocs".indexOf(a.q)-"wocs".indexOf(b.q));
  const has=(k,id)=>f.ev.some(e=>e.k===k&&e.id===id),linked=f.ev.map((e,i)=>({e,i,v:grEv(e)})).filter(x=>x.v);
  const cps=(S.cpd||[]).filter(e=>e&&!e.auto&&!has("cpd",e.id)).slice().sort((a,b)=>String(b.d).localeCompare(String(a.d))).slice(0,40),fbs=grFbAll().filter(x=>!has("fb",x.id)).sort((a,b)=>b.d.localeCompare(a.d));
@@ -13405,8 +13407,8 @@ function grGlStAdd(){grGlRd();const e=document.getElementById("gl-sn"),t=e?e.val
 /* a step typed but not added yet is kept */
 function grGlTidy(f){const e=document.getElementById("gl-sn"),t=e?e.value.replace(/\s+/g," ").trim().slice(0,160):"";if(t&&f.st.length<20)f.st.push({id:cpId(),t,done:false});f.sn="";
  const c=(s,n)=>String(s||"").replace(/\s+/g," ").trim().slice(0,n);
- return {id:f.id||cpId(),t:c(f.t,200),m:String(f.m||"").trim().slice(0,300),by:/^\d{4}-\d{2}-\d{2}$/.test(f.by)?f.by:"",st:f.st.map(x=>Object.assign({id:x.id||cpId(),t:c(x.t,160),done:!!x.done},x.done&&x.dn?{dn:x.dn}:{})).filter(x=>x.t),hp:String(f.hp||"").trim().slice(0,300),
-  sw:f.sw.filter(id=>grS().sw.some(x=>x.id===id)).slice(0,10),ev:f.ev.filter(e=>grEv(e)).slice(0,20).map(e=>Object.assign({k:e.k,id:e.id},c(e.n,120)?{n:c(e.n,120)}:{})),pre:!!f.pre,done:!!f.done,dn:f.done?(f.dn||isoD(new Date())):"",oc:String(f.oc||"").trim().slice(0,300),d:f.d||isoD(new Date())}}
+ return Object.assign({id:f.id||cpId(),t:c(f.t,200),m:String(f.m||"").trim().slice(0,300),by:/^\d{4}-\d{2}-\d{2}$/.test(f.by)?f.by:"",st:f.st.map(x=>Object.assign({id:x.id||cpId(),t:c(x.t,160),done:!!x.done},x.done&&x.dn?{dn:x.dn}:{})).filter(x=>x.t),hp:String(f.hp||"").trim().slice(0,300),
+  sw:f.sw.filter(id=>grS().sw.some(x=>x.id===id)).slice(0,10),ev:f.ev.filter(e=>grEv(e)).slice(0,20).map(e=>Object.assign({k:e.k,id:e.id},c(e.n,120)?{n:c(e.n,120)}:{})),pre:!!f.pre,done:!!f.done,dn:f.done?(f.dn||isoD(new Date())):"",oc:String(f.oc||"").trim().slice(0,300),d:f.d||isoD(new Date())},f.ap&&/^[A-Za-z0-9_-]{1,40}$/.test(String(f.ap))?{ap:String(f.ap)}:{})}
 function grGlPut(){grGlRd();const f=grf,G=grS(),o=grGlTidy(f);
  if(!o.t){f.err="Say what you want to achieve.";cfRe();setTimeout(()=>{const e=document.getElementById("gl-t");if(e)e.focus()},30);return null}
  const i=G.gl.findIndex(x=>x.id===o.id);
@@ -14206,6 +14208,220 @@ function rdScreen(){const L=rdAll(),bk=cp.rdb==="home"?"Portfolio":"CPD log";
 #app .swp.swon>.swr{border-radius:16px!important;box-shadow:0 1px 6px rgba(10,31,61,.10),inset 0 0 0 1px var(--line)!important}
 #app .swp.swdg>.swr{transition:none}
 @media (prefers-reduced-motion:reduce){#app .swp .swd,#app .swp .swdc,#app .swp>.swr{transition:none}}`;document.head.appendChild(st)})();
+/* ---------- v551: Appraisals (f2792, f2793, f2796, f2799) ---------- */
+let apv="home",apSu=null,apQe=null,apFin=null;
+const AP_RES=new Set(["k","from","to","on","st","sh","sl","nz","fmt","tr","lt","apr","aprr","tp","qs","lid","id","constructor","prototype","__proto__","toString","valueOf","hasOwnProperty"]);
+const apOkK=x=>/^[A-Za-z0-9_]{1,24}$/.test(String(x==null?"":x))&&!AP_RES.has(String(x));
+const apDay=x=>/^\d{4}-\d{2}-\d{2}$/.test(String(x==null?"":x));
+function apQClean(L){return (Array.isArray(L)?L:[]).filter(x=>Array.isArray(x)&&apOkK(x[0])&&String(x[1]||"").trim()).slice(0,20).map(x=>[String(x[0]),String(x[1]).replace(/\s+/g," ").trim().slice(0,200),String(x[2]||"").slice(0,300)])}
+function apQs(){const A=S.ap;const q=A&&typeof A==="object"&&!Array.isArray(A)?apQClean(A.qs):[];return q.length?q:AP_Q}
+const apStd=L=>JSON.stringify(L.map(x=>[x[0],x[1]]))===JSON.stringify(AP_Q.map(x=>[x[0],x[1]]));
+{const s0=apS;apS=function(){const A=s0();if(!apDay(A.to))A.to="";if(!apDay(A.st))A.st="";A.apr=String(A.apr||"").slice(0,80);A.aprr=String(A.aprr||"").slice(0,80);
+ if(!/^[A-Za-z0-9_-]{1,40}$/.test(String(A.tp||"")))A.tp="";if(A.qs!==undefined){const q=apQClean(A.qs);if(q.length&&!apStd(q))A.qs=q;else delete A.qs}if(A.lid!==undefined&&!/^[A-Za-z0-9_-]{1,40}$/.test(String(A.lid)))delete A.lid;return A}}
+/* the end of the period: the date chosen, else the appraisal date once it has passed, else today (S1) */
+const apTo=()=>{const A=S.ap,t=isoD(new Date());if(A&&apDay(A.to))return A.to;if(A&&apDay(A.on)&&A.on<t)return A.on;return t};
+/* finished copies and templates: safe defaults for anything read on screen (also used when they come from the account) */
+function apPastFix(L){const A=x=>Array.isArray(x)?x:[],str=(x,n)=>String(x==null?"":x).slice(0,n),num=x=>isFinite(+x)?+x:0;
+ return A(L).filter(r=>r&&typeof r==="object"&&/^[A-Za-z0-9_-]{1,40}$/.test(String(r.id||""))).slice(0,8).map(r=>{r.k=AP_K.some(x=>x[0]===r.k)?r.k:"oth";["at","from","to","on"].forEach(k=>{if(!apDay(r[k]))r[k]=k==="on"?"":(apDay(r.at)?r.at:isoD(new Date()))});
+  r.apr=str(r.apr,80);r.aprr=str(r.aprr,80);const st=r.st&&typeof r.st==="object"?r.st:{};r.st={n:num(st.n),min:num(st.min),refl:num(st.refl)};
+  ["qa","cpd","fb","sw","gl","lob","ob","og","ty","cr","pre","pp"].forEach(k=>{r[k]=A(r[k])});r.qa=r.qa.filter(x=>Array.isArray(x)).map(x=>[str(x[0],200),str(x[1],2000)]);r.ob=r.ob.map(x=>str(x,200));r.og=r.og.map(x=>str(x,40));r.so=str(r.so,400);r.sof=!!r.sof;r.lt=str(r.lt,1);r.tr=str(r.tr,1);return r})}
+function apTplFix(L){return (Array.isArray(L)?L:[]).filter(t=>t&&typeof t==="object"&&/^[A-Za-z0-9_-]{1,40}$/.test(String(t.id||""))&&String(t.n||"").trim()).slice(0,10).map(t=>({id:String(t.id),n:String(t.n).slice(0,60),qs:apQClean(t.qs)})).filter(t=>t.qs.length)}
+function apPast(){if(!Array.isArray(S.apPast))S.apPast=[];if(S.apPast.length&&!S.apPast._ok){S.apPast=apPastFix(S.apPast);try{Object.defineProperty(S.apPast,"_ok",{value:1})}catch(e){}}return S.apPast}
+function apTpl(){if(!Array.isArray(S.apTpl))S.apTpl=[];S.apTpl=apTplFix(S.apTpl);return S.apTpl}
+/* in progress: started, or (before v551) anything written in the old single pack */
+function apOn(){const A=S.ap;if(!A||typeof A!=="object"||Array.isArray(A))return false;if(apDay(A.st))return true;if(A.lid||apPast().length)return false;return !!(A.k||apDay(A.on)||apDay(A.from)||A.lt||A.tr||(Array.isArray(A.sl)&&A.sl.length)||A.sh||apQs().some(q=>String(A[q[0]]||"").trim()))}
+function apNoteN(){const A=S.ap||{},Q=apQs();return [Q.filter(q=>String(A[q[0]]||"").trim()).length,Q.length]}
+const apKName=k=>(AP_K.find(x=>x[0]===k)||[0,"Appraisal"])[1];
+apPortN=function(){try{if(apOn()){const n=apNoteN();return "In progress · "+n[0]+" of "+n[1]+" notes"}const p=apPast().length;return p?p+" finished":"Not started"}catch(e){return ""}};
+/* opening: the tool card opens the landing page; anything that opens "the appraisal" opens the one in progress */
+function apHome(){apv="home";apSu=null;apQe=null;apFin=null;apS();cp.x="ap";cp.v="export";pf="cpd";tab="cpd";pe=null;XP.ready=null;XP.msg="";home();window.scrollTo(0,0);apFocusH()}
+{const o0=apOpen;apOpen=function(){apSu=null;apQe=null;apFin=null;apv=apOn()?"edit":"home";return o0.apply(this,arguments)}}
+{const b0=apBack;apBack=function(){if(apv!=="home"){return apHome()}return b0.apply(this,arguments)}}
+{const sc0=apScreen;apScreen=function(){if(apv==="setup"&&apSu)return apSuScreen();if(apv==="qs"&&apQe)return apQsScreen();if(apv==="fin"&&apFin&&apOn())return apFinScreen();
+ if(/^past:/.test(apv)){const r=apPast().find(x=>x.id===apv.slice(5));if(r)return apPastScreen(r)}if(apv!=="edit"||!apOn()){apv="home";return apHomeScreen()}return sc0.apply(this,arguments)}}
+function apFocusH(){setTimeout(()=>{const h=document.querySelector("#app h1");if(h){h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}},40)}
+function apGo2(v){if(apFin&&apFin.pdel)apFin=null;apv=v;XP.ready=null;XP.msg="";home();window.scrollTo(0,0);apFocusH()}
+/* ----- the landing page ----- */
+function apHomeScreen(){const A=apS(),P=apPast();let h=head()+tabs()+bk("apBack()","Portfolio")+`<h1 style="font-size:1.5rem;margin:6px 0 2px">Appraisals</h1><p class="tag" style="margin:0 0 8px">Prepare for each appraisal and keep a record of them.</p>`;
+ if(apOn()){const n=apNoteN(),per=apDay(A.from)||apDay(A.to)?dFmt(apFrom())+" to "+dFmt(apTo()):"";
+  h+=`<div class="sec">In progress</div><button class="opt" id="apcont" onclick="apGo2('edit')"><div class="row"><b>${esc(A.k?apKName(A.k):"Your appraisal")}</b><span class="bd s">${n[0]} of ${n[1]} notes</span></div><small style="color:var(--mute)">${esc([per,A.on?"Appraisal on "+dFmt(A.on):"",A.apr?"With "+A.apr:""].filter(Boolean).join(" · "))}</small><span class="go apgo" style="display:block;margin-top:10px;text-align:center">Continue</span></button>`}
+ else h+=`<button class="go" id="apstart" style="margin-top:6px" onclick="apSuOpen('new')">Start an appraisal</button><p class="tag" style="margin:6px 0 0">Choose the type, the period it covers and who your appraiser is. Your CPD and feedback for that period come in for you, with your SWOC and development plan.</p>`;
+ h+=`<div class="sec">Finished appraisals</div>`+(P.length?`<div class="aplst" role="list">`+P.map(r=>`<div role="listitem"><button class="opt" onclick="apGo2('past:${esc(r.id)}')"><div class="row"><b>${esc(apKName(r.k))}${r.on?", "+esc(dFmt(r.on)):""}</b><span aria-hidden="true">›</span></div><small style="color:var(--mute)">${esc(dFmt(r.from)+" to "+dFmt(r.to))} · Filed ${esc(dFmt(r.at))}${(r.ob||[]).length?" · "+r.ob.length+((r.ob.length===1)?" objective":" objectives"):""}</small></button></div>`).join("")+`</div>`:`<p class="tag">When you finish an appraisal, a fixed copy is kept here, ready to open or send again.</p>`);
+ app.innerHTML=h+(window.pzApNoSync?`<div class="note" role="status">Finished appraisals and question templates are kept on this phone or computer only for now, not in your account.</div>`:"")+`<div class="note">Your employer's appraisal form is the official record.</div>`}
+/* ----- set-up ----- */
+function apSuOpen(mode){const A=apS(),t=isoD(new Date()),y=isoD(new Date(Date.now()-365*864e5));
+ apSu=mode==="edit"?{mode,k:A.k,from:apFrom(),to:apDay(A.to)?A.to:"",on:A.on,apr:A.apr,aprr:A.aprr,tp:A.tp,err:""}:{mode:"new",k:A.k||"",from:apDay(A.from)?A.from:y,to:apDay(A.to)?A.to:"",on:apDay(A.on)?A.on:"",apr:A.apr||"",aprr:A.aprr||"",tp:apTpl().some(x=>x.id===A.tp)?A.tp:"",err:""};apGo2("setup")}
+function apSuRd(){const f=apSu;if(!f)return;const v=id=>{const e=document.getElementById(id);return e?e.value:null};
+ [["from","ap-sf"],["to","ap-st"],["on","ap-so"],["apr","ap-sa"],["aprr","ap-sr"]].forEach(([k,id])=>{const x=v(id);if(x!=null)f[k]=x})}
+function apSuK(k){apSuRd();apSu.k=k;apSu.err="";home()}
+function apSuTp(id){apSuRd();apSu.tp=id;home()}
+function apSuBack(){const m=apSu&&apSu.mode;apSu=null;apGo2(m==="edit"?"edit":"home")}
+function apSuScreen(){const f=apSu,T=apTpl(),chip=(on,lab,sub,go)=>`<button class="opt xpf${on?" on":""}" role="radio" aria-checked="${on}" onclick="${go}"><span class="xpt"><b>${lab}</b><small>${sub}</small></span><i class="xpk" aria-hidden="true">${on?"✓":""}</i></button>`;
+ let h=head()+tabs()+`<button class="lnk bkl" onclick="apSuBack()">Cancel</button><h1 style="font-size:1.5rem;margin:6px 0 2px">${f.mode==="edit"?"Appraisal details":"Start an appraisal"}</h1><p class="tag" style="margin:0 0 8px">${f.mode==="edit"?"Change them any time before you finish.":"You can change any of this later."}</p>`+
+  (f.err?`<div class="note" role="alert" style="border-color:var(--bad)">${esc(f.err)}</div>`:"")+
+  `<div class="cfl" id="ap-skl">Which appraisal?</div><div class="xpfs" role="radiogroup" aria-labelledby="ap-skl">`+AP_K.map(([k,t,sub])=>chip(f.k===k,t,sub,`apSuK('${k}')`)).join("")+`</div>`+
+  `<div class="cfl" style="margin-top:12px">The period it covers</div><div class="cr apdt"><div><label class="cfl" for="ap-sf">From</label><input id="ap-sf" class="cin" type="date" value="${esc(f.from)}"></div><div><label class="cfl" for="ap-st">To (optional)</label><input id="ap-st" class="cin" type="date" value="${esc(f.to)}"></div></div><p class="tag" style="margin:4px 0 0">Usually the 12 months since your last one. Leave To empty to run up to your appraisal date (today, until then). Your CPD and feedback from these dates go in, with your SWOC and development plan as they stand.</p>`+
+  `<label class="cfl" for="ap-so" style="margin-top:12px">Appraisal date (optional)</label><input id="ap-so" class="cin" type="date" value="${esc(f.on)}"><p class="tag" style="margin:4px 0 0">Phyzly reminds you in the two weeks before.</p>`+
+  `<label class="cfl" for="ap-sa" style="margin-top:12px">Your appraiser (optional)</label><input id="ap-sa" class="cin" maxlength="80" autocomplete="off" placeholder="Name" value="${esc(f.apr)}"><input id="ap-sr" class="cin" style="margin-top:6px" maxlength="80" autocomplete="off" placeholder="Role, for example Band 7 physiotherapist" aria-label="Your appraiser's role (optional)" value="${esc(f.aprr)}">`+
+  (f.mode==="new"?`<div class="cfl" id="ap-sql" style="margin-top:12px">Questions</div><div class="xpfs" role="radiogroup" aria-labelledby="ap-sql">`+chip(!f.tp,"Standard questions",AP_Q.length+" questions on the year, objectives, values, career and support",`apSuTp('')`)+T.map(t=>chip(f.tp===t.id,esc(t.n),apQClean(t.qs).length+" questions, your template",`apSuTp('${esc(t.id)}')`)).join("")+`</div><p class="tag" style="margin:4px 0 0">You can edit the questions once you've started.</p>`:"")+
+  `<div class="pzsave" id="apsubar"><button class="opt" onclick="apSuBack()">Cancel</button><button class="go" id="apsugo" onclick="apSuGo()">${f.mode==="edit"?"Save details":"Start appraisal"}</button></div>`;
+ app.innerHTML=h}
+function apSuGo(){apSuRd();const f=apSu;f.err="";
+ if(!AP_K.some(x=>x[0]===f.k))f.err="Choose which appraisal.";else if(!apDay(f.from))f.err="Add the date the period starts from.";else if(apDay(f.to)&&f.from>f.to)f.err="The period starts after it ends. Check the dates.";
+ if(f.err){home();setTimeout(()=>{const e=document.querySelector("#app [role=alert]");if(e)e.scrollIntoView({block:"center"})},30);return}
+ const A=apS();
+ if(f.mode==="new"){const t=apTpl().find(x=>x.id===f.tp);const keep={k:f.k,from:f.from,to:apDay(f.to)?f.to:"",on:apDay(f.on)?f.on:"",apr:f.apr.replace(/\s+/g," ").trim().slice(0,80),aprr:f.aprr.replace(/\s+/g," ").trim().slice(0,80),st:isoD(new Date()),tp:t?t.id:"",fmt:A.fmt==="txt"?"txt":"pdf"};
+  if(A.lid)keep.lid=A.lid;if(t)keep.qs=apQClean(t.qs);S.ap=keep}
+ else{A.k=f.k;A.from=f.from;A.to=apDay(f.to)?f.to:"";A.on=apDay(f.on)?f.on:"";A.apr=f.apr.replace(/\s+/g," ").trim().slice(0,80);A.aprr=f.aprr.replace(/\s+/g," ").trim().slice(0,80);if(!apDay(A.st))A.st=isoD(new Date())}
+ apS();save();const m=f.mode;apSu=null;apGo2("edit");try{toast(m==="new"?"Appraisal started":"Details saved")}catch(e){}}
+/* the Details row on the appraisal page */
+function apDetH(){const A=apS(),v=[A.k?apKName(A.k):"Choose the type",dFmt(apFrom())+" to "+dFmt(apTo()),A.on?"Appraisal on "+dFmt(A.on):"",A.apr?"Appraiser: "+A.apr+(A.aprr?" ("+A.aprr+")":""):""].filter(Boolean).join(" · ");
+ return `<button class="opt apdet" id="apdet" onclick="apSuOpen('edit')" aria-label="Appraisal details: ${esc(v)}. Change"><div class="row"><b>Details</b><span class="lnk" style="padding:0">Change</span></div><small style="color:var(--mute)">${esc(v)}</small></button>`}
+/* ----- last year's objectives, from the development plan ----- */
+function apLob(){const A=S.ap||{},P=apPast(),r=(A.lid&&P.find(x=>x.id===A.lid))||P[0];if(!r)return null;const g=grGl().filter(x=>x.ap===r.id);if(!g.length)return null;return {r,g}}
+const apGlSt=g=>g.done?"Done"+(g.dn?" "+dFmt(g.dn):""):g.by?"By "+dFmt(g.by):"Open";
+function apLobH(){try{const L=apLob();if(!L)return "";return `<div class="sec">Objectives from your last ${esc(apNm(L.r.k))}</div><p class="tag" style="margin:0 0 6px">Agreed ${esc(dFmt(L.r.on||L.r.at))}. From Goals in your development plan; open one to update it.</p><div class="pfgrp aplob" role="list">`+L.g.map(g=>`<div role="listitem"><button class="opt" onclick="grGlOpen('${esc(g.id)}','ap')"><div class="row"><b>${esc(g.t)}</b><span class="bd ${g.done?"t":"s"}">${esc(apGlSt(g))}</span></div></button></div>`).join("")+`</div>`}catch(e){return ""}}
+function apLobT(){try{const L=apLob();if(!L)return "";return "\nOBJECTIVES FROM MY LAST "+apNm(L.r.k).toUpperCase()+" ("+xpLong(L.r.on||L.r.at)+")\n"+L.g.map(g=>"- "+g.t+": "+apGlSt(g)).join("\n")+"\n"}catch(e){return ""}}
+function apLobPdf(L0){try{const L=apLob();if(!L)return;L0.need(80);L0.h2("Objectives from my last "+apNm(L.r.k));L0.table([{t:"Objective",w:.7},{t:"Where it's got to",w:.3}],L.g.map(g=>[g.t,apGlSt(g)]))}catch(e){}}
+function apGoalSrc(id){const r=apPast().find(x=>x.id===id);return r?"From your "+apNm(r.k)+", "+dFmt(r.on||r.at):"From an appraisal"}
+{const gb0=grGlBack;grGlBack=function(){if(grf&&grf.back==="ap"){grf=null;apFin=null;apS();cp.x="ap";cp.v="export";pf="cpd";tab="cpd";pe=null;apv=apOn()?"edit":"home";home();window.scrollTo(0,0);return}return gb0.apply(this,arguments)}}
+/* ----- edit questions ----- */
+function apQsOpen(){apQe={qs:apQs().map(x=>x.slice()),err:"",tn:"",del:null,tdel:null,gone:[]};apGo2("qs")}
+function apQeE(m,fid){if(fid){apQe.ierr={id:fid,m};apQe.err=""}else apQe.err=m;home();setTimeout(()=>{const e=fid&&document.getElementById(fid);if(e){try{e.focus({preventScroll:true})}catch(x){}e.scrollIntoView({block:"center"})}else{const a=document.querySelector("#app [role=alert]");if(a)a.scrollIntoView({block:"center"})}},30)}
+const apQeIE=id=>apQe&&apQe.ierr&&apQe.ierr.id===id?`<p class="tag apqie" id="${id}-e" role="alert">${esc(apQe.ierr.m)}</p>`:"";
+const apQeDB=id=>apQe&&apQe.ierr&&apQe.ierr.id===id?` aria-describedby="${id}-e" aria-invalid="true"`:"";
+function apQeRd(){const f=apQe;if(!f)return;f.err="";f.ierr=null;f.qs.forEach((q,i)=>{const e=document.getElementById("apq-"+i);if(e)q[1]=e.value});const t=document.getElementById("apq-tn");if(t)f.tn=t.value}
+function apQeMv(i,d){apQeRd();const f=apQe,j=i+d;if(j<0||j>=f.qs.length)return;const x=f.qs[i];f.qs[i]=f.qs[j];f.qs[j]=x;f.del=null;home();setTimeout(()=>{const b=document.getElementById((d<0?"apqu-":"apqd-")+j)||document.getElementById("apq-"+j);if(b)try{b.focus()}catch(e){}},30)}
+function apQeRm(i){apQeRd();const f=apQe,q=f.qs[i];if(!q)return;const has=String((S.ap||{})[q[0]]||"").trim();if(has&&f.del!==i){f.del=i;home();setTimeout(()=>{const b=document.getElementById("apqx-"+i);if(b)try{b.focus()}catch(e){}},30);return}
+ if(f.qs.length<=1)return apQeE("Keep at least one question.");f.gone.push(q[0]);f.qs.splice(i,1);f.del=null;home()}
+function apQeAdd(){apQeRd();const f=apQe;if(f.qs.length>=20)return apQeE("You can have up to 20 questions.");f.qs.push(["q"+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),"",""]);f.del=null;home();setTimeout(()=>{const e=document.getElementById("apq-"+(f.qs.length-1));if(e)try{e.focus()}catch(x){}},30)}
+function apQeStd(){apQeRd();apQe.qs=AP_Q.map(x=>x.slice());apQe.del=null;apQe.err="";home();try{toast("Standard questions back. Save to keep them.")}catch(e){}}
+function apQeTpl(){apQeRd();const f=apQe,n=String(f.tn||"").replace(/\s+/g," ").trim().slice(0,60),Q=apQClean(f.qs);
+ if(!n)return apQeE("Name the template first.","apq-tn");if(!Q.length)return apQeE("Add a question first.");const T=apTpl(),ex=T.find(t=>t.n.toLowerCase()===n.toLowerCase());
+ if(!ex&&T.length>=10)return apQeE("You can keep up to 10 templates. Delete one first.");
+ const T2=T.filter(t=>t!==ex).concat([{id:ex?ex.id:"t0000000000",n,qs:Q}]);if(JSON.stringify(apPast()).length+JSON.stringify(T2).length>AP_CAP)return apQeE("Your templates and finished appraisals are too large to back up. Delete a template or an old copy first.","apq-tn");
+ if(ex)ex.qs=Q;else T.push({id:"t"+Date.now().toString(36),n,qs:Q});f.tn="";f.err="";save();home();try{toast(ex?"Template updated":"Template saved")}catch(e){}}
+function apQeTplDel(id){apQeRd();const f=apQe;if(f.tdel!==id){f.tdel=id;home();setTimeout(()=>{const b=document.getElementById("aptx-"+id);if(b)try{b.focus()}catch(e){}},30);return}S.apTpl=apTpl().filter(t=>t.id!==id);const A=S.ap;if(A&&A.tp===id)A.tp="";f.tdel=null;save();home();try{toast("Template deleted")}catch(e){}}
+function apQeSave(){apQeRd();const f=apQe,ei=f.qs.findIndex(q=>!String(q[1]||"").trim());if(ei>=0)return apQeE("Question "+(ei+1)+" is empty. Write it, or remove it.","apq-"+ei);const Q=apQClean(f.qs);if(!Q.length)return apQeE("Keep at least one question.");const A=apS();(f.gone||[]).forEach(k=>{if(!Q.some(q=>q[0]===k))delete A[k]});if(apStd(Q))delete A.qs;else A.qs=Q;apS();save();apQe=null;apGo2("edit");try{toast("Questions saved")}catch(e){}}
+function apQsScreen(){const f=apQe,A=S.ap||{},T=apTpl(),N=f.qs.length;
+ let h=head()+tabs()+`<button class="lnk bkl" onclick="apQe=null;apGo2('edit')">Cancel</button><h1 style="font-size:1.5rem;margin:6px 0 2px">Your questions</h1><p class="tag" style="margin:0 0 8px">Match your employer's form: reword, move, remove or add your own. Each note stays with its question.</p>`+
+  (f.err?`<div class="note" role="alert" style="border-color:var(--bad)">${esc(f.err)}</div>`:"")+`<ol class="apql">`+f.qs.map((q,i)=>{const has=String(A[q[0]]||"").trim();return `<li><label class="cfl" for="apq-${i}">Question ${i+1}${has?" · has a note":""}</label><textarea id="apq-${i}" class="cin" rows="2" maxlength="200"${apQeDB("apq-"+i)}>${esc(q[1])}</textarea>${apQeIE("apq-"+i)}<div class="apqb">`+
+   `<button class="opt" id="apqu-${i}" ${i?"":"disabled"} aria-label="Move question ${i+1} up" onclick="apQeMv(${i},-1)">↑</button><button class="opt" id="apqd-${i}" ${i<N-1?"":"disabled"} aria-label="Move question ${i+1} down" onclick="apQeMv(${i},1)">↓</button>`+
+   `<button class="opt apqx${f.del===i?" on":""}" id="apqx-${i}" aria-label="${f.del===i?"Yes, remove question "+(i+1)+" and its note":"Remove question "+(i+1)}" onclick="apQeRm(${i})">${f.del===i?"Yes, remove it and its note":"Remove"}</button></div></li>`}).join("")+`</ol>`+
+  `<button class="pzrow prgla apqadd" onclick="apQeAdd()"><span>+ Add a question</span></button>`+
+  `<p style="margin:10px 0 0"><button class="lnk aul apqstd" style="padding:0" onclick="apQeStd()">Use the standard questions</button></p>`+
+  `<div class="sec">Save as a template</div><p class="tag" style="margin:0 0 6px">Name this set, for example your trust's form, to choose it when you start your next appraisal.</p><div class="grow"><input id="apq-tn" class="cin" maxlength="60" autocomplete="off" placeholder="Template name" aria-label="Template name"${apQeDB("apq-tn")} value="${esc(f.tn)}"><button class="gx" style="width:auto;padding:0 14px;color:var(--pri-ink);background:var(--pri);border-color:var(--pri);font-weight:700" aria-label="Save template" onclick="apQeTpl()">Save template</button></div>${apQeIE("apq-tn")}`+
+  (T.length?`<div class="cfl" style="margin-top:10px">Your templates</div><ul class="aptl">`+T.map(t=>`<li><span><b>${esc(t.n)}</b><small>${apQClean(t.qs).length} questions</small></span><button class="opt apqx${f.tdel===t.id?" on":""}" id="aptx-${esc(t.id)}" aria-label="${f.tdel===t.id?"Yes, delete template "+esc(t.n):"Delete template "+esc(t.n)}" onclick="apQeTplDel('${esc(t.id)}')">${f.tdel===t.id?"Yes, delete":"Delete"}</button></li>`).join("")+`</ul>`:"")+
+  `<div class="pzsave" id="apqbar"><button class="opt" onclick="apQe=null;apGo2('edit')">Cancel</button><button class="go" onclick="apQeSave()">Save questions</button></div>`;
+ app.innerHTML=h}
+/* ----- finish and file ----- */
+function apFinRowH(){return `<div class="sec">After your ${esc(apNm((S.ap||{}).k))}</div><button class="opt" id="apfin" onclick="apFinOpen()"><div class="row"><b>Finish and file this ${esc(apNm((S.ap||{}).k))}</b><span aria-hidden="true">›</span></div><small style="color:var(--mute)">Add the objectives you agreed to your goals, and keep a fixed copy.</small></button>`}
+function apFinOpen(){const A=apS();const sug=String(apQs().some(q=>q[0]==="next")?A.next||"":"").split(/\n+/).map(x=>x.replace(/^\s*(?:[-*•]|\d+[.)])\s*/,"").trim()).filter(Boolean).slice(0,10).join("\n");apFin={ob:sug,on:A.on||isoD(new Date()),err:""};apGo2("fin")}
+function apFinRd(){const f=apFin;if(!f)return;const o=document.getElementById("ap-fo"),d=document.getElementById("ap-fd");if(o)f.ob=o.value;if(d)f.on=d.value}
+function apFinScreen(){const f=apFin,A=apS(),nm=apNm(A.k),h0=apShCur(),live=!!(h0&&apShLive(h0));
+ app.innerHTML=head()+tabs()+`<button class="lnk bkl" onclick="apFin=null;apGo2('edit')">Cancel</button><h1 style="font-size:1.5rem;margin:6px 0 2px">Finish and file this ${esc(nm)}</h1><p class="tag" style="margin:0 0 8px">A fixed copy is kept under Finished appraisals, ready to open or send again. This ${esc(nm)} then empties, ready for next year, keeping the type, appraiser and questions.</p>`+
+  (f.err?`<div class="note" role="alert" style="border-color:var(--bad)">${esc(f.err)}</div>`:"")+
+  `<label class="cfl" for="ap-fd">Date of your ${esc(nm)}</label><input id="ap-fd" class="cin" type="date" max="${isoD(new Date())}" value="${esc(f.on)}">`+
+  `<label class="cfl" for="ap-fo" style="margin-top:12px">Objectives you agreed (optional)</label><p class="tag" style="margin:0 0 4px">One per line, up to 200 characters each. Each goes into Goals in your development plan, marked as from this ${esc(nm)}, so you can add steps and dates.${apQs().some(q=>q[0]==="next")&&String(A.next||"").trim()?" Suggested from your note on next year; change them to what you agreed.":""}</p><textarea id="ap-fo" class="cin cfgr" rows="4" maxlength="2000">${esc(f.ob)}</textarea>`+
+  (live?`<div class="note" style="margin-top:10px">Your link for your appraiser stops when you file.</div>`:"")+
+  ((()=>{try{return apSoWait()}catch(e){return null}})()?`<div class="note" style="margin-top:10px">Your appraiser hasn't confirmed your ${esc(nm)} yet. If you file now, their answer won't be added to this copy.</div>`:"")+
+  ((()=>{const d=apFinDropPrev(f.ob);return d.length?`<div class="note" style="margin-top:10px">To make room, ${d.length===1?"your copy from "+esc(dFmt(d[0].on||d[0].at))+" will be removed":d.length+" older copies will be removed"} from Finished appraisals. Make a PDF first if you want to keep ${d.length===1?"it":"them"}.</div>`:""})())+
+  `<div class="pzsave" id="apfinbar"><button class="opt" onclick="apFin=null;apGo2('edit')">Cancel</button><button class="go" id="apfingo" ${f.busy?"disabled":""} onclick="apFinGo()">${f.busy?"Stopping your link…":"Finish and file"}</button></div>`}
+async function apFinGo(){apFinRd();const f=apFin,A=apS(),t=isoD(new Date());if(f.busy)return;f.err="";
+ if(!apDay(f.on))f.err="Add the date of your "+apNm(A.k)+".";else if(f.on>t)f.err="The date can't be in the future. Finish it after the meeting.";
+ const ob=String(f.ob||"").split(/\n+/).map(x=>x.replace(/^\s*(?:[-*•]|\d+[.)])\s*/,"").replace(/\s+/g," ").trim().slice(0,200)).filter(Boolean);
+ if(!f.err&&ob.length>10)f.err="Up to 10 objectives. Combine some, or add the rest in Goals afterwards.";
+ const G=grS(),room=GL_MAX-G.gl.length;if(!f.err&&ob.length>room)f.err=room>0?"Your development plan has room for "+(room===1?"1 more goal":room+" more goals")+". Delete goals you don't need first, or add fewer objectives.":"Your development plan is full. Delete goals you don't need first.";
+ if(f.err){home();setTimeout(()=>{const e=document.querySelector("#app [role=alert]");if(e)e.scrollIntoView({block:"center"})},30);return}
+ /* the link for the appraiser is stopped first; if that fails, nothing is filed (M2) */
+ if(live0()){f.busy=true;home();try{await apShStop()}catch(e){}f.busy=false;if(!apFin)return;if(live0()){apFin.err="Your link for your appraiser is still live, so nothing has been filed. Check your connection and try again.";apGo2("fin");return}}
+ A.on=f.on;const rec=apFinRec(ob,f.on),P=apPast();
+ ob.forEach(x=>{const id=cpId();rec.og.push(id);G.gl.push({id,t:x,m:"",by:"",st:[],hp:"",sw:[],ev:[],pre:false,done:false,dn:"",oc:"",d:t,ap:rec.id})});
+ P.unshift(rec);let drop=0;const tl=JSON.stringify(apTpl()).length;while(P.length>8||(P.length>1&&JSON.stringify(P).length+tl>AP_CAP)){P.pop();drop++}
+ S.ap={k:A.k,apr:A.apr,aprr:A.aprr,tp:A.tp,fmt:A.fmt==="txt"?"txt":"pdf",lid:rec.id};if(A.qs)S.ap.qs=apQClean(A.qs);
+ apS();save();apFin=null;apGo2("home");try{toast((ob.length?"Filed. Your "+ob.length+(ob.length===1?" objective is":" objectives are")+" in Goals.":"Filed under Finished appraisals.")+(drop?(drop===1?" Your oldest copy was removed to make room.":" "+drop+" older copies were removed to make room."):""))}catch(e){}
+ function live0(){try{const h=apShCur();return !!(h&&apShLive(h))}catch(e){return false}}}
+const AP_CAP=165000; /* copies and templates together, under the 180000 the sync sends per group */
+/* what a finished copy keeps: the pack as it stood (S9) */
+function apFinRec(ob,on){const A=apS(),D=apData(),Q=apQs(),cut=(x,n)=>String(x==null?"":x).slice(0,n),lob=apLob(),t=isoD(new Date());
+ let pp=[];try{const P=ppStats(D.rows);if(P.any)pp=PP.map(p=>[p[1],P[p[0]].n,P[p[0]].m]).concat(P.none?[["No pillar chosen",P.none,P.nm||0]]:[])}catch(e){}
+ let pre=[];try{if(D.pre)pre=[["Programme",xpNice(S.pre.start)+" to "+xpNice(addM(S.pre.start,S.pre.len||12))]].concat(preXpSum()).slice(0,20).map(x=>[cut(x[0],80),cut(x[1],300)])}catch(e){}
+ return {id:"a"+Date.now().toString(36),at:t,k:A.k,from:D.f,to:D.to,on:on||A.on||"",apr:A.apr,aprr:A.aprr,
+  qa:Q.filter(q=>String(A[q[0]]||"").trim()).map(q=>[q[1],cut(String(A[q[0]]).trim(),2000)]),lt:A.lt||"",tr:A.tr||"",
+  st:{n:D.st.n,min:D.st.min,refl:D.st.refl},ty:Object.keys(D.st.ty||{}).map(k=>[cut(k,60),D.st.ty[k].n,D.st.ty[k].m]),pp,
+  cpd:D.rows.slice(0,200).map(e=>({d:e.d,t:cut(e.t,100),ty:cut(cpTy(e),60),m:e.m||0,r:!!cpHas(e)})),
+  fb:D.fb.slice(0,40).map(x=>({d:x.d,who:cut(x.who,80),ctx:cut(x.ctx,80),t:cut(x.t,400)})),sw:D.sw.slice(0,60).map(x=>({q:cut(x.q,40),t:cut(x.t,200)})),gl:D.gl.slice(0,30).map(g=>({t:cut(g.t,200),st:cut(g.st,40),m:cut(g.m,200)})),
+  cr:(D.cr||[]).slice(0,20).map(r=>(Array.isArray(r)?r:[]).slice(0,3).map(x=>cut(x,160))),pre,
+  lob:lob?lob.g.map(g=>({t:cut(g.t,200),st:apGlSt(g)})):[],ob:(ob||[]).slice(),og:[],so:(()=>{try{return cut(apSoXpT(),400).trim()}catch(e){return ""}})(),sof:(()=>{try{return !!apSoConf()}catch(e){return false}})()}}
+function apFinDropPrev(obTxt){try{const ob=String(obTxt||"").split(/\n+/).filter(x=>x.trim()),r=apFinRec(ob,""),P=[r].concat(apPast());const out=[],tl=JSON.stringify(apTpl()).length;while(P.length>8||(P.length>1&&JSON.stringify(P).length+tl>AP_CAP))out.push(P.pop());return out}catch(e){return []}}
+/* ----- a finished appraisal ----- */
+function apPastScreen(r){const nm=apNm(r.k),D=r.cpd||[];
+ let h=head()+tabs()+bk("apHome()","Appraisals")+`<h1 style="font-size:1.5rem;margin:6px 0 2px">${esc(apKName(r.k))}${r.on?", "+esc(dFmt(r.on)):""}</h1><p class="tag" style="margin:0 0 8px">${esc(dFmt(r.from))} to ${esc(dFmt(r.to))}${r.apr?" · Appraiser: "+esc(r.apr)+(r.aprr?" ("+esc(r.aprr)+")":""):""} · Filed ${esc(dFmt(r.at))}</p>`+
+  `<p class="tag" style="margin:0 0 6px"><b>${r.st.n} CPD ${r.st.n===1?"entry":"entries"}</b> (${esc(fmtH(r.st.min))}, ${r.st.refl} reflected), ${(r.fb||[]).length} ${(r.fb||[]).length===1?"piece":"pieces"} of feedback, ${(r.qa||[]).length} ${(r.qa||[]).length===1?"note":"notes"}.</p>`;
+ const G=grGl().filter(g=>g.ap===r.id);
+ if((r.ob||[]).length)h+=`<div class="sec">Objectives you agreed</div><div class="pfgrp aplob" role="list">`+r.ob.map((t,i)=>{const g=G.find(x=>x.id===(r.og||[])[i]);return `<div role="listitem">${g?`<button class="opt" onclick="grGlOpen('${esc(g.id)}','ap:${esc(r.id)}')"><div class="row"><b>${esc(t)}</b><span class="bd ${g.done?"t":"s"}">${esc(apGlSt(g))}</span></div>${g.t!==t?`<small style="color:var(--mute)">Now: ${esc(g.t)}</small>`:""}</button>`:`<div class="opt" style="cursor:default"><b>${esc(t)}</b><small style="display:block;color:var(--mute)">No longer in your goals</small></div>`}</div>`}).join("")+`</div>`;
+ if((r.qa||[]).length)h+=`<div class="sec">Your notes</div><dl class="apqa">`+r.qa.map(x=>`<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join("")+`</dl>`;
+ h+=`<div class="sec">Your copy</div><div class="tabs"><button class="go" ${XP.busy?"disabled":""} onclick="apPastGo('${esc(r.id)}','pdf')">Create PDF</button><button class="opt" style="text-align:center" onclick="apPastGo('${esc(r.id)}','txt')">Copy text</button></div><p id="cpm" class="tag" role="status">${esc(XP.msg||"")}</p><div id="xprw">${xpReadyHtml("ap")}</div>`+
+  `<div class="sec">Delete</div><button class="opt apqx${apFin&&apFin.pdel===r.id?" on":""}" id="appdel" onclick="apPastDel('${esc(r.id)}')">${apFin&&apFin.pdel===r.id?"Yes, delete this copy":"Delete this copy"}</button><p class="tag" style="margin:4px 0 0">Goals made from it stay in your development plan, but won't show which appraisal they came from, and your next appraisal won't list them as last year's objectives.</p>`;
+ app.innerHTML=h}
+function apPastDel(id){if(!(apFin&&apFin.pdel===id)){apFin={pdel:id};home();setTimeout(()=>{const b=document.getElementById("appdel");if(b)try{b.focus()}catch(e){}},30);return}S.apPast=apPast().filter(r=>r.id!==id);apFin=null;save();apHome();try{toast("Copy deleted")}catch(e){}}
+function apRecText(r){const W=xpWho();let t=apTitle(r.k)+(W.name?"\n"+W.name+(W.prof?" · "+W.prof:""):"")+"\n"+xpLong(r.from)+" to "+xpLong(r.to)+(r.on?" · "+apKName(r.k)+" on "+xpLong(r.on):"")+(r.apr?"\nAppraiser: "+r.apr+(r.aprr?" ("+r.aprr+")":""):"")+"\nFiled "+xpLong(r.at)+"\n"+(r.so?r.so+"\n":"");
+ if((r.qa||[]).length){t+="\nMY NOTES\n";r.qa.forEach(x=>{t+="\n"+x[0]+"\n"+x[1]+"\n"})}
+ if((r.lob||[]).length)t+="\nOBJECTIVES FROM MY LAST "+apNm(r.k).toUpperCase()+"\n"+r.lob.map(g=>"- "+g.t+": "+g.st).join("\n")+"\n";
+ if((r.ob||[]).length)t+="\nOBJECTIVES AGREED\n"+r.ob.map(x=>"- "+x).join("\n")+"\n";if(r.k==="ni")t+="\nPAY PROGRESSION\nIn Health and Social Care, pay progression depends on satisfactory performance and the knowledge and skills for my post. My employer decides.\n";
+ if(r.k==="eng"||r.k==="wal")t+="\nPAY PROGRESSION (my notes; my manager confirms)\nStatutory and mandatory training done: "+apTri(r.lt)+"\n"+(r.k==="wal"?"PADR":"Appraisal")+" in the last 12 months: "+apTri(r.tr)+"\n";if(r.k==="sco")t+="\nPAY PROGRESSION (my notes; normally automatic in NHS Scotland)\nStatutory and mandatory training done: "+apTri(r.lt)+"\n";
+ t+="\nCPD\n"+r.st.n+" "+(r.st.n===1?"entry":"entries")+" · "+fmtH(r.st.min)+" · "+r.st.refl+" reflected\n"+(r.ty||[]).map(x=>x[0]+": "+x[1]+", "+fmtH(x[2])).join("\n")+((r.ty||[]).length?"\n":"")+(r.cpd||[]).map(e=>"- "+xpNice(e.d)+": "+e.t+" ("+e.ty+", "+fmtH(e.m||0)+")"+(e.r?", reflected":"")).join("\n")+"\n";
+ if((r.fb||[]).length)t+="\nFEEDBACK\n"+r.fb.map(x=>"- "+xpNice(x.d)+", "+x.who+(x.ctx?" ("+x.ctx+")":"")+": "+x.t).join("\n")+"\n";
+ if((r.sw||[]).length)t+="\nSWOC\n"+r.sw.map(x=>"- "+x.q+": "+x.t).join("\n")+"\n";
+ if((r.gl||[]).length)t+="\nDEVELOPMENT PLAN\n"+r.gl.map(g=>"- "+g.t+" ("+g.st+")"+(g.m?"\n  How I'll know: "+g.m:"")).join("\n")+"\n";
+ if((r.pp||[]).length)t+="\nFOUR PILLARS OF PRACTICE\n"+r.pp.map(x=>x[0]+": "+x[1]+" "+(x[1]===1?"entry":"entries")+", "+fmtH(x[2])).join("\n")+"\n";
+ if((r.cr||[]).length)t+="\nCAREER\n"+r.cr.map(x=>x.filter(Boolean).join(" · ")).join("\n")+"\n";
+ if((r.pre||[]).length)t+="\nPRECEPTORSHIP\n"+r.pre.map(x=>x[0]+": "+x[1]).join("\n")+"\n";
+ return t+"\nMy own record, filed "+xpLong(r.at)+". My employer's appraisal form is the official record."+(r.sof?" "+AP_SO_FOOT:"")+"\n"}
+async function apRecPdf(r){const W=xpWho();
+ return xpPdf(async L=>{L.h1(apTitle(r.k));if(W.name)L.text(W.name+(W.prof?" · "+W.prof:""),{sz:12,w:"bold",gap:1});
+  L.text(xpLong(r.from)+" to "+xpLong(r.to)+(r.on?" · "+apKName(r.k)+" on "+xpLong(r.on):"")+" · Filed "+xpLong(r.at),{sz:9.5,c:L.mute,gap:r.apr?2:14});if(r.apr)L.text("Appraiser: "+r.apr+(r.aprr?" ("+r.aprr+")":""),{sz:9.5,c:L.mute,gap:14});if(r.so)L.text(r.so,{sz:9.5,gap:10});
+  L.stats([[String(r.st.n),r.st.n===1?"CPD entry":"CPD entries"],[String(stN(r.st.min)),stL(r.st.min)],[String(r.st.refl),"reflected"],[String((r.fb||[]).length),(r.fb||[]).length===1?"piece of feedback":"pieces of feedback"]]);
+  if((r.qa||[]).length){L.h2("My notes");r.qa.forEach(x=>{L.need(40);L.text(x[0],{sz:10,w:"bold",c:L.mute,gap:2});L.text(x[1],{sz:10.5,gap:8})})}
+  if((r.lob||[]).length){L.need(80);L.h2("Objectives from my last "+apNm(r.k));L.table([{t:"Objective",w:.7},{t:"Where it had got to",w:.3}],r.lob.map(g=>[g.t,g.st]))}
+  if((r.ob||[]).length){L.need(80);L.h2("Objectives agreed");r.ob.forEach(x=>L.text("• "+x,{sz:10.5,gap:2}));L.y+=6}
+  if(r.k==="eng"||r.k==="wal"){L.need(80);L.h2("Pay progression (my notes)");L.table([{t:"",w:.62},{t:"",w:.38}],[["Statutory and mandatory training done",apTri(r.lt)],[(r.k==="wal"?"PADR":"Appraisal")+" in the last 12 months",apTri(r.tr)]],{noHead:true})}
+  if(r.k==="sco"){L.need(80);L.h2("Pay progression (my notes)");L.table([{t:"",w:.62},{t:"",w:.38}],[["Statutory and mandatory training done",apTri(r.lt)]],{noHead:true})}
+  if(r.k==="ni"){L.need(60);L.h2("Pay progression");L.text("In Health and Social Care, pay progression depends on satisfactory performance and the knowledge and skills for my post. My employer decides.",{sz:10,gap:6})}
+  L.need(110);L.h2("CPD");if((r.ty||[]).length){L.table([{t:"Type",w:.62},{t:"Activities",w:.19,a:"r"},{t:"Hours",w:.19,a:"r"}],r.ty.map(x=>[x[0],String(x[1]),((x[2]||0)/60).toFixed(1)]));L.y+=6}
+  if((r.pp||[]).length){L.table([{t:"Pillar of practice",w:.62},{t:"Activities",w:.19,a:"r"},{t:"Hours",w:.19,a:"r"}],r.pp.map(x=>[x[0],String(x[1]),((x[2]||0)/60).toFixed(1)]));L.text("An activity can count towards more than one pillar.",{sz:9,c:L.mute,gap:6});L.y+=6}
+  if((r.cpd||[]).length)L.table([{t:"Date",w:.17},{t:"Entry",w:.53},{t:"Hours",w:.12,a:"r"},{t:"Reflection",w:.18}],r.cpd.map(e=>[xpNice(e.d),e.t,((e.m||0)/60).toFixed(1),e.r?"Written":"Not yet"]));else L.text("No CPD entries in this period.",{c:L.mute,gap:6});
+  if((r.fb||[]).length){L.need(80);L.h2("Feedback");r.fb.forEach(x=>{L.need(40);L.text(xpNice(x.d)+" · "+x.who+(x.ctx?" · "+x.ctx:""),{sz:10,w:"bold",c:L.mute,gap:2});L.text(x.t||"-",{sz:10.5,gap:6})})}
+  if((r.sw||[]).length){L.need(80);L.h2("SWOC");GRQ.forEach(q=>{const I=r.sw.filter(x=>x.q===q[1]);if(!I.length)return;L.need(30);L.text(q[1],{sz:10.5,w:"bold",gap:2});I.forEach(x=>L.text("• "+x.t,{sz:10.5,gap:2}));L.y+=4})}
+  if((r.gl||[]).length){L.need(80);L.h2("Development plan");L.table([{t:"Goal",w:.5},{t:"Status",w:.2},{t:"How I'll know",w:.3}],r.gl.map(g=>[g.t,g.st,g.m||""]))}
+  if((r.cr||[]).length){L.need(80);L.h2("Career");L.table([{t:"When",w:.26},{t:"Post",w:.44},{t:"Details",w:.30}],r.cr.map(x=>[x[0]||"",x[1]||"",x[2]||""]))}
+  if((r.pre||[]).length){L.need(80);L.h2("Preceptorship");L.table([{t:"",w:.3},{t:"",w:.7}],r.pre,{noHead:true})}
+  L.y+=8;L.text("My own record, filed "+xpLong(r.at)+". My employer's appraisal form is the official record.",{sz:9,c:L.mute});if(r.sof){L.y+=4;L.text(AP_SO_FOOT,{sz:8.5,c:L.mute})}
+ },(W.name?W.name+" · ":"")+apTitle(r.k))}
+function apPastGo(id,k){const r=apPast().find(x=>x.id===id);if(!r)return;
+ if(k==="txt"){const t=apRecText(r);const done=()=>xpSay("Copied. Paste it wherever you need it.");try{navigator.clipboard.writeText(t).then(done,()=>xpCopyBox(t))}catch(e){xpCopyBox(t)}return}
+ xpRun("pdf",async()=>[{name:(r.k==="wal"?"padr-":r.k==="sco"?"pdpr-":"appraisal-")+(r.on||r.at)+".pdf",blob:await apRecPdf(r)}],"ap")}
+{const gb1=grGlBack;grGlBack=function(){if(grf&&/^ap:/.test(String(grf.back||""))){const id=String(grf.back).slice(3);grf=null;apFin=null;apS();cp.x="ap";cp.v="export";pf="cpd";tab="cpd";pe=null;apv=apPast().some(r=>r.id===id)?"past:"+id:"home";home();window.scrollTo(0,0);return}return gb1.apply(this,arguments)}}
+(function(){const st=document.createElement("style");st.id="v551ap";st.textContent=`
+#app .apdet{margin:4px 0 0}
+#app .apgo{pointer-events:none}
+#app .aplst>div>.opt,#app .aplob>div>.opt{margin:0 0 8px}
+#app .apql{list-style:none;margin:0;padding:0}
+#app .apql>li{margin:0 0 14px}
+#app .apqb{display:flex;gap:8px;margin-top:6px}
+#app .apqb>.opt{width:auto;margin:0;min-height:44px;min-width:44px;padding:8px 14px;text-align:center}
+#app .apqb>.apqx{margin-left:auto}
+#app .apqx.on{border-color:var(--bad);color:var(--bad)}
+#app .apqadd{border:1px solid var(--line);border-radius:14px;background:var(--card);margin:4px 0 0}
+#app .aptl{list-style:none;margin:6px 0 0;padding:0}
+#app .aptl>li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+#app .aptl>li>span>small{display:block;color:var(--mute)}
+#app .aptl>li>.opt{width:auto;margin:0;min-height:44px;padding:8px 14px}
+#app #apqe,#app .apqstd{min-height:44px;display:inline-flex;align-items:center}
+#app .apqa{margin:0}
+#app .apqie{color:var(--bad);margin:4px 0 0}
+#app .apqa dt{font-weight:600;color:var(--mute);font-size:.9rem;margin:10px 0 2px}
+#app .apqa dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}`;document.head.appendChild(st)})();
 /* ---------- v539: calmer pages, batch 2 (form frame, Type sheet, extras as rows, References, review sheet) ---------- */
 const pzShield='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/></svg>';
 let cfOpenM={o:null,s:{}},cfTyH="";
@@ -14397,7 +14613,7 @@ function pzHdMore(title,id,lab,fn){const A=document.getElementById("app");if(!A)
 
 /* ----- Portfolio home: statuses and one grouped card ----- */
 function hcPortN(){try{const H=S.hc;const go=!!H&&!!(H.setUp||String(H.hist||"").trim()||String(H.stmt||"").trim()||(H.pick||[]).length||Object.keys(H.ev||{}).length);if(!go)return "Not started";const C=hcChecks();return C.filter(c=>c[0]).length+" of "+C.length+" checks met"}catch(e){return ""}}
-function apPortN(){try{const A=S.ap;if(!A||typeof A!=="object")return "Not started";const n=AP_Q.filter(q=>String(A[q[0]]||"").trim()).length;return n?n+" of "+AP_Q.length+" notes":A.k?"Started":"Not started"}catch(e){return ""}}
+function apPortN(){try{const A=S.ap;if(!A||typeof A!=="object")return "Not started";const n=apQs().filter(q=>String(A[q[0]]||"").trim()).length;return n?n+" of "+apQs().length+" notes":A.k?"Started":"Not started"}catch(e){return ""}}
 function grPortN(){try{const G=S.gr;if(!G)return "Not started";const n=grFbAll().length+(G.sw||[]).length;return n?n+(n===1?" item":" items"):"Not started"}catch(e){return ""}}
 function pfHomeCalm(R){if(typeof pf==="undefined"||pf!=="home")return;const h=[...R.querySelectorAll("div.sec")].find(e=>/^Your tools/.test(pzTx(e)));if(!h||R.querySelector("#pftools"))return;
  const g=[];let n=h.nextElementSibling;while(n&&n.matches("button.opt")){g.push(n);if(/^Export everything$/.test(pzTx(n)))break;n=n.nextElementSibling}if(g.length<2)return;
@@ -14411,15 +14627,15 @@ function apKSheet(){if(!apKH)return;pzSheet(`<h2 style="margin:6px 0 4px;font-si
 function apFmtSheet(){if(!apFmtH)return;pzSheet(`<h2 style="margin:6px 0 4px;font-size:1.25rem">Format</h2><div class="cftyl" role="group" aria-label="Format">${apFmtH}</div>`,"Format","apfmt")}
 const apOptH=(fx,back)=>[...fx.querySelectorAll("button.xpf")].map(b=>{const o=b.getAttribute("onclick")||"",on=b.classList.contains("on"),t=b.querySelector("b"),sm=b.querySelector("small");
  return `<button class="opt"${on?' aria-current="true"':""} data-close onclick="${esc(o)}"><span><b>${t?t.innerHTML:""}</b>${sm?`<small style="display:block;color:var(--mute);font-weight:500">${sm.innerHTML}</small>`:""}</span>${on?'<span aria-hidden="true">✓</span>':""}</button>`}).join("");
-function apCalm(R){if(typeof apS!=="function"||typeof AP_Q==="undefined")return;/* the appraisal pack only: other export pages share its parts */if(typeof cp==="undefined"||cp.x!=="ap"||cp.v!=="export"||pf!=="cpd"||(typeof apSo!=="undefined"&&apSo))return;if(!R.querySelector('.xpfs[aria-label="Which appraisal?"],textarea#ap-'+AP_Q[0][0]+',button.go.xpgo'))return;let A;try{A=apS()}catch(e){return}if(!A)return;
+function apCalm(R){if(typeof apS!=="function"||typeof AP_Q==="undefined")return;/* the appraisal pack only: other export pages share its parts */if(typeof cp==="undefined"||cp.x!=="ap"||cp.v!=="export"||pf!=="cpd"||(typeof apSo!=="undefined"&&apSo))return;if(!R.querySelector('.xpfs[aria-label="Which appraisal?"],textarea#ap-'+apQs()[0][0]+',button.go.xpgo'))return;let A;try{A=apS()}catch(e){return}if(!A)return;
  /* which appraisal: one row once chosen */
  const xs=R.querySelector('.xpfs[aria-label="Which appraisal?"]');
  if(xs&&A.k&&!R.querySelector("#apr-k")){const cur=xs.querySelector("button.xpf.on");apKH=apOptH(xs);
   const w=document.createElement("div");w.className="cftyr";w.appendChild(pzRowEl("apr-k","Which appraisal?",cur?esc(pzTx(cur.querySelector("b"))+", "+pzTx(cur.querySelector("small"))):"Choose","apKSheet()",'aria-haspopup="dialog"'));
   const lab=xs.previousElementSibling;if(lab&&lab.matches("div.cfl")&&/^Which appraisal/.test(pzTx(lab)))lab.remove();xs.replaceWith(w)}
  /* your notes: seven rows */
- if(!R.querySelector("#apnotes")&&R.querySelector("textarea#ap-"+AP_Q[0][0])){const box=document.createElement("div");box.className="cfopt";box.id="apnotes";box.setAttribute("role","group");box.setAttribute("aria-label","Your notes");
-  AP_Q.forEach(([k,q])=>{const ta=R.querySelector("textarea#ap-"+k);if(!ta)return;const lb=R.querySelector(`label[for="ap-${k}"]`);let hn=lb&&lb.nextElementSibling;if(!(hn&&hn.matches("div.tag")))hn=null;
+ if(!R.querySelector("#apnotes")&&R.querySelector("textarea#ap-"+apQs()[0][0])){const box=document.createElement("div");box.className="cfopt";box.id="apnotes";box.setAttribute("role","group");box.setAttribute("aria-label","Your notes");
+  apQs().forEach(([k,q])=>{const ta=R.querySelector("textarea#ap-"+k);if(!ta)return;const lb=R.querySelector(`label[for="ap-${k}"]`);let hn=lb&&lb.nextElementSibling;if(!(hn&&hn.matches("div.tag")))hn=null;
    if(!box.parentNode){if(lb)lb.before(box);else ta.before(box)}
    const v=pzCut(A[k],48)||"No note yet",op=!!pzOpenS["ap-"+k];
    const b=pzRowEl("apr-"+k,esc(q),esc(v),"pzTogRow(this)",`aria-expanded="${op}" aria-controls="apg-${k}" data-k="ap-${k}" data-f="1" data-l="${esc(q)}"`);box.appendChild(b);
@@ -14796,7 +15012,7 @@ const AP_Q=[["obj","How did last year's objectives go?","What you agreed at your
  ["vals","How have you shown your organisation's values?","One or two examples. Many appraisal forms ask for these."],["next","What would you like to achieve next year?","Two or three objectives. Your appraiser will agree them with you."],["car","Where would you like your career to go?","A rotation, a speciality, a band, teaching or research. It helps your appraiser plan with you."],["sup","What support, training or experience do you need?",""]];
 function apS(){let A=S.ap;if(!A||typeof A!=="object"||Array.isArray(A))A=S.ap={};
  if(!AP_K.some(x=>x[0]===A.k))A.k="";if(!/^\d{4}-\d{2}-\d{2}$/.test(A.from||""))A.from="";if(!/^\d{4}-\d{2}-\d{2}$/.test(A.on||""))A.on="";
- AP_Q.forEach(q=>{A[q[0]]=String(A[q[0]]==null?"":A[q[0]]).slice(0,2000)});["tr","lt"].forEach(k=>{if(!["y","n","u",""].includes(A[k]))A[k]=""});return A}
+ apQs().forEach(q=>{A[q[0]]=String(A[q[0]]==null?"":A[q[0]]).slice(0,2000)});["tr","lt"].forEach(k=>{if(!["y","n","u",""].includes(A[k]))A[k]=""});return A}
 const apFrom=()=>{const A=apS();return A.from||isoD(new Date(Date.now()-365*864e5))};
 const apTitle=k=>k==="wal"?"PADR preparation":k==="sco"?"PDP&R preparation":k==="eng"?"Appraisal preparation":"Appraisal preparation";
 let apT=0;
@@ -14804,29 +15020,28 @@ function apOpen(){apS();cp.x="ap";cp.v="export";pf="cpd";tab="cpd";pe=null;XP.re
 function apBack(){cp.v="list";cp.x="cpd";XP.ready=null;XP.msg="";pf="home";home();window.scrollTo(0,0)}
 function apTog(k,x){const A=apS();apSet(k,A[k]===x?"":x);home()}
 function apSet(k,v){const A=apS();A[k]=v;clearTimeout(apT);apT=setTimeout(()=>{try{save()}catch(e){}},500)}
-function apRows(){const f=apFrom(),to=isoD(new Date());return cpdAll().filter(e=>e&&e.d>=f&&e.d<=to).sort((a,b)=>a.d.localeCompare(b.d))}
-function apScreen(){const A=apS(),rows=apRows(),st=xpStats(rows),f=apFrom(),fb=(()=>{try{return grFbAll().filter(x=>x.d>=f).length}catch(e){return 0}})(),G=(()=>{try{return grS()}catch(e){return {sw:[],gl:[]}}})();
+function apRows(){const f=apFrom(),to=apTo();return cpdAll().filter(e=>e&&e.d>=f&&e.d<=to).sort((a,b)=>a.d.localeCompare(b.d))}
+function apScreen(){const A=apS(),rows=apRows(),st=xpStats(rows),f=apFrom(),fb=(()=>{try{return grFbAll().filter(x=>x.d>=f&&x.d<=apTo()).length}catch(e){return 0}})(),G=(()=>{try{return grS()}catch(e){return {sw:[],gl:[]}}})();
  const chip=(on,lab,sub,go)=>`<button class="opt xpf${on?" on":""}" role="radio" aria-checked="${on}" onclick="${go}"><span class="xpt"><b>${lab}</b><small>${sub}</small></span><i class="xpk" aria-hidden="true">${on?"✓":""}</i></button>`;
  const tri=(k,lab)=>{const v=A[k]||"";return `<div class="aphr"><div class="cfl" id="ap-${k}l">${lab}</div><button class="aph" aria-label="Why is this asked?" onclick="apHelp('${k}')"><span aria-hidden="true">?</span></button></div><div class="chipw" role="radiogroup" aria-labelledby="ap-${k}l">${[["y","Yes"],["n","Not yet"],["u","Not sure"]].map(([x,t])=>`<button class="chipb${v===x?" on":""}" role="radio" aria-checked="${v===x}" onclick="apTog('${k}','${x}')">${t}</button>`).join("")}</div>`};
  const GO={pdf:"Create PDF",txt:"Copy text"},fmt=A.fmt==="txt"?"txt":"pdf";
- let h=head()+tabs()+bk("apBack()","Portfolio")+`<h1 style="font-size:1.5rem;margin:6px 0 2px">Appraisal pack</h1><p class="tag" style="margin:0 0 8px">Your notes on the year and your record in one document, to prepare for your appraisal and share with your appraiser.</p>`+
-  `<div class="cfl">Which appraisal?</div><div class="xpfs" role="radiogroup" aria-label="Which appraisal?">`+AP_K.map(([k,t,sub])=>chip(A.k===k,t,sub,`apSet('k','${k}');home()`)).join("")+`</div>`+
-  `<div class="cr apdt"><div><label class="cfl" for="ap-from">From</label><input id="ap-from" class="cin" type="date" max="${isoD(new Date())}" value="${esc(f)}" onchange="apSet('from',this.value);home()"></div><div><label class="cfl" for="ap-on">Appraisal date</label><input id="ap-on" class="cin" type="date" value="${esc(A.on)}" onchange="apSet('on',this.value);home()"></div></div><p class="tag" style="margin:4px 0 0">The appraisal date is optional.${A.on?` <button class="lnk aul" style="padding:0" onclick="apSet('on','');home()">Clear the date</button>`:""}</p>`+apRemIn()+
-  `<p class="tag" style="margin:6px 0 0">From ${esc(dFmt(f))}: <b>${st.n} CPD ${st.n===1?"entry":"entries"}</b> (${esc(fmtH(st.min))}, ${st.refl} reflected), ${fb} ${fb===1?"piece":"pieces"} of feedback, ${G.sw.length} SWOC ${G.sw.length===1?"point":"points"}, ${(G.gl||[]).length} ${(G.gl||[]).length===1?"goal":"goals"}.</p>`+apPpH(rows)+
-  `<div class="sec">Your notes</div><p class="tag" style="margin:0 0 6px">Optional. They're saved as you type and go at the start of the pack. Your appraiser will usually ask how you are, too; that isn't kept here.</p>`+
-  AP_Q.map(([k,q,hint])=>`<label class="cfl" for="ap-${k}">${q}</label>${hint?`<div class="tag" style="margin:0 0 4px">${hint}</div>`:""}<textarea id="ap-${k}" class="cin" rows="3" maxlength="2000" oninput="apSet('${k}',this.value)">${esc(A[k]||"")}</textarea>`).join("")+
+ let h=head()+tabs()+bk("apBack()","Appraisals")+`<h1 style="font-size:1.5rem;margin:6px 0 2px">Your ${esc(apNm(A.k))}</h1><p class="tag" style="margin:0 0 8px">Your notes and your record for the year, in one document.</p>`+apDetH()+
+  apRemIn()+
+  `<p class="tag" style="margin:6px 0 0">${esc(dFmt(f))} to ${esc(dFmt(apTo()))}: <b>${st.n} CPD ${st.n===1?"entry":"entries"}</b> (${esc(fmtH(st.min))}, ${st.refl} reflected), ${fb} ${fb===1?"piece":"pieces"} of feedback, ${G.sw.length} SWOC ${G.sw.length===1?"point":"points"}, ${(G.gl||[]).length} ${(G.gl||[]).length===1?"goal":"goals"}.</p>`+apPpH(rows)+
+  apLobH()+`<div class="sec">Your notes</div><p class="tag" style="margin:0 0 6px">Optional. They're saved as you type and go at the start of the pack. Your appraiser will usually ask how you are, too; that isn't kept here. <button class="lnk aul" id="apqe" style="padding:0" onclick="apQsOpen()">Edit questions</button></p>`+
+  apQs().map(([k,q,hint])=>`<label class="cfl" for="ap-${k}">${esc(q)}</label>${hint?`<div class="tag" style="margin:0 0 4px">${esc(hint)}</div>`:""}<textarea id="ap-${k}" class="cin" rows="3" maxlength="2000" oninput="apSet('${k}',this.value)">${esc(A[k]||"")}</textarea>`).join("")+
   (A.k==="eng"?`<div class="sec">Pay progression</div><p class="tag" style="margin:0 0 6px">At a pay step, your manager checks that you've had an appraisal in the last 12 months and done your statutory and mandatory training (and that you have no formal capability process or live disciplinary sanction). Your manager confirms it, not Phyzly. These are just your own notes.</p>`+tri("lt","Statutory and mandatory training done?")+tri("tr","Appraisal in the last 12 months?"):
    A.k==="wal"?`<div class="sec">Pay progression</div><p class="tag" style="margin:0 0 6px">At a pay step, your manager checks that you've had a PADR in the last 12 months and done your statutory and mandatory training (and that you have no formal capability process or live disciplinary sanction). Your manager confirms it, not Phyzly. These are just your own notes.</p>`+tri("lt","Statutory and mandatory training done?")+tri("tr","PADR in the last 12 months?"):A.k==="sco"?`<div class="sec">Pay progression</div><p class="tag" style="margin:0 0 6px">In NHS Scotland your increment is normally automatic. It can be paused only if you're at stage 2 or beyond of a formal capability process, or if you've chosen not to do required statutory and mandatory training in time. Your appraisal should happen at least once a year and is recorded on Turas Appraisal, but it isn't a pay condition. Your employer decides this, not Phyzly. These are just your own notes.</p>`+tri("lt","Statutory and mandatory training done?"):A.k==="ni"?`<div class="sec">Pay progression</div><p class="tag" style="margin:0 0 6px">In Health and Social Care, you move up a pay point once you've served the set time, as long as your performance is satisfactory and you show the knowledge and skills for your post (your KSF outline). There's no fixed checklist to tick here. Your employer decides this, not Phyzly.</p>`:"")+
   apSoH()+`<div class="cfl">Format</div><div class="xpfs" role="radiogroup" aria-label="Format">`+chip(fmt==="pdf","PDF document","To read, print or send to your appraiser.","apSet('fmt','pdf');XP.ready=null;home()")+chip(fmt==="txt","Copy as text","To paste into your employer's appraisal form.","apSet('fmt','txt');XP.ready=null;home()")+`</div>`+
   `<button class="go xpgo" ${XP.busy?"disabled":""} onclick="apGo()">${GO[fmt]}</button><p id="cpm" class="tag" role="status">${esc(XP.msg||"")}</p><div id="xprw">${xpReadyHtml("ap")}</div>`+apShH()+
-  `<div class="note">Your employer's appraisal form is the official record. Check the pack for patient details before you share it.</div>`;
+  apFinRowH()+`<div class="note">Your employer's appraisal form is the official record. Check the pack for patient details before you share it.</div>`;
  app.innerHTML=h}
 function apData(){const A=apS(),f=apFrom(),rows=apRows(),st=xpStats(rows);let fb=[],sw=[],gl=[],cr=[];
- try{fb=xpFbRows().filter(x=>x.d>=f)}catch(e){}try{sw=xpSwRows()}catch(e){}try{gl=xpGlRows()}catch(e){}try{cr=xpCrRows()}catch(e){}
- return {A,f,to:isoD(new Date()),rows,st,fb,sw,gl,cr,pre:(()=>{try{return xpPreOk()&&S.pre&&S.pre.start}catch(e){return false}})()}}
+ try{fb=xpFbRows().filter(x=>x.d>=f&&x.d<=apTo())}catch(e){}try{sw=xpSwRows()}catch(e){}try{gl=xpGlRows()}catch(e){}try{cr=xpCrRows()}catch(e){}
+ return {A,f,to:apTo(),rows,st,fb,sw,gl,cr,pre:(()=>{try{return xpPreOk()&&S.pre&&S.pre.start}catch(e){return false}})()}}
 const apTri=v=>v==="y"?"Yes":v==="n"?"Not yet":v==="u"?"Not sure":"Not answered";
-function apText(){const D=apData(),A=D.A,W=xpWho();let t=apTitle(A.k)+(W.name?"\n"+W.name+(W.prof?" · "+W.prof:""):"")+"\n"+xpLong(D.f)+" to "+xpLong(D.to)+(A.on?" · Appraisal on "+xpLong(A.on):"")+"\n"+apSoXpT();
- const notes=AP_Q.filter(q=>String(A[q[0]]||"").trim());if(notes.length){t+="\nMY NOTES\n";notes.forEach(q=>{t+="\n"+q[1]+"\n"+String(A[q[0]]).trim()+"\n"})}
+function apText(){const D=apData(),A=D.A,W=xpWho();let t=apTitle(A.k)+(W.name?"\n"+W.name+(W.prof?" · "+W.prof:""):"")+"\n"+xpLong(D.f)+" to "+xpLong(D.to)+(A.on?" · Appraisal on "+xpLong(A.on):"")+(A.apr?"\nAppraiser: "+A.apr+(A.aprr?" ("+A.aprr+")":""):"")+"\n"+apSoXpT();
+ const notes=apQs().filter(q=>String(A[q[0]]||"").trim());if(notes.length){t+="\nMY NOTES\n";notes.forEach(q=>{t+="\n"+q[1]+"\n"+String(A[q[0]]).trim()+"\n"})}t+=apLobT();
  if(A.k==="eng")t+="\nPAY PROGRESSION (my notes; my manager confirms)\nStatutory and mandatory training done: "+apTri(A.lt)+"\nAppraisal in the last 12 months: "+apTri(A.tr)+"\n";
  if(A.k==="sco")t+="\nPAY PROGRESSION (my notes; normally automatic in NHS Scotland)\nStatutory and mandatory training done: "+apTri(A.lt)+"\n";if(A.k==="ni")t+="\nPAY PROGRESSION\nIn Health and Social Care, pay progression depends on satisfactory performance and the knowledge and skills for my post. My employer decides.\n";if(A.k==="wal")t+="\nPAY PROGRESSION (my notes; my manager confirms)\nStatutory and mandatory training done: "+apTri(A.lt)+"\nPADR in the last 12 months: "+apTri(A.tr)+"\n";
  t+="\nCPD\n"+D.st.n+" "+(D.st.n===1?"entry":"entries")+" · "+fmtH(D.st.min)+" · "+D.st.refl+" reflected\n"+D.rows.map(e=>"- "+xpNice(e.d)+": "+e.t+" ("+cpTy(e)+", "+fmtH(e.m||0)+")"+(cpHas(e)?", reflected":"")).join("\n")+"\n";t+=apPpT(D.rows);
@@ -14838,9 +15053,9 @@ function apText(){const D=apData(),A=D.A,W=xpWho();let t=apTitle(A.k)+(W.name?"\
  return t+"\nMy own record. My employer's appraisal form is the official record."+(apSoConf()?" "+AP_SO_FOOT:"")+"\n"}
 async function apPdf(){const D=apData(),A=D.A,W=xpWho();
  return xpPdf(async L=>{L.h1(apTitle(A.k));if(W.name)L.text(W.name+(W.prof?" · "+W.prof:""),{sz:12,w:"bold",gap:1});
-  L.text(xpLong(D.f)+" to "+xpLong(D.to)+(A.on?" · Appraisal on "+xpLong(A.on):"")+" · Exported "+xpLong(isoD(new Date())),{sz:9.5,c:L.mute,gap:14});apSoXpPdf(L);
+  L.text(xpLong(D.f)+" to "+xpLong(D.to)+(A.on?" · Appraisal on "+xpLong(A.on):"")+" · Exported "+xpLong(isoD(new Date())),{sz:9.5,c:L.mute,gap:A.apr?2:14});if(A.apr)L.text("Appraiser: "+A.apr+(A.aprr?" ("+A.aprr+")":""),{sz:9.5,c:L.mute,gap:14});apSoXpPdf(L);
   L.stats([[String(D.st.n),D.st.n===1?"CPD entry":"CPD entries"],[String(stN(D.st.min)),stL(D.st.min)],[String(D.st.refl),"reflected"],[String(D.fb.length),D.fb.length===1?"piece of feedback":"pieces of feedback"]]);
-  const notes=AP_Q.filter(q=>String(A[q[0]]||"").trim());if(notes.length){L.h2("My notes");notes.forEach(q=>{L.need(40);L.text(q[1],{sz:10,w:"bold",c:L.mute,gap:2});L.text(String(A[q[0]]).trim(),{sz:10.5,gap:8})})}
+  const notes=apQs().filter(q=>String(A[q[0]]||"").trim());if(notes.length){L.h2("My notes");notes.forEach(q=>{L.need(40);L.text(q[1],{sz:10,w:"bold",c:L.mute,gap:2});L.text(String(A[q[0]]).trim(),{sz:10.5,gap:8})})}apLobPdf(L);
   if(A.k==="eng"){L.need(80);L.h2("Pay progression (my notes)");L.table([{t:"",w:.62},{t:"",w:.38}],[["Statutory and mandatory training done",apTri(A.lt)],["Appraisal in the last 12 months",apTri(A.tr)]],{noHead:true});L.text("My manager confirms these at a pay step.",{sz:9,c:L.mute,gap:6})}
   if(A.k==="sco"){L.need(80);L.h2("Pay progression (my notes)");L.table([{t:"",w:.62},{t:"",w:.38}],[["Statutory and mandatory training done",apTri(A.lt)]],{noHead:true});L.text("In NHS Scotland my increment is normally automatic. My employer decides if it's paused.",{sz:9,c:L.mute,gap:6})}if(A.k==="ni"){L.need(60);L.h2("Pay progression");L.text("In Health and Social Care, pay progression depends on satisfactory performance and the knowledge and skills for my post. My employer decides.",{sz:10,gap:6})}if(A.k==="wal"){L.need(80);L.h2("Pay progression (my notes)");L.table([{t:"",w:.62},{t:"",w:.38}],[["Statutory and mandatory training done",apTri(A.lt)],["PADR in the last 12 months",apTri(A.tr)]],{noHead:true});L.text("My manager confirms these at a pay step.",{sz:9,c:L.mute,gap:6})}
   L.need(110);L.h2("CPD");if(D.rows.length){const ty=Object.keys(D.st.ty).sort((a,b)=>D.st.ty[b].m-D.st.ty[a].m);
@@ -15176,7 +15391,7 @@ function apHelp(k){const A=apS(),tr=k==="tr",w=A.k==="wal",ap=w?"PADR":"appraisa
 function apRemInfo(){try{const A0=S.ap;if(!A0||typeof A0!=="object"||Array.isArray(A0))return null;const on=A0.on;
   if(!/^\d{4}-\d{2}-\d{2}$/.test(on||"")||A0.nz===on)return null;const d=daysTo(on);if(!(d>=0&&d<=14))return null;
   const A=apS(),miss=[],k=A.k;
-  const w=AP_Q.filter(q=>String(A[q[0]]||"").trim()).length;if(w<AP_Q.length)miss.push(w?`${AP_Q.length-w} of your ${AP_Q.length} notes not written yet`:"Your notes on the year not written yet");
+  const w=apQs().filter(q=>String(A[q[0]]||"").trim()).length;if(w<apQs().length)miss.push(w?`${apQs().length-w} of your ${apQs().length} notes not written yet`:"Your notes on the year not written yet");
   const tk=k==="eng"||k==="wal"?["lt","tr"]:k==="sco"?["lt"]:[];const tl=tk.filter(x=>!A[x]).length;if(tl)miss.push(tl===1&&tk.length===2?"One pay progression question not answered":tl===1?"The pay progression question not answered":"The pay progression questions not answered");
   if(!k)miss.push("Which appraisal it is not chosen");
   let n=0;try{n=xpStats(apRows()).n}catch(e){}if(!n)miss.push("No CPD logged since "+dFmt(apFrom(),{day:"numeric",month:"long",year:"numeric"}));
@@ -15184,9 +15399,9 @@ function apRemInfo(){try{const A0=S.ap;if(!A0||typeof A0!=="object"||Array.isArr
 const apNm=k=>k==="wal"?"PADR":k==="sco"?"PDP&R":"appraisal";
 function apRem(){const r=apRemInfo();if(!r)return "";const nm=apNm(r.k),when=r.d===0?"is today":r.d===1?"is tomorrow":"is in "+r.d+" days";
  return `<div class="opt fbn aprem" style="cursor:default" role="region" aria-label="Your ${esc(nm)} is coming up"><div class="row"><b>Your ${esc(nm)} ${when}</b><button class="gx" aria-label="Hide this reminder" onclick="apRemHide()">✕</button></div>`+
-  `<p class="tag" style="margin:4px 0 6px">${esc(dFmt(r.on,{weekday:"long",day:"numeric",month:"long"}))}.${r.miss.length?" Still to do in your appraisal pack:":" Your notes are written. Make the pack to take with you, or to share with your appraiser."}</p>`+
+  `<p class="tag" style="margin:4px 0 6px">${esc(dFmt(r.on,{weekday:"long",day:"numeric",month:"long"}))}.${r.miss.length?" Still to do for it:":" Your notes are written. Make the pack to take with you, or to share with your appraiser."}</p>`+
   (r.miss.length?`<ul class="apremu">${r.miss.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"")+
-  `<button class="go" style="margin:6px 0 0" onclick="apOpen()">Open appraisal pack</button></div>`}
+  `<button class="go" style="margin:6px 0 0" onclick="apOpen()">Open your ${esc(nm)}</button></div>`}
 function apRemHide(){const A=apS();A.nz=A.on;save();home();try{toast("Hidden for this date. Change the date and it comes back.")}catch(e){}}
 
 
@@ -15248,14 +15463,14 @@ function apSoH(){if(!soOn())return "";const A=S.ap||{},on=soDay(A.on)?A.on:"",td
  const older=L.filter(a=>!top||a.id!==top.id);if(older.length)h+=`<p class="tag sopn"><b>Earlier answers</b></p>`+older.map(a=>apSoAnsH(a,false)).join("");
  if(cf)return h;
  if(w)return h+`<p class="tag sopn">Waiting for ${esc(w.who||"your appraiser")} to confirm. The link works until ${esc(dFmt(w.x))}. <button class="lnk aul" style="padding:0" onclick="apSoShow('${esc(w.id)}')">Show the link</button></p>`;
- if(!on)return h+`<p class="tag" style="margin:0">Add your appraisal date above. Once your ${esc(nm)} has happened, you can ask your appraiser to confirm it by link.</p>`;
+ if(!on)return h+`<p class="tag" style="margin:0">Add your appraisal date in Details. Once your ${esc(nm)} has happened, you can ask your appraiser to confirm it by link.</p>`;
  if(on>td)return h+`<p class="tag" style="margin:0">After your ${esc(nm)} on ${esc(dFmt(on))}, you can ask your appraiser to confirm it took place, by link.</p>`;
  return h+`<button class="opt" style="text-align:center;margin-top:${top?12:0}px" onclick="apSoAsk()">${top?"Ask again":"Ask your appraiser to confirm by link"}</button><p class="tag" style="margin:4px 0 0">They confirm your ${esc(nm)} took place on ${esc(dFmt(on))}. They don't need an account, and their answer shows here and in your pack as “Confirmed by link”.</p>`}
 function apSoAsk(){const A=apS();if(!soOn()||!soDay(A.on)||A.on>isoD(new Date()))return;const last=apSoL().slice().reverse().find(q=>q.who);
  apSo={v:"so",f:{fn:String((S.acct&&S.acct.name)||"").trim().split(/\s+/)[0].slice(0,40),who:last?String(last.who).slice(0,60):"",note:""}};home();window.scrollTo(0,0)}
 function apSoBack(){apSo=null;home();window.scrollTo(0,0)}
 function apSoForm(){const f=apSo.f,A=apS(),nm=apNm(A.k);
- app.innerHTML=head()+tabs()+bk("apSoBack()","Appraisal pack")+`<h1 style="font-size:1.5rem;margin:6px 0 2px">Ask your appraiser to confirm</h1><p class="tag" style="margin:0 0 8px">Make a link to send to your appraiser. They don't need an account. They'll see what you're asking them to confirm, and their answer comes straight into your appraisal pack.</p>`+
+ app.innerHTML=head()+tabs()+bk("apSoBack()","Your appraisal")+`<h1 style="font-size:1.5rem;margin:6px 0 2px">Ask your appraiser to confirm</h1><p class="tag" style="margin:0 0 8px">Make a link to send to your appraiser. They don't need an account. They'll see what you're asking them to confirm, and their answer comes straight into your appraisal pack.</p>`+
  (f.err?`<div class="fb bad" role="alert"><b>${esc(f.err)}</b></div>`:"")+
  `<div class="note"><b>${esc(apSoIt(A.k))}</b><br>Held ${esc(dFmt(A.on))}</div>`+
  `<label class="cfl" for="aso-n">Your first name</label><input id="aso-n" class="cin" maxlength="40" value="${esc(f.fn)}" autocomplete="given-name" oninput="apSo.f.fn=this.value">`+
@@ -15283,7 +15498,7 @@ function apSoMsg(q,url){return "Hi,\n\nCould you please confirm my "+apNm((S.ap|
 function apSoShow(id){apSo={v:"sol",id};home();window.scrollTo(0,0)}
 function apSoLinkScr(){const q=apSoRq();if(!q){apSo=null;return home()}const url=soUrl(q),ex=q.x<isoD(new Date());
  const B=(f,l,go)=>`<button class="${go?"go":"opt"}" style="text-align:center${go?"":";margin-top:10px"}" onclick="${f}()">${l}</button>`;
- app.innerHTML=head()+tabs()+bk("apSoBack()","Appraisal pack")+`<h1 style="font-size:1.5rem;margin:6px 0 2px">${apSo.isNew?"Your link is ready":"Appraisal link"}</h1><p class="tag" style="margin:0 0 10px">${esc(q.it||"Appraisal")}, held ${esc(dFmt(q.h))}. ${q.who?"For "+esc(q.who)+". ":""}${ex?"This link has expired.":"Works once, until "+esc(dFmt(q.x))+"."}</p>`+
+ app.innerHTML=head()+tabs()+bk("apSoBack()","Your appraisal")+`<h1 style="font-size:1.5rem;margin:6px 0 2px">${apSo.isNew?"Your link is ready":"Appraisal link"}</h1><p class="tag" style="margin:0 0 10px">${esc(q.it||"Appraisal")}, held ${esc(dFmt(q.h))}. ${q.who?"For "+esc(q.who)+". ":""}${ex?"This link has expired.":"Works once, until "+esc(dFmt(q.x))+"."}</p>`+
  (ex?`<div class="note">Nobody answered before it expired. Cancel it, then make a new link if you still want it confirmed.</div>`
   :url?`<label class="cfl" for="aso-u">The link</label><input id="aso-u" class="cin" readonly value="${esc(url)}" onfocus="this.select()">`+B("apSoCopyMsg","Copy message",1)+B("apSoMail","Email it")+(navigator.share?B("apSoShare","Share…"):"")+B("apSoCopy","Copy link")+
    `<p id="som" class="tag" role="status"></p><div class="note">Send it to your appraiser only. Anyone who has the link can answer it once, so don't post it in a group chat.</div>`
@@ -15318,7 +15533,7 @@ const apShMine=h=>!!(h&&S.shT&&typeof S.shT==="object"&&/^[0-9a-f]{64}$/.test(St
 const apShWhen=t=>{try{const d=new Date(t);return d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})+" at "+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}catch(e){return ""}};
 /* what's shared: the same as the PDF, as plain text blocks */
 function apShData(){const D=apData(),A=D.A,W=xpWho(),X=[],sec=(h,b)=>{b=b.filter(Boolean);if(b.length)X.push({h,b})};
- const notes=AP_Q.filter(q=>String(A[q[0]]||"").trim());sec("My notes",notes.map(q=>({t:"qa",q:q[1],a:String(A[q[0]]).trim()})));
+ const notes=apQs().filter(q=>String(A[q[0]]||"").trim());sec("My notes",notes.map(q=>({t:"qa",q:q[1],a:String(A[q[0]]).trim()})));try{const lo=apLob();if(lo)sec("Objectives from my last "+apNm(lo.r.k),lo.g.map(g=>({t:"kv",r:[[g.t,apGlSt(g)]]})))}catch(e){}
  if(A.k==="eng"||A.k==="wal")sec("Pay progression (my notes)",[{t:"kv",r:[["Statutory and mandatory training done",apTri(A.lt)],[(A.k==="wal"?"PADR":"Appraisal")+" in the last 12 months",apTri(A.tr)]]},{t:"p",m:1,x:"My manager confirms these at a pay step."}]);
  if(A.k==="sco")sec("Pay progression (my notes)",[{t:"kv",r:[["Statutory and mandatory training done",apTri(A.lt)]]},{t:"p",m:1,x:"In NHS Scotland my increment is normally automatic. My employer decides if it's paused."}]);
  if(A.k==="ni")sec("Pay progression",[{t:"p",x:"In Health and Social Care, pay progression depends on satisfactory performance and the knowledge and skills for my post. My employer decides."}]);
@@ -15357,7 +15572,7 @@ function apShNew(){if(!apShOn())return;apShErr="";const h=apShCur();apSh={v:"new
 function apShBack(){apSh=null;home();window.scrollTo(0,0)}
 function apShForm(){const f=apSh.f;let L=[];try{L=apShList(apShData())}catch(e){}
  const D=[[1,"24 hours"],[7,"7 days"],[14,"14 days"]];
- app.innerHTML=head()+tabs()+bk("apShBack()","Appraisal pack")+`<h1 style="font-size:1.5rem;margin:6px 0 2px">Share your pack by link</h1><p class="tag" style="margin:0 0 8px">Make a link to a read-only copy of your appraisal pack. Whoever has the link can read it online until it ends. They don't need an account, and they can't change anything.</p>`+
+ app.innerHTML=head()+tabs()+bk("apShBack()","Your appraisal")+`<h1 style="font-size:1.5rem;margin:6px 0 2px">Share your pack by link</h1><p class="tag" style="margin:0 0 8px">Make a link to a read-only copy of your appraisal pack. Whoever has the link can read it online until it ends. They don't need an account, and they can't change anything.</p>`+
  (f.err?`<div class="fb bad" role="alert"><b>${esc(f.err)}</b></div>`:"")+
  `<div class="note"><b>What they'll see</b><br>The same as your PDF:<ul class="apremu" style="margin:4px 0 0">${L.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p style="margin:8px 0 0">While the link is live, the shared copy follows your pack. Anything you add or change later, including new feedback, shows there too.</p></div>`+
  `<label class="cfl" for="ash-n">Your first name</label><input id="ash-n" class="cin" maxlength="40" value="${esc(f.fn)}" autocomplete="given-name" oninput="apSh.f.fn=this.value"><p class="tag" style="margin:4px 0 0">Shown at the top of the page, so they know whose pack it is.</p>`+
@@ -15390,7 +15605,7 @@ function apShMsg(url){const h=apShCur(),nm=apNm((S.ap||{}).k);return "Hi,\n\nHer
 function apShShow(){apSh={v:"link"};home();window.scrollTo(0,0)}
 function apShLink(){const h=apShCur();if(!apShLive(h)){apSh=null;return home()}const url=apShUrl();
  const B=(f,l,go)=>`<button class="${go?"go":"opt"}" style="text-align:center${go?"":";margin-top:10px"}" onclick="${f}()">${l}</button>`;
- app.innerHTML=head()+tabs()+bk("apShBack()","Appraisal pack")+`<h1 style="font-size:1.5rem;margin:6px 0 2px">${apSh.isNew?"Your link is ready":"Your shared link"}</h1><p class="tag" style="margin:0 0 10px">Read only. Works until ${esc(apShWhen(h.x))}.</p>`+(apShErr?`<div class="fb bad" role="alert"><b>${esc(apShErr)}</b></div>`:"")+
+ app.innerHTML=head()+tabs()+bk("apShBack()","Your appraisal")+`<h1 style="font-size:1.5rem;margin:6px 0 2px">${apSh.isNew?"Your link is ready":"Your shared link"}</h1><p class="tag" style="margin:0 0 10px">Read only. Works until ${esc(apShWhen(h.x))}.</p>`+(apShErr?`<div class="fb bad" role="alert"><b>${esc(apShErr)}</b></div>`:"")+
  (url?`<label class="cfl" for="ash-u">The link</label><input id="ash-u" class="cin" readonly value="${esc(url)}" onfocus="this.select()">`+B("apShCopyMsg","Copy message",1)+B("apShMail","Email it")+(navigator.share?B("apShShare","Share…"):"")+B("apShCopy","Copy link")+
    `<p id="som" class="tag" role="status"></p><div class="note">Send it to your appraiser only. Anyone who has the link can read your pack until it ends, so don't post it in a group chat.</div>`
   :`<div class="note">This link was made on another device, so it can't be shown here. Open it there, or stop sharing and make a new one.</div>`)+
@@ -15896,7 +16111,7 @@ async function pzPayCopy(){if(XP.busy)return;
    exported:new Date().toISOString(),app:"Phyzly Portfolio",account:{first_name:a.name||"",email:a.email||""},
    profile:{role:S.role||null,band:S.band==null?null:S.band,newly_qualified:!!S.nq,other_role:S.oth||null,course:S.crs||null,course_year:S.yr==null?null:S.yr},
    cpd_entries:S.cpd||[],hcpc_audit_pack:S.hc||null,preceptorship:S.pre||null,feedback_swoc_and_plan:S.gr||null,feedback_by_link:S.grV||null,sign_offs:S.soV||null,comments_on_reflections:(()=>{try{return rcV().l.map(a=>{const q=rcV().rq.find(r=>r.id===a.rq);return {entry:q?q.e:null,name:a.nm,role:a.ro,comment:a.c,date:a.d,note:"Comment received by link. Phyzly doesn't check who comments."}})}catch(e){return null}})(),
-   appraisal:S.ap||null,career_history:S.about||null,placements:S.plc||[],competencies:S.cm||null,interview_prep:S.iv||null,apprenticeship:{otj:S.otj||[],otj_targets:S.otjT||{},ksb:S.ksb||{}}};
+   appraisal:S.ap||null,finished_appraisals:S.apPast||[],appraisal_templates:S.apTpl||[],career_history:S.about||null,placements:S.plc||[],competencies:S.cm||null,interview_prep:S.iv||null,apprenticeship:{otj:S.otj||[],otj_targets:S.otjT||{},ksb:S.ksb||{}}};
   const ids=[...new Set((JSON.stringify(data).match(/"(?:ph|pd)[a-z0-9]{8,40}"/g)||[]).map(x=>x.slice(1,-1)))].filter(id=>/^(ph|pd)[a-z0-9]{8,40}$/.test(id));
   const out=[{name:"phyzly-data.json",data:JSON.stringify(data,null,2)},{name:"README.txt",data:"Phyzly Portfolio: a copy of your data, made "+xpLong(isoD(new Date()))+".\r\n\r\nphyzly-data.json holds everything you've added, in JSON, a standard format other apps and spreadsheets can read.\r\nThe files folder holds your photos and PDFs. Each is named by the reference used for it in phyzly-data.json.\r\n\r\nCheck it for patient details before you share it with anyone.\r\n"}];
   /* a reference with a digit is surely a file; one without might be a word, so it's looked for on this device only */
