@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v551";let rpCtx=null,rpCat=null;
+ const RP_VER="v552";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -14240,13 +14240,13 @@ function apHome(){apv="home";apSu=null;apQe=null;apFin=null;apS();cp.x="ap";cp.v
 {const sc0=apScreen;apScreen=function(){if(apv==="setup"&&apSu)return apSuScreen();if(apv==="qs"&&apQe)return apQsScreen();if(apv==="fin"&&apFin&&apOn())return apFinScreen();
  if(/^past:/.test(apv)){const r=apPast().find(x=>x.id===apv.slice(5));if(r)return apPastScreen(r)}if(apv!=="edit"||!apOn()){apv="home";return apHomeScreen()}return sc0.apply(this,arguments)}}
 function apFocusH(){setTimeout(()=>{const h=document.querySelector("#app h1");if(h){h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}},40)}
-function apGo2(v){if(apFin&&apFin.pdel)apFin=null;apv=v;XP.ready=null;XP.msg="";home();window.scrollTo(0,0);apFocusH()}
+function apGo2(v){if(apFin&&apFin.pdel)apFin=null;if(apDx&&!apDx.busy)apDx=null;apv=v;XP.ready=null;XP.msg="";home();window.scrollTo(0,0);apFocusH()}
 /* ----- the landing page ----- */
 function apHomeScreen(){const A=apS(),P=apPast();let h=head()+tabs()+bk("apBack()","Portfolio")+`<h1 style="font-size:1.5rem;margin:6px 0 2px">Appraisals</h1><p class="tag" style="margin:0 0 8px">Prepare for each appraisal and keep a record of them.</p>`;
  if(apOn()){const n=apNoteN(),per=apDay(A.from)||apDay(A.to)?dFmt(apFrom())+" to "+dFmt(apTo()):"";
   h+=`<div class="sec">In progress</div><button class="opt" id="apcont" onclick="apGo2('edit')"><div class="row"><b>${esc(A.k?apKName(A.k):"Your appraisal")}</b><span class="bd s">${n[0]} of ${n[1]} notes</span></div><small style="color:var(--mute)">${esc([per,A.on?"Appraisal on "+dFmt(A.on):"",A.apr?"With "+A.apr:""].filter(Boolean).join(" · "))}</small><span class="go apgo" style="display:block;margin-top:10px;text-align:center">Continue</span></button>`}
  else h+=`<button class="go" id="apstart" style="margin-top:6px" onclick="apSuOpen('new')">Start an appraisal</button><p class="tag" style="margin:6px 0 0">Choose the type, the period it covers and who your appraiser is. Your CPD and feedback for that period come in for you, with your SWOC and development plan.</p>`;
- h+=`<div class="sec">Finished appraisals</div>`+(P.length?`<div class="aplst" role="list">`+P.map(r=>`<div role="listitem"><button class="opt" onclick="apGo2('past:${esc(r.id)}')"><div class="row"><b>${esc(apKName(r.k))}${r.on?", "+esc(dFmt(r.on)):""}</b><span aria-hidden="true">›</span></div><small style="color:var(--mute)">${esc(dFmt(r.from)+" to "+dFmt(r.to))} · Filed ${esc(dFmt(r.at))}${(r.ob||[]).length?" · "+r.ob.length+((r.ob.length===1)?" objective":" objectives"):""}</small></button></div>`).join("")+`</div>`:`<p class="tag">When you finish an appraisal, a fixed copy is kept here, ready to open or send again.</p>`);
+ h+=`<div class="sec">Finished appraisals</div>`+(P.length?`<div class="aplst" role="list">`+P.map(r=>`<div role="listitem"><button class="opt" onclick="apGo2('past:${esc(r.id)}')"><div class="row"><b>${esc(apKName(r.k))}${r.on?", "+esc(dFmt(r.on)):""}</b><span aria-hidden="true">›</span></div><small style="color:var(--mute)">${esc(dFmt(r.from)+" to "+dFmt(r.to))} · Filed ${esc(dFmt(r.at))}${(r.ob||[]).length?" · "+r.ob.length+((r.ob.length===1)?" objective":" objectives"):""}</small></button></div>`).join("")+`</div>`:`<p class="tag">When you finish an appraisal, a fixed copy is kept here, ready to open or send again.</p>`)+(P.length?`<p class="tag apltg">Open one to create a PDF, copy the text or delete it.</p>`:"");
  app.innerHTML=h+(window.pzApNoSync?`<div class="note" role="status">Finished appraisals and question templates are kept on this phone or computer only for now, not in your account.</div>`:"")+`<div class="note">Your employer's appraisal form is the official record.</div>`}
 /* ----- set-up ----- */
 function apSuOpen(mode){const A=apS(),t=isoD(new Date()),y=isoD(new Date(Date.now()-365*864e5));
@@ -14263,7 +14263,7 @@ function apSuScreen(){const f=apSu,T=apTpl(),chip=(on,lab,sub,go)=>`<button clas
   `<div class="cfl" style="margin-top:12px">The period it covers</div><div class="cr apdt"><div><label class="cfl" for="ap-sf">From</label><input id="ap-sf" class="cin" type="date" value="${esc(f.from)}"></div><div><label class="cfl" for="ap-st">To (optional)</label><input id="ap-st" class="cin" type="date" value="${esc(f.to)}"></div></div><p class="tag" style="margin:4px 0 0">Usually the 12 months since your last one. Leave To empty to run up to your appraisal date (today, until then). Your CPD and feedback from these dates go in, with your SWOC and development plan as they stand.</p>`+
   `<label class="cfl" for="ap-so" style="margin-top:12px">Appraisal date (optional)</label><input id="ap-so" class="cin" type="date" value="${esc(f.on)}"><p class="tag" style="margin:4px 0 0">Phyzly reminds you in the two weeks before.</p>`+
   `<label class="cfl" for="ap-sa" style="margin-top:12px">Your appraiser (optional)</label><input id="ap-sa" class="cin" maxlength="80" autocomplete="off" placeholder="Name" value="${esc(f.apr)}"><input id="ap-sr" class="cin" style="margin-top:6px" maxlength="80" autocomplete="off" placeholder="Role, for example Band 7 physiotherapist" aria-label="Your appraiser's role (optional)" value="${esc(f.aprr)}">`+
-  (f.mode==="new"?`<div class="cfl" id="ap-sql" style="margin-top:12px">Questions</div><div class="xpfs" role="radiogroup" aria-labelledby="ap-sql">`+chip(!f.tp,"Standard questions",AP_Q.length+" questions on the year, objectives, values, career and support",`apSuTp('')`)+T.map(t=>chip(f.tp===t.id,esc(t.n),apQClean(t.qs).length+" questions, your template",`apSuTp('${esc(t.id)}')`)).join("")+`</div><p class="tag" style="margin:4px 0 0">You can edit the questions once you've started.</p>`:"")+
+  (f.mode==="new"&&T.length?`<div class="cfl" id="ap-sql" style="margin-top:12px">Questions</div><div class="xpfs" role="radiogroup" aria-labelledby="ap-sql">`+chip(!f.tp,"Standard questions",AP_Q.length+" questions on the year, objectives, values, career and support",`apSuTp('')`)+T.map(t=>chip(f.tp===t.id,esc(t.n),apQClean(t.qs).length+" questions, your template",`apSuTp('${esc(t.id)}')`)).join("")+`</div><p class="tag" style="margin:4px 0 0">You can edit the questions once you've started.</p>`:"")+
   `<div class="pzsave" id="apsubar"><button class="opt" onclick="apSuBack()">Cancel</button><button class="go" id="apsugo" onclick="apSuGo()">${f.mode==="edit"?"Save details":"Start appraisal"}</button></div>`;
  app.innerHTML=h}
 function apSuGo(){apSuRd();const f=apSu;f.err="";
@@ -14315,7 +14315,8 @@ function apQsScreen(){const f=apQe,A=S.ap||{},T=apTpl(),N=f.qs.length;
   `<div class="pzsave" id="apqbar"><button class="opt" onclick="apQe=null;apGo2('edit')">Cancel</button><button class="go" onclick="apQeSave()">Save questions</button></div>`;
  app.innerHTML=h}
 /* ----- finish and file ----- */
-function apFinRowH(){return `<div class="sec">After your ${esc(apNm((S.ap||{}).k))}</div><button class="opt" id="apfin" onclick="apFinOpen()"><div class="row"><b>Finish and file this ${esc(apNm((S.ap||{}).k))}</b><span aria-hidden="true">›</span></div><small style="color:var(--mute)">Add the objectives you agreed to your goals, and keep a fixed copy.</small></button>`}
+function apFinRowH(){return apFinRowH0()+apDxH()}
+function apFinRowH0(){return `<div class="sec">After your ${esc(apNm((S.ap||{}).k))}</div><button class="opt" id="apfin" onclick="apFinOpen()"><div class="row"><b>Finish and file this ${esc(apNm((S.ap||{}).k))}</b><span aria-hidden="true">›</span></div><small style="color:var(--mute)">Add the objectives you agreed to your goals, and keep a fixed copy.</small></button>`}
 function apFinOpen(){const A=apS();const sug=String(apQs().some(q=>q[0]==="next")?A.next||"":"").split(/\n+/).map(x=>x.replace(/^\s*(?:[-*•]|\d+[.)])\s*/,"").trim()).filter(Boolean).slice(0,10).join("\n");apFin={ob:sug,on:A.on||isoD(new Date()),err:""};apGo2("fin")}
 function apFinRd(){const f=apFin;if(!f)return;const o=document.getElementById("ap-fo"),d=document.getElementById("ap-fd");if(o)f.ob=o.value;if(d)f.on=d.value}
 function apFinScreen(){const f=apFin,A=apS(),nm=apNm(A.k),h0=apShCur(),live=!!(h0&&apShLive(h0));
@@ -14362,9 +14363,9 @@ function apPastScreen(r){const nm=apNm(r.k),D=r.cpd||[];
  if((r.ob||[]).length)h+=`<div class="sec">Objectives you agreed</div><div class="pfgrp aplob" role="list">`+r.ob.map((t,i)=>{const g=G.find(x=>x.id===(r.og||[])[i]);return `<div role="listitem">${g?`<button class="opt" onclick="grGlOpen('${esc(g.id)}','ap:${esc(r.id)}')"><div class="row"><b>${esc(t)}</b><span class="bd ${g.done?"t":"s"}">${esc(apGlSt(g))}</span></div>${g.t!==t?`<small style="color:var(--mute)">Now: ${esc(g.t)}</small>`:""}</button>`:`<div class="opt" style="cursor:default"><b>${esc(t)}</b><small style="display:block;color:var(--mute)">No longer in your goals</small></div>`}</div>`}).join("")+`</div>`;
  if((r.qa||[]).length)h+=`<div class="sec">Your notes</div><dl class="apqa">`+r.qa.map(x=>`<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join("")+`</dl>`;
  h+=`<div class="sec">Your copy</div><div class="tabs"><button class="go" ${XP.busy?"disabled":""} onclick="apPastGo('${esc(r.id)}','pdf')">Create PDF</button><button class="opt" style="text-align:center" onclick="apPastGo('${esc(r.id)}','txt')">Copy text</button></div><p id="cpm" class="tag" role="status">${esc(XP.msg||"")}</p><div id="xprw">${xpReadyHtml("ap")}</div>`+
-  `<div class="sec">Delete</div><button class="opt apqx${apFin&&apFin.pdel===r.id?" on":""}" id="appdel" onclick="apPastDel('${esc(r.id)}')">${apFin&&apFin.pdel===r.id?"Yes, delete this copy":"Delete this copy"}</button><p class="tag" style="margin:4px 0 0">Goals made from it stay in your development plan, but won't show which appraisal they came from, and your next appraisal won't list them as last year's objectives.</p>`;
+  `<div class="sec">Delete</div><button class="opt apqx${apFin&&apFin.pdel===r.id?" on":""}" id="appdel" onclick="apPastDel('${esc(r.id)}')">${apFin&&apFin.pdel===r.id?"Yes, delete this appraisal":"Delete this appraisal"}</button><p class="tag" style="margin:4px 0 0">Goals made from it stay in your development plan, but won't show which appraisal they came from, and your next appraisal won't list them as last year's objectives.</p>`;
  app.innerHTML=h}
-function apPastDel(id){if(!(apFin&&apFin.pdel===id)){apFin={pdel:id};home();setTimeout(()=>{const b=document.getElementById("appdel");if(b)try{b.focus()}catch(e){}},30);return}S.apPast=apPast().filter(r=>r.id!==id);apFin=null;save();apHome();try{toast("Copy deleted")}catch(e){}}
+function apPastDel(id){if(!(apFin&&apFin.pdel===id)){apFin={pdel:id};home();setTimeout(()=>{const b=document.getElementById("appdel");if(b)try{b.focus()}catch(e){}},30);return}S.apPast=apPast().filter(r=>r.id!==id);apFin=null;save();apHome();try{toast("Appraisal deleted")}catch(e){}}
 function apRecText(r){const W=xpWho();let t=apTitle(r.k)+(W.name?"\n"+W.name+(W.prof?" · "+W.prof:""):"")+"\n"+xpLong(r.from)+" to "+xpLong(r.to)+(r.on?" · "+apKName(r.k)+" on "+xpLong(r.on):"")+(r.apr?"\nAppraiser: "+r.apr+(r.aprr?" ("+r.aprr+")":""):"")+"\nFiled "+xpLong(r.at)+"\n"+(r.so?r.so+"\n":"");
  if((r.qa||[]).length){t+="\nMY NOTES\n";r.qa.forEach(x=>{t+="\n"+x[0]+"\n"+x[1]+"\n"})}
  if((r.lob||[]).length)t+="\nOBJECTIVES FROM MY LAST "+apNm(r.k).toUpperCase()+"\n"+r.lob.map(g=>"- "+g.t+": "+g.st).join("\n")+"\n";
@@ -14422,6 +14423,42 @@ function apPastGo(id,k){const r=apPast().find(x=>x.id===id);if(!r)return;
 #app .apqie{color:var(--bad);margin:4px 0 0}
 #app .apqa dt{font-weight:600;color:var(--mute);font-size:.9rem;margin:10px 0 2px}
 #app .apqa dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}`;document.head.appendChild(st)})();
+/* v552: discard an appraisal in progress (f2801) */
+let apDx=null;
+function apDxH(){const d=apDx||{},nm=esc(apNm((S.ap||{}).k));
+ return `<div class="sec">Discard</div><button class="opt apqx${d.arm?" on":""}" id="apdx" ${d.busy?'disabled aria-busy="true"':""} onclick="apDxGo()">${d.busy?"Discarding…":d.arm?"Yes, discard this "+nm:"Discard this "+nm}</button>`+
+  (d.err?`<p class="fb bad" role="alert" style="margin:6px 0 0">${esc(d.err)}</p>`:"")+
+  `<p class="tag" style="margin:4px 0 0">${d.arm?"Tap again to delete your notes and details for this "+nm+". ":"Deletes your notes and details for this "+nm+" without filing a copy. "}Your CPD, feedback, SWOC and goals stay as they are.</p>`}
+function apDxFoc(){setTimeout(()=>{const b=document.getElementById("apdx");if(b)try{b.focus({preventScroll:true});b.scrollIntoView({block:"nearest"})}catch(e){}},30)}
+async function apDxGo(){if(apDx&&apDx.busy)return;
+ if(!(apDx&&apDx.arm)){apDx={arm:true,t:Date.now()};cfRe();apDxFoc();return}
+ if(Date.now()-(apDx.t||0)<600)return;/* a double tap doesn't discard */
+ apDx={arm:true,busy:true};cfRe();let res=null;
+ try{res=await apDxRun()}catch(e){res="That didn't work. Check your connection and try again."}
+ const here=apDxHere();
+ if(res){apDx={arm:false,err:res};try{apShErr=""}catch(e){}if(here)apGo2edit();else try{toast(res)}catch(e){}return}
+ apDx=null;if(here)apGo2("home");else{apv="home"}try{toast("Appraisal discarded")}catch(e){}}
+function apDxHere(){try{return tab==="cpd"&&cp.v==="export"&&cp.x==="ap"&&apv==="edit"}catch(e){return false}}
+/* returns an error message, or null once discarded */
+async function apDxRun(){
+ /* a live link for the appraiser is stopped first */
+ const live=()=>{try{const h=apShCur();return !!(h&&apShLive(h))}catch(e){return false}};
+ if(live()){try{await apShStop()}catch(e){}if(live())return "Your link for your appraiser is still live, so nothing has been discarded. Check your connection and try again."}
+ /* sign-off links: a waiting one must be cancelled; answered or expired ones are tidied up if possible */
+ const t=isoD(new Date()),L=apSoL().slice(),W=L.filter(q=>!q.a&&q.x>=t),on=typeof soOn==="function"&&soOn();
+ if(W.length&&!on)return "Sign in to cancel the sign-off link you sent, then try again.";
+ const gone=[];
+ if(on){const uid=PZ.user.id;for(const q of L){let r;try{r=await PZ.sb.from("signoff_requests").delete().eq("user_id",uid).eq("id",q.id)}catch(e){r={error:e}}
+  if(r&&r.error){if(W.includes(q))return "Your sign-off link couldn't be cancelled, so nothing has been discarded. Check your connection and try again.";continue}gone.push(q.id)}}
+ gone.forEach(id=>{if(S.soT)delete S.soT[id];if(S.soV&&Array.isArray(S.soV.l))S.soV.l=S.soV.l.filter(a=>a.rq!==id);if(S.soV&&Array.isArray(S.soV.o))S.soV.o=S.soV.o.filter(q=>q.id!==id)});
+ /* the appraisal as it is now (a sync may have replaced the object while we waited) */
+ const A=apS();try{const h=A.sh;if(h&&h.id&&S.shT&&typeof S.shT==="object")delete S.shT[h.id]}catch(e){}/* an expired link's code; the server clears the row overnight */
+ S.ap=A.lid?{lid:A.lid,fmt:A.fmt==="txt"?"txt":"pdf"}:{fmt:A.fmt==="txt"?"txt":"pdf"};apS();try{apSh=null;apSo=null}catch(e){}save();return null}
+function apGo2edit(){apv="edit";home();apDxFoc()}
+{const h0=home;home=function(){if(apDx&&!apDx.busy&&(!apDxHere()||(typeof apSh!=="undefined"&&apSh)||(typeof apSo!=="undefined"&&apSo)))apDx=null;return h0.apply(this,arguments)}}
+(function(){const st=document.createElement("style");st.id="v552ap";st.textContent=`
+#app .apltg{margin:6px 0 0}
+#app #apdx[disabled]{opacity:.6}`;document.head.appendChild(st)})();
 /* ---------- v539: calmer pages, batch 2 (form frame, Type sheet, extras as rows, References, review sheet) ---------- */
 const pzShield='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/></svg>';
 let cfOpenM={o:null,s:{}},cfTyH="";
@@ -14756,7 +14793,35 @@ function preCalm5(R){if(typeof pf==="undefined"||pf!=="pre"||!R)return;const a=R
 #app .prrows.prsbox>.prsesa{margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--pri);font-weight:600;min-height:52px}
 #app .prrows.prsbox>.prsesa:first-child{border-top:0}
 #app .prsest{margin:6px 0 0}`;document.head.appendChild(st)})();
-{const pc0=pzCalm;pzCalm=function(R){pc0(R);if(!R||!(window.CL&&CL())||typeof tab==="undefined"||tab!=="cpd")return;[pfHomeCalm,apCalm,hcCalm4,grCalm4,cfCalm4,pzCancelHd,preCalm4,preCalm5].forEach(fn=>{try{fn(R)}catch(e){console.error("v541",fn.name,e)}})}}
+/* v552: Add a photo on the entry form's Save bar (f2800) */
+function cfPhQBar(R){const bar=R&&R.querySelector("#cfbar");if(!bar||typeof cf==="undefined"||!cf)return;const ex=bar.querySelector("#cfphq");const n=(cf.ph||[]).length;
+ if(n>=12){if(ex)ex.remove();return}if(ex)return;const sv=[...bar.children].find(e=>e.matches("button.go"));if(!sv)return;
+ const P=n?(cf.ph||[]).filter(i=>typeof isPdf==="function"&&isPdf(i)).length:0,I=n-P;
+ const on=[I?I+(I===1?" photo":" photos"):"",P?P+(P===1?" PDF":" PDFs"):""].filter(Boolean).join(" and ");
+ const t=document.createElement("template");
+ t.innerHTML=`<label class="opt phb cfphq" id="cfphq" title="Add a photo"><input type="file" accept="image/*,application/pdf,.pdf" multiple aria-label="Add a photo${on?". This entry has "+on:""}" onchange="cfPhQ(this)">${n?`<span class="cfphn" aria-hidden="true">${n}</span>`:""}</label>`;
+ sv.before(t.content.firstChild)}
+let cfPhBusy=null;
+async function cfPhQ(inp){const fs=inp&&inp.files?Array.from(inp.files):[];try{inp.value=""}catch(e){}if(!fs.length||typeof cf==="undefined"||!cf)return;
+ if(cfPhBusy===cf||cf.phMsg==="Adding…"){toast("Still adding the last one. Try again in a moment.");return}const c0=cf,n0=(cf.ph||[]).length;
+ if(n0>=12){toast("This entry already has 12 photos and files.");return}
+ if(cfOpenM.o!==cf)cfOpenM={o:cf,s:{}};cfOpenM.s.ph=true;try{cfPhSeen=cf}catch(e){}/* the page stays where you were */
+ cfPhBusy=c0;try{await phAdd(fs)}catch(e){}finally{if(cfPhBusy===c0)cfPhBusy=null}if(cf!==c0)return;const L=cf.ph||[],n=L.length-n0;
+ if(!n){toast(cf.phMsg&&cf.phMsg!=="Adding…"?cf.phMsg:"That file couldn't be added. Try a photo or a PDF.");return}
+ const nw=L.slice(n0),p=nw.filter(i=>isPdf(i)).length,im=n-p;
+ let m=im&&p?n+" files added":p?(p===1?"PDF added":p+" PDFs added"):(im===1?"Photo added":im+" photos added");
+ const cap=Math.max(0,fs.length-(12-n0)),bad=Math.max(0,fs.length-cap-n);
+ if(bad)m+=". "+(bad===1?"1 file":bad+" files")+" couldn't be added. Try a photo or a PDF.";else if(cap&&L.length>=12)m+=". An entry holds up to 12 photos and files.";toast(m)}
+(function(){const st=document.createElement("style");st.id="v552ph";st.textContent=`
+#app .pzsave>.cfphq{flex:0 0 auto;width:52px;min-width:0;height:52px;padding:0;margin:0!important;border-radius:26px;display:flex;align-items:center;justify-content:center;position:relative;overflow:visible}
+#app .pzsave>.cfphq::before{content:"";width:24px;height:24px;background:var(--ink);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5A1.5 1.5 0 0 1 5.5 7h2.3l1.4-2h5.6l1.4 2h2.3A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z'/%3E%3Ccircle cx='12' cy='12.6' r='3.4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5A1.5 1.5 0 0 1 5.5 7h2.3l1.4-2h5.6l1.4 2h2.3A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z'/%3E%3Ccircle cx='12' cy='12.6' r='3.4'/%3E%3C/svg%3E") center/contain no-repeat}
+#app .pzsave>.cfphq input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;pointer-events:auto}
+#app .pzsave>.cfphq .cfphn{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#1F5BD6;color:#fff;font-size:.72rem;font-weight:700;line-height:20px;text-align:center;box-shadow:0 0 0 2px var(--bg);pointer-events:none}
+html.pzo #app .dkr .pzsave>.cfphq .cfphn{box-shadow:0 0 0 2px var(--card)}
+#app #cfbar>.go{white-space:nowrap}
+@media (max-width:359px){#app #cfbar>.opt:not(.cfphq){min-width:84px;padding-left:10px;padding-right:10px}}
+@media (forced-colors:active){#app .pzsave>.cfphq::before{background:CanvasText}}`;document.head.appendChild(st)})();
+{const pc0=pzCalm;pzCalm=function(R){pc0(R);if(!R||!(window.CL&&CL())||typeof tab==="undefined"||tab!=="cpd")return;[pfHomeCalm,apCalm,hcCalm4,grCalm4,cfCalm4,pzCancelHd,preCalm4,preCalm5,cfPhQBar].forEach(fn=>{try{fn(R)}catch(e){console.error("v541",fn.name,e)}})}}
 /* header menus, after each draw */
 {const h0=home;home=function(){const r=h0.apply(this,arguments);try{if(window.CL&&CL()&&tab==="cpd"){
   if(pf==="hc"&&hcMoreSh&&document.getElementById("hcsum"))pzHdMore("HCPC audit pack","hcmore","More options for your audit pack","hcMoreSheet()");
