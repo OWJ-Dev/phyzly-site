@@ -2453,7 +2453,7 @@ function portHome(){
  const card=(ic,t,s,go)=>`<button class="opt" onclick="${go}"><div class="row"><b>${ic} ${t}</b><span>${s}</span></div></button>`;
  app.innerHTML=head()+tabs()+`<h1 style="font-size:1.6rem;margin:6px 0 2px">Portfolio</h1><p class="tag" style="margin:0 0 10px">Your learning, competencies and career in one place.</p>`+
  card("📒","CPD log",n+(n===1?" entry":" entries"),"pf='cpd';cp.v='list';home()")+(showPlc()?card("🏥","Placements",esc((()=>{const L=plcL(),n=L.find(x=>plcStat(x)==="now"),u=L.filter(x=>plcStat(x)==="up").sort((a,b)=>a.st.localeCompare(b.st))[0];return n?"Day "+(1-daysTo(n.st)):u?"Starts in "+daysTo(u.st)+" days":fmtHr(plcTot())+"h logged"})()),"pl.stg=null;openPlc('list')"):"")+(showPre()?card("🧭","Preceptorship",esc(ps),"pf='pre';pe=null;home();window.scrollTo(0,0)"):"")+(S.qualAt&&!showPlc()&&(plcL().length||(S.otj||[]).length||Object.keys(S.ksb||{}).length)?`<div class="sec">Pre-registration record</div>`+(plcL().length?card("🏥","Placements",fmtHr(plcTot())+"h logged","pl.stg=null;openPlc('list')"):"")+(!showApp()&&((S.otj||[]).length||Object.keys(S.ksb||{}).length)?card("🧾","Off-the-job log and KSBs","kept","pf='otj';kz=null;home()"):""):"")+card("✅","Competencies",ind+" of "+cs.length,"pf='comp';cmf=null;home()")+(showApp()?card("🧾","Off-the-job log and KSBs",esc(fmtH(otjEnt(isoD(new Date()).slice(0,7)).reduce((a,e)=>a+(e.m||0),0)))+" this month","pf='otj';kz=null;home()"):"")+
- (showHc()?`<div class="sec">Registration</div>`+card("🛡️","HCPC audit pack",(()=>{const H=S.hc;const go=!!H&&!!(H.setUp||String(H.name||"").trim()||String(H.hist||"").trim()||String(H.stmt||"").trim()||(H.pick||[]).length||Object.keys(H.ev||{}).length||H.reg||String(H.no||"").trim());if(!go)return "Start";const C=hcChecks();return C.every(c=>c[0])?"Ready":"In progress"})(),"openHc()"):"")+(showIv()?`<div class="sec">Career</div>`+card("💼","Interview prep",esc(ivPortSt()),"openIv()"):"")+`${card("📄","Appraisals",esc(apPortAl()||apPortN()),"apHome()","Prepare for each appraisal or PADR, and keep a record of them")}<button class="opt" style="text-align:center;margin-top:14px" ${n||P||Object.keys(V).length?"":"disabled"} onclick="cp.x='all';cp.v='export';pf='cpd';home()">Export everything</button><div class="note">Your own tracker. Your trust's records are the official ones, and sign-off has to come from a supervisor.</div><p class="tag">${showApp()&&showPre()&&showIv()?"":"Looking for "+[showApp()?"":"the off-the-job log",showPre()?"":"preceptorship",showIv()?"":"interview prep"].filter(Boolean).join(" or ")+"? Turn it on in Profile, under Portfolio tools."}</p><p class="tag">Saved on this device only. Export a copy now and then.</p>`;
+ (showHc()?`<div class="sec">Registration</div>`+card("🛡️","HCPC audit pack",(()=>{const H=S.hc;const go=!!H&&!!(H.setUp||String(H.name||"").trim()||String(H.hist||"").trim()||String(H.stmt||"").trim()||(H.pick||[]).length||Object.keys(H.ev||{}).length||H.reg||String(H.no||"").trim());if(!go)return "Start";const C=hcChecks();return C.every(c=>c[0])?"Ready":"In progress"})(),"hcLand()"):"")+(showIv()?`<div class="sec">Career</div>`+card("💼","Interview prep",esc(ivPortSt()),"openIv()"):"")+`${card("📄","Appraisals",esc(apPortAl()||apPortN()),"apHome()","Prepare for each appraisal or PADR, and keep a record of them")}<button class="opt" style="text-align:center;margin-top:14px" ${n||P||Object.keys(V).length?"":"disabled"} onclick="cp.x='all';cp.v='export';pf='cpd';home()">Export everything</button><div class="note">Your own tracker. Your trust's records are the official ones, and sign-off has to come from a supervisor.</div><p class="tag">${showApp()&&showPre()&&showIv()?"":"Looking for "+[showApp()?"":"the off-the-job log",showPre()?"":"preceptorship",showIv()?"":"interview prep"].filter(Boolean).join(" or ")+"? Turn it on in Profile, under Portfolio tools."}</p><p class="tag">Saved on this device only. Export a copy now and then.</p>`;
 }
 /* preceptorship */
 const preReviewPts=L=>{const a=[["w1","Initial meeting (first week)",0],["m1","4-week review",1],["m3","3-month review",3],["m6","6-month review",6],["m9","9-month review",9]].filter(x=>x[2]<L);a.push(["fin","Final review",L]);return a};
@@ -2525,7 +2525,7 @@ function preScreen(){
  `<div class="sec">Meetings</div><button class="go" style="margin:0 0 10px" onclick="preMtNew()">+ Log a meeting</button><p class="tag prstd" style="margin:0 0 10px">In England, the AHP preceptorship standards suggest a meeting of at least an hour each month, and 12 to 36 hours of protected time a year. Your employer's programme may differ.</p>`+
  mt.map(m=>{const no=(m.ac||[]).filter(a=>!a.done).length;const rv=m.rv&&preRv().find(x=>x.id===m.rv);return `<button class="opt" onclick="preMtEdit('${m.id}')"><div class="row"><b>${esc(dFmt(m.d))}${rv?" · "+esc(rv.n):""}${m.m?" · "+esc(fmtH(m.m)):""}${(m.ph||[]).length?" · "+m.ph.length+" attached":""}</b>${no?`<span class="bd s">${no} open</span>`:""}</div><small style="color:var(--mute)">${esc((m.n||"No notes").slice(0,90))}</small></button>`}).join("")+
  preCmH()+`<div class="sec">My goals</div>`+preGl().map(g=>`<div class="grow"><button class="ock${g.done?" on":""}" role="checkbox" aria-checked="${!!g.done}" onclick="preGoalT('${g.id}')"><i>${g.done?"✓":""}</i><span>${esc(g.t)}${g.by&&!g.done?`<br><small style="color:var(--mute)">By ${esc(dFmt(g.by))}</small>`:""}</span></button><button class="gx" aria-label="Open goal: ${esc(g.t)}" onclick="grGlOpen('${g.id}','pre')">›</button></div>`).join("")+
- `<div class="grow"><input id="pg-t" class="cin" maxlength="160" placeholder="Add a goal" aria-label="New goal"><button class="gx" style="width:auto;padding:0 14px;color:var(--pri-ink);background:var(--pri);border-color:var(--pri);font-weight:700" onclick="preGoalAdd()">Add</button></div><p class="tag" style="margin:4px 0 0">These goals are also in your development plan, under Feedback and SWOC. Open one to add a date, steps and how you'll know you've done it.</p>`;
+ `<div class="grow"><input id="pg-t" class="cin" maxlength="160" placeholder="Add a goal" aria-label="New goal"><button class="gx" style="width:auto;padding:0 14px;color:var(--pri-ink);background:var(--pri);border-color:var(--pri);font-weight:700" onclick="preGoalAdd()">Add</button></div><p class="tag" style="margin:4px 0 0">These goals are also in your Development plan. Open one to add a date, steps and how you'll know you've done it.</p>`;
  app.innerHTML=h+`<div class="sec">Export</div><button class="opt" style="text-align:center" onclick="preXpOpen()">Export my preceptorship record<small style="display:block;color:var(--mute);font-size:.8rem;font-weight:500">PDF, Excel or text, to share with your preceptor or manager</small></button><p class="tag">Not an official record. Keep your employer's preceptorship paperwork up to date too.</p>`;
 }
 const preIn=d=>{const P=S.pre;return !!(P&&P.start&&d&&d>=P.start&&d<=addM(P.start,P.len||12))};
@@ -6989,11 +6989,11 @@ function hcChecks(){const H=hcS(),E=hcIn(),ty=new Set(E.map(e=>e.ty)),nr=E.filte
   [!pid,"No patient details",pid?"Something looks like a name, NHS number, date of birth or bed. Check and remove it":"Nothing obvious found","stmt"]]}
 function openHc(v){tab="cpd";pf="hc";hc.v=v||"home";if(v&&v!=="home")hc.nx=null;try{if(!document.getElementById("hclive")){const r=document.createElement("div");r.id="hclive";r.className="hcsr";r.setAttribute("aria-live","polite");r.setAttribute("role","status");document.body.appendChild(r)}}catch(e){}hc.err="";hc.msg="";hcS();home();window.scrollTo(0,0)}
 const hcBack=(to,l)=>`<button class="lnk" onclick="hc.v='${to}';hc.err='';hc.msg='';home();window.scrollTo(0,0)">‹ ${l}</button>`;
-function hcScreen(){const f={det:hcDet,hist:hcHist,pick:hcPick,stmt:hcStmt,ev:hcEvS,list:hcListS,exp:hcExp,fin:hcFinS,clr:hcClrS,past:hcPastS,rf:hcRfS}[hc.v]||hcHome;app.innerHTML=head()+tabs()+f()+foot()}
+function hcScreen(){const f={land:hcLandS,det:hcDet,hist:hcHist,pick:hcPick,stmt:hcStmt,ev:hcEvS,list:hcListS,exp:hcExp,fin:hcFinS,clr:hcClrS,past:hcPastS,rf:hcRfS}[hc.v]||hcHome;app.innerHTML=head()+tabs()+f()+hcStepNav()+foot()}
 function hcHome(){const H=hcS(),C=hcChecks(),ok=C.filter(c=>c[0]).length,ne=hcEv().length,dn=HCSTEPS.filter(x=>hcIsDone(x[0])).length;
  const step=(n,ic,t,s,v)=>{const d=hcIsDone(v),nx=hc.nx===v&&!d;return `<button class="opt hcst${d?" done":""}${nx?" hcnext":""}" onclick="openHc('${v}')"><div class="row"><b>${n}. ${window.CL&&CL()?"":ic+" "}${t}</b><span class="hcsr">, </span><span>${d?HCTICK+"Done":s} ›</span></div>${nx?`<small class="hcnx">Up next</small>`:""}</button>`};
- return `<button class="lnk" onclick="pf='home';home()">‹ Portfolio</button><h1 style="font-size:1.6rem;margin:6px 0 2px">HCPC audit pack</h1><p class="tag" style="margin:0 0 10px">If you're picked for a CPD audit, you send your profile through the HCPC's online service. It has four parts: a summary of your recent work, a list of your activities, a personal statement and 4 to 12 pieces of evidence. Build each part here from your CPD log.</p>`+
- (hcUndoable()?`<div class="note">${hcLastClr.k==="fin"?"Pack filed. A copy is in Past audit packs, under More options.":"Your pack was cleared."} <button class="lnk" style="padding:0;text-decoration:underline" onclick="hcClrUndo()">Undo</button></div>`:"")+
+ return `<button class="lnk" onclick="hcLand()">‹ HCPC audit pack</button><h1 style="font-size:1.6rem;margin:6px 0 2px">Your audit pack</h1><p class="tag" style="margin:0 0 10px">If you're picked for a CPD audit, you send your profile through the HCPC's online service. It has four parts: a summary of your recent work, a list of your activities, a personal statement and 4 to 12 pieces of evidence. Build each part here from your CPD log.</p>`+
+ (hcUndoable()&&hcLastClr.k!=="fin"?`<div class="note">${"Your pack was cleared."} <button class="lnk" style="padding:0;text-decoration:underline" onclick="hcClrUndo()">Undo</button></div>`:"")+
  (hcNew()?`<div class="note">The HCPC only audits people who have been registered for two years or more, so you can't be picked yet. You can still build your profile as you go.</div>`:"")+(!H.setUp?`<div class="note">Check <b>Registration and audit period</b> first: when you registered, where your Phyzly log starts, and whether you have an earlier log. <button class="lnk" style="padding:0;text-decoration:underline" onclick="hcS().setUp=1;save();openHc('det')">Set it up</button></div>`:"")+`<div class="stats"><div class="stat"><strong>${ok}/${C.length}</strong>checks met</div><div class="stat"><strong>${hcIn().length}</strong>activities</div></div>`+
  `<div class="sec">Build your profile</div><p class="tag" style="margin:-4px 0 8px">${dn} of 6 marked as done</p>`+
  step(1,"🪪","Registration and audit period",esc(String(H.from||"").slice(0,4))+" to "+esc(String(H.to||"").slice(0,4)),"det")+
@@ -7029,11 +7029,11 @@ function hcMark(v){const H=hcS();H.done=H.done&&typeof H.done==="object"?H.done:
  if(!on){hc.nx=null;hcSay("No longer marked as done.");cfRe();return}
  const i=HCSTEPS.findIndex(x=>x[0]===v),nx=HCSTEPS.slice(i+1).concat(HCSTEPS.slice(0,i)).find(x=>!hcIsDone(x[0]));hc.nx=nx?nx[0]:"exp";
  hcSay("Marked as done."+(nx?" Up next: "+nx[1]+".":""));
- if(hcSplit()){cfRe();setTimeout(()=>{const b=document.querySelector("#app .dknext");if(b)try{b.focus({preventScroll:true})}catch(e){}},60);return}
+ if(hcSplit()||hcStepOn()){cfRe();setTimeout(()=>{const b=document.querySelector("#app .dknext");if(b)try{b.focus({preventScroll:true})}catch(e){}},60);return}
  hc.v="home";hc.err="";hc.msg="";home();window.scrollTo(0,0);setTimeout(()=>{const b=document.querySelector("#app .hcnext");if(b)try{b.scrollIntoView({block:"center",behavior:"smooth"});b.focus({preventScroll:true})}catch(e){}},60)}
 /* one live region for the audit pack, so screen readers hear what happened */
 function hcSay(m){try{toast(m)}catch(e){}try{let r=document.getElementById("hclive");if(!r){r=document.createElement("div");r.id="hclive";r.className="hcsr";r.setAttribute("aria-live","polite");r.setAttribute("role","status");document.body.appendChild(r)}r.textContent="";setTimeout(()=>{r.textContent=m},30)}catch(e){}}
-function hcDoneBtn(v){return hcIsDone(v)?`<div class="hcdn" role="status">${HCTICK}<span><b>Marked as done</b><small>It shows as done in Build your profile.</small></span><button class="lnk" onclick="hcMark('${v}')">Undo</button></div>`+(hcSplit()?"":`<button class="go" onclick="openHc()">Back to audit pack</button>`):`<button class="go" onclick="hcMark('${v}')">Mark as done</button>`}
+function hcDoneBtn(v){return hcIsDone(v)?`<div class="hcdn" role="status">${HCTICK}<span><b>Marked as done</b><small>It shows as done in Build your profile.</small></span><button class="lnk" onclick="hcMark('${v}')">Undo</button></div>`:`<button class="go" onclick="hcMark('${v}')">Mark as done</button>`}
 function hcGo(k){if(k==="log"){const L=hcRfL();if(hc.v!=="rf")hc.rb=hc.v||"home";hc.rn=L.length;if(L.length===1)return hcRfOpen(L[0].id);if(L.length>1)return hcGoV("rf");tab="cpd";pf="cpd";cp.v="list";cp.nf=true;home();window.scrollTo(0,0);return}
  if(k==="we"){openHc("stmt");setTimeout(()=>{const n=document.getElementById("hcwe");if(n)try{n.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}},80);return}openHc(k)}
 /* v548: the entries the Reflections written check counts, and the way to them */
@@ -7162,11 +7162,11 @@ function hcEvS(){const all=hcEvAll(),ev=all.filter(x=>!x.out),cov=hcCov(),todo=e
  (todo>1?`<button class="opt" style="text-align:center" onclick="hc.ed=null;hcEv().forEach(x=>{if(!x.ok){hcEvSet(x.k,'st',x.st);hcEvSet(x.k,'ok',true)}});cfRe()">Accept all suggestions</button>`:"")+
  `<p class="tag">To add certificates, notes or PDFs, open the entry and add them there. They appear here as extra evidence.</p><details class="note"><summary><b>The five HCPC CPD standards</b></summary>${ivUl(HCS.map(s=>s[0]+". "+s[1]))}</details>`+hcDoneBtn("ev")}
 function hcMoreH(onExp){const H=hcS(),P=Array.isArray(H.past)?H.past:[];
- return `<div class="sec">${onExp?"When you've submitted":"This pack"}</div><p class="tag" style="margin:-4px 0 8px">Once you've submitted, file this pack so a copy is kept under Past audit packs. Or clear it and start again. Your CPD log isn't changed.</p><button class="opt" style="text-align:center" onclick="hcGoV('fin')">Finish and file this pack</button><button class="opt" style="text-align:center;margin-top:8px" onclick="hcGoV('clr')">Start this pack again</button>`+
- (P.length&&!onExp?`<div class="sec">Past audit packs</div><div class="hcpast">${P.map(p=>`<button class="opt" onclick="hc.pid='${esc(p.id)}';hcGoV('past')"><div class="row"><b>${esc(dFmt(p.from))} to ${esc(dFmt(p.to))}</b><span>›</span></div><small style="color:var(--mute)">Filed ${esc(dFmt(p.at))} · ${(p.acts||[]).length} activities</small></button>`).join("")}</div>`:"")}
+ return `<div class="sec">${onExp?"When you've submitted":"This pack"}</div><p class="tag" style="margin:-4px 0 8px">Once you've submitted, file this pack so a copy is kept under Filed audit packs. Or clear it and start again. Your CPD log isn't changed.</p><button class="opt" style="text-align:center" onclick="hcGoV('fin')">Finish and file this pack</button><button class="opt" style="text-align:center;margin-top:8px" onclick="hcGoV('clr')">Start this pack again</button>`+
+ ""}
 function hcFinS(){const H=hcS(),P=Array.isArray(H.past)?H.past:[];
  return hcBack("home","Audit pack")+`<h1 style="font-size:1.5rem;margin:6px 0 2px">Finish and file this pack</h1><p class="tag" style="margin:0 0 10px">For when you've submitted your profile, or the audit is over.</p>`+
- `<div class="note"><b>What happens</b>${ivUl(["Phyzly keeps a copy of your summary, personal statement, chosen activities and evidence list under Past audit packs (in More options on the audit pack), to read or copy later."+(P.length>=5?" It keeps your last 5, so your oldest copy will go.":""),"The pack then empties and its audit period moves on to "+dFmt(hcFinFrom())+" to "+dFmt(hcFinTo(hcFinFrom()))+", so it's ready whenever you're next picked. Your registration details are kept. You can change the dates in Registration and audit period.","Your CPD log, photos and documents aren't changed."])}</div>`+
+ `<div class="note"><b>What happens</b>${ivUl(["Phyzly keeps a copy of your summary, personal statement, chosen activities and evidence list under Filed audit packs, on the HCPC audit pack page, to read or copy later."+(P.length>=5?" It keeps your last 5, so your oldest copy will go.":""),"The pack then empties and its audit period moves on to "+dFmt(hcFinFrom())+" to "+dFmt(hcFinTo(hcFinFrom()))+", so it's ready whenever you're next picked. Your registration details are kept. You can change the dates in Registration and audit period.","Your CPD log, photos and documents aren't changed."])}</div>`+
  `<div class="note"><b>Download your own copy first</b><p style="margin:6px 0 0">The copy Phyzly keeps is text only. For a copy with your evidence, download the PDF now.</p></div><button class="opt" style="text-align:center" onclick="hcGoPdf()">Download PDF</button><p id="hcm" class="tag" role="status">${esc(hc.msg)}</p><div id="xprw">${xpReadyHtml("hc")}</div>`+
  `<button class="go" onclick="hcFinGo()">Finish and file</button><button class="opt" style="text-align:center;margin-top:8px" onclick="openHc()">Not yet</button>`}
 function hcFinTo(f){const x=new Date(f+"T12:00:00");x.setFullYear(x.getFullYear()+2);x.setDate(x.getDate()-1);return isoD(x)}
@@ -7176,7 +7176,7 @@ function hcFinGo(){const H=hcS(),past=(Array.isArray(H.past)?H.past:[]).slice();
   acts:H.pick.map(id=>cpdAll().find(e=>e.id===id)).filter(Boolean).map(e=>({t:String(e.t||""),d:e.d,ty:cpTy(e)})),ev:hcEv().map(x=>({n:x.n,d:String(x.d||""),st:x.st.slice()}))};
  past.unshift(rec);while(past.length>5||(past.length>1&&JSON.stringify(past).length>120000))past.pop();
  const nf=hcFinFrom(),prev=JSON.parse(JSON.stringify(H));S.hc={prof:H.prof,no:"",from:nf,to:hcFinTo(nf),hist:"",stmt:"",pick:[],ev:{},gap:{},done:{},regFrom:H.regFrom,reg:H.reg,lsk:H.lsk,ls:H.ls,prior:false,setUp:H.setUp,past};
- hcUn.hist.length=0;hcUn.stmt.length=0;XP.ready=null;save();hcLastClr={k:"fin",prev,sig:hcStable(S.hc)};hc.nx=null;hc.v="home";hc.msg="";home();window.scrollTo(0,0);hcSay("Pack filed. A copy is in Past audit packs, under More options.")}
+ hcUn.hist.length=0;hcUn.stmt.length=0;XP.ready=null;save();hcLastClr={k:"fin",prev,sig:hcStable(S.hc)};hc.nx=null;hc.v="land";hc.msg="";home();window.scrollTo(0,0);hcFocH();hcSay("Pack filed. A copy is under Filed audit packs.")}
 function hcClrS(){
  return hcBack("home","Audit pack")+`<h1 style="font-size:1.5rem;margin:6px 0 2px">Start this pack again</h1>`+
  `<div class="hcwarn"><b>This clears this pack</b>${ivUl(["Your summary of recent work and personal statement","The activities you chose, and your evidence checks","Your gap explanations and the sections marked as done"])}<p style="margin:6px 0 0">Your registration details, audit period, past packs and CPD log stay as they are.</p></div>`+
@@ -7185,20 +7185,20 @@ function hcClrGo(){const H=hcS(),prev=JSON.parse(JSON.stringify(H));Object.assig
 /* undo is offered only while nothing in the pack has changed since, so it can't overwrite new work */
 function hcStable(o){return Array.isArray(o)?"["+o.map(hcStable).join(",")+"]":o&&typeof o==="object"?"{"+Object.keys(o).filter(k=>o[k]!==undefined).sort().map(k=>JSON.stringify(k)+":"+hcStable(o[k])).join(",")+"}":JSON.stringify(o===undefined?null:o)}
 function hcUndoable(){if(!hcLastClr)return false;try{if(hcStable(S.hc)===hcLastClr.sig)return true}catch(e){}hcLastClr=null;return false}
-function hcClrUndo(){if(!hcUndoable())return home();S.hc=hcLastClr.prev;hcLastClr=null;save();home();hcSay("Brought back.")}
+function hcClrUndo(){if(!hcUndoable())return home();S.hc=hcLastClr.prev;hcLastClr=null;save();home();hcFocH();hcSay("Brought back.")}
 function hcPastS(){const H=hcS(),p=(Array.isArray(H.past)?H.past:[]).find(x=>x.id===hc.pid);if(!p){hc.v="home";return hcHome()}
  const para=t=>String(t||"").trim()?`<div class="hcpk">${esc(String(t).trim())}</div>`:`<p class="tag">Nothing written.</p>`;
- return hcBack("home","Audit pack")+`<h1 style="font-size:1.5rem;margin:6px 0 2px">Past audit pack</h1><p class="tag" style="margin:0 0 10px">${esc(dFmt(p.from))} to ${esc(dFmt(p.to))}. Filed ${esc(dFmt(p.at))}. A copy of what you wrote; your entries are still in your CPD log.</p>`+
+ return `<button class="lnk" onclick="hcLand()">‹ HCPC audit pack</button>`+`<h1 style="font-size:1.5rem;margin:6px 0 2px">Filed audit pack</h1><p class="tag" style="margin:0 0 10px">${esc(dFmt(p.from))} to ${esc(dFmt(p.to))}. Filed ${esc(dFmt(p.at))}. A copy of what you wrote; your entries are still in your CPD log.</p>`+
  `<div class="sec">Summary of recent work</div>${para(p.hist)}${String(p.hist||"").trim()?`<button class="opt" style="text-align:center" onclick="hcPastCopy('hist')">Copy summary</button>`:""}`+
  `<div class="sec">Personal statement</div>${para(p.stmt)}${String(p.stmt||"").trim()?`<button class="opt" style="text-align:center" onclick="hcPastCopy('stmt')">Copy statement</button>`:""}`+
  `<div class="sec">Activities you wrote about</div>${(p.acts||[]).length?ivUl(p.acts.map(a=>a.t+" ("+dFmt(a.d)+", "+a.ty+")")):`<p class="tag">None chosen.</p>`}`+
  `<div class="sec">Evidence</div>${(p.ev||[]).length?ivUl(p.ev.map(x=>"Evidence "+x.n+": "+x.d+(x.st&&x.st.length?" ("+(x.st.length===1?"standard "+x.st[0]:"standards "+x.st.slice(0,-1).join(", ")+" and "+x.st[x.st.length-1])+")":""))):`<p class="tag">None.</p>`}<p id="hcm" class="tag" role="status">${esc(hc.msg)}</p>`+
- (hc.cf==="pdel"?`<div class="hcwarn"><b>Delete this copy?</b><p style="margin:4px 0 8px">You can't undo this. Your CPD log isn't changed.</p><button class="go hcred" onclick="hcPastDel()">Delete it</button><button class="opt" style="text-align:center;margin-top:8px" onclick="hc.cf=null;cfRe()">Keep it</button></div>`:`<button class="lnk" style="color:var(--bad);margin-top:14px" onclick="hc.cf='pdel';cfRe()">Delete this copy</button>`)}
+ (hc.cf==="pdel"?`<div class="hcwarn"><b>Delete this filed pack?</b><p style="margin:4px 0 8px">You can't undo this. Your CPD log isn't changed.</p><button class="go hcred" onclick="hcPastDel()">Delete it</button><button class="opt" style="text-align:center;margin-top:8px" onclick="hc.cf=null;cfRe()">Keep it</button></div>`:`<button class="lnk" style="color:var(--bad);margin-top:14px" onclick="hc.cf='pdel';cfRe()">Delete this filed pack</button>`)}
 function hcPastCopy(k){const p=(hcS().past||[]).find(x=>x.id===hc.pid),t=p?String(p[k]||"").trim():"";if(!t)return;const lab=k==="hist"?"Summary":"Statement";
  const say=m=>{hc.msg=m;const e=document.getElementById("hcm");if(e)e.textContent=m};
  const go=()=>{try{navigator.clipboard.writeText(t).then(()=>say(lab+" copied."),()=>say("Couldn't copy here. Select the text above and copy it."))}catch(e){say("Couldn't copy here. Select the text above and copy it.")}};
  return typeof pzPayNeed==="function"?pzPayNeed("export",go,{pack:true}):go()}
-function hcPastDel(){const H=hcS();H.past=(H.past||[]).filter(x=>x.id!==hc.pid);hc.cf=null;save();hc.v="home";home();try{toast("Copy deleted")}catch(e){}}
+function hcPastDel(){const H=hcS();H.past=(H.past||[]).filter(x=>x.id!==hc.pid);hc.cf=null;save();hc.v="land";home();window.scrollTo(0,0);hcFocH();try{toast("Filed pack deleted")}catch(e){}}
 function hcEvUn(k){hcEvSet(k,"ok",false);hc.ed=null;cfRe()}
 function hcEvSet(k,f,v){const H=hcS();H.ev[k]=H.ev[k]||{};H.ev[k][f]=v;save()}
 function hcEvOk(k){const x=hcEv().find(y=>y.k===k);if(!x)return;hcEvSet(k,"st",x.st);hcEvSet(k,"ok",true);hc.ed=null;cfRe()}
@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v552";let rpCtx=null,rpCat=null;
+ const RP_VER="v556";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -10663,7 +10663,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
   const clickTxt=(sel,re)=>{const b=[...document.querySelectorAll(sel)].find(x=>re.test(x.textContent));if(b)b.click()};
   const ONCRESET=()=>{try{oc.sc=null;oc.p=0;oc.ck={}}catch(e){}};
   const CPDRESET=()=>{try{if(window._obCf){cf=null;cp.v="list";window._obCf=0}}catch(e){}};
-  const pfD=()=>{if(window.PZ_ONLY==="portfolio")return S.role==="stu"||S.role==="app"?"Your CPD log, with feedback and SWOC, and your appraisal pack.":"Your CPD log, and tools like Preceptorship and the HCPC audit pack. Choose which tools to show in Profile.";const r=S.role,x=showApp()?", apprenticeship tools":"",y=showPre()?", preceptorship":"",z=showPlc()?", placements":"";
+  const pfD=()=>{if(window.PZ_ONLY==="portfolio")return S.role==="stu"||S.role==="app"?"Your CPD log, with your development plan and appraisals.":"Your CPD log, and tools like Preceptorship and the HCPC audit pack. Choose which tools to show in Profile.";const r=S.role,x=showApp()?", apprenticeship tools":"",y=showPre()?", preceptorship":"",z=showPlc()?", placements":"";
    const L=[showPre()?"preceptorship":"","competencies",showIv()?"interview prep":"",showApp()?"apprenticeship tools":"",showPlc()?"placements":""].filter(Boolean),ls=L.length>1?L.slice(0,-1).join(", ")+" and "+L[L.length-1]:L[0];
     return "Your CPD log, with "+ls+(r==="stu"||r==="app"?", ready for your sign-offs and reviews":", and packs for your appraisal"+(showHc()?" and for HCPC audit":""))+". Choose which tools show in Profile."};
   const learnAt=v=>{if(tab!==v&&lv==="map"&&!curPack&&!window.spV&&(tab==="found"||tab==="packs")){const y=window.scrollY;lnGo(v);window.scrollTo({top:y,behavior:"auto"});requestAnimationFrame(()=>window.scrollTo({top:y,behavior:"auto"}));setTimeout(()=>window.scrollTo({top:y,behavior:"auto"}),60)}else if(tab!==v){S.lnView=v;tab=v;curPack=null;lv="map";window.spV=null;home()}else if(lv!=="map"||curPack||window.spV){curPack=null;lv="map";window.spV=null;home()}};
@@ -10696,7 +10696,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    {ch:"Portfolio",g:"cpd",pre:()=>{if(!window._obCf){cpdNew();window._obCf=1}},s:()=>{const b=[...document.querySelectorAll("#app .go")].pop();return b},t:"Save",d:()=>"Save the entry. It goes into your log, counts towards your audit pack and can be exported. This example won't be saved."},
    {ch:"Portfolio",g:"cpd",rr:1,pre:()=>{CPDRESET();pf="home";cp.v="list";home();window.scrollTo(0,0)},s:()=>{const h=[...document.querySelectorAll("#app .sec")].find(x=>/^Your tools/.test(x.textContent.trim()));if(!h)return[];const o=[h];let n=h.nextElementSibling;while(n&&!n.matches(".sec")&&o.length<4){o.push(n);n=n.nextElementSibling}return o},pos:"top",t:"Your tools",d:()=>"The tools you've chosen sit together on Portfolio. Choose which ones show in Profile."},
    {ch:"Portfolio",g:"cpd",rr:1,pre:()=>{CPDRESET();openGr("fb")},s:()=>{const t=document.querySelector("#app .seg[role=tablist]");if(!t)return[];const o=[t];let n=t.nextElementSibling;while(n&&o.length<3){o.push(n);n=n.nextElementSibling}return o},pos:"top",t:"Feedback",d:()=>"Keep feedback from colleagues, or send them a link so they can write it themselves.",
-    fr:[{w:2200,act:()=>grTab("sw"),c:"SWOC: where you're strong, where you're growing, and what could help or get in the way."},{w:2600,act:()=>grTab("pl"),c:"Plan: what you want to work on next, and how."},{w:2400,act:()=>grTab("fb"),c:"Feedback, SWOC and Plan together are what an appraisal asks for."}]},
+    fr:[{w:2200,act:()=>grTab("sw"),c:"SWOC: where you're strong, where you're growing, and what could help or get in the way."},{w:2600,act:()=>grTab("pl"),c:"Goals: what you want to work on next."},{w:2600,act:()=>grTab("ap"),c:"Action plan: the steps of all your goals in one list, ticked off as you go."},{w:2400,act:()=>grTab("fb"),c:"Together they're your development plan, and what an appraisal asks for."}]},
    {ch:"Portfolio",g:"cpd",rr:1,pre:()=>{CPDRESET();apHome()},s:()=>{const b=document.getElementById("apstart")||document.getElementById("apcont");if(!b)return[];const o=[b],n=b.nextElementSibling;if(n&&n.matches("p.tag"))o.push(n);return o},pos:"top",t:"Appraisals",d:()=>"Set up each appraisal, write your notes on the year, and keep a record of every one you finish."},
    {ch:"Portfolio",g:"cpd",rr:1,on:()=>showHc(),pre:()=>{CPDRESET();openHc()},s:()=>{const h=document.querySelector("#app .sec");if(!h)return[];const o=[h];let n=h.nextElementSibling;while(n&&!n.matches(".sec")&&o.length<4){o.push(n);n=n.nextElementSibling}return o},pos:"top",t:"HCPC audit pack",d:()=>"If you're picked for HCPC audit, this puts your CPD profile together: your summary of practice, your activities, how they meet the standards, and your evidence."},
    {ch:"Portfolio",g:"cpd",rr:1,on:()=>showPre(),pre:()=>{CPDRESET();tab="cpd";pf="home";cp.v="list";home();window.scrollTo(0,0)},s:()=>[...document.querySelectorAll("#app button")].find(b=>/^Preceptorship/.test((b.textContent||"").trim()))||[],t:"Preceptorship",d:()=>"Your review points, meetings with your preceptor and goals for your first year."},
@@ -11013,7 +11013,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
       const e=toEntry(r);delete e.u;const h=hsh(e);if(i>=0){if(hsh(S.cpd[i])===h){sy.ent[r.id]=h;return}if(sy.ent[r.id]!==hsh(S.cpd[i])){return}S.cpd[i]=e}else S.cpd.unshift(e);sy.ent[r.id]=h;changed=true});
      if(rows.length<1000)break}
     if(changed)(S.cpd||[]).sort((a,b)=>String(b.d).localeCompare(String(a.d)));
-    sy.pull=maxAt;sy.pullS=maxS;PZ.last=Date.now();PZ.err=big?(big==="tools"?"Feedback, SWOC and your plan are too large to back up. Export them, then delete some older items.":"Some of your saved items are too large to back up."):"";PZ.pending=0;
+    sy.pull=maxAt;sy.pullS=maxS;PZ.last=Date.now();PZ.err=big?(big==="tools"?"Your development plan is too large to back up. Export it, then delete some older feedback or SWOC points.":"Some of your saved items are too large to back up."):"";PZ.pending=0;
    }catch(e){if(e===STALE||g!==gen){PZ.busy=false;return false}PZ.err=nice(e);console.error("PZ sync",e)}
    PZ.busy=false;if(g!==gen)return false;try{localStorage.setItem("shoulder-v2",JSON.stringify(S))}catch(e){}
    if(changed&&why!=="quiet"){try{const y=window.scrollY;if(typeof LES==="undefined"||!LES){if(document.getElementById("obtr")==null&&!document.querySelector(".cin:focus"))home();window.scrollTo(0,y)}}catch(e){}}
@@ -11855,7 +11855,7 @@ const xpLong=d=>dFmt(d,{day:"numeric",month:"short",year:"numeric"});
 const xpH=min=>fmtH(min);
 
 /* what to include */
-function xpSel(){cp.xp=cp.xp||{per:"all",tg:null,ty:null,df:"",dt:"",ph:true,hc:false,fmt:"pdf"};if(!cp.xp.fmt)cp.xp.fmt="pdf";return cp.xp}
+function xpSel(){if(XP.snap)return XP.snap;cp.xp=cp.xp||{per:"all",tg:null,ty:null,df:"",dt:"",ph:true,hc:false,fmt:"pdf"};if(!cp.xp.fmt)cp.xp.fmt="pdf";return cp.xp}
 const xpHcOk=()=>typeof showHc==="function"&&showHc()&&!!S.hc;
 /* v466: the preceptorship record (review points, sessions, meetings and actions, goals) can go at the end of a PDF or Excel export */
 const xpPreOk=()=>typeof showPre==="function"&&showPre()&&!!(S.pre&&S.pre.start);
@@ -11874,7 +11874,7 @@ async function xpPrePdf(L,apps,inc,solo){const D=xpPreData(),P=D.P,rvN=id=>{cons
  L.need(110);L.h2("Meetings");if(D.mt.length)for(const m of D.mt){L.need(48);L.text(xpLong(m.d)+(m.rv&&rvN(m.rv)?" · "+rvN(m.rv):""),{sz:11,w:"bold",gap:2});{const b=preMtBits(m);if(b)L.text(b,{sz:9.5,c:L.mute,gap:3})}if(String(m.n||"").trim())L.text(m.n,{gap:4});
    if((m.ac||[]).length){L.text("Actions agreed",{sz:9,w:"bold",c:L.mute,gap:1});m.ac.forEach(a=>L.text((a.done?"Done"+(a.dn?" "+xpNice(a.dn):"")+": ":"Open: ")+a.t,{sz:10,x:L.M+10,gap:1}))}
    if((m.ph||[]).length){const ev=await xpEvidence({ph:m.ph},inc);if(ev.img.length){L.y+=4;await L.images(ev.img,i=>"Meeting "+xpNice(m.d)+", photo "+(i+1))}
-    ev.pdf.forEach(p=>{const a=xpLetter(apps.length);apps.push({a,e:{t:"Preceptorship meeting"+(m.rv&&rvN(m.rv)?" ("+rvN(m.rv)+")":""),d:m.d},p});L.text("Attached document: "+p.name+" (Appendix "+a+")",{sz:9.5,c:L.mute,gap:4})});
+    ev.pdf.forEach(p=>{const a=xpLetter(apps.length);apps.push({a,e:{t:"Preceptorship meeting"+(m.rv&&rvN(m.rv)?" ("+rvN(m.rv)+")":""),d:m.d},p});L.text("Attached document: "+p.name+" (Appendix "+a+")",{sz:9.5,c:L.mute,gap:4})});(ev.out||[]).forEach(p=>L.text("Attached document, left out of this file: "+p.name+(p.n>0?" ("+p.n+" pages)":p.n===-3?" (locked with a password)":" (it couldn\'t be opened)"),{sz:9.5,c:L.mute,gap:4}));
     if(!inc)L.text("Evidence attached in the app: "+xpEvStr({ph:m.ph}),{sz:9.5,c:L.mute,gap:4})}
    L.y+=10}else L.text("None logged yet.",{c:L.mute,gap:6});
  L.need(110);L.h2("Goals");if(D.gl.length)L.table([{t:"Goal",w:.42},{t:"Target date",w:.16},{t:"Status",w:.18},{t:"How I'll know",w:.24}],D.gl.map(g=>[g.t,g.by?xpNice(g.by):"",g.done?"Done"+(g.dn?" "+xpNice(g.dn):""):"Open",g.m||""]));else L.text("None added yet.",{c:L.mute,gap:6});
@@ -11936,8 +11936,8 @@ async function xpShare(){const R=XP.ready;if(!R)return;const fs=R.files.map(f=>n
  try{await navigator.share({files:fs});xpSay("")}catch(e){if(!e||e.name!=="AbortError")xpSay("The share sheet didn't open. Use Download instead.")}}
 function xpDl(){const R=XP.ready;if(!R)return;R.files.forEach((f,i)=>setTimeout(()=>{const a=document.createElement("a");a.href=f.url;a.download=f.name;a.rel="noopener";document.body.appendChild(a);a.click();a.remove()},i*400))}
 function xpDl1(i){const R=XP.ready,f=R&&R.files[i];if(!f)return;const a=document.createElement("a");a.href=f.url;a.download=f.name;a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}
-async function xpRun(kind,fn,ctx){if(XP.busy)return;XP.busy=true;XP.ctx=ctx||"cpd";XP.ready=null;XP.miss=0;xpReadyDraw();xpSay(kind==="pdf"?"Making your PDF…":"Preparing…");
- try{const files=await fn();if(files&&files.length){await xpDeliver(files);if(XP.miss)xpSay(XP.miss+(XP.miss===1?" photo or file":" photos or files")+" couldn't be added. If you're offline, connect and try again. If it still happens, open the entry to check the photo shows.")}}catch(e){console.error("export",e);xpSay(navigator.onLine===false&&kind==="pdf"?"Making a PDF needs a connection the first time. Try again when you're online.":"Something went wrong making the file. Please try again, or use Copy as text.")}finally{XP.busy=false}}
+async function xpRun(kind,fn,ctx){if(XP.busy)return;XP.busy=true;XP.ctx=ctx||"cpd";XP.ready=null;XP.miss=0;xpReadyDraw();xpSay(kind==="pdf"?"Making your PDF…":"Preparing…");if(kind==="pdf")xpProgStart();else xpLock(true);
+ try{const files=await fn();if(files&&files.length){await xpDeliver(files);if(XP.miss)xpSay(XP.miss+(XP.miss===1?" photo or file":" photos or files")+" couldn't be added. If you're offline, connect and try again. If it still happens, open the entry to check the photo shows.")}}catch(e){console.error("export",e);xpSay(navigator.onLine===false&&kind==="pdf"?"Making a PDF needs a connection the first time. Try again when you're online.":"Something went wrong making the file. Please try again, or use Copy as text.")}finally{XP.busy=false;XP.snap=null;xpProgEnd()}}
 
 /* ---------- text and CSV ---------- */
 function xpText(rows){const W=xpWho(),st=xpStats(rows);let t="CPD record"+(W.name?"\n"+W.name:"")+(W.prof?" · "+W.prof:"")+"\n"+xpPeriod(rows)+" · Exported "+xpLong(isoD(new Date()))+"\n"+st.n+" "+(st.n===1?"entry":"entries")+" · "+xpH(st.min)+" · "+st.refl+" reflected\n";
@@ -12035,17 +12035,17 @@ async function xpPdf(build,footer){const J=await xpJsPDF(),doc=new J({unit:"pt",
    rowH=Math.max(rowH,ih+18);col++;if(col===2){L.y+=rowH+6;col=0;rowH=0}}if(col)L.y+=rowH+6};
  /* a PDF document placed after a cover page: inserted with pdf-lib once the layout is done */
  L.insert=(bytes,cover)=>{L.page();cover();L.ins.push({after:doc.getNumberOfPages(),bytes})};
- await build(L);
+ xpProg(.05,"Laying out the pages");await build(L);xpProg(.7,"Putting the pages together");await xpYield();
  /* count inserted pages first so page numbers are right */
  let PL=null;const counts=[];if(L.ins.length){PL=await xpPdfLib();for(const it of L.ins){try{it.src=await PL.PDFDocument.load(it.bytes,{ignoreEncryption:true});counts.push(it.src.getPageCount())}catch(e){it.src=null;counts.push(0)}}}
  const n=doc.getNumberOfPages(),total=n+counts.reduce((a,b)=>a+b,0);
  for(let p=1;p<=n;p++){doc.setPage(p);const before=L.ins.reduce((a,it,i)=>a+(it.after<p?counts[i]:0),0);L.font("normal",8,soft);doc.text(T(footer),M,PH-30);doc.text(T("Page "+(p+before)+" of "+total),PW-M,PH-30,{align:"right"})}
- let out=doc.output("arraybuffer");
- if(L.ins.length){const D=await PL.PDFDocument.load(out);let added=0;for(let i=0;i<L.ins.length;i++){const it=L.ins[i];if(!it.src)continue;const pages=await D.copyPages(it.src,it.src.getPageIndices());pages.forEach((pg,k)=>D.insertPage(it.after+added+k,pg));added+=pages.length}out=await D.save()}
+ if(!L.ins.length){xpProg(.9,"Finishing");await xpYield()}let out=doc.output("arraybuffer");
+ if(L.ins.length){const D=await PL.PDFDocument.load(out);let added=0;const TI=counts.reduce((a,b)=>a+b,0)||1;xpProg(.72,"Adding attached PDFs, "+n+" of "+total+" pages");await xpYield();for(let i=0;i<L.ins.length;i++){const it=L.ins[i];if(!it.src)continue;const pages=await D.copyPages(it.src,it.src.getPageIndices());pages.forEach((pg,k)=>D.insertPage(it.after+added+k,pg));added+=pages.length;xpProg(.72+.22*added/TI,"Adding attached PDFs, "+(n+added)+" of "+total+" pages");await xpYield()}xpProg(.95,"Finishing");await xpYield();out=await D.save()}
  return new Blob([out],{type:"application/pdf"})}
 /* v462: a photo may only be in the account (another device, or after signing in again): fetch it like the entry screen does */
 async function xpBlob(id){let b=await phGet(id).catch(()=>null);if(!b&&window.PZ&&PZ.user&&typeof phUrl==="function"){try{await phUrl(id)}catch(e){}b=await phGet(id).catch(()=>null)}if(!b)XP.miss=(XP.miss||0)+1;return b||null}
-async function xpEvidence(e,inc){const img=[],pdf=[];if(!inc)return {img,pdf};for(const f of e.ph||[]){const b=await xpBlob(f);if(!b)continue;if(isPdf(f))pdf.push({b,name:b.name||"document.pdf"});else img.push(b)}return {img,pdf}}
+async function xpEvidence(e,inc){const img=[],pdf=[],out=[];if(!inc)return {img,pdf,out};for(const f of e.ph||[]){if(isPdf(f)&&XP.lx&&XP.lx.has(f)){out.push({name:XPM[f]||"PDF document",n:XPN[f]});continue}const b=await xpBlob(f);if(!b)continue;if(isPdf(f))pdf.push({b,name:b.name||"document.pdf"});else img.push(b)}return {img,pdf,out}}
 function xpLetter(i){let s="";i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s}
 async function xpCpdPdf(rows,all,preFirst){const W=xpWho(),st=xpStats(rows),inc=xpSel().ph!==false,apps=[];
  return xpPdf(async L=>{const {doc}=L;if(preFirst){await xpPrePdf(L,apps,inc,true);L.page()}
@@ -12056,12 +12056,12 @@ async function xpCpdPdf(rows,all,preFirst){const W=xpWho(),st=xpStats(rows),inc=
    const tg=Object.keys(st.tg).sort((a,b)=>st.tg[b].m-st.tg[a].m);if(tg.length){L.h2("By tag");L.table([{t:"Tag",w:.62},{t:"Activities",w:.19,a:"r"},{t:"Hours",w:.19,a:"r"}],tg.map(k=>[k,String(st.tg[k].n),((st.tg[k].m)/60).toFixed(1)]))}
    L.h2("Entries");L.table([{t:"Date",w:.17},{t:"Entry",w:.53},{t:"Type",w:.2},{t:"Hours",w:.1,a:"r"}],rows.map(e=>[xpNice(e.d),e.t,cpTy(e,1),(((e.m||0))/60).toFixed(1)]));
    L.page();L.text("Entries",{sz:13.5,w:"bold",lh:1.25,gap:2});L.rule();L.y+=14;
-   for(const e of rows){const ev=await xpEvidence(e,inc),R=xpRefl(e);L.need(72);
+   let xi=0;for(const e of rows){xpProg(.06+.62*(xi/Math.max(1,rows.length)),"Entry "+(++xi)+" of "+rows.length);if(xi%4===1)await xpYield();const ev=await xpEvidence(e,inc),R=xpRefl(e);L.need(72);
     L.text(xpLong(e.d)+(e.tm?" · "+e.tm:"")+"   ·   "+fmtH(e.m||0),{sz:8.5,c:L.mute,w:"bold",gap:1});L.text(e.t,{sz:13,w:"bold",lh:1.3,gap:1});
     L.text(cpTy(e)+((e.tg||[]).length?"   ·   "+e.tg.join(", "):""),{sz:9.5,c:L.mute,gap:8});
     if(!R.some(r=>r[0]!=="References"))L.text("No reflection written yet.",{sz:10,c:L.soft,w:"italic",gap:6});R.forEach(r=>{L.need(30);L.text(r[0],{sz:9,w:"bold",c:L.mute,gap:1});L.text(r[1],{sz:10.5,gap:7})});
     if(ev.img.length){L.y+=2;await L.images(ev.img,i=>"Photo "+(i+1)+(ev.img.length>1?" of "+ev.img.length:""))}
-    ev.pdf.forEach(p=>{const a=xpLetter(apps.length);apps.push({a,e,p});L.text("Attached document: "+p.name+" (Appendix "+a+")",{sz:9.5,c:L.mute,gap:4})});
+    ev.pdf.forEach(p=>{const a=xpLetter(apps.length);apps.push({a,e,p});L.text("Attached document: "+p.name+" (Appendix "+a+")",{sz:9.5,c:L.mute,gap:4})});(ev.out||[]).forEach(p=>L.text("Attached document, left out of this file: "+p.name+(p.n>0?" ("+p.n+" pages)":p.n===-3?" (locked with a password)":" (it couldn\'t be opened)"),{sz:9.5,c:L.mute,gap:4}));
     if(!inc&&(e.ph||[]).length)L.text("Evidence attached in the app: "+xpEvStr(e),{sz:9.5,c:L.mute,gap:4});
     L.y+=6;L.rule();L.y+=16}}
   else L.text(all?"No CPD entries in this period.":"No entries match what you chose to include.",{c:L.mute});
@@ -12095,34 +12095,31 @@ async function hcEvPage(L,x,alone){const e=x.e;
 /* ---------- the export screen ---------- */
 function xpScreen(){const P=xpSel(),rows=xpRows(),st=xpStats(rows),all=cp.x==="all",used={};(S.cpd||[]).forEach(e=>(e.tg||[]).forEach(t=>used[t]=1));const tags=Object.keys(used).sort();if(P.tg&&!used[P.tg])P.tg=null;const tyu=[...new Set((S.cpd||[]).filter(e=>e).map(e=>cptn(e.ty)))],ord=CPT.map(x=>x[1]),tys=tyu.sort((a,b)=>(ord.indexOf(a)<0?99:ord.indexOf(a))-(ord.indexOf(b)<0?99:ord.indexOf(b)));if(P.ty&&!tys.includes(P.ty))P.ty=null;const bad=P.per==="custom"&&xpDay(P.df)&&xpDay(P.dt)&&P.df>P.dt;
  const chip=(on,lab,go)=>`<button class="chipb${on?" on":""}" aria-pressed="${on}" onclick="${go}">${lab}</button>`,none=!xpAny(rows);
- const card=(k,t,s)=>{const on=P.fmt===k;return `<button class="opt xpf${on?" on":""}" role="radio" aria-checked="${on}" onclick="cp.xp.fmt='${k}';XP.ready=null;home()"><span class="xpt"><b>${t}</b><small>${s}</small></span><i class="xpk" aria-hidden="true">${on?"✓":""}</i></button>`};
+ const card=(k,t,s)=>{const on=P.fmt===k;return `<button class="pzrow xpf${on?" on":""}" role="radio" aria-checked="${on}" onclick="cp.xp.fmt='${k}';XP.ready=null;home()"><span>${t}<small>${s}</small></span><span class="xpck" aria-hidden="true">${on?"✓":""}</span></button>`};
  const GO={pdf:"Create PDF",xlsx:"Create spreadsheet",csv:"Create CSV file",txt:"Copy text"};
  app.innerHTML=head()+`<button class="lnk" onclick="cp.v='list';XP.ready=null;${all?"pf='home';":""}home()">‹ ${all?"Portfolio":"CPD log"}</button><h1 style="font-size:1.5rem;margin:6px 0 2px">${all?"Export everything":"Export"}</h1><p class="tag" style="margin:0 0 6px">Choose what to include, then a format. Check the file before you share it.</p>`+
-  `<div class="cfl">Period</div><div class="chipw" role="group" aria-label="Period">${chip(P.per==="all","All entries","cp.xp.per='all';XP.ready=null;home()")}${chip(P.per==="2y","Last 2 years","cp.xp.per='2y';XP.ready=null;home()")}${chip(P.per==="12m","Last 12 months","cp.xp.per='12m';XP.ready=null;home()")}${chip(P.per==="3m","Last 3 months","cp.xp.per='3m';XP.ready=null;home()")}${chip(P.per==="mo","One month","cp.xp.per='mo';XP.ready=null;home()")}${chip(P.per==="custom","Custom dates","cp.xp.per='custom';XP.ready=null;home()")}</div>`+
+  `<div class="cfopt xpflt" role="group" aria-label="Which entries">`+pzRowH("xpr-per","Period",esc(xpPerL(P)),"xpPerSh()")+(tys.length>1?pzRowH("xpr-ty","Type of CPD",esc(P.ty||"Any type"),"xpTySh()"):"")+(tags.length?pzRowH("xpr-tg","Tag",esc(P.tg||"Any tag"),"xpTgSh()"):"")+`</div>`+
   (P.per==="mo"?(()=>{const cnt={};(S.cpd||[]).forEach(e=>{if(e&&e.d){const m=e.d.slice(0,7);cnt[m]=(cnt[m]||0)+1}});const now=isoD(new Date()).slice(0,7),first=Object.keys(cnt).sort()[0]||now,list=[];let d=new Date(now+"-01T12:00:00");const lo=first<now?first:now;
     for(let k=0;k<240;k++){const m=isoD(d).slice(0,7);if(m<lo&&k>=12)break;list.push(m);d.setMonth(d.getMonth()-1)}const sel=xpMo();if(!list.includes(sel))list.push(sel);
     return `<label class="cfl" for="xp-mo">Month</label><select id="xp-mo" class="cin" onchange="cp.xp.mo=this.value;XP.ready=null;home()">${list.map(m=>`<option value="${m}"${m===sel?" selected":""}>${esc(hcMoLong(m))}${cnt[m]?" · "+cnt[m]+(cnt[m]===1?" entry":" entries"):""}</option>`).join("")}</select>`})():"")+
   (P.per==="custom"?`<div class="cr"><div><label class="cfl" for="xp-df">From</label><input id="xp-df" class="cin" type="date" value="${esc(xpDay(P.df))}" oninput="cp.xp.df=this.value;xpLive()" onchange="cp.xp.df=this.value;xpLive()"></div><div><label class="cfl" for="xp-dt">To</label><input id="xp-dt" class="cin" type="date" value="${esc(xpDay(P.dt))}" oninput="cp.xp.dt=this.value;xpLive()" onchange="cp.xp.dt=this.value;xpLive()"></div></div><p class="tag" id="xp-dw" style="margin:6px 0 0">${xpDateHint()}</p>`:"")+
-  (tys.length>1?`<div class="cfl">Type of CPD</div><div class="chipw" role="group" aria-label="Type of CPD">${chip(!P.ty,"Any type","cp.xp.ty=null;XP.ready=null;home()")}${tys.map(k=>`<button class="chipb${P.ty===k?" on":""}" aria-pressed="${P.ty===k}" data-k="${esc(k)}" onclick="cp.xp.ty=this.dataset.k;XP.ready=null;home()">${esc(k)}</button>`).join("")}</div>`:"")+
-  (tags.length?`<div class="cfl">Tag</div><div class="chipw" role="group" aria-label="Tag">${chip(!P.tg,"Any tag","cp.xp.tg=null;XP.ready=null;home()")}${tags.map(t=>`<button class="chipb${P.tg===t?" on":""}" aria-pressed="${P.tg===t}" data-t="${esc(t)}" onclick="cp.xp.tg=this.dataset.t;XP.ready=null;home()">${esc(t)}</button>`).join("")}</div>`:"")+
+  
+  
   `<p class="xpsum" role="status">${xpSumHtml(rows,st)}</p>`+
   
-  `<div class="cfl">Format</div><div class="xpfs" role="radiogroup" aria-label="Format">`+card("pdf","PDF document","A clean document to read, print or send"+(st.ph||st.pd?", with your evidence":"")+".")+card("xlsx","Excel spreadsheet","One row per entry, with a summary sheet.")+card("csv","CSV file","A plain spreadsheet file that opens in anything.")+card("txt","Copy as text","To paste into an email or another document.")+`</div>`+
-((st.ph||st.pd)&&P.fmt==="pdf"?`<button class="ock${P.ph!==false?" on":""}" role="checkbox" aria-checked="${P.ph!==false}" onclick="cp.xp.ph=cp.xp.ph===false;XP.ready=null;home()" style="margin-top:12px"><i>${P.ph!==false?"✓":""}</i><span>Include photos and attached PDFs<br><small style="color:var(--mute)">Photos go with each entry. Attached PDFs, like certificates, are added at the end.</small></span></button>`:"")+
-  (xpHcOk()&&(P.fmt==="pdf"||P.fmt==="xlsx")?`<button class="ock${P.hc?" on":""}" role="checkbox" aria-checked="${!!P.hc}" onclick="cp.xp.hc=!cp.xp.hc;XP.ready=null;home()" style="margin-top:12px"><i>${P.hc?"✓":""}</i><span>Include my HCPC audit pack<br><small style="color:var(--mute)">Adds your audit pack checks, summary of recent work and personal statement at the end.</small></span></button>`:"")+
-  (xpPreOk()&&(P.fmt==="pdf"||P.fmt==="xlsx")?`<button class="ock${P.pr?" on":""}" role="checkbox" aria-checked="${!!P.pr}" onclick="cp.xp.pr=!cp.xp.pr;XP.ready=null;home()" style="margin-top:12px"><i>${P.pr?"✓":""}</i><span>Include my preceptorship record<br><small style="color:var(--mute)">Adds your review points, programme sessions, meetings and actions, and goals at the end.</small></span></button>`:"")+
-  (all?xpMoreTicks(P):"")+`<button class="go xpgo" ${none||XP.busy?"disabled":""} onclick="xpGo(cp.xp.fmt)">${GO[P.fmt]||"Create PDF"}</button>`+
-  `<p id="cpm" class="tag" role="status">${esc(XP.msg||"")}</p><div id="xprw">${xpReadyHtml("cpd")}</div><div class="note">Saved files leave Phyzly. Check them for patient details before you send them anywhere.</div>`;
+  `<div class="cfl">Format</div><div class="xpfs cfopt" role="radiogroup" aria-label="Format">`+card("pdf","PDF document","A clean document to read, print or send"+(st.ph||st.pd?", with your evidence":"")+".")+card("xlsx","Excel spreadsheet","One row per entry, with a summary sheet.")+card("csv","CSV file","A plain spreadsheet file that opens in anything.")+card("txt","Copy as text","To paste into an email or another document.")+`</div>`+
+xpIncH(P,st,all)+`<button class="go xpgo" ${none||XP.busy?"disabled":""} onclick="xpGo(cp.xp.fmt)">${GO[P.fmt]||"Create PDF"}</button>`+
+  `<p id="cpm" class="tag${XP.busy&&XP.pg?" xpsr":""}" role="status">${esc(XP.msg||"")}</p>${XP.busy&&XP.pg?xpProgH():""}<div id="xprw">${xpReadyHtml("cpd")}</div><div class="note">Saved files leave Phyzly. Check them for patient details before you send them anywhere.</div>`;if(XP.busy)xpLock(true);
 }
 /* v463: iPhone fills an empty date field (and fires change) as soon as its picker opens, so redrawing the screen on change
    closed the picker. Date changes now update only the summary and the button, never the fields themselves. */
 const xpSumHtml=(rows,st)=>!rows.length?(cp.x==="all"&&xpAny(rows)?"No CPD entries in this period. The other records you ticked are still included.":"No entries match. Try a different period, type or tag."):`<b>${st.n} ${st.n===1?"entry":"entries"}</b> · ${esc(fmtH(st.min))} · ${st.refl} reflected${st.ph||st.pd?" · "+xpEvStr({ph:Array(st.ph).fill("x").concat(Array(st.pd).fill("pd"))}):""}`;
 function xpDateHint(){const P=xpSel();return P.per==="custom"&&xpDay(P.df)&&xpDay(P.dt)&&P.df>P.dt?`<span style="color:var(--bad)">The From date is after the To date.</span>`:"Leave either date empty to include everything before or after."}
-function xpLive(){XP.ready=null;const rows=xpRows(),st=xpStats(rows),q=x=>document.querySelector(x);if(q(".xpsum"))q(".xpsum").innerHTML=xpSumHtml(rows,st);if(q("#xp-dw"))q("#xp-dw").innerHTML=xpDateHint();const g=q(".xpgo");if(g)g.disabled=!xpAny(rows)||XP.busy;const w=q("#xprw");if(w)w.innerHTML=""}
+function xpLive(){xpLive2();XP.ready=null;const rows=xpRows(),st=xpStats(rows),q=x=>document.querySelector(x);if(q(".xpsum"))q(".xpsum").innerHTML=xpSumHtml(rows,st);if(q("#xp-dw"))q("#xp-dw").innerHTML=xpDateHint();const g=q(".xpgo");if(g)g.disabled=!xpAny(rows)||XP.busy;const w=q("#xprw");if(w)w.innerHTML=""}
 function xpGo(k){const rows=xpRows(),all=cp.x==="all",d=isoD(new Date());if(!xpAny(rows,k))return;
  if(k==="txt"){const t=(all?xpText(rows).replace(/^CPD record/,"Portfolio"):xpText(rows))+(all?xpMoreText():"");const done=()=>{S.cpdX=d;save();xpSay("Copied. Paste it wherever you need it.")};
   try{navigator.clipboard.writeText(t).then(done,()=>xpCopyBox(t))}catch(e){xpCopyBox(t)}return}
- xpRun(k,async()=>{if(k==="pdf")return [{name:xpFileBase()+".pdf",blob:await xpCpdPdf(rows,all)}];
+ xpRun(k,async()=>{if(k==="pdf"){XP.snap=JSON.parse(JSON.stringify(xpSel()));try{await xpLxPrep(rows);return [{name:xpFileBase()+".pdf",blob:await xpCpdPdf(rows,all)}]}finally{XP.lx=null;XP.snap=null}}
   if(k==="xlsx")return [{name:xpFileBase()+".xlsx",blob:xpExcel(rows,all)}];
   if(k==="csv")return [{name:xpFileBase()+".csv",blob:new Blob([xpCsv(rows)],{type:"text/csv;charset=utf-8"})}]})}
 function xpCopyBox(t){const w=document.getElementById("xprw");if(!w)return;w.innerHTML=`<p class="tag">Select the text and copy it.</p><textarea class="cin" rows="10" readonly aria-label="CPD record as text">${esc(t)}</textarea>`;const ta=w.querySelector("textarea");try{ta.focus();ta.select()}catch(e){}}
@@ -12733,12 +12730,14 @@ function portHome(){
   (showPlc()?card("🏥","Placements",esc((()=>{const L=plcL(),n=L.find(x=>plcStat(x)==="now"),u=L.filter(x=>plcStat(x)==="up").sort((a,b)=>a.st.localeCompare(b.st))[0];return n?"Day "+(1-daysTo(n.st)):u?"Starts in "+daysTo(u.st)+" days":fmtHr(plcTot())+"h logged"})()),"pl.stg=null;openPlc('list')","Dates, hours and sign-offs"):"")+
   (showApp()?card("🧾","Off-the-job log",esc(fmtH(otjEnt(isoD(new Date()).slice(0,7)).reduce((a,e)=>a+(e.m||0),0)))+" this month","pf='otj';kz=null;home()","Your apprenticeship hours and KSBs"):"")+
   (!web?card("✅","Competencies",ind+" of "+cs.length,"pf='comp';cmf=null;home()","Rate yourself and link evidence"):"")+
-  (showHc()?card("🛡️","HCPC audit pack",esc(hcPortN()),"openHc()","Build your CPD profile if you're picked for audit"):"")+
-  card("🎯","Feedback and SWOC",esc(grPortAl()||grPortN()),"openGr()","Feedback from colleagues, and your own view of your strengths")+(showIv()?card("💼","Interview prep",esc(ivPortSt()),"openIv()","Band 5 and band 6 interviews"):"")+
+  card("🎯","Development plan",esc(grPortAl()||grPortN()),"openGr()","Your personal development plan")+
+  card("📄","Appraisals",esc(apPortAl()||apPortN()),"apHome()","Prepare for each appraisal or PADR, and keep a record of them")+
+  (showHc()?card("🛡️","HCPC audit pack",esc(hcPortN()),"hcLand()","Build your CPD profile if you're picked for audit"):"")+
+  (showIv()?card("💼","Interview prep",esc(ivPortSt()),"openIv()","Band 5 and band 6 interviews"):"")+
   (S.qualAt&&!showPlc()&&(plcL().length||(S.otj||[]).length||Object.keys(S.ksb||{}).length)?(plcL().length?card("🏥","Placements",fmtHr(plcTot())+"h logged","pl.stg=null;openPlc('list')","Kept from your training"):"")+(!showApp()&&((S.otj||[]).length||Object.keys(S.ksb||{}).length)?card("🧾","Off-the-job log and KSBs","kept","pf='otj';kz=null;home()","Kept from your apprenticeship"):""):"");
  app.innerHTML=head()+tabs()+`<h1 style="font-size:1.6rem;margin:6px 0 2px">Portfolio</h1><p class="tag" style="margin:0 0 10px">Your learning, competencies and career in one place.</p>`+pfStrip()+pfHero()+
  (tools?`<div class="sec">Your tools</div>`+tools:"")+
- `${card("📄","Appraisals",esc(apPortAl()||apPortN()),"apHome()","Prepare for each appraisal or PADR, and keep a record of them")}<button class="opt" style="text-align:center;margin-top:14px" ${n||P||Object.keys(V).length?"":"disabled"} onclick="cp.x='all';cp.v='export';pf='cpd';home()">Export everything</button><div class="note">Your own tracker. Your trust's records are the official ones, and sign-off has to come from a supervisor.</div><p class="tag">${showApp()&&showPre()&&showIv()?"":"Looking for "+[showApp()?"":"the off-the-job log",showPre()?"":"preceptorship",showIv()?"":"interview prep"].filter(Boolean).join(" or ")+"? Turn it on in Profile, under Portfolio tools."}</p><p class="tag">Saved on this device only. Export a copy now and then.</p>`;
+ `<button class="opt" style="text-align:center;margin-top:14px" ${n||P||Object.keys(V).length?"":"disabled"} onclick="cp.x='all';cp.v='export';pf='cpd';home()">Export everything</button><div class="note">Your own tracker. Your trust's records are the official ones, and sign-off has to come from a supervisor.</div><p class="tag">${showApp()&&showPre()&&showIv()?"":"Looking for "+[showApp()?"":"the off-the-job log",showPre()?"":"preceptorship",showIv()?"":"interview prep"].filter(Boolean).join(" or ")+"? Turn it on in Profile, under Portfolio tools."}</p><p class="tag">Saved on this device only. Export a copy now and then.</p>`;
 }
 /* how XP works (web Portfolio) */
 function pfXpScreen(){const X=pfXp(),bar=window.segBar?segBar(Array.from({length:10},(_,j)=>Math.max(0,Math.min(1,X.f*10-j)))):"";
@@ -12800,17 +12799,17 @@ function grS(){let G=S.gr;if(!G||typeof G!=="object"||Array.isArray(G))G=S.gr={f
 function grEv(e){if(e.k==="fb"){const f=grFbAll().find(x=>x.id===e.id);return f?{t:"Feedback from "+(f.who||grRa(f.rel)),s:dFmt(f.d),go:"grFb('"+f.id+"')"}:null}
  const c=(typeof cpdAll==="function"?cpdAll():(S.cpd||[])).find(x=>x&&x.id===e.id);return c?{t:c.t,s:dFmt(c.d)+" · CPD entry",go:""}:null}
 const grBacked=x=>(x.ev||[]).filter(e=>grEv(e)).length;
-function openGr(t){tab="cpd";pf="gr";grf=null;gv={v:"home",tab:t==="sw"||t==="pl"?t:"fb"};home();window.scrollTo(0,0)}
+function openGr(t){tab="cpd";pf="gr";grf=null;gv={v:"home",tab:t==="sw"||t==="pl"||t==="ap"?t:"fb"};home();window.scrollTo(0,0)}
 function grGo(v,extra){grf=null;gv=Object.assign({v:v||"home",tab:gv.tab||"sw"},extra||{});home();window.scrollTo(0,0)}
 function grTab(t){gv.tab=t;gv.just=null;home()}
 function grPortSt(){const G=S.gr;let nw=0,nv=0;try{nw=grNew().length;nv=grV().length}catch(e){}if(nw)return nw+" new";try{const od=S.gr&&typeof S.gr==="object"?grGlOver().length:0;if(od)return od+(od===1?" goal past its date":" goals past their date")}catch(e){}const n=(G&&typeof G==="object"?((Array.isArray(G.sw)?G.sw.length:0)+(Array.isArray(G.fb)?G.fb.length:0)):0)+nv;return n?n+(n===1?" item":" items"):"Start"}
 
 function grScreen(){
- if(grf&&grf.k==="gl")return grGlForm();if(grf&&grf.k==="use")return grUseForm();if(grf&&grf.k==="sw")return grItemForm();if(grf&&grf.k==="fb")return grFbForm();if(gv.v==="snf")return grSnapForm();if(gv.v==="snap")return grSnapView();if(gv.v==="exp")return grExport();if(gv.v==="fbv")return grFbView();if(gv.v==="ask")return grAskForm();if(gv.v==="lnk")return grAskLink();
- const G=grS(),T=gv.tab==="fb"?"fb":gv.tab==="pl"?"pl":"sw",sw=T==="sw";
- let h=head()+tabs()+bk("pf='home';home()","Portfolio")+`<h1 style="font-size:1.6rem;margin:6px 0 2px">Feedback and SWOC</h1><p class="tag" style="margin:0 0 10px">What colleagues say about your practice, your own view of where you're strong and where you're growing, and your plan. Private to you.</p>`+
-  `<div class="seg" role="tablist">${[["fb","Feedback"+(grFbAll().length?" ("+grFbAll().length+")":"")],["sw","SWOC"],["pl","Plan"]].map(([k,l])=>`<button role="tab" aria-selected="${T===k}" class="${T===k?"on":""}" onclick="grTab('${k}')">${l}</button>`).join("")}</div>`;
- app.innerHTML=h+(T==="pl"?grPlH(G):sw?grSwocH(G):grFbH(G))}
+ if(grf&&grf.k==="gl")return grGlForm();if(grf&&grf.k==="use")return grUseForm();if(grf&&grf.k==="sw")return grItemForm();if(grf&&grf.k==="fb")return grFbForm();if(gv.v==="snf")return grSnapForm();if(gv.v==="snap")return grSnapView();if(gv.v==="exp")return grExport();if(gv.v==="fbv")return grFbView();if(gv.v==="ask")return grAskForm();if(gv.v==="lnk")return grAskLink();if(gv.v==="sug")return grSugS();
+ const G=grS(),T=gv.tab==="fb"?"fb":gv.tab==="pl"?"pl":gv.tab==="ap"?"ap":"sw",sw=T==="sw";
+ let h=head()+tabs()+bk("pf='home';home()","Portfolio")+`<h1 style="font-size:1.6rem;margin:6px 0 2px">Development plan</h1><p class="tag" style="margin:0 0 10px">Your personal development plan: what colleagues say about your practice, your own view of where you're strong and where you're growing, your goals and the steps to them. Private to you.</p>`+
+  `<div class="seg" role="tablist">${[["fb","Feedback"],["sw","SWOC"],["pl","Goals"],["ap","Action plan"]].map(([k,l])=>`<button role="tab" aria-selected="${T===k}" class="${T===k?"on":""}" onclick="grTab('${k}')">${l}</button>`).join("")}</div>`;
+ app.innerHTML=h+(T==="ap"?grApH(G):T==="pl"?grPlH(G):sw?grSwocH(G):grFbH(G))}
 
 function grItemH(x){const n=grBacked(x);return `<button class="gri" onclick="grItem('${esc(x.id)}')"><b>${esc(x.t)}</b><small>${x.pil?esc(grPn(x.pil))+" · ":""}${n?"Backed by "+n+(n===1?" piece":" pieces")+" of evidence":"Your own view"}${(()=>{const g=grGl().filter(z=>z.sw.includes(x.id)&&!z.done).length;return g?" · "+g+(g===1?" goal":" goals"):""})()}</small></button>`}
 function grSwocH(G){
@@ -12831,7 +12830,7 @@ function grSwocH(G){
 
 function grFbH(G){
  const L=grFbAll().slice().sort((a,b)=>b.d.localeCompare(a.d)||b.id.localeCompare(a.id)),used=new Set();G.sw.forEach(x=>x.ev.forEach(e=>{if(e.k==="fb")used.add(e.id)}));
- let h=`<button class="go" onclick="grFb()">+ Add feedback</button>`+grAskH(G);
+ let h=`<button class="go" onclick="grFb()">+ Add feedback</button>`+grAskH(G)+grSugBtn();
  if(gv.just&&grFbAll().some(f=>f.id===gv.just))h+=`<div class="note" role="status"><b>Saved.</b> Does it say something about a strength, or something to work on?<button class="opt" style="text-align:center;margin:8px 0 0" onclick="grItemFrom('fb','${esc(gv.just)}')">Use in my SWOC</button></div>`;
  if(!L.length)h+=`<div class="note">Nothing here yet. Add feedback as you get it: a comment after a joint session, an end-of-rotation review, a note from a student you supervised.</div>`;
  h+=L.map(f=>`<button class="opt" onclick="grFb('${esc(f.id)}')"><div class="row"><b>${esc(grWho(f))}</b>${used.has(f.id)?`<span class="bd t">In your SWOC</span>`:""}</div><small style="color:var(--mute)">${esc(dFmt(f.d))} · ${esc(grRn(f.rel))}${f.ctx?" · "+esc(f.ctx):""}${f.v?" · Sent by them":""}${f.ph.length?" · "+f.ph.length+" attached":""}</small>${f.txt?`<small class="grx">${esc(f.txt.length>140?f.txt.slice(0,140).trim()+"…":f.txt)}</small>`:""}</button>`).join("");
@@ -12905,7 +12904,7 @@ function grSnapView(){const G=grS(),s=G.sn.find(x=>x.id===gv.id);if(!s)return gr
 function grSnapDel(){if(!gv.del){gv.del=true;if(armTap(/^Delete snapshot$/,"Yes, delete"))return;return home()}const G=grS();G.sn=G.sn.filter(x=>x.id!==gv.id);save();grGo("home")}
 
 /* ----- export ----- */
-function grText(){const G=grS();let t="Feedback and SWOC\nExported "+dFmt(isoD(new Date()))+"\nMy own record of my practice, not a formal assessment.\n";
+function grText(){const G=grS();let t="Development plan\nExported "+dFmt(isoD(new Date()))+"\nMy own record of my practice, not a formal assessment.\n";
  GRQ.forEach(q=>{const L=G.sw.filter(x=>x.q===q[0]);t+="\n"+q[1].toUpperCase()+"\n";if(!L.length)t+="Nothing added.\n";L.forEach(x=>{const ev=x.ev.map(e=>({e,v:grEv(e)})).filter(z=>z.v);t+="- "+x.t+(x.pil?" ("+grPn(x.pil)+")":"")+"\n"+(ev.length?ev.map(z=>"    Evidence: "+z.v.t+", "+z.v.s+(z.e.n?": \u201c"+z.e.n+"\u201d":"")+"\n").join(""):"    (own view, no evidence linked)\n")})});
  t+=grGlText();
  if(grFbAll().length){t+="\nFEEDBACK LOG\n";grFbAll().slice().sort((a,b)=>a.d.localeCompare(b.d)).forEach(f=>{t+="\n"+dFmt(f.d)+" · "+(f.who?f.who+" ("+grRn(f.rel).toLowerCase()+")":grRn(f.rel))+(f.ctx?" · "+f.ctx:"")+(f.v?" · sent by them through a Phyzly feedback link":"")+"\n"+(f.txt||"(attached)")+(f.ph.length?"\n["+f.ph.length+(f.ph.length===1?" file":" files")+" attached in Phyzly]":"")+"\n"})}
@@ -13078,8 +13077,8 @@ function pzlPrivacy(inApp){const L=pzlLinks(),SO=pzlSo(),PK=pzlPk(),AI=pzlAi(),P
  pzlH("The short version")+pzlU([PK&&RC?"Your portfolio is yours. Only you can see it, unless you choose to share your appraisal pack, or one reflection for comments, by link.":PK?"Your portfolio is yours. Only you can see it, unless you choose to share your appraisal pack by link.":"Your portfolio is yours. Only you can see it.","We keep what you add so you can use it on any device. We don't sell it, share it for advertising or use it to train AI.",...(AI?["If you use AI drafting, what you choose to send for a draft goes to an AI service that works for us, to write that draft. It isn't used to train AI."]:[]),...(PY?["If you pay for Phyzly Plus, Stripe takes the payment on its own page. We never see your full card number or security code."]:[]),"Phyzly has no advertising, no tracking and no analytics.",PY?"You can download a copy of everything, or delete it, at any time, whatever your plan.":"You can export or delete everything at any time.","Please don't put patient details in Phyzly."])+
  pzlH("What we collect")+
  pzlS("When you create an account")+pzlU(["Your email address and first name.","How you sign in: a code sent by email, or Sign in with Apple. If you use Apple, Apple gives us your name and an email address, which may be a private relay address.","Your role, for example student, apprentice or registered physiotherapist, your band or year of study, whether you're newly qualified, and whether you're in a static or rotational post.","The area you work in or your current rotation, and your career history (your rotations, placements and posts, and when you moved band or role, with their dates, where you worked or studied, and any notes you add on what you learnt), if you add them in Your details.","That you confirmed you're 18 or over, and whether you asked to receive news by email.","The invite code you used, while Phyzly is invitation only."])+
- pzlS("What you add to your portfolio")+pzlU(["CPD entries: dates, titles, types, time spent, reflections, tags and supervision details.","Photos and PDFs you attach as evidence.","Your HCPC audit pack: your summary of recent work and your personal statement. Your HCPC registration number, in Your details, if you choose to add it.","Preceptorship records: dates, goals, meetings, actions and your preceptor's name and role.","Placement records and apprenticeship records, if you use those tools.",...(SO?["Links you make to ask for a sign-off: your first name, the review or appraisal, the date it was held and your note, which the person you send the link to will see, and the name of the person you're asking, which only you see."]:[]),...(RC?["Links you make to ask for comments on a reflection: your first name, your note and a copy of that one reflection (its title, date, type, time and what you wrote, but not photos or files), which the person you send the link to will see. The copy is deleted when they comment, when you cancel the link or delete the entry, or within a day of the link ending. Your first name, note, the entry it was for and the dates stay with any comment. The name of the person you're asking stays on your device."]:[]),...(PK?["A link you make to share your appraisal pack: a copy of the pack as it stands, which anyone with the link can read, your first name, when the link ends, and how many times and when it was last opened."]:[]),"Feedback and SWOC: feedback you type in, your SWOC and snapshots"+(L?", and links you make to ask for feedback.":".")])+
- (AI?pzlS("If you use AI drafting")+pzlP("AI drafting is offered on some accounts. It writes a draft only when you ask for one.")+pzlU(["What that draft needs is sent to the AI service: your notes and your profession, for a summary of your work; the CPD entries you chose (their titles, dates, types, time spent and reflections), your profession and your summary of work, for a personal statement; up to three photos attached to an entry, for a draft of that entry; or an entry's title, type and reflection, for questions to reflect on. Nothing else in your portfolio is sent, and your name, email address and account details aren't sent unless they're in what you wrote.","We don't keep a separate copy of what is sent or of what comes back. A draft for your summary or statement is added to your audit pack straight away; a draft entry from photos is added only if you choose Use this draft.","We keep a count of the requests you've used each month, and the time and kind of each request for up to two days.","We keep the date you agreed to anything sensitive about yourself being sent for AI drafts, and the date you withdrew if you do."]):"")+
+ pzlS("What you add to your portfolio")+pzlU(["CPD entries: dates, titles, types, time spent, reflections, tags and supervision details.","Photos and PDFs you attach as evidence.","Your HCPC audit pack: your summary of recent work and your personal statement. Your HCPC registration number, in Your details, if you choose to add it.","Preceptorship records: dates, goals, meetings, actions and your preceptor's name and role.","Placement records and apprenticeship records, if you use those tools.",...(SO?["Links you make to ask for a sign-off: your first name, the review or appraisal, the date it was held and your note, which the person you send the link to will see, and the name of the person you're asking, which only you see."]:[]),...(RC?["Links you make to ask for comments on a reflection: your first name, your note and a copy of that one reflection (its title, date, type, time and what you wrote, but not photos or files), which the person you send the link to will see. The copy is deleted when they comment, when you cancel the link or delete the entry, or within a day of the link ending. Your first name, note, the entry it was for and the dates stay with any comment. The name of the person you're asking stays on your device."]:[]),...(PK?["A link you make to share your appraisal pack: a copy of the pack as it stands, which anyone with the link can read, your first name, when the link ends, and how many times and when it was last opened."]:[]),"Development plan: feedback you type in, your SWOC, goals and snapshots"+(L?", and links you make to ask for feedback.":".")])+
+ (AI?pzlS("If you use AI drafting")+pzlP("AI drafting is offered on some accounts. It writes a draft only when you ask for one.")+pzlU(["What that draft needs is sent to the AI service: your notes and your profession, for a summary of your work; the CPD entries you chose (their titles, dates, types, time spent and reflections), your profession and your summary of work, for a personal statement; up to three photos attached to an entry, for a draft of that entry; an entry's title, type and reflection, for questions to reflect on; or the feedback you've typed in (what was said and the role of the person who said it, not their name) and your SWOC points, for SWOC suggestions. Nothing else in your portfolio is sent, and your name, email address and account details aren't sent unless they're in what you wrote.","We don't keep a separate copy of what is sent or of what comes back. A draft for your summary or statement is added to your audit pack straight away; a draft entry from photos is added only if you choose Use this draft.","We keep a count of the requests you've used each month, and the time and kind of each request for up to two days.","We keep the date you agreed to anything sensitive about yourself being sent for AI drafts, and the date you withdrew if you do."]):"")+
  (L?pzlS("What other people send you")+pzlU(["If you ask a colleague for feedback by link, we store what they write, their role and their name if they give it, so that you can read it."].concat(SO?["If you ask your preceptor, supervisor or appraiser to confirm a review or your appraisal by link, we store their name, their role, their answer, any comment and the date they answered, so that it shows in your record."]:[]).concat(RC?["If you ask someone to comment on a reflection by link, we store their name, their role, their comment and the date, so that it shows with that entry."]:[])):"")+
  (PY?pzlS("If you pay for Phyzly Plus")+pzlU(["Stripe, our payment provider, takes your card details on its own secure page. We never see your full card number or security code. In our Stripe account we can see the type of card, its last four digits and expiry date, and the name and billing address you give Stripe.","We send Stripe your email address, for receipts and reminders, and a reference to your account, so a payment can be matched to it.","Stripe tells us your plan (monthly or yearly), whether it's paid, when it renews or ends, and whether you've cancelled. We keep that, with Stripe's reference numbers for you and your plan.","We record when you first paid, whether and when we refunded you, when we emailed you confirmation of your plan, and the time you chose to make a formatted pack or export within your first 14 days, with the wording you were shown (that ends your right to a refund, so we keep a record of it)."]):"")+pzlS("When you contact us")+pzlU(["Messages you send with Message Phyzly, with the screen you were on, the app version and your browser and device type, so we can find and fix problems.","Complaints you send us, in the app or by email.","Emails you send us."])+
  pzlS("Technical records")+pzlU(["Our database provider records sign-ins, including the time, your IP address and your browser type, to keep accounts secure.","The company that hosts our website records visitors' IP addresses for security.",...(AI?["Our database provider also records each AI drafting request: the time, your browser type and IP address, the kind of draft and how it ended. It never records what you sent or the draft."]:[])])+
@@ -13353,7 +13352,7 @@ function grPlH(G){const t=isoD(new Date()),open=G.gl.filter(g=>!g.done).sort((a,
  if(!G.gl.length)h+=`<div class="note">Turn what you've learned about your practice into goals. Start from a point in your SWOC, or write your own. Only the goal itself is needed; add a date, steps and how you'll know you've done it when you're ready.</div>`;
  h+=open.map(g=>grGlRow(g,"pl")).join("");
  if(done.length)h+=`<div class="sec">Done</div>`+done.map(g=>grGlRow(g,"pl")).join("");
- if(G.gl.length)h+=`<div class="note">Your development plan, for supervision and appraisal. To export it, use Export in More options, at the top of this page.</div>`;
+ if(G.gl.length)h+=`<div class="note">Your goals, for supervision and appraisal. Their steps come together in Action plan. To export your plan, use Export in More options, at the top of this page.</div>`;
  return h}
 /* goals linked to a SWOC point, shown on the point */
 function grGlForPt(id){const L=grGl().filter(g=>g.sw.includes(id));
@@ -13366,14 +13365,14 @@ function grGlOpen(id,back){const g=grGl().find(x=>x.id===id);if(!g)return;grf=Ob
 function grGlBack(){const b=(grf&&grf.back)||"pl";grf=null;
  if(b==="pre"){tab="cpd";pf="pre";home();window.scrollTo(0,0);return}
  if(b.indexOf("sw:")===0){const id=b.slice(3);if(grS().sw.some(x=>x.id===id))return grItem(id)}
- gv={v:"home",tab:"pl"};tab="cpd";pf="gr";home();window.scrollTo(0,0)}
+ gv={v:"home",tab:b==="apl"?"ap":"pl"};tab="cpd";pf="gr";home();window.scrollTo(0,0)}
 function grGlRd(){const f=grf;if(!f||f.k!=="gl")return;const g=id=>document.getElementById(id);
  if(g("gl-t"))f.t=g("gl-t").value;if(g("gl-m"))f.m=g("gl-m").value;if(g("gl-by"))f.by=g("gl-by").value;if(g("gl-hp"))f.hp=g("gl-hp").value;if(g("gl-oc"))f.oc=g("gl-oc").value;
  if(g("gl-sn"))f.sn=g("gl-sn").value;f.st.forEach((x,i)=>{const e=g("gl-s"+i);if(e)x.t=e.value});f.ev.forEach((e,i)=>{const n=g("gl-n"+i);if(n)e.n=n.value})}
 function grGlCk(){grGlRd();const e=document.getElementById("gl-ck");if(!e)return;const m=grGlMissTxt(grf);e.textContent=m||"SMART: specific, measurable, with steps and a date.";e.className="tag glck"+(m?"":" ok")}
 function grGlForm(){const f=grf,G=grS(),cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
  if(f.dv)return grGlDoneForm();
- const back=f.back==="pre"?"Preceptorship":f.back.indexOf("sw:")===0?"Back to the point":f.back==="ap"?"Your appraisal":f.back.indexOf("ap:")===0?"Finished appraisal":"Plan";
+ const back=f.back==="pre"?"Preceptorship":f.back.indexOf("sw:")===0?"Back to the point":f.back==="ap"?"Your appraisal":f.back.indexOf("ap:")===0?"Finished appraisal":f.back==="apl"?"Action plan":"Goals";
  const pts=f.sw.map(id=>G.sw.find(x=>x.id===id)).filter(Boolean),more=G.sw.filter(x=>!f.sw.includes(x.id)).sort((a,b)=>"wocs".indexOf(a.q)-"wocs".indexOf(b.q));
  const has=(k,id)=>f.ev.some(e=>e.k===k&&e.id===id),linked=f.ev.map((e,i)=>({e,i,v:grEv(e)})).filter(x=>x.v);
  const cps=(S.cpd||[]).filter(e=>e&&!e.auto&&!has("cpd",e.id)).slice().sort((a,b)=>String(b.d).localeCompare(String(a.d))).slice(0,40),fbs=grFbAll().filter(x=>!has("fb",x.id)).sort((a,b)=>b.d.localeCompare(a.d));
@@ -13439,7 +13438,7 @@ function grGlDone(){grGlRd();const f=grf,G=grS();f.done=true;f.dn=isoD(new Date(
  grGlBack()}
 /* export */
 function grGlText(){const G=grS();if(!G.gl.length)return "";const L=G.gl.slice().sort((a,b)=>(a.done-b.done)||((a.by||"9999").localeCompare(b.by||"9999")));
- let t="\nDEVELOPMENT PLAN\n";L.forEach(g=>{t+="\n- "+g.t+(g.done?" (done "+dFmt(g.dn)+")":g.by?" (by "+dFmt(g.by)+")":"")+(g.pre?" [preceptorship]":"")+"\n";
+ let t="\nGOALS\n";L.forEach(g=>{t+="\n- "+g.t+(g.done?" (done "+dFmt(g.dn)+")":g.by?" (by "+dFmt(g.by)+")":"")+(g.pre?" [preceptorship]":"")+"\n";
   if(g.m)t+="    How I'll know: "+g.m+"\n";
   if(g.st.length)t+=g.st.map(x=>"    ["+(x.done?"x":" ")+"] "+x.t+"\n").join("");
   if(g.hp)t+="    Help needed: "+g.hp+"\n";
@@ -14115,9 +14114,9 @@ function preCalm(R){const P=S.pre;if(!P||!P.start)return;
  A.insertBefore(h,foot);A.insertBefore(box,foot);if(last){last.classList.add("prlast");A.insertBefore(last,foot)}}
 /* one-line headers */
 function pzHdCalm(R){R.querySelectorAll("h1").forEach(h=>{const p=h.nextElementSibling&&h.nextElementSibling.matches("p.tag")?h.nextElementSibling:null;if(!p||p.dataset.calm)return;const t=pzTx(h);
- if(t==="Feedback and SWOC"){p.textContent="Feedback, your own view of your practice, and your plan. Private to you.";p.dataset.calm="1"}
+ if(t==="Development plan"){p.textContent="Your personal development plan: feedback, your own view of your practice, your goals and the steps to them. Private to you.";p.dataset.calm="1"}
  else if(t==="Appraisal pack"){p.textContent="Your year in one document, for your appraisal or PADR.";p.dataset.calm="1"}
- else if(t==="HCPC audit pack"){const full=p.innerHTML;p.dataset.calm="1";
+ else if(t==="Your audit pack"){const full=p.innerHTML;p.dataset.calm="1";
   p.innerHTML=`Build your CPD profile here, in case you're picked for audit. <button id="hdmore" class="hdmore" aria-expanded="${hcHowOpen}" aria-controls="hdmx" onclick="hcHowOpen=!hcHowOpen;home()">${hcHowOpen?"Hide how the audit works":"How the audit works"}</button>`+(hcHowOpen?`<span class="hdmx" id="hdmx">${full}</span>`:"")}})}
 /* HCPC audit pack: checks that need attention; the ones met fold away */
 function hcCalm(R){const ok=[...R.querySelectorAll(".hck.ok")],all=[...R.querySelectorAll(".hck")];if(!ok.length||R.querySelector(".hcokt"))return;
@@ -14374,7 +14373,7 @@ function apRecText(r){const W=xpWho();let t=apTitle(r.k)+(W.name?"\n"+W.name+(W.
  t+="\nCPD\n"+r.st.n+" "+(r.st.n===1?"entry":"entries")+" · "+fmtH(r.st.min)+" · "+r.st.refl+" reflected\n"+(r.ty||[]).map(x=>x[0]+": "+x[1]+", "+fmtH(x[2])).join("\n")+((r.ty||[]).length?"\n":"")+(r.cpd||[]).map(e=>"- "+xpNice(e.d)+": "+e.t+" ("+e.ty+", "+fmtH(e.m||0)+")"+(e.r?", reflected":"")).join("\n")+"\n";
  if((r.fb||[]).length)t+="\nFEEDBACK\n"+r.fb.map(x=>"- "+xpNice(x.d)+", "+x.who+(x.ctx?" ("+x.ctx+")":"")+": "+x.t).join("\n")+"\n";
  if((r.sw||[]).length)t+="\nSWOC\n"+r.sw.map(x=>"- "+x.q+": "+x.t).join("\n")+"\n";
- if((r.gl||[]).length)t+="\nDEVELOPMENT PLAN\n"+r.gl.map(g=>"- "+g.t+" ("+g.st+")"+(g.m?"\n  How I'll know: "+g.m:"")).join("\n")+"\n";
+ if((r.gl||[]).length)t+="\nGOALS\n"+r.gl.map(g=>"- "+g.t+" ("+g.st+")"+(g.m?"\n  How I'll know: "+g.m:"")).join("\n")+"\n";
  if((r.pp||[]).length)t+="\nFOUR PILLARS OF PRACTICE\n"+r.pp.map(x=>x[0]+": "+x[1]+" "+(x[1]===1?"entry":"entries")+", "+fmtH(x[2])).join("\n")+"\n";
  if((r.cr||[]).length)t+="\nCAREER\n"+r.cr.map(x=>x.filter(Boolean).join(" · ")).join("\n")+"\n";
  if((r.pre||[]).length)t+="\nPRECEPTORSHIP\n"+r.pre.map(x=>x[0]+": "+x[1]).join("\n")+"\n";
@@ -14459,6 +14458,210 @@ function apGo2edit(){apv="edit";home();apDxFoc()}
 (function(){const st=document.createElement("style");st.id="v552ap";st.textContent=`
 #app .apltg{margin:6px 0 0}
 #app #apdx[disabled]{opacity:.6}`;document.head.appendChild(st)})();
+/* v553: the export screen (f2804, f2805, f2806) */
+const XPLIM=10,XPN={},XPM={};let xpScanOn=false;/* -2 unreadable, -3 locked */
+function xpPerL(P){const p=P.per;if(p==="2y")return "Last 2 years";if(p==="12m")return "Last 12 months";if(p==="3m")return "Last 3 months";if(p==="mo")return hcMoLong(xpMo());
+ if(p==="custom"){const f=xpDay(P.df),t=xpDay(P.dt);return f&&t?(f>t?"Custom dates":xpNice(f)+" to "+xpNice(t)):f?"From "+xpNice(f):t?"Up to "+xpNice(t):"Custom dates"}return "All entries"}
+function xpTys(){const tyu=[...new Set((S.cpd||[]).filter(e=>e).map(e=>cptn(e.ty)))],ord=CPT.map(x=>x[1]);return tyu.sort((a,b)=>(ord.indexOf(a)<0?99:ord.indexOf(a))-(ord.indexOf(b)<0?99:ord.indexOf(b)))}
+function xpTags(){const used={};(S.cpd||[]).forEach(e=>((e&&e.tg)||[]).forEach(t=>used[t]=1));return Object.keys(used).sort()}
+function xpPickSh(t,sub,O,back){infoSheet(`<h2 style="margin:6px 0 4px;font-size:1.25rem">${esc(t)}</h2>${sub?`<p class="tag" style="margin:0 0 6px">${sub}</p>`:""}<div class="cftyl xpsh" role="group" aria-label="${esc(t)}">${O.map(o=>`<button class="opt"${o.on?' aria-current="true"':""}${o.v!=null?` data-v="${esc(o.v)}"`:""} data-close onclick="${o.go};xpBack('${back}')"><span>${esc(o.l)}</span>${o.on?'<span aria-hidden="true">✓</span>':""}</button>`).join("")}</div>`,t)}
+function xpBack(id){setTimeout(()=>{const r=document.getElementById(id);if(r)try{r.focus({preventScroll:true})}catch(e){}},260)}
+function xpPerSh(){const P=xpSel();xpPickSh("Period","Which entries go in, by date.",[["all","All entries"],["2y","Last 2 years"],["12m","Last 12 months"],["3m","Last 3 months"],["mo","One month"],["custom","Custom dates"]].map(o=>({l:o[1],on:P.per===o[0],go:`cp.xp.per='${o[0]}';XP.ready=null;home()`})),"xpr-per")}
+function xpTySh(){const P=xpSel();xpPickSh("Type of CPD","",[{l:"Any type",on:!P.ty,go:"cp.xp.ty=null;XP.ready=null;home()"}].concat(xpTys().map(k=>({l:k,v:k,on:P.ty===k,go:"cp.xp.ty=this.dataset.v;XP.ready=null;home()"}))),"xpr-ty")}
+function xpTgSh(){const P=xpSel();xpPickSh("Tag","",[{l:"Any tag",on:!P.tg,go:"cp.xp.tg=null;XP.ready=null;home()"}].concat(xpTags().map(k=>({l:k,v:k,on:P.tg===k,go:"cp.xp.tg=this.dataset.v;XP.ready=null;home()"}))),"xpr-tg")}
+const xpSwH=(id,on,lab,sub,go)=>`<button class="pzrow xpin" id="${id}" role="switch" aria-checked="${!!on}" onclick="${go}"><span>${lab}${sub?`<small>${sub}</small>`:""}</span><span class="pzsw" aria-hidden="true"></span></button>`;
+function xpIncH(P,st,all){const R=[],pp=P.fmt==="pdf"||P.fmt==="xlsx";let tail="";
+ if((st.ph||st.pd)&&P.fmt==="pdf")R.push(xpSwH("xpi-ph",P.ph!==false,"Include photos and attached PDFs","Photos go with each entry. Attached PDFs, like certificates, are added at the end.","cp.xp.ph=cp.xp.ph===false;XP.ready=null;home()"));
+ if(xpHcOk()&&pp)R.push(xpSwH("xpi-hc",!!P.hc,"Include my HCPC audit pack","Adds your audit pack checks, summary of recent work and personal statement at the end.","cp.xp.hc=!cp.xp.hc;XP.ready=null;home()"));
+ if(xpPreOk()&&pp)R.push(xpSwH("xpi-pr",!!P.pr,"Include my preceptorship record","Adds your review points, programme sessions, meetings and actions, and goals at the end.","cp.xp.pr=!cp.xp.pr;XP.ready=null;home()"));
+ if(all){if(P.fmt==="csv")tail=`<p class="tag" style="margin:12px 0 0">The CSV file has your CPD entries only. Choose PDF, Excel or text for everything else.</p>`;
+  else{if(grHas())R.push(xpSwH("xpi-gr",P.gr!==false,"Include my development plan","Your feedback, SWOC, goals and action plan.","cp.xp.gr=!(cp.xp.gr!==false);XP.ready=null;home()"));
+   if(crHas())R.push(xpSwH("xpi-cr",P.cr!==false,"Include my career history","Your posts, rotations and band changes.","cp.xp.cr=!(cp.xp.cr!==false);XP.ready=null;home()"))}}
+ return (R.length?`<div class="cfopt xpinc" role="group" aria-label="Also include">${R.join("")}</div>`:"")+tail+`<div id="xplong">${xpLongIn()}</div>`}
+/* the attached PDFs that would go in this file, each place it goes in (a PDF can be on an entry and a meeting) */
+function xpPdfOcc(){const P=xpSel(),out=[];if(P.fmt!=="pdf"||P.ph===false)return out;
+ xpRows().forEach(e=>(e.ph||[]).forEach(f=>{if(isPdf(f))out.push({id:f,w:e.t+", "+xpNice(e.d)})}));
+ if(P.pr&&xpPreOk())((S.pre&&S.pre.mt)||[]).forEach(m=>(m.ph||[]).forEach(f=>{if(isPdf(f))out.push({id:f,w:"Preceptorship meeting, "+xpNice(m.d)})}));return out}
+function xpPdfIds(){const seen={},out=[];xpPdfOcc().forEach(x=>{if(seen[x.id])seen[x.id].k++;else{seen[x.id]=Object.assign({k:1},x);out.push(seen[x.id])}});return out}
+/* XPN: pages, or -2 can't be opened, -3 locked with a password. A failure that may pass (not on this device yet, the
+   PDF tool not loaded) is not remembered, so it is tried again: XPF holds when it last failed. */
+const XPF={};
+async function xpPgN(id){if(id in XPN)return XPN[id];let b=null;
+ try{b=await phGet(id).catch(()=>null);if(!b&&window.PZ&&PZ.user&&typeof phUrl==="function"){try{await phUrl(id)}catch(e){}b=await phGet(id).catch(()=>null)}}catch(e){b=null}
+ if(!b){XPF[id]=Date.now();return -1}XPM[id]=b.name||"";let PL;try{PL=await xpPdfLib()}catch(e){XPF[id]=Date.now();return -1}
+ try{const d=await PL.PDFDocument.load(await b.arrayBuffer(),{ignoreEncryption:true,updateMetadata:false});XPN[id]=d.isEncrypted?-3:d.getPageCount()}catch(e){XPN[id]=-2}
+ delete XPF[id];return XPN[id]}
+const xpWaitOn=id=>!(id in XPN)&&!(XPF[id]&&Date.now()-XPF[id]<1500);
+async function xpScan(L){if(xpScanOn)return;xpScanOn=true;try{for(const x of L)if(xpWaitOn(x.id))await xpPgN(x.id)}finally{xpScanOn=false}xpLongDraw()}
+function xpLongIn(){const L=xpPdfIds();if(!L.length)return "";if(L.some(x=>xpWaitOn(x.id))){setTimeout(()=>xpScan(L),0);return `<p class="tag xplchk" role="status">Checking how long your attached PDFs are…</p>`}
+ const P=xpSel(),inc=P.inc||{},long=L.filter(x=>XPN[x.id]>XPLIM),bad=L.filter(x=>XPN[x.id]<-1),occ=xpPdfOcc(),pg=x=>XPN[x.id]+1;
+ const add=occ.filter(x=>XPN[x.id]>0&&(XPN[x.id]<=XPLIM||inc[x.id])).reduce((a,x)=>a+pg(x),0),offL=long.filter(x=>!inc[x.id]),more=occ.filter(x=>offL.some(y=>y.id===x.id)).reduce((a,x)=>a+pg(x),0);
+ let h="";if(long.length){const one=long.length===1;
+  h+=`<div class="cfl xplh">Long attached PDFs</div><p class="tag" style="margin:0 0 6px">${one?"This PDF is":"These PDFs are"} over ${XPLIM} pages, so ${one?"it's":"they're"} left out to keep your file a manageable size. The entry still says ${one?"it's":"they're"} attached. ${one?"Turn it on to include it.":"Turn one on to include it."}</p>`+
+   `<div class="cfopt xplng" role="group" aria-label="Long attached PDFs">${long.map(x=>xpSwH("xpl-"+x.id,!!inc[x.id],esc(XPM[x.id]||"PDF document"),XPN[x.id]+" pages · "+esc(x.w)+(x.k>1?" and "+(x.k-1)+" more":""),`xpLongT('${x.id}')`)).join("")}</div>`}
+ if(bad.length)h+=`<p class="tag xplbad" style="margin:8px 0 0">${bad.map(x=>esc(XPM[x.id]||"A PDF")+(XPN[x.id]===-3?" is locked with a password":" can't be opened")).join(". ")}, so ${bad.length===1?"it's":"they're"} left out. The entry still says ${bad.length===1?"it's":"they're"} attached.</p>`;
+ if(add||more)h+=`<p class="tag xplsum" style="margin:8px 0 0">${add?"Attached PDFs add about "+add+" pages to your file, including a cover page for each."+(more?" Including the long "+(offL.length===1?"one":"ones")+" would add about "+more+" more.":""):"Including the long "+(offL.length===1?"one":"ones")+" would add about "+more+" pages."}</p>`;
+ return h}
+function xpLongDraw(){const w=document.getElementById("xplong");if(w)w.innerHTML=xpLongIn()}
+function xpLongT(id){if(XP.busy)return;const P=xpSel();P.inc=Object.assign({},P.inc||{});P.inc[id]=!P.inc[id];XP.ready=null;home();xpBack("xpl-"+id)}
+async function xpLxPrep(rows){const L=xpPdfIds();if(L.some(x=>!(x.id in XPN))){xpProg(.02,"Checking attached PDFs");for(const x of L)if(!(x.id in XPN))await xpPgN(x.id)}const inc=xpSel().inc||{};XP.lx=new Set(L.filter(x=>XPN[x.id]<-1||(XPN[x.id]>XPLIM&&!inc[x.id])).map(x=>x.id))}
+function xpLive2(){const r=document.getElementById("xpr-per");if(r){const v=xpPerL(xpSel()),sm=r.querySelector("small");if(sm)sm.textContent=v;r.setAttribute("aria-label","Period, "+v)}setTimeout(xpLongDraw,0)}
+/* while a file is made, the choices on this screen wait */
+function xpLock(on){document.querySelectorAll("#app .xpflt .pzrow,#app .xpfs .pzrow,#app .xpinc .pzrow,#app .xplng .pzrow,#app #xp-mo,#app #xp-df,#app #xp-dt").forEach(b=>{b.disabled=!!on})}
+/* progress while a PDF is made */
+const xpYield=()=>new Promise(r=>{if(document.hidden&&typeof MessageChannel==="function"){const c=new MessageChannel();c.port1.onmessage=()=>r();c.port2.postMessage(0)}else setTimeout(r,0)});
+function xpProgH(){const g=XP.pg||{p:0,t:""},v=Math.round(Math.max(0,Math.min(1,g.p))*100);return `<div class="xppr" id="xppr" tabindex="-1" role="progressbar" aria-label="Making your PDF" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-valuetext="${esc(g.t)}"><div class="xpprt"><b>Making your PDF</b><span>${esc(g.t)}</span></div><div class="xpprb"><i style="width:${v}%"></i></div></div>`}
+/* keep something in view above the floating tab bar */
+function xpShow(el){try{if(!el)return;const r=el.getBoundingClientRect();let top=innerHeight;document.querySelectorAll("body > *, #app > *, nav").forEach(e=>{try{if(getComputedStyle(e).position!=="fixed")return;const q=e.getBoundingClientRect();if(q.height>30&&q.top>innerHeight/2&&q.top<top)top=q.top}catch(x){}});const lim=top-16;if(r.bottom>lim)window.scrollBy({top:r.bottom-lim,behavior:"auto"})}catch(e){}}
+function xpProg(p,t){if(!XP.busy||!XP.pg)return;XP.pg.p=Math.max(XP.pg.p||0,Math.min(1,p));if(t)XP.pg.t=t;const m=document.getElementById("cpm")||document.getElementById("hcm");if(m)m.classList.add("xpsr");let el=document.getElementById("xppr");
+ if(!el){if(!m)return;m.insertAdjacentHTML("afterend",xpProgH());el=document.getElementById("xppr");xpShow(el);if(XP.pgFoc)try{el.focus({preventScroll:true})}catch(e){}return}const v=Math.round(XP.pg.p*100);el.setAttribute("aria-valuenow",v);el.setAttribute("aria-valuetext",XP.pg.t);const sp=el.querySelector(".xpprt span");if(sp)sp.textContent=XP.pg.t;const i=el.querySelector(".xpprb i");if(i)i.style.width=v+"%"}
+function xpProgStart(){const a=document.activeElement;XP.pgFoc=!!(a&&a.matches&&a.matches(".xpgo,.go,button"));XP.pg={p:0,t:"Getting ready"};XP.pgDis=[...document.querySelectorAll(".xpgo")].filter(b=>!b.disabled);XP.pgDis.forEach(b=>b.disabled=true);xpLock(true);xpProg(.02,"Getting ready")}
+function xpProgEnd(){const foc=XP.pgFoc&&(!document.activeElement||document.activeElement===document.body||document.activeElement.id==="xppr");XP.pg=null;XP.pgFoc=false;document.querySelectorAll("#xppr").forEach(e=>e.remove());document.querySelectorAll(".xpsr").forEach(e=>e.classList.remove("xpsr"));
+ (XP.pgDis||[]).forEach(b=>{if(document.contains(b))b.disabled=false});XP.pgDis=null;xpLock(false);
+ try{const g=document.querySelector(".xpgo");if(g&&(cp.x==="cpd"||cp.x==="all"))g.disabled=!xpAny(xpRows())}catch(e){}
+ const rd=document.querySelector("#xprw .xprd");if(rd)xpShow(rd);
+ if(foc){const t=document.querySelector("#xprw .xprd button")||document.querySelector(".xpgo");if(t)try{t.focus({preventScroll:true})}catch(e){}}}
+(function(){const st=document.createElement("style");st.id="v553xp";st.textContent=`
+#app .xpflt{margin:12px 0 0}
+#app .cfopt.xpfs{display:block;gap:0;margin:6px 0 12px}
+#app .cfopt.xpfs>.xpf{border:0;border-top:1px solid var(--line);border-radius:0;background:none;margin:0}
+#app .cfopt.xpfs>.xpf:first-child{border-top:0}
+#app .cfopt.xpfs>.xpf small,#app .cfopt>.xpin small{white-space:normal;max-width:none;overflow:visible;font-weight:400}
+#app .xpck{flex:0 0 auto;width:22px;text-align:center;color:var(--pri);font-weight:700;font-size:1.05rem}
+#app .xpinc{margin:12px 0 0}
+#app .xplh{margin-top:16px}
+#app .xplng .pzrow>span:first-child{min-width:0;overflow-wrap:anywhere}
+#app .xppr{margin:10px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+#app .xpprt{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+#app .xpprt b{font-weight:600}
+#app .xpprt span{color:var(--mute);font-size:.9rem}
+#app .xpprb{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:10px 0 0}
+#app .xpprb i{display:block;height:100%;width:0;background:var(--cta);border-radius:4px;transition:width .3s ease-out}
+:root[data-theme="dark"] #app .xpprb i{background:var(--pri)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #app .xpprb i{background:var(--pri)}}
+@media (prefers-reduced-motion:reduce){#app .xpprb i{transition:none}}
+@media (forced-colors:active){#app .xpprb{border:1px solid CanvasText}#app .xpprb i{background:Highlight}#app .pzsw{border:2px solid CanvasText;background:Canvas;box-shadow:none}#app .pzsw::after{background:CanvasText;top:2px;left:2px}#app .pzrow[aria-checked="true"] .pzsw{background:Highlight;border-color:Highlight}#app .pzrow[aria-checked="true"] .pzsw::after{background:HighlightText}}
+#app .xpsr{position:absolute!important;width:1px!important;height:1px!important;margin:0!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important}`;document.head.appendChild(st)})();
+/* v554: HCPC audit pack landing page, Previous and Next on phones, quieter tool status (f2798, f2807, f2808) */
+function hcLand(){tab="cpd";pf="hc";hc.v="land";hc.err="";hc.msg="";hc.cf=null;try{if(!document.getElementById("hclive")){const r=document.createElement("div");r.id="hclive";r.className="hcsr";r.setAttribute("aria-live","polite");r.setAttribute("role","status");document.body.appendChild(r)}}catch(e){}hcS();home();window.scrollTo(0,0);
+ setTimeout(()=>{const h=document.querySelector("#app h1");if(h){h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}},40)}
+function hcFocH(){setTimeout(()=>{const h=document.querySelector("#app h1");if(h){h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}},40)}
+function hcGoOn(){try{const H=S.hc;return !!H&&!!(String(H.no||"").trim()||String(H.hist||"").trim()||String(H.stmt||"").trim()||(H.pick||[]).length||Object.keys(H.ev||{}).length||HCSTEPS.some(x=>hcIsDone(x[0])))}catch(e){return false}}
+function hcLandS(){const H=hcS(),P=Array.isArray(H.past)?H.past:[],dn=HCSTEPS.filter(x=>hcIsDone(x[0])).length,no=String(H.no||"").trim();
+ let h=`<button class="lnk" onclick="pf='home';home()">‹ Portfolio</button><h1 style="font-size:1.6rem;margin:6px 0 2px">HCPC audit pack</h1><p class="tag" style="margin:0 0 10px">If you're picked for a CPD audit, you send your profile through the HCPC's online service. Build it here from your CPD log, so it's ready.</p>`;
+ if(hcUndoable()&&hcLastClr.k==="fin")h+=`<div class="note">Pack filed. A copy is under Filed audit packs. <button class="lnk" style="padding:0;text-decoration:underline" onclick="hcClrUndo()">Undo</button></div>`;
+ if(hcNew())h+=`<div class="note">The HCPC only audits people who have been registered for two years or more, so you can't be picked yet. You can still build your profile as you go.</div>`;
+ if(hcGoOn()){const per=H.from&&H.to?"Audit period "+dFmt(H.from)+" to "+dFmt(H.to):"";
+  h+=`<div class="sec">In progress</div><button class="opt" id="hccont" onclick="openHc()"><div class="row"><b>Your audit pack</b><span class="bd s">${dn} of ${HCSTEPS.length} steps done</span></div><small style="color:var(--mute)">${esc([per,no?"Selected · CPD number "+no:"Getting ready, in case you're picked"].filter(Boolean).join(" · "))}</small><span class="go hcgo" style="display:block;margin-top:10px;text-align:center">Continue</span></button>`}
+ else h+=`<button class="go" id="hcstart" style="margin-top:6px" onclick="openHc()">Start an audit pack</button><p class="tag" style="margin:6px 0 0">Your profile has four parts: a summary of your recent work, a list of your activities, a personal statement and 4 to 12 pieces of evidence. Each one is built from your CPD log.</p>`;
+ h+=`<div class="sec">Filed audit packs</div>`+(P.length?`<div class="hcpast hcland" role="list">${P.map(p=>`<div role="listitem"><button class="opt" onclick="hc.pid='${esc(p.id)}';hcGoV('past')"><div class="row"><b>${esc(dFmt(p.from))} to ${esc(dFmt(p.to))}</b><span aria-hidden="true">›</span></div><small style="color:var(--mute)">Filed ${esc(dFmt(p.at))} · ${(p.acts||[]).length} ${(p.acts||[]).length===1?"activity":"activities"}</small></button></div>`).join("")}</div><p class="tag hcltg">Open one to read or copy what you wrote, or to delete it.</p>`:`<p class="tag">When you've submitted, file your pack and a copy is kept here, ready to read or copy.</p>`);
+ return h+`<div class="note">Set out to match the HCPC's online service for CPD audits. Check their current guidance and your audit letter before you submit, as requirements can change.</div>`}
+/* the steps in order, as Previous and Next follow them (the same order as the list) */
+const HCORD=()=>HCSTEPS.concat([["exp","Get ready to submit"]]);
+function hcStepOn(){try{return !hcSplit()&&typeof pf!=="undefined"&&pf==="hc"&&HCORD().some(x=>x[0]===hc.v)}catch(e){return false}}
+function hcStepNav(){if(!hcStepOn())return "";const O=HCORD(),i=O.findIndex(x=>x[0]===hc.v),P=O[i-1],N=O[i+1],ar='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M';
+ const hot=hcIsDone(hc.v)?" dkhot":"";
+ return `<nav class="dkstep hcstepm" aria-label="Sections">`+(P?`<button class="opt dkprev" onclick="openHc('${P[0]}')">${ar}15 6l-6 6 6 6"/></svg><span><small>Previous</small>${esc(P[1])}</span></button>`:"<span></span>")+
+  (N?`<button class="opt dknext${hot}" onclick="openHc('${N[0]}')"><span><small>Next</small>${esc(N[1])}</span>${ar}9 6l6 6-6 6"/></svg></button>`:"")+`</nav>`}
+hcPortN=function(){try{const D=S.hc&&typeof S.hc==="object"&&S.hc.done&&typeof S.hc.done==="object"?S.hc.done:{},n=HCSTEPS.filter(x=>D[x[0]]).length;return n?n+" of "+HCSTEPS.length+" steps done":""}catch(e){return ""}};
+apPortN=function(){try{return apOn()?"In progress":""}catch(e){return ""}};
+(function(){const st=document.createElement("style");st.id="v554hc";st.textContent=`
+#app .hcstepm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:24px 0 0;padding-top:18px;border-top:1px solid var(--line)}
+#app .hcstepm .opt{display:flex;align-items:center;gap:8px;margin:0;padding:12px;text-align:left;min-height:60px}
+#app .hcstepm .dknext{justify-content:flex-end;text-align:right;grid-column:2}
+#app .hcstepm span{min-width:0;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+#app .hcstepm small{display:block;color:var(--mute);font-weight:500;font-size:.8rem;margin-bottom:2px}
+#app .hcstepm svg{flex:0 0 auto;color:var(--pri)}
+#app .hcstepm .dknext.dkhot{background:var(--pri);border-color:var(--pri);color:var(--pri-ink,#fff)}
+#app .hcstepm .dkhot small,#app .hcstepm .dkhot svg{color:inherit;opacity:.9}
+@media (forced-colors:active){#app .hcstepm .dknext.dkhot{border:2px solid Highlight}}
+#app .hcland{margin:0}
+#app .hcltg{margin:6px 0 0}`;document.head.appendChild(st)})();
+/* v555: Development plan, its Action plan, and the tool order (f2795, f2797, f2807) */
+/* every open goal's steps, in order of the goal's date; ticked off where they are */
+function grApL(){const t=isoD(new Date());return grGl().filter(g=>!g.done).slice().sort((a,b)=>(a.by||"9999").localeCompare(b.by||"9999")||String(a.d).localeCompare(String(b.d))).flatMap(g=>(g.st||[]).filter(x=>String(x.t||"").trim()).map(x=>({g,x,od:!!(g.by&&g.by<t)})))}
+function grApOpen(){try{return grApL().filter(r=>!r.x.done).length}catch(e){return 0}}
+function grApRow(r){const id="grap-"+r.g.id+"-"+r.x.id,dn=!!r.x.done;
+ return `<div class="grapr${dn?" dn":""}" role="listitem"><button class="grapk" id="${esc(id)}" role="checkbox" aria-checked="${dn}" aria-label="${esc(r.x.t)}, ${esc(r.g.t)}" onclick="grApT('${esc(r.g.id)}','${esc(r.x.id)}')"><span class="grapb" aria-hidden="true">${dn?"✓":""}</span></button><button class="grapt" onclick="grGlOpen('${esc(r.g.id)}','apl')"><b>${esc(r.x.t)}</b><small>${esc(r.g.t)} · ${r.g.by?(r.od&&!dn?"Was due "+esc(dFmt(r.g.by)):"By "+esc(dFmt(r.g.by))):"No date"}</small></button></div>`}
+function grApH(G){const L=grApL(),open=L.filter(r=>!r.x.done),t30=isoD(new Date(Date.now()-30*864e5)),
+  dn=grGl().filter(g=>!g.done).flatMap(g=>(g.st||[]).filter(x=>x.done&&String(x.t||"").trim()&&(x.dn||"")>=t30).map(x=>({g,x,od:false}))).sort((a,b)=>String(b.x.dn).localeCompare(String(a.x.dn))).slice(0,20);
+ if(!G.gl.length)return `<div class="note">Your action plan is the steps of all your goals in one list, in date order. Add a goal with a few steps, and they come together here.</div><button class="go" onclick="grTab('pl')">Go to Goals</button>`;
+ let h=`<p class="tag" style="margin:0 0 8px">The steps of your goals, soonest first. Tick each one off as you go. Add steps on the goal itself.</p>`;
+ h+=open.length?`<div class="grapl" role="list" aria-label="Open actions">${open.map(grApRow).join("")}</div>`:`<div class="note">${G.gl.some(g=>!g.done)?"No open steps. Open a goal to add the steps you'll take.":"All your goals are done. Add a new goal when you're ready."}</div><button class="opt" style="text-align:center" onclick="grTab('pl')">Go to Goals</button>`;
+ if(dn.length)h+=`<div class="sec">Done in the last 30 days</div><div class="grapl" role="list" aria-label="Done in the last 30 days">${dn.map(grApRow).join("")}</div>`;
+ return h}
+function grApT(gid,sid){const g=grGl().find(x=>x.id===gid),x=g&&(g.st||[]).find(y=>y.id===sid);if(!x)return;x.done=!x.done;if(x.done)x.dn=isoD(new Date());else delete x.dn;save();
+ const all=g.st.filter(y=>String(y.t||"").trim()),left=all.filter(y=>!y.done).length;
+ try{toast(x.done?(left?"Step done":"All steps done. Open the goal to mark it done."):"Step not done")}catch(e){}
+ home();setTimeout(()=>{const b=document.getElementById("grap-"+gid+"-"+sid);if(b)try{b.focus({preventScroll:true})}catch(e){}},30)}
+/* read without grS(), so showing the Portfolio home never creates a development plan */
+grPortN=function(){try{const G=S.gr;if(!G||typeof G!=="object"||!Array.isArray(G.gl))return "";const n=G.gl.filter(g=>g&&typeof g==="object"&&!g.done).reduce((a,g)=>a+(Array.isArray(g.st)?g.st.filter(x=>x&&!x.done&&String(x.t||"").trim()).length:0),0);return n?n+(n===1?" action open":" actions open"):""}catch(e){return ""}};
+(function(){const st=document.createElement("style");st.id="v555gr";st.textContent=`
+#app .grapl{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:0 0 12px}
+#app .grapr{display:flex;align-items:stretch;border-top:1px solid var(--line)}
+#app .grapr:first-child{border-top:0}
+#app .grapk{flex:0 0 auto;width:56px;min-height:56px;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;cursor:pointer;color:var(--ink)}
+#app .grapb{width:24px;height:24px;border-radius:50%;border:2px solid var(--mute);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;color:#fff}
+#app .grapr.dn .grapb{background:#1E7F4F;border-color:#1E7F4F}
+:root[data-theme="dark"] #app .grapr.dn .grapb{background:#6FCF97;border-color:#6FCF97;color:#0A1F3D}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #app .grapr.dn .grapb{background:#6FCF97;border-color:#6FCF97;color:#0A1F3D}}
+#app .grapt{flex:1;min-width:0;text-align:left;background:none;border:0;padding:12px 16px 12px 0;font:inherit;color:var(--ink);cursor:pointer}
+#app .grapt b{display:block;font-weight:500;overflow-wrap:anywhere}
+#app .grapt small{display:block;color:var(--mute);font-size:.85rem;margin-top:2px;overflow-wrap:anywhere}
+#app .grapr.dn .grapt b{color:var(--mute);text-decoration:line-through}
+#app .grapk:focus-visible,#app .grapt:focus-visible{outline:2px solid var(--pri);outline-offset:-2px}
+#app .grapk:hover,#app .grapt:hover{background:var(--tint)}
+@media (forced-colors:active){#app .grapb{border-color:CanvasText}#app .grapr.dn .grapb{background:Highlight;border-color:Highlight;color:HighlightText}}`;document.head.appendChild(st)})();
+/* v556: AI suggests SWOC points from your feedback (f2794) */
+const grSugTx=f=>{let t="";try{t=typeof crFbTxt==="function"?crFbTxt(f):f.txt}catch(e){t=f.txt}return String(t||"").trim()};
+/* typed-in feedback only: what colleagues send by link isn't sent on to the AI service (their page doesn't say it would be) */
+function grSugFb(){return grS().fb.slice().sort((a,b)=>String(b.d).localeCompare(String(a.d))).map(f=>({id:f.id,t:grSugTx(f).slice(0,1500),r:grRn(f.rel)})).filter(f=>f.t).slice(0,20)}
+function grSugBtn(){if(!pzAiOn()||!grSugFb().length)return "";return `<button class="opt aibtn" id="grsug" onclick="grSugGo()"><div class="row"><b>✨ Suggest SWOC points</b><span aria-hidden="true">›</span></div><small style="color:var(--mute)">AI reads the feedback you've typed in and suggests strengths, weaknesses, opportunities and challenges, with the words each one comes from. Nothing is added until you choose.</small></button>${pzAiLeftH()}`}
+async function grSugGo(){if(!pzAiOn()||(gv.sug&&gv.sug.busy))return;const fb=grSugFb();if(!fb.length)return;if(!pzAiAck())return pzAiAsk(grSugGo);
+ const G=grS(),sw=G.sw.map(x=>({q:x.q,t:String(x.t||"").slice(0,200)}));if(!pzAiPid(fb.map(f=>f.t).concat(sw.map(x=>x.t)).join("\n"),grSugGo))return;
+ grf=null;gv={v:"sug",tab:"fb",sug:{busy:true}};tab="cpd";pf="gr";home();window.scrollTo(0,0);const me=gv;
+ try{const r=await pzAiCall("swoc_suggest",{fb,sw});if(gv!==me)return;const ids=new Set(fb.map(f=>f.id));
+  const pts=(Array.isArray(r.points)?r.points:[]).filter(p=>p&&"swoc".includes(p.q)&&String(p.q).length===1&&ids.has(p.from)&&String(p.t||"").trim()).slice(0,6).map((p,i)=>({k:"p"+i,q:p.q,t:String(p.t).replace(/\s+/g," ").trim().slice(0,200),from:p.from,quote:String(p.quote||"").replace(/\s+/g," ").trim().slice(0,200),on:true}));
+  me.sug={pts};home();grSugFoc()}
+ catch(e){if(gv!==me)return;const c=e&&e.code;me.sug={err:c==="task"||c==="input"?"SWOC suggestions aren't available yet. Try again later.":pzAiErr(e,"Couldn't suggest anything this time. Try again.")};home();grSugFoc()}}
+function grSugFoc(){setTimeout(()=>{const h=document.querySelector("#app h1");if(h){h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}},40)}
+function grSugRd(){const S2=gv.sug;if(!S2||!S2.pts)return;S2.pts.forEach(p=>{const i=document.getElementById("gsu-"+p.k),q=document.getElementById("gsq-"+p.k);if(i)p.t=i.value;if(q&&"swoc".includes(q.value)&&q.value.length===1)p.q=q.value})}
+function grSugQ(k,q){const p=(gv.sug&&gv.sug.pts||[]).find(x=>x.k===k);if(p&&"swoc".includes(q)&&q.length===1)p.q=q}
+function grSugT(k){grSugRd();const p=(gv.sug&&gv.sug.pts||[]).find(x=>x.k===k);if(p)p.on=!p.on;home();setTimeout(()=>{const b=document.getElementById("gsk-"+k);if(b)try{b.focus({preventScroll:true})}catch(e){}},30)}
+function grSugAdd(){grSugRd();const S2=gv.sug;if(!S2||!S2.pts)return;const G=grS(),d=isoD(new Date()),have=new Set(G.sw.map(x=>x.q+"|"+String(x.t).toLowerCase()));
+ const add=S2.pts.filter(p=>p.on&&String(p.t||"").trim()&&!have.has(p.q+"|"+String(p.t).trim().toLowerCase()));if(!add.length){S2.err="Tick at least one point to add.";return home()}
+ if(G.sw.length+add.length>200||!grRoom(add.length*400)){S2.err="Your SWOC is full (up to 200 points). Delete one you don't need first.";return home()}
+ const fbIds=new Set(grFbAll().map(f=>f.id)),items=add.map(p=>({id:cpId(),q:p.q,t:String(p.t).replace(/\s+/g," ").trim().slice(0,200),pil:"",ev:fbIds.has(p.from)?[{k:"fb",id:p.from}]:[],d}));/* grFbAll() tidies S.gr and replaces its lists, so it is read before adding */
+ const G2=grS();items.forEach(o=>G2.sw.push(o));save();
+ try{toast(add.length===1?"Added 1 point to your SWOC":"Added "+add.length+" points to your SWOC")}catch(e){}grf=null;gv={v:"home",tab:"sw"};home();window.scrollTo(0,0)}
+function grSugS(){app.innerHTML=grSugH()}
+function grSugH(){const S2=gv.sug||{},QN={s:"Strength",w:"Weakness",o:"Opportunity",c:"Challenge"};
+ let h=head()+tabs()+bk("grGo('home')","Feedback")+`<h1 style="font-size:1.5rem;margin:6px 0 2px">SWOC suggestions</h1><p class="tag" style="margin:0 0 10px">From the feedback you've typed in. Tick the ones that ring true, change the words to your own, then add them. Nothing is added until you do.</p>`;
+ if(S2.busy)return h+`<div class="aib aibusy" aria-busy="true"><b><span class="aispin" aria-hidden="true"></span>Reading your feedback…</b><p class="tag" style="margin:4px 0 0" role="status">This can take up to a minute.</p></div>`;
+ if(S2.err&&!S2.pts)return h+`<p class="fb bad" role="alert">${esc(S2.err)}</p><button class="opt" style="text-align:center" onclick="grSugGo()">Try again</button>${pzAiLeftH()}`;
+ const P=S2.pts||[];if(!P.length)return h+`<div class="note" role="status">Nothing new to suggest from your feedback. Everything it supports is already in your SWOC, or it doesn't say enough yet.</div><button class="opt" style="text-align:center" onclick="grGo('home')">Back to feedback</button>${pzAiLeftH()}`;
+ const fb=Object.fromEntries(grFbAll().map(f=>[f.id,f])),n=P.filter(p=>p.on).length;
+ h+=`<div class="gsul" role="list">`+P.map(p=>{const f=fb[p.from];return `<div class="gsu${p.on?" on":""}" role="listitem"><div class="gsuh"><button class="gsuk" id="gsk-${p.k}" role="checkbox" aria-checked="${p.on}" aria-label="Add this point" onclick="grSugT('${p.k}')"><span aria-hidden="true">${p.on?"✓":""}</span></button><select id="gsq-${p.k}" class="cin gsusel" aria-label="Which part of your SWOC" onchange="grSugQ('${p.k}',this.value)">${["s","w","o","c"].map(q=>`<option value="${q}"${p.q===q?" selected":""}>${QN[q]}</option>`).join("")}</select></div>`+
+  `<label class="cfl gsul2" for="gsu-${p.k}">In your words</label><textarea id="gsu-${p.k}" class="cin gsut" rows="2" maxlength="200">${esc(p.t)}</textarea>`+
+  `<p class="tag gsus">${f?"Feedback from "+esc(grRa(f.rel))+", "+esc(dFmt(f.d)):"From your feedback"}${p.quote?`: “${esc(p.quote)}”`:""}</p></div>`}).join("")+`</div>`;
+ if(S2.err)h+=`<p class="fb bad" role="alert">${esc(S2.err)}</p>`;
+ h+=`<div class="pzsave" id="pzsave"><button class="opt" onclick="grGo('home')">Cancel</button><button class="go" ${n?"":"disabled"} onclick="grSugAdd()">${n?"Add "+n+" to your SWOC":"Tick a point to add"}</button></div>`;
+ return h+`<p class="tag" style="margin:12px 0 0">A suggestion is a starting point, and it can be wrong. Keep only what fits.</p>`}
+(function(){const st=document.createElement("style");st.id="v556gr";st.textContent=`
+#app .gsul{display:flex;flex-direction:column;gap:10px;margin:0 0 12px}
+#app .gsu{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+#app .gsu:not(.on){opacity:.75}
+#app .gsuh{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+#app .gsuk{flex:0 0 auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;cursor:pointer;margin:-6px 0 -6px -8px}
+#app .gsuk span{width:24px;height:24px;border-radius:6px;border:2px solid var(--mute);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;color:#fff}
+#app .gsu.on .gsuk span{background:var(--pri);border-color:var(--pri)}
+:root[data-theme="dark"] #app .gsu.on .gsuk span{color:#0A1F3D}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #app .gsu.on .gsuk span{color:#0A1F3D}}
+#app .gsusel{flex:1;min-width:0;margin:0;width:auto}
+#app .gsul2{margin:4px 0 4px}
+#app .gsu textarea.gsut{min-height:0;height:auto;resize:vertical}
+#app .gsus{margin:6px 0 0;overflow-wrap:anywhere}
+@media (forced-colors:active){#app .gsu.on .gsuk span{background:Highlight;border-color:Highlight;color:HighlightText}}`;document.head.appendChild(st)})();
 /* ---------- v539: calmer pages, batch 2 (form frame, Type sheet, extras as rows, References, review sheet) ---------- */
 const pzShield='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/></svg>';
 let cfOpenM={o:null,s:{}},cfTyH="";
@@ -14611,7 +14814,7 @@ function preCalm3(R){if(typeof pf==="undefined"||pf!=="pre")return;const P=S.pre
  /* goals in one card */
  const gSec=secOf("My goals");if(gSec){let x=gSec.nextElementSibling;const g=[];let help=null;while(x&&!x.matches("div.sec,.pzfoot")){if(x.matches(".grow"))g.push(x);if(x.matches("p.tag"))help=x;x=x.nextElementSibling}
   if(g.length){const c=document.createElement("div");c.className="prgl";c.id="prgl";g[0].before(c);g.forEach(e=>c.appendChild(e))}
-  if(help&&g.length>1)help.textContent="Also in your development plan, under Feedback and SWOC."}
+  if(help&&g.length>1)help.textContent="Also in your Development plan."}
  /* columns: Next up, then the left group, then the right; on a wide screen CSS sets them side by side */
  if(!(L.matches&&L.matches(".dkl"))){const all=K(),tgP=h1.nextElementSibling&&h1.nextElementSibling.matches("p.tag")?h1.nextElementSibling:null;
   let start=all.indexOf(tgP||h1);if(start<0){const bd=h1.closest(".nvband,.dkband");start=all.indexOf(bd)}start++;
@@ -14699,7 +14902,7 @@ function hcCalm4(R){if(typeof pf==="undefined"||pf!=="hc")return;
  const tp=[...R.querySelectorAll("div.sec")].find(e=>pzTx(e)==="This pack");
  if(tp){const g=[tp];let n=tp.nextElementSibling;while(n&&!n.matches(".pzfoot")&&!(n.matches("div.sec")&&pzTx(n)!=="Past audit packs")){g.push(n);n=n.nextElementSibling}
   const help=g.find(e=>e.matches("p.tag")),fin=g.find(e=>e.matches("button")&&/hcGoV\('fin'\)/.test(e.getAttribute("onclick")||"")),clr=g.find(e=>e.matches("button")&&/hcGoV\('clr'\)/.test(e.getAttribute("onclick")||"")),past=g.find(e=>e.matches(".hcpast"));
-  hcMoreSh=(fin?pzRowH("hcm-fin","Finish and file this pack",esc("Keep a copy under Past audit packs"),"hcGoV('fin')","data-close"):"")+(clr?pzRowH("hcm-clr","Start this pack again",esc("Clear this one"),"hcGoV('clr')","data-close"):"")+
+  hcMoreSh=(fin?pzRowH("hcm-fin","Finish and file this pack",esc("Keep a copy under Filed audit packs"),"hcGoV('fin')","data-close"):"")+(clr?pzRowH("hcm-clr","Start this pack again",esc("Clear this one"),"hcGoV('clr')","data-close"):"")+
    (help?`<p class="tag" style="margin:10px 0 0">${help.innerHTML}</p>`:"")+
    (past?`<div class="sec">Past audit packs</div>`+[...past.querySelectorAll("button")].map((b,i)=>{const t=pzTx(b.querySelector("b")),sm=pzTx(b.querySelector("small"));return pzRowH("hcm-p"+i,esc(t),esc(sm),esc(b.getAttribute("onclick")||""),"data-close")}).join(""):"");
   g.forEach(e=>e.remove())}
@@ -14723,7 +14926,7 @@ function grMoreSheet(){let G;try{G=grS()}catch(e){return}const nf=grFbAll().leng
   pzRowH("grm-x","Export",esc(cx?"Your SWOC, plan and feedback, as text":"Add feedback or a SWOC point first"),"grGo('exp')","data-close"+(cx?"":" disabled"))+
   `<p class="tag" style="margin:10px 0 0">Save a snapshot at the end of a rotation, so you can look back at how you've grown.</p>`+
   (sn.length?`<div class="sec">Snapshots</div>`+sn.map((x,i)=>pzRowH("grm-n"+i,esc(x.n||"Snapshot"),esc(dFmt(x.d)+" · "+x.it.length+(x.it.length===1?" item":" items")),`grGo('snap',{id:'${esc(String(x.id).replace(/[^A-Za-z0-9_-]/g,""))}'})`,"data-close")).join(""):"");
- pzSheet(`<h2 style="margin:6px 0 4px;font-size:1.25rem">Feedback and SWOC</h2><div class="cpms pzms">${h}</div>`,"More options for Feedback and SWOC","grmore")}
+ pzSheet(`<h2 style="margin:6px 0 4px;font-size:1.25rem">Development plan</h2><div class="cpms pzms">${h}</div>`,"More options for your development plan","grmore")}
 function grLkF(i){const w=i.parentNode,q=i.value.trim().toLowerCase(),B=[...w.querySelectorAll(":scope>button:not(.grlm)")],m=w.querySelector(":scope>.grlm"),no=w.querySelector(":scope>.grln");let n=0,shown=0;
  B.forEach(b=>{const ok=!q||pzTx(b).toLowerCase().includes(q);const vis=ok&&(!!q||!!w.dataset.all||n<5);if(ok)n++;b.hidden=!vis;if(vis)shown++});if(m)m.hidden=!!q||!!w.dataset.all;if(no)no.hidden=shown>0}
 function grLkAll(m){const w=m.parentNode;w.dataset.all="1";const i=w.querySelector(":scope>.grlq");if(i)i.value="";w.querySelectorAll(":scope>button").forEach(b=>b.hidden=false);m.hidden=true}
@@ -14760,7 +14963,7 @@ function cfCalm4(R){const box=R.querySelector("#cfopt");if(!box||typeof cf==="un
 /* Cancel at the top of the meeting, feedback and goal forms */
 function pzCancelHd(R){if(typeof tab==="undefined"||tab!=="cpd")return;const okPf=(pf==="pre"&&typeof pe!=="undefined"&&pe&&pe.v==="mt")||(pf==="gr"&&typeof grf!=="undefined"&&grf&&["fb","gl","sw"].includes(grf.k));if(!okPf)return;
  if(!R.querySelector("#pzsave"))return;/* only the plain way back to the page the form belongs to; a link back to where you came from (your entry, the point) keeps its words */
- const b=[...R.querySelectorAll("button.lnk")].find(x=>/^‹\s*(Preceptorship|Feedback|SWOC|Plan|Feedback and SWOC)$/.test(pzTx(x))&&!x.closest(".pzsave,.ifbg,.pmd,.dkl"));if(!b)return;
+ const b=[...R.querySelectorAll("button.lnk")].find(x=>/^‹\s*(Preceptorship|Feedback|SWOC|Plan|Goals|Action plan|Feedback and SWOC|Development plan)$/.test(pzTx(x))&&!x.closest(".pzsave,.ifbg,.pmd,.dkl"));if(!b)return;
  b.textContent="Cancel";b.removeAttribute("aria-label");b.classList.add("bkl","pzcx")}
 /* Preceptorship: sign-off details folded in the review sheet, the due date shown, "+ Add a goal" */
 function preCalm4(R){if(typeof pf==="undefined"||pf!=="pre")return;
@@ -14824,8 +15027,8 @@ html.pzo #app .dkr .pzsave>.cfphq .cfphn{box-shadow:0 0 0 2px var(--card)}
 {const pc0=pzCalm;pzCalm=function(R){pc0(R);if(!R||!(window.CL&&CL())||typeof tab==="undefined"||tab!=="cpd")return;[pfHomeCalm,apCalm,hcCalm4,grCalm4,cfCalm4,pzCancelHd,preCalm4,preCalm5,cfPhQBar].forEach(fn=>{try{fn(R)}catch(e){console.error("v541",fn.name,e)}})}}
 /* header menus, after each draw */
 {const h0=home;home=function(){const r=h0.apply(this,arguments);try{if(window.CL&&CL()&&tab==="cpd"){
-  if(pf==="hc"&&hcMoreSh&&document.getElementById("hcsum"))pzHdMore("HCPC audit pack","hcmore","More options for your audit pack","hcMoreSheet()");
-  if(pf==="gr"&&!(typeof grf!=="undefined"&&grf)&&(!gv||!gv.v||gv.v==="home"))pzHdMore("Feedback and SWOC","grmore","More options for Feedback and SWOC","grMoreSheet()")}}catch(e){console.error("v541",e)}return r}}
+  if(pf==="hc"&&hcMoreSh&&document.getElementById("hcsum"))pzHdMore("Your audit pack","hcmore","More options for your audit pack","hcMoreSheet()");
+  if(pf==="gr"&&!(typeof grf!=="undefined"&&grf)&&(!gv||!gv.v||gv.v==="home"))pzHdMore("Development plan","grmore","More options for your development plan","grMoreSheet()")}}catch(e){console.error("v541",e)}return r}}
 /* the CPD log's menu asks first when an entry you're writing hasn't been saved */
 {const l0=pzLeaves;pzLeaves=function(el){if(el&&el.closest&&el.closest(".cpms:not(.pzms)")&&el.matches(".pzrow"))return true;return l0.apply(this,arguments)}}
 
@@ -14950,7 +15153,7 @@ function xpAny(rows,k){if(rows.length)return true;if(cp.x!=="all")return false;c
  return xpGrOn()||xpCrOn()||(f!=="txt"&&(!!P.pr&&xpPreOk()||!!P.hc&&xpHcOk()))}
 function xpMoreTicks(P){const t=(on,k,lab,sub)=>`<button class="ock${on?" on":""}" role="checkbox" aria-checked="${on}" onclick="cp.xp.${k}=!(cp.xp.${k}!==false);XP.ready=null;home()" style="margin-top:12px"><i>${on?"✓":""}</i><span>${lab}<br><small style="color:var(--mute)">${sub}</small></span></button>`;
  if(P.fmt==="csv")return `<p class="tag" style="margin:12px 0 0">The CSV file has your CPD entries only. Choose PDF, Excel or text for everything else.</p>`;
- return (grHas()?t(P.gr!==false,"gr","Include my feedback, SWOC and development plan","Your feedback log, strengths, weaknesses, opportunities and challenges, and your goals."):"")+
+ return (grHas()?t(P.gr!==false,"gr","Include my development plan","Your feedback, SWOC, goals and action plan."):"")+
   (crHas()?t(P.cr!==false,"cr","Include my career history","Your posts, rotations and band changes."):"")}
 const xpQ=v=>String(v==null?"":v);
 function xpCrRows(){const a=S.about||{},out=[];let I=[];try{I=crItems()}catch(e){}
@@ -14966,7 +15169,7 @@ function xpGlRows(){const G=grS();return (G.gl||[]).slice().sort((a,b)=>(a.done-
  on:(g.sw||[]).map(id=>G.sw.find(x=>x.id===id)).filter(Boolean).map(x=>x.t+" ("+grQ(x.q)[3]+")").join("; "),
  pr:(g.ev||[]).map(e=>({e,v:grEv(e)})).filter(z=>z.v).map(z=>z.v.t+", "+z.v.s+(z.e.n?": “"+z.e.n+"”":"")).join("\n")}))}
 function xpGrPdf(L){const FB=xpFbRows(),SW=xpSwRows(),GL=xpGlRows();
- L.page();L.text("Feedback, SWOC and development plan",{sz:13.5,w:"bold",gap:2});L.rule();L.y+=12;L.text("My own record of my practice, not a formal assessment.",{sz:9.5,c:L.mute,gap:10});
+ L.page();L.text("Development plan",{sz:13.5,w:"bold",gap:2});L.rule();L.y+=12;L.text("My own record of my practice, not a formal assessment.",{sz:9.5,c:L.mute,gap:10});
  if(SW.length){L.h2("SWOC");GRQ.forEach(q=>{const I=SW.filter(x=>x.q===q[1]);if(!I.length)return;L.need(40);L.text(q[1],{sz:11,w:"bold",gap:4});
   I.forEach(x=>{L.need(30);L.text("• "+x.t+(x.pil?" ("+x.pil+")":""),{sz:10.5,gap:2});L.text(x.ev,{sz:9.5,c:L.mute,gap:6})})})}
  if(GL.length){L.h2("Development plan");GL.forEach(g=>{L.need(40);L.text(g.t+(g.pre?" (preceptorship)":""),{sz:10.5,w:"bold",gap:1});L.text(g.st,{sz:9.5,c:L.mute,gap:3});
@@ -15112,7 +15315,7 @@ function apText(){const D=apData(),A=D.A,W=xpWho();let t=apTitle(A.k)+(W.name?"\
  t+="\nCPD\n"+D.st.n+" "+(D.st.n===1?"entry":"entries")+" · "+fmtH(D.st.min)+" · "+D.st.refl+" reflected\n"+D.rows.map(e=>"- "+xpNice(e.d)+": "+e.t+" ("+cpTy(e)+", "+fmtH(e.m||0)+")"+(cpHas(e)?", reflected":"")).join("\n")+"\n";t+=apPpT(D.rows);
  if(D.fb.length)t+="\nFEEDBACK\n"+D.fb.map(x=>"- "+xpNice(x.d)+", "+x.who+(x.ctx?" ("+x.ctx+")":"")+": "+x.t).join("\n")+"\n";
  if(D.sw.length)t+="\nSWOC\n"+D.sw.map(x=>"- "+x.q+": "+x.t).join("\n")+"\n";
- if(D.gl.length)t+="\nDEVELOPMENT PLAN\n"+D.gl.map(g=>"- "+g.t+" ("+g.st+")"+(g.m?"\n  How I'll know: "+g.m:"")).join("\n")+"\n";
+ if(D.gl.length)t+="\nGOALS\n"+D.gl.map(g=>"- "+g.t+" ("+g.st+")"+(g.m?"\n  How I'll know: "+g.m:"")).join("\n")+"\n";
  if(D.cr.length)t+="\nCAREER\n"+D.cr.map(r=>r.filter(Boolean).join(" · ")).join("\n")+"\n";
  if(D.pre)try{t+="\nPRECEPTORSHIP\n"+preXpSum().map(x=>x[0]+": "+x[1]).join("\n")+"\n"}catch(e){}
  return t+"\nMy own record. My employer's appraisal form is the official record."+(apSoConf()?" "+AP_SO_FOOT:"")+"\n"}
@@ -15774,7 +15977,7 @@ async function pzAiCheck(force){if(!pzAiWeb()){if(pzAiSt)pzAiSet(null);return}co
 /* what is sent, to whom, what is kept: shown before the first use, and from "How AI drafting works" */
 function pzAiNote(){const n=pzAiSt&&pzAiSt.limit?pzAiSt.limit:40;
  return `<div class="aphb"><p>When you ask for a draft, Phyzly sends what that draft needs to an AI service run by Anthropic, which processes it in the United States:</p>`+
- `<ul class="pzaiul"><li><b>A summary:</b> your notes and your profession.</li><li><b>A statement:</b> the entries you chose, your profession and your summary of work.</li><li><b>An entry from photos:</b> up to three photos attached to it.</li><li><b>Questions:</b> the title, type and reflection of the entry you have open.</li></ul>`+
+ `<ul class="pzaiul"><li><b>A summary:</b> your notes and your profession.</li><li><b>A statement:</b> the entries you chose, your profession and your summary of work.</li><li><b>An entry from photos:</b> up to three photos attached to it.</li><li><b>Questions:</b> the title, type and reflection of the entry you have open.</li><li><b>SWOC suggestions:</b> the feedback you've typed in (what was said, and the role of the person who said it, not their name) and the points in your SWOC.</li></ul>`+
  `<p>Nothing else in your portfolio is sent. Your name, email address and account details aren't sent unless they're in what you wrote.</p>`+
  `<p>Anthropic works for Phyzly under contract and may not use what is sent to train its AI. It says it deletes what is sent, and the draft, within 30 days. If its safety checks flag a request as breaking its rules it can keep it for up to two years, and it keeps things longer if the law requires it.</p>`+
  `<p>Phyzly keeps no separate copy of what you send or of the draft. A summary or statement draft is added to your audit pack straight away, where you can edit it, undo it or delete it. Phyzly keeps a count of the requests you've used. You have ${n} a month.</p>`+
@@ -16487,7 +16690,8 @@ try{(function(){
  const RMO=()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}};
  const hcLeftX=()=>{const e=app.querySelector(".hcs .dkl .sec")||app.querySelector(":scope>.sec")||app.querySelector("#app .sec");return e?e.getBoundingClientRect().left:null};
  if(typeof hcScreen==="function"){const hs0=hcScreen;hcScreen=function(){
-  const split=isSplit()&&hc.v&&hc.v!=="home";const had=app.querySelector(":scope>.dk2.hcs");const was=had?had.getAttribute("data-v"):null;
+  /* v554: the landing page and a filed pack are whole pages, not beside the list */
+  const split=isSplit()&&hc.v&&hc.v!=="home"&&hc.v!=="land"&&hc.v!=="past";const had=app.querySelector(":scope>.dk2.hcs");const was=had?had.getAttribute("data-v"):null;
   if(!split){const x0=had?hcLeftX():null;const r=hs0.apply(this,arguments);
    if(had&&x0!=null&&!RMO()){const x1=hcLeftX();if(x1!=null&&Math.abs(x0-x1)>4)try{app.animate([{transform:`translateX(${x0-x1}px)`},{transform:"none"}],{duration:300,easing:"cubic-bezier(.2,.8,.2,1)"})}catch(e){}}
    return r}
@@ -16567,7 +16771,7 @@ try{(function(){
   const right=pzCap(gr0,this,arguments);const kf=grf,kv=gv;let left="";grf=null;gv={v:"home",tab:T};try{left=pzCap(gr0,this,arguments)}finally{grf=kf;gv=kv}
   const tpl=document.createElement("template");tpl.innerHTML=right;const bkb=tpl.content.querySelector("button.lnk,a.lnk");const close=bkb?bkb.getAttribute("onclick")||"":"";
   const h1=tpl.content.querySelector("h1"),nm=h1?h1.textContent.trim():"Feedback",id=(grf?grf.id:gv.id)||"";
-  const D=pzDuo("grs",(grf?grf.k:gv.v)+":"+(id||"new"),left,right,"Feedback and SWOC",nm,close.replace(/"/g,"&quot;"),x0);if(!D)return;
+  const D=pzDuo("grs",(grf?grf.k:gv.v)+":"+(id||"new"),left,right,"Development plan",nm,close.replace(/"/g,"&quot;"),x0);if(!D)return;
   D.querySelectorAll(".dkl .dksel").forEach(b=>b.classList.remove("dksel"));
   if(id)D.querySelectorAll(".dkl [onclick]").forEach(b=>{if((b.getAttribute("onclick")||"").includes("'"+id+"'"))b.classList.add("dksel")});
   /* the tabs on the left close what's open and show that tab (asking first if there are unsaved changes) */
