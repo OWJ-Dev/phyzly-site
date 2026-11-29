@@ -2336,14 +2336,14 @@ function cpdScreen(){
  const all=cpdAll().slice().sort((a,b)=>b.d.localeCompare(a.d)||b.id.localeCompare(a.id)),y=isoD(new Date(Date.now()-365*864e5)),yr=all.filter(e=>e.d>=y);
  const mins=yr.reduce((a,e)=>a+(e.m||0),0),hrs=Math.round(mins/6)/10,rf=yr.filter(cpHas).length,todo=all.filter(e=>!cpHas(e)).length;
  let h=head()+tabs()+`<button class="lnk" onclick="pf='home';home()">‹ Portfolio</button><h1 style="font-size:1.6rem;margin:6px 0 2px">CPD log</h1><p class="tag" style="margin:0 0 10px">${window.PZ_ONLY==="portfolio"?"Your CPD, with reflections and evidence, ready to export.":"Your learning, with reflections you can export. Phyzly adds entries for you."}</p>`+
- cpdNudge()+`<div class="cpsl">Last 12 months</div><div class="stats"><div class="stat"><strong>${yr.length}</strong>${yr.length===1?"entry":"entries"}</div><div class="stat"><strong>${stN(mins)}</strong>${stL(mins)}</div><div class="stat"><strong>${rf}</strong>reflected</div></div>`+
+ (window.CL&&CL()?(all.length?nvStats(yr.length,mins,todo):"")+cpdNudge():cpdNudge()+`<div class="cpsl">Last 12 months</div><div class="stats"><div class="stat"><strong>${yr.length}</strong>${yr.length===1?"entry":"entries"}</div><div class="stat"><strong>${stN(mins)}</strong>${stL(mins)}</div><div class="stat"><strong>${rf}</strong>reflected</div></div>`)+
  `<button class="go" onclick="cpdNew()">+ Add entry</button><label class="opt phb" style="margin-top:10px">📷 Add a photo<small>Notes, a certificate or other evidence. Write it up later</small><input type="file" accept="image/*" capture="environment" onchange="cpdSnap(this.files)"></label><button class="opt" style="text-align:center;margin-top:10px" onclick="cp.x='cpd';cp.v='export';home()" ${all.length?"":"disabled"}>Export my log</button><button class="opt" style="text-align:center;margin-top:10px" onclick="imOpen()">Import existing CPD<small style="display:block;color:var(--mute);font-size:.8rem;font-weight:500">From Excel, CSV or a pasted table</small></button>`;
  if(todo)h+=`<div class="note">${todo} ${todo===1?"entry needs":"entries need"} a reflection. The HCPC asks how your CPD helped your practice and the people you treat. A couple of lines is enough. <button class="lnk" style="padding:0;text-decoration:underline" onclick="cp.nf=!cp.nf;home()">${cp.nf?"Show all entries":"Show only these"}</button></div>`;
  {const n=rdAll().length;if(n)h+=`<button class="opt cprm" id="cprd" aria-label="Reading list, ${rdN(n)}" onclick="rdOpen('cpd')"><span>Reading list · ${rdN(n)}</span><span aria-hidden="true">›</span></button>`}
  if(!all.length)h+=`<div class="note">${window.PZ_ONLY==="portfolio"?"Nothing logged yet. Add a course, an in-service, some reading, supervision or anything else you've learned from.":"Nothing here yet. Finish a quiz or a bleep guide and an entry appears. Add courses, reading and shadowing yourself."}<br><br>Already keep a CPD log in a spreadsheet? <button class="lnk" style="padding:0;text-decoration:underline" onclick="imOpen()">Import it</button></div>`;
  if(all.length)h+=cpSearch(all.length)+tgFilter();if(all.some(e=>!e.pm))h+=`<p class="tag" style="margin:8px 0 0">Swipe left on an entry to delete it.</p>`;
  const lst=(cp.nf?all.filter(e=>!cpHas(e)):all).filter(e=>!cp.tf||(e.tg||[]).includes(cp.tf)).filter(cpQm),ad={};if(cp.q&&String(cp.q).trim())h+=cpQCount(lst.length);lst.forEach(e=>{if(e.auto)ad[e.d]=(ad[e.d]||[]).concat([e])});cp.og=cp.og||{};
- const rowH=e=>`<div class="swp" data-id="${esc(e.id)}">${e.pm?"":`<button class="swd" onclick="swAsk('${esc(e.id)}')" aria-label="Delete entry"><span class="swdc" aria-hidden="true"></span></button>`}<button class="opt ${e.pm?"pmr":"swr"}" onclick="${e.pm?`cpdEdit('${esc(e.id)}')`:`swTap(event,'${esc(e.id)}','')`}"><div class="row"><b>${esc(e.t)}</b>${e.pm?`<span class="bd t">Preceptorship</span>`:cpHas(e)?`<span class="bd t">Reflected</span>`:`<span class="bd s">Add reflection</span>`}</div><small style="color:var(--mute)">${esc(new Date(e.d+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"}))}${(e.ss||[]).length>1?" · "+e.ss.length+" sessions from "+esc(ssSort(e.ss)[0].tm):e.tm?" "+esc(e.tm):""}${e.pm?(e.m?" · "+fmtH(e.m):""):" · "+esc(cpTy(e))+" · "+fmtH(e.m||0)}${e.otj?" · Off-the-job":""}${e.pre?" · Preceptorship":""}${e.auto?" · auto-logged":""}${(e.ph||[]).length?" · "+e.ph.length+" attached":""}</small>${tgPills(e)}</button></div>`;
+ const rowH=e=>`<div class="swp" data-id="${esc(e.id)}">${e.pm?"":`<button class="swd" onclick="swAsk('${esc(e.id)}')" aria-label="Delete entry"><span class="swdc" aria-hidden="true"></span></button>`}<button class="opt ${e.pm?"pmr":"swr"}${window.CL&&CL()?" nvty ty2-"+nvCat(e):""}" onclick="${e.pm?`cpdEdit('${esc(e.id)}')`:`swTap(event,'${esc(e.id)}','')`}"><div class="row"><b>${esc(e.t)}</b>${window.CL&&CL()?`<span class="nvsr">, ${NVTN[nvCat(e)]}</span>`:""}${e.pm?`<span class="bd t">Preceptorship</span>`:cpHas(e)?`<span class="bd t">Reflected</span>`:`<span class="bd s">Add reflection</span>`}</div><small style="color:var(--mute)">${esc(new Date(e.d+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"}))}${(e.ss||[]).length>1?" · "+e.ss.length+" sessions from "+esc(ssSort(e.ss)[0].tm):e.tm?" "+esc(e.tm):""}${e.pm?(e.m?" · "+fmtH(e.m):""):" · "+esc(cpTy(e))+" · "+fmtH(e.m||0)}${e.otj?" · Off-the-job":""}${e.pre?" · Preceptorship":""}${e.auto?" · auto-logged":""}${(e.ph||[]).length?" · "+e.ph.length+" attached":""}</small>${tgPills(e)}</button></div>`;
  const cpMonths=L=>{let mo="",gd={};L.forEach(e=>{const m=new Date(e.d+"T12:00:00").toLocaleDateString("en-GB",{month:"long",year:"numeric"});if(m!==mo){mo=m;h+=`<div class="sec">${esc(m)}</div>`}
   const g=e.auto?ad[e.d]:null;if(!g||g.length<2){h+=rowH(e);return}if(gd[e.d])return;gd[e.d]=1;const op=!!cp.og[e.d],mn=g.reduce((a,x)=>a+(x.m||0),0),nr=g.filter(x=>!cpHas(x)).length;
   h+=`<button class="opt cpg" aria-expanded="${op}" onclick="cp.og['${e.d}']=!cp.og['${e.d}'];cfRe()"><div class="row"><b>🎓 Phyzly learning</b><span>${op?"Hide ▴":"Show ▾"}</span></div><small style="color:var(--mute)">${esc(dFmt(e.d,{day:"numeric",month:"short"}))} · ${g.length} activities · ${fmtH(mn)}${nr?" · "+nr+" to reflect on":""}</small></button>`+(op?`<div class="cpgi">${g.map(rowH).join("")}</div>`:"")})};
@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v557";let rpCtx=null,rpCat=null;
+ const RP_VER="v558";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -10732,7 +10732,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    if(document.querySelector(".ifbg")){await closeQR(tk,c);if(tk!==tok)return;await wait(200)}
    const first=!navSeen||SHORT;c.innerHTML=`<div class="obtn">${first?"Getting around":"Next stop"} · ${pos(TI)-1} of ${TOT()}</div><h3 id="obtt">${NM[k]}</h3><p id="obtd"></p><div class="obtb"><button class="lnk" onclick="obTourEnd()">Skip tour</button><span class="obtbr"><button class="obprev" onclick="obTour(${TI-1})"${TI<1?" disabled":""} aria-label="Previous step">‹ Back</button><button class="go" onclick="obNavGo()">Next</button></span></div>`;const p=c.querySelector("#obtd");
    {const hid=!!document.querySelector("#nav.hid")||document.body.classList.contains("navhid");try{if(window.navReveal)navReveal()}catch(e){}await wait(hid?560:60)}
-   p.innerHTML=first?`${window.PZ_ONLY==="portfolio"?"The bar at the bottom takes you between Portfolio and Profile.":"The bar at the bottom takes you round the app: Learn, Friends, On call, Portfolio and Profile."} ${matchMedia("(min-width:900px)").matches?"Choose":"Tap"} <b>${NM[k]}</b> to go there.`:(matchMedia("(min-width:900px)").matches?`Choose <b>${NM[k]}</b>, or press Next.`:`Tap <b>${NM[k]}</b> in the bar below, or press Next.`);
+   p.innerHTML=first?`${window.PZ_ONLY==="portfolio"?"The bar at the bottom takes you between Portfolio and Profile.":"The bar at the bottom takes you round the app: Learn, Friends, On call, Portfolio and Profile."} ${matchMedia("(min-width:1024px)").matches?"Choose":"Tap"} <b>${NM[k]}</b> to go there.`:(matchMedia("(min-width:1024px)").matches?`Choose <b>${NM[k]}</b>, or press Next.`:`Tap <b>${NM[k]}</b> in the bar below, or press Next.`);
    if(HC&&!HC.z){TS=null;place();await wait(300);if(tk!==tok)return}
    CSd=null;BAR=true;TS=["#nav .row","#nav .oc i"];place();await barOn();if(tk!==tok){BAR=false;return}c.style.visibility="";place();obReady(c);
    {const b=document.querySelector(`#nav [data-k=${k}]`);if(b){const r0=b.getBoundingClientRect(),ct=document.createElement("button");ct.className="obcatch";ct.setAttribute("aria-label","Go to "+NM[k]);ct.style.cssText=`left:${r0.left}px;top:${r0.top}px;width:${r0.width}px;height:${r0.height}px`;ct.onclick=()=>obNavGo();document.getElementById("obtr").appendChild(ct)}}
@@ -14170,7 +14170,7 @@ function rdRm(eid,iid){const k=eid+"|"+iid;if(rdArm!==k){rdArm=k;home();setTimeo
 function rdWhere(how){const n=rdAll().length;tab="cpd";let m="";
  if(how==="log")m="Logged. "+(n?n+" left to read.":"Nothing left to read.");else if(how==="rm")m="Removed. "+(n?n+" left to read.":"Nothing left to read.");else if(how==="del")m="Entry deleted."+(n?" "+n+" left to read.":"");
  if(n){pf="cpd";cp.v="rd"}else{pf=cp.rdb==="home"?"home":"cpd";cp.v="list"}const v=cp.v,p=pf;
- setTimeout(()=>{try{if(m)hcSay(m);const B=[...document.querySelectorAll("#app .rdl .rdlg")],t=v==="rd"?B[Math.min(cp.rdI||0,B.length-1)]:p==="home"?document.querySelector("#app .pfh-t"):document.querySelector("#app h1");
+ setTimeout(()=>{try{if(m)hcSay(m);const B=[...document.querySelectorAll("#app .rdl .rdlg")],t=v==="rd"?B[Math.min(cp.rdI||0,B.length-1)]:p==="home"?document.querySelector("#app #pfall,#app .pfh-t"):document.querySelector("#app h1");
   if(t){if(t.tagName==="H1")t.setAttribute("tabindex","-1");if(v==="rd")try{t.closest("li").scrollIntoView({block:how==="rm"?"nearest":"center"})}catch(e){}t.focus({preventScroll:true})}}catch(e){}},120)}
 const rdLink=t=>esc(t).replace(/\b(?:https?:\/\/|www\.)[^\s<]*[^\s<.,;:!?)\]'"]/gi,u=>`<a href="${/^www\./i.test(u)?"https://"+u:u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
 function rdScreen(){const L=rdAll(),bk=cp.rdb==="home"?"Portfolio":"CPD log";
@@ -14676,6 +14676,256 @@ function hcPtSh(){const all=hcIn(),types=[...new Set(all.map(e=>e.ty))].sort((a,
 .ifsh .hcsh .opt[aria-disabled="true"]{cursor:default}
 .ifsh .hcsh .opt[aria-disabled="true"] .hcol{opacity:.55}
 #app .hclsw+input.cin{margin-top:8px}`;document.head.appendChild(st)})();
+/* v558: direction C (style guide, 29 Nov 2026): the melting navy header, the glass top bar, type tiles, the CPD log card
+   with the 12-month strip, the CPD log figures on the melt, the sliding capsule in the bottom bar */
+const NVTY={app:"s",course:"f",inserv:"w",clin:"w",read:"s",shad:"w",teach:"p",elearn:"s",sim:"f",mentor:"w",refl:"w",oth:"o"};
+const NVTN={w:"Work-based learning",p:"Professional activity",f:"Formal education",s:"Self-directed learning",o:"Other"};
+const NVTI={w:'<path d="M4 8h16v11H4zM9 8V6a1 1 0 011-1h4a1 1 0 011 1v2M12 11v5M9.5 13.5h5"/>',p:'<path d="M12 8a3 3 0 11-6 0 3 3 0 016 0zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.5a3 3 0 010 5M18 14.5c1.8.9 3 2.9 3 5.5"/>',
+ f:'<path d="M3 9l9-4 9 4-9 4zM7 11v5c1.5 1.5 3 2 5 2s3.5-.5 5-2v-5"/>',s:'<path d="M12 6c-2-1.5-4.5-2-7-2v14c2.5 0 5 .5 7 2 2-1.5 4.5-2 7-2V4c-2.5 0-5 .5-7 2zM12 6v14"/>',o:'<path d="M6 12h.01M12 12h.01M18 12h.01"/>'};
+const nvCat=e=>!e?"o":e.pm?"w":(NVTY[e.ty]||"o");
+const nvTile=e=>{const c=nvCat(e);return `<span class="tyt ty-${c}" role="img" aria-label="${NVTN[c]}"></span>`};
+const NVOK='<span class="nvok" role="img" aria-label="Reflected"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
+const NVMN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+/* the 12-month strip: one bar a month, 5px an hour (scaled down only if a month passes 10 hours), one summary for screen readers */
+function nvMonths(all){const now=new Date(),M=[];for(let k=11;k>=0;k--){const d=new Date(now.getFullYear(),now.getMonth()-k,1);M.push({y:d.getFullYear(),m:d.getMonth(),key:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),min:0})}
+ const ix={};M.forEach((x,i)=>ix[x.key]=i);all.forEach(e=>{const i=ix[String(e.d||"").slice(0,7)];if(i!=null)M[i].min+=(+e.m||0)});
+ const mx=Math.max(...M.map(x=>x.min))/60,px=mx>10?50/mx:5,cur=M[11];
+ const top=M.slice(0,11).reduce((a,x)=>x.min>a.min?x:a,{min:0}),none=M.filter(x=>!x.min).length;
+ let sr=`Hours logged each month, ${NVMN[M[0].m]} ${M[0].y} to ${NVMN[cur.m]} ${cur.y}.`;
+ if(top.min)sr+=` Most in ${NVMN[top.m]}, ${fmtH(top.min)}.`;sr+=cur.min?` ${fmtH(cur.min)} so far this month.`:" Nothing yet this month.";if(none)sr+=` ${none===1?"1 month":none+" months"} with nothing logged.`;
+ return `<div class="pfc-m" role="img" aria-label="${esc(sr)}">`+M.map((x,i)=>{const c=i===11,h=x.min?Math.max(6,Math.round(x.min/60*px)):0;
+  return `<span aria-hidden="true"><i class="${x.min?"":"z"}${c&&x.min?" c":""}"${x.min?` style="height:${h}px"`:""}></i><em${c?' class="c"':""}>${NVMN[x.m][0]}</em></span>`}).join("")+`</div>`}
+/* CPD log: the figures in one card on the melt */
+const nvStats=(n,mins,todo)=>`<div class="nvfl nvst" role="group" aria-label="Your CPD log in numbers"><div><b>${stN(mins)}</b><span>${(t=>t[0].toUpperCase()+t.slice(1))(stL(mins))}, last 12 months</span></div><div><b>${n}</b><span>${n===1?"Entry":"Entries"}, last 12 months</span></div><div><b class="${todo?"a":""}">${todo}</b><span>Need a reflection</span></div></div>`;
+/* Portfolio home: the CPD log card */
+pfHero=function(){const all=cpdAll().filter(e=>e&&e.id).slice().sort((a,b)=>String(b.d).localeCompare(String(a.d))||String(b.id).localeCompare(String(a.id))),y=isoD(new Date(Date.now()-365*864e5)),yr=all.filter(e=>String(e.d)>=y);
+ const mins=yr.reduce((a,e)=>a+(+e.m||0),0),todo=all.filter(e=>!cpHas(e)).length,rec=all.filter(e=>String(e.d)<=isoD(new Date())).slice(0,3),go="pf='cpd';cp.v='list';cp.nf=false;home();window.scrollTo(0,0)";
+ let h=`<div class="nvfl pfhero nvc"><div class="pfc-h"><h2 class="pfc-t">CPD log</h2><button class="pfc-all" id="pfall" onclick="${go}" aria-label="See all of your CPD log">See all</button></div>`;
+ if(all.length)h+=`<div><div class="pfc-n"><b>${stN(mins)}</b><span>${stL(mins)} in the last 12 months</span></div></div>`+nvMonths(all);
+ else h+=`<p class="tag" style="margin:0">Your CPD, with reflections and evidence, ready to export.</p>`;
+ if(todo)h+=`<button class="pfc-rf" id="pfrf" onclick="pf='cpd';cp.v='list';cp.nf=true;home();window.scrollTo(0,0)">${todo} ${todo===1?"entry needs":"entries need"} a reflection<span aria-hidden="true">›</span></button>`;
+ {const n=rdAll().length;if(n)h+=`<button class="pfc-rd" id="pfrd" aria-label="Reading list, ${rdN(n)}" onclick="rdOpen('home')"><span>Reading list · ${rdN(n)}</span><span aria-hidden="true">›</span></button>`}
+ if(rec.length)h+=`<div class="pfc-l">`+rec.map(e=>`<button class="pfc-e" onclick="cpdEdit('${esc(e.id)}')">${nvTile(e)}<span class="nvrt"><b>${esc(e.t)}</b><small>${esc(pfShortD(e.d))} · ${esc(fmtH(+e.m||0))}</small></span>${e.pm?`<span class="bd t">Preceptorship</span>`:cpHas(e)?NVOK:`<span class="nvrf">Add reflection</span>`}</button>`).join("")+`</div>`;
+ else h+=`<p class="pfh-0">Nothing logged yet. Add what you've been learning: courses, reading, in-service training, supervision.</p>`;
+ h+=`<div class="pfh-a"><button class="go" onclick="cpdNew()">+ Add entry</button><label class="opt phb pfh-ph">📷 Add a photo<input type="file" accept="image/*" capture="environment" onchange="cpdSnap(this.files)"></label></div>`;
+ if(!all.length)h+=`<button class="lnk pfh-im" onclick="imOpen()">Already keep a CPD log? Import it</button>`;
+ return h+`</div>`};
+/* the layer: runs after every change to the page, before it is painted */
+(function(){try{
+ const A=document.getElementById("app");if(!A)return;const R=document.documentElement;
+ const RM=()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}};
+ const melt=document.createElement("div");melt.id="nvmelt";melt.setAttribute("aria-hidden","true");melt.innerHTML="<i></i>";document.body.insertBefore(melt,document.body.firstChild);
+ let band=null,bar=null,shift=0,busy=false,ttl="";const pv={};
+ const sp=(el,k,v)=>{const key=(el===melt?"m":el===R?"r":el===tte?"t":"b")+k;if(pv[key]===v)return;pv[key]=v;el.style.setProperty(k,v)};
+ const navW=()=>{try{const n=document.getElementById("nav");if(!n||!R.classList.contains("pzo")||innerWidth<1024||!n.classList.contains("show"))return 0;return Math.round(n.getBoundingClientRect().right)}catch(e){return 0}};
+ /* does the page carry on with a card (fine on the melt) or with text (the melt is kept short, so no text sits on it)? */
+ const surface=el=>{const pg=getComputedStyle(R).backgroundColor;for(let k=0;el&&k<4;k++){const cs=getComputedStyle(el);if(cs.display==="none"||el.hidden){el=el.nextElementSibling;continue}
+   const bg=cs.backgroundColor;if(bg&&bg!=="transparent"&&bg!==pg&&!/rgba\(.*,\s*0\)$/.test(bg))return !el.matches("button,a,label,.go,.opt:not(.nvfl)")||el.offsetHeight>72;if((el.textContent||"").trim()&&![...el.children].length)return false;el=el.firstElementChild}return false};
+ /* computer, side by side: the list column opens with the header too */
+ function dkHead(){A.querySelectorAll(".dk2>.dkl").forEach(L=>{if(L.querySelector(":scope>.nvband"))return;const K=[...L.children];const hi=K.findIndex(e=>e.matches("h1")||e.matches(".cphd")&&e.querySelector("h1"));if(hi<0||hi>3)return;
+   const pre=K.slice(0,hi+1);if(!pre.every(e=>e.matches(".top,.lnk,.bkl,h1,.cphd")))return;const nx=K[hi+1],tg=nx&&nx.matches("p.tag")?nx:null;
+   const b=document.createElement("div");b.className="nvband nvtab dkband nvdkh";pre[0].before(b);pre.concat(tg?[tg]:[]).forEach(e=>b.appendChild(e))})}
+ /* page tabs belong in the solid navy */
+ function segs(){const b=A.querySelector(".nvband"),n=b&&b.nextElementSibling;if(n&&n.matches(".seg")&&!b.querySelector(":scope>.seg"))b.appendChild(n)}
+ function tiles(){if(!(tab==="cpd"&&pf==="cpd"))return;const B=A.querySelectorAll(".cpmo .opt:not(.nvty)");if(!B.length)return;const ix=new Map(cpdAll().filter(x=>x&&x.id).map(x=>[x.id,x]));B.forEach(b=>{const w=b.closest(".swp"),m=/cpdEdit\('([^']+)'\)/.exec(b.getAttribute("onclick")||""),id=w&&w.dataset.id||m&&m[1];if(!id)return;
+   const e=ix.get(id);if(!e)return;b.classList.add("nvty");b.insertAdjacentHTML("afterbegin",nvTile(e))})}
+ function stats(){if(!(tab==="cpd"&&pf==="cpd"&&(!cp.v||cp.v==="list")))return;if(A.querySelector(".nvst"))return;const b=A.querySelector(".nvband.nvcpd");if(!b)return;
+  const all=cpdAll().filter(e=>e&&e.id);if(!all.length)return;const y=isoD(new Date(Date.now()-365*864e5)),yr=all.filter(e=>String(e.d)>=y),mins=yr.reduce((a,e)=>a+(+e.m||0),0),todo=all.filter(e=>!cpHas(e)).length;
+  b.querySelectorAll(":scope>.cpsl,:scope>.cpst,:scope>.stats").forEach(x=>x.remove());
+  b.insertAdjacentHTML("afterend",nvStats(yr.length,mins,todo))}
+ /* the top bar stays where the page puts it (other code looks for it there); it is fixed to the top of the screen by CSS */
+ /* the page title shown in the glass bar: its own element outside the page, so redrawing the page leaves it alone */
+ const tte=document.createElement("div");tte.id="nvtt";tte.setAttribute("aria-hidden","true");tte.innerHTML="<span></span>";document.body.appendChild(tte);
+ tte.addEventListener("click",()=>window.scrollTo({top:0,behavior:RM()?"auto":"smooth"}));
+ function topbar(){bar=[...A.querySelectorAll(".top")].find(t=>!t.closest(".dkr"))||null;const s=tte.firstChild;if(s.textContent!==ttl)s.textContent=ttl}
+ const sfc=new WeakMap();let geo={tl:16,tr:56,narrow:true};
+ /* reads first, then writes, so a long page is not laid out twice in a frame */
+ function layout(){band=[...A.querySelectorAll(".nvband,.nvhd")].find(b=>!b.closest(".dkr")&&!b.hidden&&!b.closest("[hidden]"))||null;
+  const on=!!band&&window.CL&&CL();if(R.classList.contains("nvc")!==on)R.classList.toggle("nvc",on);if(!on)return;
+  const nx=band.nextElementSibling;let sf=nx?sfc.get(nx):false;if(nx&&sf===undefined){sf=surface(nx);sfc.set(nx,sf)}
+  const q=!sf;if(band.classList.contains("nvq")!==q)band.classList.toggle("nvq",q);
+  const nl=navW(),r=band.getBoundingClientRect(),pb=parseFloat(getComputedStyle(band).paddingBottom)||24,bot=r.bottom+window.scrollY,s=Math.max(0,bot-pb+10),m=q?Math.max(16,pb-10):150;
+  const narrow=innerWidth<600,br=bar&&bar.querySelector(".brand"),trb=bar&&bar.querySelector(".tr");
+  if(bar){const bl=bar.getBoundingClientRect(),Rr=trb?Math.round(bl.right-trb.getBoundingClientRect().left+8):56,L=narrow||!br||!br.getClientRects().length?56:Math.round(br.getBoundingClientRect().right-bl.left+8),w=Math.max(L,Rr);geo={tl:narrow?16:w,tr:narrow?Rr:w,narrow}}
+  sp(R,"--nvl",nl+"px");sp(R,"--nvs",Math.round(s)+"px");sp(R,"--nvm",m+"px");sp(R,"--nvh",Math.round(s+m)+"px");sp(tte,"--nvtl",geo.tl+"px");sp(tte,"--nvtr",geo.tr+"px");
+  scroll()}
+ function scroll(){if(!band)return;const y=Math.max(0,window.scrollY),g=Math.max(0,Math.min(1,(y-36)/24)),o=Math.max(0,1-y/120);
+  sp(R,"--nvg",g.toFixed(3));sp(R,"--nvgp",g>.5?"auto":"none");
+  const br=bar&&bar.querySelector(".brand");if(br){const v=geo.narrow?String(1-g):"";if(br.style.opacity!==v)br.style.opacity=v}
+  const pz=y>600;if(melt.classList.contains("nvp")!==pz)melt.classList.toggle("nvp",pz);
+  shift=RM()?0:Math.min(y,400)*.4;
+  /* the fixed top bar sits inside the header, so the fade and drift go on the header's other parts */
+  const op=o<1?o.toFixed(3):"",tf=shift?`translateY(${shift.toFixed(1)}px)`:"",pe=o<.05?"none":"";
+  [...band.children].forEach(c=>{if(c===bar||c.contains(bar))return;if(c.style.opacity!==op)c.style.opacity=op;if(c.style.transform!==tf)c.style.transform=tf;if(c.style.pointerEvents!==pe)c.style.pointerEvents=pe})}
+ function run(){if(busy)return;busy=true;try{const h=A.querySelector("h1"),t0=ttl,b0=band;ttl=h?h.textContent.trim():"";if(window.CL&&CL()){dkHead();segs();stats();tiles();topbar()}const nb=A.querySelector(".nvband,.nvhd");lq(ttl!==t0||nb!==b0||!nb||!nb.isConnected)}catch(e){console.error("v558",e)}if(mo)mo.takeRecords();busy=false}
+ /* measuring waits for the next frame, so a long page is laid out once, not twice */
+ /* a new page is measured before it is painted; a change within the page is measured just after (reading the page
+    between other scripts' frame work would make the browser restyle a long page more than once) */
+ let lqd=0,lqu=false;const lq=u=>{if(u)lqu=true;if(lqd)return;lqd=1;requestAnimationFrame(()=>{const go=()=>{lqd=0;lqu=false;try{layout()}catch(e){}};if(lqu)go();else setTimeout(go,0)})};
+ const mo=new MutationObserver(()=>{if(!busy)run()});mo.observe(A,{childList:true,subtree:true});
+ let sq=0;window.addEventListener("scroll",()=>{if(!sq){sq=1;requestAnimationFrame(()=>{sq=0;try{scroll()}catch(e){}})}},{passive:true});
+ window.addEventListener("resize",()=>{try{layout()}catch(e){}});
+ try{new ResizeObserver(()=>{if(!busy)lq()}).observe(A)}catch(e){}
+ try{document.fonts&&document.fonts.ready.then(()=>{try{layout()}catch(e){}})}catch(e){}
+ A.addEventListener("focusin",e=>{if(band&&band.contains(e.target)&&window.scrollY>0&&!(bar&&bar.contains(e.target)))window.scrollTo(0,0)});
+ /* keyboard focus is never left under the fixed top bar or the floating bottom bar (taps and clicks are left alone) */
+ let kb=false;document.addEventListener("keydown",e=>{if(e.key==="Tab"||e.key.startsWith("Arrow"))kb=true},true);document.addEventListener("pointerdown",()=>{kb=false},true);
+ document.addEventListener("focusin",e=>{try{const t=e.target;if(!R.classList.contains("nvc")||!t||!t.matches||!(kb||t.matches(":focus-visible"))||(bar&&bar.contains(t))||t.closest("#nav,[aria-modal='true'],.ifbg"))return;
+  setTimeout(()=>{if(document.activeElement!==t)return;const v=t.matches("input")&&t.closest("label")||t,r=v.getBoundingClientRect(),tb=bar?bar.getBoundingClientRect().bottom:0,n=document.getElementById("nav"),nr=n&&n.getClientRects().length&&getComputedStyle(n).position==="fixed"&&innerWidth<1024?n.getBoundingClientRect():null,bb=nr&&nr.top>innerHeight/2?nr.top:innerHeight;
+   if(r.top<tb+8)window.scrollBy(0,r.top-tb-12);else if(r.bottom>bb-8)window.scrollBy(0,r.bottom-bb+12)},0)}catch(x){}});
+ /* the bottom bar's capsule */
+ /* class changes on the bar restyle the whole page (other rules ask whether the bar is shown), so only real changes are made */
+ const cl=(el,k,on)=>{if(el&&el.classList.contains(k)!==on)el.classList.toggle(k,on)};
+ const cap=()=>{const n=document.getElementById("nav");if(!n)return;const row=n.querySelector(".row");if(!row)return;let c=row.querySelector(":scope>.nvcap");
+  const side=R.classList.contains("pzo")&&innerWidth>=1024;if(side||!(window.CL&&CL())){cl(n,"nvcp",false);cl(c,"on",false);return}
+  if(!c){c=document.createElement("span");c.className="nvcap";c.setAttribute("aria-hidden","true");row.insertBefore(c,row.firstChild)}
+  const b=row.querySelector(".nb.on");cl(n,"nvcp",true);if(!b||!b.offsetParent){cl(c,"on",false);return}
+  const fresh=!c.classList.contains("on");if(fresh)c.style.transition="none";
+  const L=b.offsetLeft+"px",T=b.offsetTop+"px",W=b.offsetWidth+"px",H=b.offsetHeight+"px";if(c.style.left!==L)c.style.left=L;if(c.style.top!==T)c.style.top=T;if(c.style.width!==W)c.style.width=W;if(c.style.height!==H)c.style.height=H;cl(c,"on",true);if(fresh){void c.offsetWidth;c.style.transition=""}};
+ /* the bar is made (and in the Portfolio, made again) by navSync, so it is watched from there */
+ let cq=0,nvEl=null;const nmo=new MutationObserver(()=>cq1());let nro=null;try{nro=new ResizeObserver(()=>cq1())}catch(e){}
+ const cq1=()=>{const n=document.getElementById("nav");if(n&&n!==nvEl){nvEl=n;nmo.disconnect();nmo.observe(n,{attributes:true,subtree:true,attributeFilter:["class"],childList:true});n.addEventListener("transitionend",cq1);if(nro){nro.disconnect();nro.observe(n)}}
+  if(!cq){cq=1;requestAnimationFrame(()=>setTimeout(()=>{cq=0;try{cap()}catch(e){}},0))}};
+ window.addEventListener("resize",cq1);
+ if(typeof window.navSync==="function"){const ns=window.navSync;window.navSync=function(){const r=ns.apply(this,arguments);cq1();return r}}cq1();
+ run();
+}catch(e){console.error("v558",e)}})();
+
+(function(){const st=document.createElement("style");st.id="v558dc";st.textContent=`
+html.clin{--melt1:#143057;--melt2:#2c4a78;--melt3:#6f8db7;--melt4:#c3d2e6;--glassnv:rgba(10,31,61,.76);--glasstab:rgba(255,255,255,.72);--attn:#9a5b00;--mbar:#7a93b8;--mnow:#0a1f3d;--field:#6e88ad;
+ --tyw:#e1f3ef;--tywi:#0b6e5f;--typ:#efebfd;--typi:#5a43c2;--tyf:#f8e9f3;--tyfi:#9b2f73;--tys:#edf3e1;--tysi:#4b6a12;--tyo:#f4f7fb;--tyoi:#4a6285;--nvtoph:60px}
+@media (prefers-color-scheme:dark){html.clin:root:not([data-theme="light"]){--melt1:#0e2445;--melt2:#0c203e;--melt3:#0a1a33;--melt4:#09172c;--glassnv:rgba(8,20,38,.78);--glasstab:rgba(14,39,72,.74);--attn:#f2b35b;--mbar:#4a7cbf;--mnow:#5ca3ff;--field:#4a7cbf;
+ --tyw:#0f3a36;--tywi:#6fd8c4;--typ:#2a2457;--typi:#b8a9ff;--tyf:#3d1b33;--tyfi:#f29bd2;--tys:#26331a;--tysi:#b9d97e;--tyo:#0b1f3a;--tyoi:#8faed6}}
+html.clin[data-theme="dark"]{--melt1:#0e2445;--melt2:#0c203e;--melt3:#0a1a33;--melt4:#09172c;--glassnv:rgba(8,20,38,.78);--glasstab:rgba(14,39,72,.74);--attn:#f2b35b;--mbar:#4a7cbf;--mnow:#5ca3ff;--field:#4a7cbf;
+ --tyw:#0f3a36;--tywi:#6fd8c4;--typ:#2a2457;--typi:#b8a9ff;--tyf:#3d1b33;--tyfi:#f29bd2;--tys:#26331a;--tysi:#b9d97e;--tyo:#0b1f3a;--tyoi:#8faed6}
+/* the melt: one layer behind the page, from the top of the content column */
+#nvmelt{display:none}
+html.clin.nvc #nvmelt{display:block;position:absolute;top:0;left:var(--nvl,0px);right:0;z-index:-1;overflow:hidden;height:var(--nvh,0px);pointer-events:none}
+html.clin.nvc #nvmelt i{position:absolute;left:-200px;top:-190px;width:540px;height:540px;border-radius:50%;background:radial-gradient(closest-side,rgba(26,107,255,.34),rgba(26,107,255,0));animation:nvbr 6s ease-in-out infinite}
+@keyframes nvbr{0%,100%{transform:scale(.94);opacity:.8}50%{transform:scale(1.06);opacity:1}}
+html.clin.nvc body{background:transparent}
+/* the navy melt is the page's own background (so it sits under everything, and checking tools see it) */
+html.clin.nvc{background:linear-gradient(180deg,var(--band) 0,var(--band) var(--nvs,0px),var(--melt1) calc(var(--nvs,0px) + var(--nvm,150px)*.17),var(--melt2) calc(var(--nvs,0px) + var(--nvm,150px)*.36),var(--melt3) calc(var(--nvs,0px) + var(--nvm,150px)*.57),var(--melt4) calc(var(--nvs,0px) + var(--nvm,150px)*.79),var(--bg) var(--nvh,0px)) var(--nvl,0px) 0/calc(100% - var(--nvl,0px)) var(--nvh,0px) no-repeat,var(--bg)}
+/* the header: no box of its own; the melt shows through */
+html.clin.nvc body #app :is(.nvband,.nvhd){background:transparent!important;border-radius:0!important;box-shadow:none!important;min-height:0!important;padding-bottom:24px!important;margin-bottom:0!important;justify-content:flex-start!important;position:relative;z-index:auto!important;overflow:visible!important}
+html.clin.nvc body #app :is(.nvband,.nvhd).nvq{padding-bottom:56px!important}
+html.clin.nvc body #app>:is(.nvband,.nvhd){padding-top:calc(env(safe-area-inset-top,0px) + var(--nvtoph))!important}
+html.clin.nvc body #app :is(.nvband,.nvhd)>.lnk,html.clin.nvc body #app :is(.nvband,.nvhd)>.bkl{display:inline-flex;align-items:center;min-height:44px;margin:0 0 0 -2px!important;padding:0 2px!important;color:#b8c4d6!important;font-size:15px;font-weight:400}
+html.clin.nvc body #app :is(.nvband,.nvhd) h1,html.clin.nvc body #app :is(.nvband,.nvhd) .plh1{font-size:34px!important;font-weight:800!important;line-height:1.12!important;letter-spacing:-.02em!important;margin:8px 2px 0!important;color:#fff}
+html.clin.nvc body #app :is(.nvband,.nvhd) .lnk+h1,html.clin.nvc body #app :is(.nvband,.nvhd) .bkl+h1,html.clin.nvc body #app :is(.nvband,.nvhd) .lnk+.cphd h1,html.clin.nvc body #app :is(.nvband,.nvhd) .bkl+.cphd h1{margin-top:0!important}
+html.clin.nvc body #app :is(.nvband,.nvhd)>p.tag{color:#b8c4d6!important;margin:6px 2px 0!important}
+html.clin.nvc body #app :is(.nvband,.nvhd) .cstrip{margin-top:14px!important}
+html.clin.nvc body #app .nvfl{margin-top:0!important;box-shadow:var(--sh2)!important}
+html.clin.nvc body #app.nvon>.nvhd.nvtab+*{margin-top:0!important}
+html.clin.nvc body #app :is(.nvband,.nvhd) .seg{background:rgba(255,255,255,.12);border:0;margin:16px 0 0}
+html.clin.nvc body #app :is(.nvband,.nvhd) .seg button{color:#fff;background:transparent}
+html.clin.nvc body #app :is(.nvband,.nvhd) .seg button.on,html.clin.nvc body #app :is(.nvband,.nvhd) .seg button[aria-selected="true"]{background:#fff;color:#0a1f3d}
+html.clin.nvc #pztb{display:none!important}
+/* the top bar: fixed to the top of the screen, clear over the navy, glass once the page scrolls */
+html.clin.nvc body #app .top:not(.dkr .top){position:fixed!important;top:0!important;left:var(--nvl,0px)!important;right:0!important;bottom:auto!important;z-index:65;box-sizing:border-box;width:auto!important;height:calc(env(safe-area-inset-top,0px) + var(--nvtoph));display:flex!important;align-items:center;justify-content:space-between;margin:0!important;padding:calc(env(safe-area-inset-top,0px) + 8px) max(8px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))!important;background:none!important;border:0!important;box-shadow:none!important;opacity:1!important;transform:none!important}
+html.clin.nvc body #app .top:not(.dkr .top)::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--glassnv);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-bottom:1px solid rgba(255,255,255,.08);opacity:var(--nvg,0);pointer-events:none}
+html.clin.nvc body #app .top:not(.dkr .top) .brand{transition:opacity .2s}
+html.clin.nvc body #app .top:not(.dkr .top) .brand,html.clin.nvc body #app .top:not(.dkr .top) .brand span{color:#fff}
+html.clin.nvc body #app .top:not(.dkr .top) .tr{display:flex;gap:8px;align-items:center;margin-left:auto;position:relative}
+html.clin.nvc body #app .top:not(.dkr .top) .brand{position:relative}
+html.clin.nvc body #app .top:not(.dkr .top) .icb,html.clin.nvc body #app .top:not(.dkr .top) .plusb{min-height:44px;min-width:44px;box-sizing:border-box;border-radius:999px!important;background:rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.16)!important;color:#fff!important;box-shadow:none!important}
+html.clin.nvc body #app .top:not(.dkr .top) .icb .cic,html.clin.nvc body #app .top:not(.dkr .top) .icb svg{color:#fff}
+html.clin.nvc body #app .top:not(.dkr .top) :focus-visible{outline:2px solid #8fb4ff;outline-offset:2px}
+@media (min-width:1024px){html.pzo.clin.nvc body #app .top .brand{display:none}html.pzo.clin.nvc body #app>:is(.nvband,.nvhd){padding-top:0!important}html.pzo.clin.nvc body #app .dkl>.nvband{padding-top:0!important;margin:0 0 0!important}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html.clin.nvc body #app .top:not(.dkr .top)::before{background:var(--band)}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){html.clin.nvc body #app .top:not(.dkr .top)::before{background:var(--band);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-motion:reduce){html.clin.nvc #nvmelt i{animation:none}}
+/* type tiles */
+.tyt{flex-shrink:0;width:36px;height:36px;border-radius:12px;display:inline-grid;place-items:center;box-sizing:border-box}
+.tyt::before{content:"";width:20px;height:20px;background:currentColor;-webkit-mask:var(--tym) center/20px 20px no-repeat;mask:var(--tym) center/20px 20px no-repeat;forced-color-adjust:none}
+.ty-w{--tym:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h16v11H4zM9 8V6a1 1 0 011-1h4a1 1 0 011 1v2M12 11v5M9.5 13.5h5'/%3E%3C/svg%3E")}
+.ty-p{--tym:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8a3 3 0 11-6 0 3 3 0 016 0zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.5a3 3 0 010 5M18 14.5c1.8.9 3 2.9 3 5.5'/%3E%3C/svg%3E")}
+.ty-f{--tym:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9l9-4 9 4-9 4zM7 11v5c1.5 1.5 3 2 5 2s3.5-.5 5-2v-5'/%3E%3C/svg%3E")}
+.ty-s{--tym:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6c-2-1.5-4.5-2-7-2v14c2.5 0 5 .5 7 2 2-1.5 4.5-2 7-2V4c-2.5 0-5 .5-7 2zM12 6v14'/%3E%3C/svg%3E")}
+.ty-o{--tym:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12h.01M12 12h.01M18 12h.01'/%3E%3C/svg%3E")}
+.ty-w{background:var(--tyw,#e1f3ef);color:var(--tywi,#0b6e5f)}.ty-p{background:var(--typ,#efebfd);color:var(--typi,#5a43c2)}.ty-f{background:var(--tyf,#f8e9f3);color:var(--tyfi,#9b2f73)}.ty-s{background:var(--tys,#edf3e1);color:var(--tysi,#4b6a12)}.ty-o{background:var(--tyo,#f4f7fb);color:var(--tyoi,#4a6285)}
+@media (forced-colors:active){.tyt{border:1px solid CanvasText}.tyt::before{background:CanvasText}}
+#app .cpmo .opt.nvty{position:relative;padding-left:64px!important}
+#app .cpmo .opt.nvty>.tyt{position:absolute;left:16px;top:50%;margin-top:-18px}
+/* CPD log rows: the tile is drawn by the row itself (no extra elements on a long log); its name is the tile's text for screen readers */
+#app .cpmo .opt.nvty::before{content:"";position:absolute;left:16px;top:50%;margin-top:-18px;width:36px;height:36px;border-radius:12px;background:var(--tyi) center/20px 20px no-repeat,var(--tyb)}
+#app .cpmo .opt.ty2-w{--tyb:var(--tyw);--tyi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b6e5f' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h16v11H4zM9 8V6a1 1 0 011-1h4a1 1 0 011 1v2M12 11v5M9.5 13.5h5'/%3E%3C/svg%3E")}
+#app .cpmo .opt.ty2-p{--tyb:var(--typ);--tyi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a43c2' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8a3 3 0 11-6 0 3 3 0 016 0zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.5a3 3 0 010 5M18 14.5c1.8.9 3 2.9 3 5.5'/%3E%3C/svg%3E")}
+#app .cpmo .opt.ty2-f{--tyb:var(--tyf);--tyi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239b2f73' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9l9-4 9 4-9 4zM7 11v5c1.5 1.5 3 2 5 2s3.5-.5 5-2v-5'/%3E%3C/svg%3E")}
+#app .cpmo .opt.ty2-s{--tyb:var(--tys);--tyi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234b6a12' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6c-2-1.5-4.5-2-7-2v14c2.5 0 5 .5 7 2 2-1.5 4.5-2 7-2V4c-2.5 0-5 .5-7 2zM12 6v14'/%3E%3C/svg%3E")}
+#app .cpmo .opt.ty2-o{--tyb:var(--tyo);--tyi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234a6285' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12h.01M12 12h.01M18 12h.01'/%3E%3C/svg%3E")}
+@media (prefers-color-scheme:dark){html.clin:not([data-theme="light"]) #app .cpmo .opt.ty2-w{--tyi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236fd8c4' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h16v11H4zM9 8V6a1 1 0 011-1h4a1 1 0 011 1v2M12 11v5M9.5 13.5h5'/%3E%3C/svg%3E")}html.clin:not([data-theme="light"]) #app .cpmo .opt.ty2-p{--tyi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b8a9ff' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8a3 3 0 11-6 0 3 3 0 016 0zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.5a3 3 0 010 5M18 14.5c1.8.9 3 2.9 3 5.5'/%3E%3C/svg%3E")}html.clin:not([data-theme="light"]) #app .cpmo .opt.ty2-f{--tyi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f29bd2' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9l9-4 9 4-9 4zM7 11v5c1.5 1.5 3 2 5 2s3.5-.5 5-2v-5'/%3E%3C/svg%3E")}html.clin:not([data-theme="light"]) #app .cpmo .opt.ty2-s{--tyi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b9d97e' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6c-2-1.5-4.5-2-7-2v14c2.5 0 5 .5 7 2 2-1.5 4.5-2 7-2V4c-2.5 0-5 .5-7 2zM12 6v14'/%3E%3C/svg%3E")}html.clin:not([data-theme="light"]) #app .cpmo .opt.ty2-o{--tyi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238faed6' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12h.01M12 12h.01M18 12h.01'/%3E%3C/svg%3E")}}
+html.clin[data-theme="dark"] #app .cpmo .opt.ty2-w{--tyi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236fd8c4' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h16v11H4zM9 8V6a1 1 0 011-1h4a1 1 0 011 1v2M12 11v5M9.5 13.5h5'/%3E%3C/svg%3E")}html.clin[data-theme="dark"] #app .cpmo .opt.ty2-p{--tyi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b8a9ff' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8a3 3 0 11-6 0 3 3 0 016 0zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.5a3 3 0 010 5M18 14.5c1.8.9 3 2.9 3 5.5'/%3E%3C/svg%3E")}html.clin[data-theme="dark"] #app .cpmo .opt.ty2-f{--tyi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f29bd2' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9l9-4 9 4-9 4zM7 11v5c1.5 1.5 3 2 5 2s3.5-.5 5-2v-5'/%3E%3C/svg%3E")}html.clin[data-theme="dark"] #app .cpmo .opt.ty2-s{--tyi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b9d97e' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6c-2-1.5-4.5-2-7-2v14c2.5 0 5 .5 7 2 2-1.5 4.5-2 7-2V4c-2.5 0-5 .5-7 2zM12 6v14'/%3E%3C/svg%3E")}html.clin[data-theme="dark"] #app .cpmo .opt.ty2-o{--tyi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238faed6' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12h.01M12 12h.01M18 12h.01'/%3E%3C/svg%3E")}
+@media (forced-colors:active){#app .cpmo .opt.nvty::before{border:1px solid CanvasText;forced-color-adjust:none}}
+/* Portfolio home: the CPD log card */
+#app .pfhero.nvc{padding:20px!important;display:flex;flex-direction:column;gap:14px}
+#app .pfc-h{display:flex;align-items:center;justify-content:space-between}
+#app .pfc-t{margin:0;font-size:19px;line-height:1.3;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+#app .pfc-all{display:flex;align-items:center;min-height:44px;margin:-10px -4px -10px 0;padding:0 4px;font-size:15px;font-weight:600;color:var(--pri);text-decoration:none;background:none;border:0;cursor:pointer}
+#app .pfc-n{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+#app .pfc-n b{font-size:34px;line-height:1;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+#app .pfc-n span{font-size:15px;line-height:1.45;color:var(--mute)}
+#app .pfc-m{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-top:-2px}
+#app .pfc-m>span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:68px}
+#app .pfc-m i{display:block;width:100%;border-radius:6px;background:var(--mbar)}
+#app .pfc-m i.z{background:var(--line);height:4px}
+#app .pfc-m i.c{background:var(--mnow)}
+#app .pfc-m em{font-style:normal;font-size:12px;line-height:1;font-weight:600;color:var(--mute)}
+#app .pfc-m em.c{font-weight:800;color:var(--ink)}
+#app .pfc-rf{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin:-6px 0;padding:0;background:none;border:0;color:var(--attn);font-size:15px;font-weight:600;text-align:left;cursor:pointer;font-family:inherit}
+#app .pfc-rd{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin:-6px 0;padding:0;background:none;border:0;color:var(--ink);font-size:15px;text-align:left;cursor:pointer;font-family:inherit}
+#app .pfc-l{display:flex;flex-direction:column;border-top:1px solid var(--line);margin:0 -20px;padding:0 20px}
+#app .pfc-e{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;cursor:pointer;font-family:inherit;width:100%}
+#app .pfc-e:last-child{border-bottom:0}
+#app .pfc-e .nvrt{flex:1;min-width:0}
+#app .pfc-e .nvrt b{display:block;font-size:17px;line-height:1.35;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .pfc-e .nvrt small{display:block;font-size:15px;line-height:1.45;color:var(--mute)}
+#app .cprm,#app .cprm *{color:var(--attn)!important}
+#app .nvrf{flex-shrink:0;font-size:15px;font-weight:600;color:var(--attn)}
+#app .nvok{flex-shrink:0;color:var(--mute);display:inline-flex}
+#app .pfhero.nvc .pfh-0{padding:0!important;margin:0!important}
+#app .pfhero.nvc .pfh-im{margin:0!important;align-self:flex-start}
+#app .pfhero.nvc .pfh-a{margin:0!important;padding:0!important}
+/* CPD log: the figures in one card on the melt */
+#app .nvst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:18px 20px!important;margin-bottom:16px!important}
+#app .nvst b{display:block;font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+#app .nvst b.a{color:var(--attn)}
+#app .nvst span{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:var(--mute)}
+/* fields: a border that can be seen (3:1) */
+html.clin #app .cin,html.clin .ifsh .cin,html.clin #app input.cin,html.clin #app textarea.cin,html.clin #app select.cin{border-color:var(--field)!important}
+/* bottom bar: Liquid Glass pill and a capsule that slides */
+html.clin #nav .row{position:relative}
+html.clin #nav .nvcap{position:absolute;z-index:0;border-radius:999px;background:rgba(26,107,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(255,255,255,.45);pointer-events:none;transition:left .45s cubic-bezier(.34,1.3,.5,1),width .45s cubic-bezier(.34,1.3,.5,1),top .38s,height .38s;opacity:0}
+html.clin #nav .nvcap.on{opacity:1}
+html.clin #nav.nvcp .nb{position:relative;z-index:1}
+html.clin #nav.nvcp .nb.on{background:none!important}
+@media (prefers-reduced-motion:reduce){html.clin #nav .nvcap{transition:none}}
+@media (prefers-color-scheme:dark){html.clin:not([data-theme="light"]) #nav .nvcap{background:rgba(92,163,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.10)}}
+html.clin[data-theme="dark"] #nav .nvcap{background:rgba(92,163,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.10)}
+@media (prefers-color-scheme:dark){html.pzo.clin:not([data-theme="light"]) #nav{border-color:rgba(255,255,255,.14)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.35)!important}}
+html.pzo.clin[data-theme="dark"] #nav{border-color:rgba(255,255,255,.14)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.35)!important}
+/* taps and switches settle over 350 to 450ms */
+@media (prefers-reduced-motion:no-preference){.pzsw{transition:background .35s ease-out}.pzsw::after{transition:transform .4s cubic-bezier(.3,1.25,.5,1)}}
+/* a phone on its side keeps most of the height for content (v509) */
+@media (max-height:500px) and (orientation:landscape){html.clin.nvc{--nvtoph:52px}
+ html.clin.nvc body #app :is(.nvband,.nvhd){padding-bottom:12px!important}
+ html.clin.nvc body #app :is(.nvband,.nvhd).nvq{padding-bottom:30px!important}
+ html.clin.nvc body #app :is(.nvband,.nvhd) h1{font-size:1.35rem!important;margin:0!important;line-height:1.2!important}
+ html.clin.nvc body #app :is(.nvband,.nvhd)>.lnk,html.clin.nvc body #app :is(.nvband,.nvhd)>.bkl{min-height:32px}
+ html.clin.nvc body #app :is(.nvband,.nvhd)>p.tag{display:none!important}}
+/* the page title in the glass bar */
+#nvtt{display:none}
+html.clin.nvc #nvtt{display:flex;position:fixed;z-index:66;top:calc(env(safe-area-inset-top,0px) + 8px);left:calc(var(--nvl,0px) + var(--nvtl,96px));right:var(--nvtr,96px);height:44px;align-items:center;justify-content:center;color:#fff;font:700 17px/1.2 Inter,-apple-system,system-ui,sans-serif;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;opacity:var(--nvg,0);pointer-events:var(--nvgp,none);cursor:pointer}
+html.clin.nvc #nvtt span{overflow:hidden;text-overflow:ellipsis}
+html.clin.nvc #nvmelt i{will-change:transform,opacity}
+html.clin.nvc #nvmelt.nvp i{animation-play-state:paused}
+/* the row's HCPC type, for screen readers (the tile itself is drawn by the row) */
+.nvsr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
+/* the header's menu button is glass on the navy, on a computer too */
+html.clin.nvc body #app :is(.nvband,.nvhd) .cpmore.lt{background:rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.16)!important;color:#fff!important;box-shadow:none!important}
+/* a narrow phone: the CPD log card's two buttons stack so their labels fit */
+@media (max-width:359px){#app .pfhero.nvc .pfh-a{display:grid!important;grid-template-columns:1fr!important;gap:10px!important}#app .pfhero.nvc .pfh-a>*{width:100%!important;margin:0!important}}
+`;document.head.appendChild(st)})();
 /* ---------- v539: calmer pages, batch 2 (form frame, Type sheet, extras as rows, References, review sheet) ---------- */
 const pzShield='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/></svg>';
 let cfOpenM={o:null,s:{}},cfTyH="";
@@ -16462,7 +16712,7 @@ try{(function(){
   /* v469: headers fit their content, with the same spacing on every page (they were a fixed 300px with the title pushed down) */
   html.pzo.clin #app>.nvtab{padding-bottom:28px}
   html.pzo.clin #app>.nvtab:has(+.nvfl){padding-bottom:70px}
-  @media (max-width:899px){
+  @media (max-width:1023px){
    html.pzo.clin #app>.nvtab{min-height:0}
    html.pzo.clin #app>.nvtab>.top{margin-bottom:0}
    html.pzo.clin #app>.nvtab>.lnk{margin:16px 0 0}
@@ -16541,8 +16791,8 @@ try{(function(){
    if(on)document.querySelectorAll('#nav .nb[data-k="me"].on').forEach(x=>x.classList.add("pzab0"));else document.querySelectorAll("#nav .nb.pzab0").forEach(x=>x.classList.remove("pzab0"))}}catch(e){}};
  /* after-save card: no XP in the Portfolio */
  const tidyXp=()=>{try{document.querySelectorAll(".cpc p").forEach(p=>{const t=p.textContent;if(/ for bonus XP\./.test(t))p.textContent=t.replace(" for bonus XP.",".");else if(/today's CPD XP already/.test(t))p.remove()})}catch(e){}};
- /* ---------- computer layout (style guide: 1024px and wider; v513: the sidebar from 1280 px, a rail from 900 px) ---------- */
- const DESK=window.matchMedia?matchMedia("(min-width:900px)"):{matches:false};
+ /* ---------- computer layout (style guide: 1024px and wider; v513: the sidebar from 1280 px, a rail from 1024 px (v558, was 900)) ---------- */
+ const DESK=window.matchMedia?matchMedia("(min-width:1024px)"):{matches:false};
  const isDesk=()=>!!DESK.matches;
  /* v509 (FMT-11): the list and the editor sit side by side only from 1200 px; narrower computers show one at a time, like tablets */
  /* v513 (R11): from 900 px the list and editor sit side by side, with a narrow rail up to 1279 px (the medium layout) */
@@ -16556,8 +16806,8 @@ try{(function(){
   html.pzo .cpc .cpcx,html.pzo .cpc .cpcp{display:none!important}
   html.pzo #app .nvme{padding-bottom:28px;margin-bottom:16px;min-height:0!important}
   html.pzo #app .nvme .pzrole{color:#B8C4D6;margin:4px 0 0}
-  @media (min-width:720px) and (max-width:899px){html.pzo #app{max-width:640px}html.pzo #nav{max-width:600px}}
-  @media (min-width:900px){
+  @media (min-width:720px) and (max-width:1023px){html.pzo #app{max-width:640px}html.pzo #nav{max-width:600px}}
+  @media (min-width:1024px){
    html.pzo body{padding-bottom:0!important}
    html.pzo #nav{left:0;right:auto;top:0;bottom:0!important;width:248px;max-width:none;margin:0;border:0;border-radius:0;background:#0A1F3D;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;padding:28px 16px 20px;justify-content:flex-start;transform:none!important;opacity:1!important;pointer-events:auto!important}
    html.pzo #nav .sbwm{display:flex;align-items:center;gap:8px;padding:0 12px}
@@ -16623,12 +16873,12 @@ try{(function(){
   }
   /* v538: the pane stops short of the page's bottom padding, so at the foot of a short page it doesn't slide up under the
      Quick ref and message buttons */
-  @media (min-width:900px) and (max-width:1439px){html.pzo #app .dkr{top:84px;max-height:calc(100vh - 172px)}}
+  @media (min-width:1024px) and (max-width:1439px){html.pzo #app .dkr{top:84px;max-height:calc(100vh - 172px)}}
   /* v541: on a wide screen too, the pane sticks below the Quick ref and message buttons, so nothing scrolls under them */
   @media (min-width:1440px){html.pzo #app .dkr{top:84px;max-height:calc(100vh - 172px)}}
   /* v513 (R11): the medium layout, 900 to 1279 px (unfolded iPhone Duo, iPads in landscape, small laptop windows): a narrow
      rail instead of the sidebar, and the CPD list and entry side by side */
-  @media (min-width:900px) and (max-width:1279px){
+  @media (min-width:1024px) and (max-width:1279px){
    html.pzo #nav{width:88px;padding:20px 8px 16px}
    html.pzo #nav .sbwm{justify-content:center;padding:0}
    html.pzo #nav .sbwm .wm{font-size:20px!important}
@@ -16644,10 +16894,10 @@ try{(function(){
    html.pzo #app .dkr{padding:20px 24px 28px}
    html.pzo .pzundo{left:calc(50% + 44px)!important}
   }
-  @media (min-width:900px) and (max-height:640px){html.pzo #nav{padding-top:18px!important;padding-bottom:12px!important}html.pzo #nav .row{margin-top:18px}html.pzo #nav .nf .nfc{display:none}html.pzo #nav .nf .nfab{margin-bottom:0}}
+  @media (min-width:1024px) and (max-height:640px){html.pzo #nav{padding-top:18px!important;padding-bottom:12px!important}html.pzo #nav .row{margin-top:18px}html.pzo #nav .nf .nfc{display:none}html.pzo #nav .nf .nfab{margin-bottom:0}}
   @media (max-height:500px) and (orientation:landscape) and (pointer:coarse){html.pzo #nav .nf{display:none!important}}
   /* phones: keep content clear of the notch on its side (fold report, priority 1) */
-  @media (max-width:899px){html.pzo #app{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}}
+  @media (max-width:1023px){html.pzo #app{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}}
   /* v509 (FMT-12): a phone on its side keeps most of the height for content */
   @media (max-height:500px) and (orientation:landscape){
    html.pzo #app .nvband{padding-top:6px!important;padding-bottom:12px!important;min-height:0!important}
@@ -16830,6 +17080,7 @@ try{(function(){
  home();
 })()}catch(e){console.error("pzo",e)}
 
+
 /* ---------- v512 (R12, owner 16 Nov 2026): transitions and feel, Portfolio only ----------
    From the motion review (MOT), ranked list:
    1  the screen is updated in place, not rebuilt: a change on a page keeps every element that is still there, so focus,
@@ -16848,7 +17099,7 @@ try{(function(){
  if(window.PZ_ONLY!=="portfolio")return;
  const A=document.getElementById("app");if(!A)return;
  const RM=()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}};
- const DESKM=window.matchMedia?matchMedia("(min-width:900px)"):{matches:false};
+ const DESKM=window.matchMedia?matchMedia("(min-width:1024px)"):{matches:false};
 
  /* ---------- 1. morph: change what changed, keep the rest ---------- */
  const D=Object.getOwnPropertyDescriptor(Element.prototype,"innerHTML");
@@ -16891,17 +17142,43 @@ try{(function(){
   const t=(el.textContent||"").trim();if(el.matches(".lnk,.bkl")&&/^‹/.test(t))return "pop";
   if(el.matches("button,a,[onclick]"))return "push";return null};
  document.addEventListener("click",e=>{const el=e.target&&e.target.closest&&e.target.closest("button,a,[onclick]");const k=kindOf(el);if(!k)return;
-  pend={k,h:title(),y:window.scrollY,tab:tabNow()};setTimeout(after,0)},true);
- window.addEventListener("popstate",()=>{pend={k:"pop",h:title(),y:window.scrollY,tab:tabNow()};setTimeout(after,0)});
- function anim(k){try{const rm=RM(),desk=DESKM.matches;const x=k==="push"?24:k==="pop"?-24:0,y=k==="tab"?8:0;
-  const from=rm||desk?{opacity:0}:{opacity:0,transform:`translate(${x}px,${y}px)`},to=rm||desk?{opacity:1}:{opacity:1,transform:"none"};
-  A.animate([from,to],{duration:rm?160:k==="tab"?240:300,easing:"cubic-bezier(.32,.72,0,1)"})}catch(e){}}
+  pend={k,h:title(),y:window.scrollY,tab:tabNow(),sn:snap()};setTimeout(after,0)},true);
+ window.addEventListener("popstate",()=>{pend={k:"pop",h:title(),y:window.scrollY,tab:tabNow(),sn:null};setTimeout(after,0)});
+ /* v558 (direction C): leaving comes first, then the new page arrives. The page is drawn at once, so what you were looking
+    at is copied when you tap and fades out of a soft blur over it (0.6 of the pace) while the new title arrives word by word,
+    then the description, then the first three cards rise out of a blur, one after another. Soft pace (700ms) on everyday
+    pages (owner). Finished text keeps no blur or filter. Reduced motion: none of it. */
+ const PACE=700,EZ="cubic-bezier(.5,0,.1,1)";
+ function snap(){try{if(RM()||window.__pzNoAnim)return null;const r=A.getBoundingClientRect();return {c:A.cloneNode(true),l:r.left,t:r.top,w:r.width,p:getComputedStyle(A).padding}}catch(e){return null}}
+ /* the copy sits in a closed shadow root, so nothing that looks for the page (scripts, tests, assistive tech) finds it twice;
+    the page's own style sheets are adopted there once and reused until the page adds more */
+ let lvSh=null,lvN=-1;
+ function lvSheets(){const L=[...document.styleSheets];if(lvSh&&lvN===L.length)return lvSh;const out=[];L.forEach(x=>{try{const c=new CSSStyleSheet();c.replaceSync([...x.cssRules].map(r=>r.cssText).join("\n"));out.push(c)}catch(e){}});lvSh=out;lvN=L.length;return out}
+ function leave(sn){try{document.querySelectorAll(".pzlv").forEach(x=>x.remove());const w=document.createElement("div");w.className="pzlv";w.setAttribute("aria-hidden","true");w.inert=true;
+  w.style.cssText=`position:fixed;left:${sn.l}px;top:${sn.t}px;width:${sn.w}px;z-index:60;pointer-events:none`;
+  const sr=w.attachShadow({mode:"closed"});sr.adoptedStyleSheets=lvSheets();
+  const R=document.documentElement,H=document.createElement("html"),B=document.createElement("body");H.className=R.className;if(R.dataset.theme)H.dataset.theme=R.dataset.theme;H.style.cssText=R.style.cssText;H.style.background="transparent";H.style.minHeight="0";
+  B.className=document.body.className;B.style.cssText="margin:0;padding:0;background:transparent;min-height:0";const fn=document.createElement("div");fn.id="nav";fn.className="show";fn.style.cssText="display:none!important";B.appendChild(fn);
+  sn.c.querySelectorAll(".top").forEach(x=>x.remove());sn.c.style.margin="0";sn.c.style.padding=sn.p;sn.c.style.width=sn.w+"px";sn.c.style.maxWidth="none";sn.c.style.boxSizing="border-box";
+  B.appendChild(sn.c);H.appendChild(B);sr.appendChild(H);document.body.appendChild(w);
+  const a=w.animate([{opacity:1,filter:"blur(0px)"},{opacity:0,filter:"blur(12px)"}],{duration:PACE*.6,easing:"ease",fill:"forwards"});a.onfinish=()=>w.remove();setTimeout(()=>w.remove(),PACE)}catch(e){}}
+ function words(h){if(!h||h.children.length||h.dataset.nvw)return 0;const t=h.textContent,ws=t.split(/(\s+)/);if(ws.length>40)return 0;h.dataset.nvw="1";h.setAttribute("aria-label",t.replace(/\s+/g," ").trim());
+  h.innerHTML=ws.map(x=>/^\s+$/.test(x)?x:`<span class="pzw" aria-hidden="true" style="display:inline-block">${x.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c])}</span>`).join("");
+  const sp=[...h.querySelectorAll(".pzw")];let end=0;sp.forEach((x,i)=>{const d=PACE*(.3+i*.17);end=Math.max(end,d+PACE*.9);x.animate([{opacity:0,filter:"blur(14px)"},{opacity:1,filter:"blur(0px)"}],{duration:PACE*.9,delay:d,easing:"ease-out",fill:"backwards"})});
+  setTimeout(()=>{if(h.isConnected&&h.dataset.nvw&&h.querySelector(".pzw")){h.textContent=t;h.removeAttribute("aria-label")}delete h.dataset.nvw},end+60);return sp.length}
+ function anim(k,sn){try{if(RM()||window.__pzNoAnim)return;if(sn)leave(sn);
+  const band=A.querySelector(".nvband"),h=band&&band.querySelector("h1")||A.querySelector("h1"),n=words(h),dd=PACE*(.3+n*.17+.2);
+  const fade=(el,d,blur)=>el.animate([{opacity:0,filter:`blur(${blur}px)`},{opacity:1,filter:"blur(0px)"}],{duration:PACE*.9,delay:d,easing:"ease-out",fill:"backwards"});
+  if(band)[...band.children].forEach(c=>{if(c.matches(".top"))return;if(c.contains(h)){if(c!==h)[...c.children].forEach(x=>{if(!x.contains(h))fade(x,dd,8)});return}fade(c,dd,8)});else if(h&&!n)fade(h,PACE*.3,14);
+  const root=A.querySelector(".dk2>.dkl")||A,after=[...root.children].filter(c=>c!==band&&!c.contains(band)&&!c.matches(".top,.pzfoot,script,style")&&c.offsetParent!==null);
+  after.forEach((c,i)=>{const d=PACE*.45+Math.min(i,2)*PACE*.15;if(i<3)c.animate([{opacity:0,transform:"translateY(20px)",filter:"blur(12px)"},{opacity:1,transform:"none",filter:"blur(0px)"}],{duration:PACE,delay:d,easing:EZ,fill:"backwards"});
+   else c.animate([{opacity:0},{opacity:1}],{duration:PACE*.6,delay:PACE*.75,easing:"ease-out",fill:"backwards"})})}catch(e){}}
  function after(){const p=pend;pend=null;if(!p)return;const h=title();if(h===p.h&&tabNow()===p.tab)return;   /* nothing moved */
   try{window.navReveal&&navReveal()}catch(e){}
-  if(p.k==="tab"){tabMem[p.tab]={h:p.h,y:p.y};const m=tabMem[tabNow()];if(m&&m.h===h)window.scrollTo(0,m.y);stack.length=0;anim("tab");return}
-  if(p.k==="pop"){let i=stack.length-1;while(i>=0&&stack[i].h!==h)i--;if(i>=0){const y=stack[i].y;stack.length=i;requestAnimationFrame(()=>window.scrollTo(0,y))}anim("pop");return}
-  if(stack.some(x=>x.h===h)){let i=stack.length-1;while(i>=0&&stack[i].h!==h)i--;const y=stack[i].y;stack.length=i;requestAnimationFrame(()=>window.scrollTo(0,y));anim("pop");return}
-  stack.push({h:p.h,y:p.y});if(stack.length>20)stack.shift();anim("push")}
+  if(p.k==="tab"){tabMem[p.tab]={h:p.h,y:p.y};const m=tabMem[tabNow()];if(m&&m.h===h)window.scrollTo(0,m.y);stack.length=0;anim("tab",p.sn);return}
+  if(p.k==="pop"){let i=stack.length-1;while(i>=0&&stack[i].h!==h)i--;if(i>=0){const y=stack[i].y;stack.length=i;requestAnimationFrame(()=>window.scrollTo(0,y))}anim("pop",p.sn);return}
+  if(stack.some(x=>x.h===h)){let i=stack.length-1;while(i>=0&&stack[i].h!==h)i--;const y=stack[i].y;stack.length=i;requestAnimationFrame(()=>window.scrollTo(0,y));anim("pop",p.sn);return}
+  stack.push({h:p.h,y:p.y});if(stack.length>20)stack.shift();anim("push",p.sn)}
 
  /* ---------- 5. press states (CSS) and 7, 9 styles ---------- */
  const st=document.createElement("style");st.textContent=`
@@ -16911,7 +17188,7 @@ try{(function(){
    html.pzo #app .go:active:not(:disabled),html.pzo #app .opt:active:not(:disabled),html.pzo #app .mrow:active,html.pzo #app .chipb:active{transform:scale(.97);transition-duration:.09s}
   }
   html.pzo #app .mrow:active,html.pzo #app .opt:active:not(:disabled){background-color:var(--tint,#EAF1FF)}
-  @media (max-width:899px){
+  @media (max-width:1023px){
    html.pzo #nav{transition:transform .38s cubic-bezier(.32,.72,0,1),left .38s cubic-bezier(.32,.72,0,1),right .38s cubic-bezier(.32,.72,0,1),padding .38s cubic-bezier(.32,.72,0,1)}
    html.pzo #nav .nf{display:none}
    html.pzo #nav.hid{transform:none!important;opacity:1!important;pointer-events:auto!important;left:calc(50% - 74px)!important;right:calc(50% - 74px)!important;padding-top:2px!important;padding-bottom:2px!important}
@@ -16921,20 +17198,20 @@ try{(function(){
   }
   /* v516: a floating glass bar on phones, lifted off the bottom edge, with a capsule behind the tab you're on (own CSS
      and own icons; the floating tab bar is a common pattern, nothing of Apple's is copied) */
-  @media (max-width:899px){
-   html.pzo #nav{left:14px;right:14px;bottom:max(12px,calc(env(safe-area-inset-bottom,0px) - 20px));border-radius:32px;padding:6px;
-    background:color-mix(in srgb,var(--card) 60%,transparent);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);
-    border:1px solid rgba(255,255,255,.6);box-shadow:0 12px 32px rgba(10,31,61,.16),0 2px 6px rgba(10,31,61,.06),inset 0 1px 0 rgba(255,255,255,.7)}
+  @media (max-width:1023px){
+   html.pzo #nav{left:16px;right:16px;bottom:calc(22px + max(0px,env(safe-area-inset-bottom,0px) - 20px));border-radius:999px;padding:6px;
+    background:var(--glasstab,rgba(255,255,255,.72));-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+    border:1px solid rgba(255,255,255,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 1px rgba(10,31,61,.06),0 12px 32px rgba(10,31,61,.16),0 1px 3px rgba(10,31,61,.08)}
    html.pzo #nav .row{align-items:stretch;gap:4px}
-   html.pzo #nav .nb{max-width:none;padding:8px 0 6px;border-radius:26px;gap:3px;transition:background-color .25s,color .25s}
+   html.pzo #nav .nb{max-width:none;min-height:52px;padding:7px 0 5px;border-radius:999px;gap:2px;transition:background-color .25s,color .25s}
    html.pzo #nav .nb i{height:26px;width:auto;background:none!important}
    html.pzo #nav .nb.on{background:color-mix(in srgb,var(--pri) 13%,transparent)}
    html.pzo #nav.hid .nb{padding:6px 0;border-radius:24px}
   }
-  @media (max-width:899px) and (prefers-color-scheme:dark){html.pzo:not([data-theme="light"]) #nav{border-color:rgba(255,255,255,.14);box-shadow:0 12px 32px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08)}}
-  @media (max-width:899px){html.pzo[data-theme="dark"] #nav{border-color:rgba(255,255,255,.14);box-shadow:0 12px 32px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08)}}
+  @media (max-width:1023px) and (prefers-color-scheme:dark){html.pzo:not([data-theme="light"]) #nav{border-color:rgba(255,255,255,.14);box-shadow:0 12px 32px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08)}}
+  @media (max-width:1023px){html.pzo[data-theme="dark"] #nav{border-color:rgba(255,255,255,.14);box-shadow:0 12px 32px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08)}}
   @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html.pzo #nav{background:var(--card)}}
-  @media (max-width:899px) and (prefers-reduced-motion:reduce){html.pzo #nav{transition:none}}
+  @media (max-width:1023px) and (prefers-reduced-motion:reduce){html.pzo #nav{transition:none}}
   html.pzo .pzfoot{display:none;text-align:center;font-size:var(--ft-cap,.75rem);color:var(--mute);margin:28px 0 8px}
   @media (max-width:1279px){html.pzo .pzfoot{display:block}}
   html.pzo #pztb{position:fixed;left:0;right:0;top:0;z-index:66;display:flex;align-items:center;justify-content:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 56px 8px;
@@ -16942,14 +17219,15 @@ try{(function(){
    font-weight:700;font-size:1rem;color:var(--ink);opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .2s,transform .24s cubic-bezier(.2,0,0,1)}
   html.pzo #pztb.on{opacity:1;transform:none;pointer-events:auto}
   html.pzo #pztb span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  @media (min-width:900px){html.pzo #pztb{display:none}}
+  @media (min-width:1024px){html.pzo #pztb{display:none}}
+  @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){html.pzo #nav{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
   @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){html.pzo #pztb{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
   @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html.pzo #pztb{background:var(--card)}}
   @media (prefers-reduced-motion:reduce){html.pzo #pztb{transform:none;transition:opacity .16s}}
   html.pzo .pzundo{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:80;display:flex;align-items:center;gap:14px;padding:10px 10px 10px 18px;border-radius:999px;
    background:#0A1F3D;color:#fff;font-weight:600;box-shadow:0 8px 24px rgba(10,31,61,.25)}
   html.pzo .pzundo button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;min-height:40px;padding:0 16px;font:inherit;font-weight:700;cursor:pointer}
-  @media (min-width:900px){html.pzo .pzundo{bottom:28px;left:calc(50% + 124px)}}
+  @media (min-width:1024px){html.pzo .pzundo{bottom:28px;left:calc(50% + 124px)}}
  `;document.head.appendChild(st);
 
  /* ---------- 7. the copyright line moves from the bar to the page foot (phones) ---------- */
@@ -16989,3 +17267,4 @@ try{(function(){
  try{const r0=xpReadyDraw;xpReadyDraw=function(){const r=r0.apply(this,arguments);try{const w=document.getElementById("xprw");if(w&&w.firstElementChild&&XP.ready){const b=w.firstElementChild.getBoundingClientRect();
   if(b.bottom>window.innerHeight-110||b.top<0)w.firstElementChild.scrollIntoView({block:"center",behavior:RM()?"auto":"smooth"})}}catch(e){}return r}}catch(e){}
 })()}catch(e){console.error("pzm",e)}
+
