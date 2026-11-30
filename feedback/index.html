@@ -13,16 +13,18 @@
 @font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/inter-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/inter-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:Inter;font-style:normal;font-weight:800;font-display:swap;src:url(/fonts/inter-latin-800-normal.woff2) format("woff2")}
-:root{--navy:#0A1F3D;--coral:#FF6B57;--blue:#1A6BFF;--ink:#0A1F3D;--mute:#5B6B82;--line:#DCE4F0;--bg:#F4F6FA;--bad:#C0392B;--badbg:#FBE4E0}
+:root{--navy:#0A1F3D;--coral:#FF6B57;--blue:#1A6BFF;--ink:#0A1F3D;--mute:#5B6B82;--line:#DCE4F0;--bg:#F5F6F8;--bad:#C0392B;--badbg:#FBE4E0}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
-header{background:var(--navy);color:#fff;padding:22px 16px 30px;border-radius:0 0 28px 28px}
+/* the melting navy header (style guide, 29 Nov 2026): solid navy behind the words, then a soft melt into the page with no edge */
+header{position:relative;overflow:hidden;color:#fff;padding:calc(env(safe-area-inset-top,0px) + 18px) 16px 132px;background:linear-gradient(180deg,#0A1F3D 0,#0A1F3D calc(100% - 140px),#143057 calc(100% - 116px),#2C4A78 calc(100% - 90px),#6F8DB7 calc(100% - 60px),#C3D2E6 calc(100% - 34px),#DEE6F0 calc(100% - 14px),var(--bg) 100%)}
+header .in{position:relative}header::before{content:"";position:absolute;inset:0;background:radial-gradient(270px circle at calc(max(16px,50% - 310px) + 54px) 60px,rgba(26,107,255,.34),rgba(26,107,255,0));-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 140px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 140px),transparent);pointer-events:none}
 .in{max-width:620px;margin:0 auto}
-.wm{font-weight:800;font-size:1.35rem;letter-spacing:-.02em}.wm span{color:var(--coral)}
-h1{font-size:1.75rem;line-height:1.2;font-weight:800;letter-spacing:-.02em;margin:18px 0 6px;overflow-wrap:anywhere}
-header p{margin:0;color:rgba(255,255,255,.72);overflow-wrap:anywhere}
-main{padding:16px 16px 40px}
+.wm{font-weight:800;font-size:22px;line-height:1;letter-spacing:-.04em;padding:11px 0}.wm span{color:var(--coral)}
+h1{font-size:34px;line-height:1.12;font-weight:800;letter-spacing:-.02em;margin:8px 0 0;overflow-wrap:anywhere}
+header p{margin:8px 0 0;color:#B8C4D6;overflow-wrap:anywhere}
+main{padding:0 16px 40px}
 label,.lab{display:block;font-weight:800;margin:18px 0 6px}
 .opt{font-weight:400;color:var(--mute)}
 .hint{color:var(--mute);font-size:.92rem;margin:-2px 0 6px}

@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v558";let rpCtx=null,rpCat=null;
+ const RP_VER="v559";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -14715,7 +14715,7 @@ pfHero=function(){const all=cpdAll().filter(e=>e&&e.id).slice().sort((a,b)=>Stri
  const A=document.getElementById("app");if(!A)return;const R=document.documentElement;
  const RM=()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}};
  const melt=document.createElement("div");melt.id="nvmelt";melt.setAttribute("aria-hidden","true");melt.innerHTML="<i></i>";document.body.insertBefore(melt,document.body.firstChild);
- let band=null,bar=null,shift=0,busy=false,ttl="";const pv={};
+ let band=null,bar=null,shift=0,busy=false,ttl="",lth=9e9,hb=0,sub=false,hk=[];const pv={};
  const sp=(el,k,v)=>{const key=(el===melt?"m":el===R?"r":el===tte?"t":"b")+k;if(pv[key]===v)return;pv[key]=v;el.style.setProperty(k,v)};
  const navW=()=>{try{const n=document.getElementById("nav");if(!n||!R.classList.contains("pzo")||innerWidth<1024||!n.classList.contains("show"))return 0;return Math.round(n.getBoundingClientRect().right)}catch(e){return 0}};
  /* does the page carry on with a card (fine on the melt) or with text (the melt is kept short, so no text sits on it)? */
@@ -14736,27 +14736,32 @@ pfHero=function(){const all=cpdAll().filter(e=>e&&e.id).slice().sort((a,b)=>Stri
  /* the top bar stays where the page puts it (other code looks for it there); it is fixed to the top of the screen by CSS */
  /* the page title shown in the glass bar: its own element outside the page, so redrawing the page leaves it alone */
  const tte=document.createElement("div");tte.id="nvtt";tte.setAttribute("aria-hidden","true");tte.innerHTML="<span></span>";document.body.appendChild(tte);
+ const edg=document.createElement("div");edg.id="nvedge";edg.setAttribute("aria-hidden","true");document.body.appendChild(edg);
  tte.addEventListener("click",()=>window.scrollTo({top:0,behavior:RM()?"auto":"smooth"}));
  function topbar(){bar=[...A.querySelectorAll(".top")].find(t=>!t.closest(".dkr"))||null;const s=tte.firstChild;if(s.textContent!==ttl)s.textContent=ttl}
  const sfc=new WeakMap();let geo={tl:16,tr:56,narrow:true};
  /* reads first, then writes, so a long page is not laid out twice in a frame */
  function layout(){band=[...A.querySelectorAll(".nvband,.nvhd")].find(b=>!b.closest(".dkr")&&!b.hidden&&!b.closest("[hidden]"))||null;
   const on=!!band&&window.CL&&CL();if(R.classList.contains("nvc")!==on)R.classList.toggle("nvc",on);if(!on)return;
-  const nx=band.nextElementSibling;let sf=nx?sfc.get(nx):false;if(nx&&sf===undefined){sf=surface(nx);sfc.set(nx,sf)}
+  const nx=band.nextElementSibling;let sf=nx?sfc.get(nx):false;if(nx&&!sf){sf=surface(nx);if(sf)sfc.set(nx,sf)}
   const q=!sf;if(band.classList.contains("nvq")!==q)band.classList.toggle("nvq",q);
   const nl=navW(),r=band.getBoundingClientRect(),pb=parseFloat(getComputedStyle(band).paddingBottom)||24,bot=r.bottom+window.scrollY,s=Math.max(0,bot-pb+10),m=q?Math.max(16,pb-10):150;
   const narrow=innerWidth<600,br=bar&&bar.querySelector(".brand"),trb=bar&&bar.querySelector(".tr");
-  if(bar){const bl=bar.getBoundingClientRect(),Rr=trb?Math.round(bl.right-trb.getBoundingClientRect().left+8):56,L=narrow||!br||!br.getClientRects().length?56:Math.round(br.getBoundingClientRect().right-bl.left+8),w=Math.max(L,Rr);geo={tl:narrow?16:w,tr:narrow?Rr:w,narrow}}
+  if(bar){const bl=bar.getBoundingClientRect(),Rr=trb?Math.round(bl.right-trb.getBoundingClientRect().left+8):56,L=narrow||!br||!br.getClientRects().length?56:Math.round(br.getBoundingClientRect().right-bl.left+8),w=Math.max(L,Rr);geo={tl:narrow?Rr:w,tr:narrow?Rr:w,narrow,rb:Math.round(bl.bottom)}}
   sp(R,"--nvl",nl+"px");sp(R,"--nvs",Math.round(s)+"px");sp(R,"--nvm",m+"px");sp(R,"--nvh",Math.round(s+m)+"px");sp(tte,"--nvtl",geo.tl+"px");sp(tte,"--nvtr",geo.tr+"px");
+  const h1=band.querySelector("h1"),rb=geo.rb||60;let ct=9e9;if(innerWidth<1024){if(sf&&nx)ct=nx.getBoundingClientRect().top+window.scrollY}else{const zs=[],ts=tte.firstChild.getBoundingClientRect();if(ts.width)zs.push([ts.left-12,ts.right+12]);if(trb){const r=trb.getBoundingClientRect();zs.push([r.left-12,r.right+12])}const cs=new Set([nx,nx&&nx.nextElementSibling,...[...A.querySelectorAll(".dk2>.dkr>*")].slice(0,3)].filter(Boolean));cs.forEach(c=>{const r=c.getBoundingClientRect();if(!r.height||!zs.some(([a,b])=>r.right>a&&r.left<b)||!surface(c))return;ct=Math.min(ct,r.top+window.scrollY)})}lth=Math.round(Math.min(s+.65*m-rb,ct-rb+14));hk=[...band.children].filter(c=>c!==bar&&!c.contains(bar)).map(c=>[c,c.getBoundingClientRect().top+window.scrollY-shift]);hb=h1?Math.round(h1.getBoundingClientRect().bottom+window.scrollY-shift):0;sub=!!band.querySelector(":scope>.lnk,:scope>.bkl,:scope>*>.lnk,:scope>*>.bkl");
   scroll()}
- function scroll(){if(!band)return;const y=Math.max(0,window.scrollY),g=Math.max(0,Math.min(1,(y-36)/24)),o=Math.max(0,1-y/120);
-  sp(R,"--nvg",g.toFixed(3));sp(R,"--nvgp",g>.5?"auto":"none");
-  const br=bar&&bar.querySelector(".brand");if(br){const v=geo.narrow?String(1-g):"";if(br.style.opacity!==v)br.style.opacity=v}
+ /* v559: no bar. Light content behind the top row turns the wordmark and circles light and brings in the soft edge;
+    below a tab's main page the small title shows once the large one has gone */
+ function scroll(){if(!band)return;const y=Math.max(0,window.scrollY),o=Math.max(0,1-y/120);
   const pz=y>600;if(melt.classList.contains("nvp")!==pz)melt.classList.toggle("nvp",pz);
   shift=RM()?0:Math.min(y,400)*.4;
+  const lt=y>lth;if(R.classList.contains("nvlt")!==lt)R.classList.toggle("nvlt",lt);
+  const rb=geo.rb||60,tt=sub&&hb>0&&(o<.05||hb-y+shift<rb);if(R.classList.contains("nvtton")!==tt)R.classList.toggle("nvtton",tt);
+  const br=bar&&bar.querySelector(".brand");if(br){const v=geo.narrow&&tt?"0":"";if(br.style.opacity!==v)br.style.opacity=v}
   /* the fixed top bar sits inside the header, so the fade and drift go on the header's other parts */
-  const op=o<1?o.toFixed(3):"",tf=shift?`translateY(${shift.toFixed(1)}px)`:"",pe=o<.05?"none":"";
-  [...band.children].forEach(c=>{if(c===bar||c.contains(bar))return;if(c.style.opacity!==op)c.style.opacity=op;if(c.style.transform!==tf)c.style.transform=tf;if(c.style.pointerEvents!==pe)c.style.pointerEvents=pe})}
+  const tf=shift?`translateY(${shift.toFixed(1)}px)`:"";
+  hk.forEach(([c,t])=>{if(!c.isConnected)return;const k=Math.max(0,Math.min(1,(t-y+shift-(rb-12))/20)),v=Math.min(o,k),op=v<1?v.toFixed(3):"",pe=v<.05?"none":"";if(c.style.opacity!==op)c.style.opacity=op;if(c.style.transform!==tf)c.style.transform=tf;if(c.style.pointerEvents!==pe)c.style.pointerEvents=pe})}
  function run(){if(busy)return;busy=true;try{const h=A.querySelector("h1"),t0=ttl,b0=band;ttl=h?h.textContent.trim():"";if(window.CL&&CL()){dkHead();segs();stats();tiles();topbar()}const nb=A.querySelector(".nvband,.nvhd");lq(ttl!==t0||nb!==b0||!nb||!nb.isConnected)}catch(e){console.error("v558",e)}if(mo)mo.takeRecords();busy=false}
  /* measuring waits for the next frame, so a long page is laid out once, not twice */
  /* a new page is measured before it is painted; a change within the page is measured just after (reading the page
@@ -14805,7 +14810,7 @@ html.clin.nvc #nvmelt i{position:absolute;left:-200px;top:-190px;width:540px;hei
 @keyframes nvbr{0%,100%{transform:scale(.94);opacity:.8}50%{transform:scale(1.06);opacity:1}}
 html.clin.nvc body{background:transparent}
 /* the navy melt is the page's own background (so it sits under everything, and checking tools see it) */
-html.clin.nvc{background:linear-gradient(180deg,var(--band) 0,var(--band) var(--nvs,0px),var(--melt1) calc(var(--nvs,0px) + var(--nvm,150px)*.17),var(--melt2) calc(var(--nvs,0px) + var(--nvm,150px)*.36),var(--melt3) calc(var(--nvs,0px) + var(--nvm,150px)*.57),var(--melt4) calc(var(--nvs,0px) + var(--nvm,150px)*.79),var(--bg) var(--nvh,0px)) var(--nvl,0px) 0/calc(100% - var(--nvl,0px)) var(--nvh,0px) no-repeat,var(--bg)}
+html.clin.nvc{background:linear-gradient(180deg,var(--band) 0,var(--band) var(--nvs,0px),var(--melt1) calc(var(--nvs,0px) + var(--nvm,150px)*.17),var(--melt2) calc(var(--nvs,0px) + var(--nvm,150px)*.36),var(--melt3) calc(var(--nvs,0px) + var(--nvm,150px)*.57),var(--melt4) calc(var(--nvs,0px) + var(--nvm,150px)*.76),var(--melt5,var(--melt4)) calc(var(--nvs,0px) + var(--nvm,150px)*.9),var(--bg) var(--nvh,0px)) var(--nvl,0px) 0/calc(100% - var(--nvl,0px)) var(--nvh,0px) no-repeat,var(--bg)}
 /* the header: no box of its own; the melt shows through */
 html.clin.nvc body #app :is(.nvband,.nvhd){background:transparent!important;border-radius:0!important;box-shadow:none!important;min-height:0!important;padding-bottom:24px!important;margin-bottom:0!important;justify-content:flex-start!important;position:relative;z-index:auto!important;overflow:visible!important}
 html.clin.nvc body #app :is(.nvband,.nvhd).nvq{padding-bottom:56px!important}
@@ -14925,6 +14930,59 @@ html.clin.nvc #nvmelt.nvp i{animation-play-state:paused}
 html.clin.nvc body #app :is(.nvband,.nvhd) .cpmore.lt{background:rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.16)!important;color:#fff!important;box-shadow:none!important}
 /* a narrow phone: the CPD log card's two buttons stack so their labels fit */
 @media (max-width:359px){#app .pfhero.nvc .pfh-a{display:grid!important;grid-template-columns:1fr!important;gap:10px!important}#app .pfhero.nvc .pfh-a>*{width:100%!important;margin:0!important}}
+`;document.head.appendChild(st)})();
+(function(){const st=document.createElement("style");st.id="v559tb";st.textContent=`
+/* v559: no top bar (style guide 29 Nov 2026, 22:55). Tokens: edge, glass-button (62% white); glass-navy retired. */
+html.clin{--fring:#1a6bff;--melt5:#dee6f0;--edge:rgba(245,246,248,.94);--edge0:rgba(245,246,248,0);--gbtn:rgba(255,255,255,.62);--gbtnb:rgba(255,255,255,.9);--gbtns:inset 0 1px 0 #fff,inset 0 -1px 1px rgba(10,31,61,.06),0 8px 24px rgba(10,31,61,.14);--wmink:#0a1f3d;--zink:#d4432c;--eapl:rgba(10,31,61,.07);--eapi:#4a6285}
+@media (prefers-color-scheme:dark){html.clin:root:not([data-theme="light"]){--fring:#8fb4ff;--melt5:#08152a;--edge:rgba(8,20,38,.94);--edge0:rgba(8,20,38,0);--gbtn:rgba(255,255,255,.12);--gbtnb:rgba(255,255,255,.18);--gbtns:inset 0 1px 0 rgba(255,255,255,.12),0 8px 24px rgba(0,0,0,.35);--wmink:#e8f1ff;--zink:#ff8467;--eapl:rgba(255,255,255,.1);--eapi:#8faed6}}
+html.clin[data-theme="dark"]{--fring:#8fb4ff;--melt5:#08152a;--edge:rgba(8,20,38,.94);--edge0:rgba(8,20,38,0);--gbtn:rgba(255,255,255,.12);--gbtnb:rgba(255,255,255,.18);--gbtns:inset 0 1px 0 rgba(255,255,255,.12),0 8px 24px rgba(0,0,0,.35);--wmink:#e8f1ff;--zink:#ff8467;--eapl:rgba(255,255,255,.1);--eapi:#8faed6}
+/* nothing behind the top row */
+html.clin.nvc body #app .top:not(.dkr .top)::before{display:none!important}
+html.clin.nvc body #app .top:not(.dkr .top){pointer-events:none}
+html.clin.nvc body #app .top:not(.dkr .top)>*{pointer-events:auto}
+/* the wordmark: plain live text, white with a coral z over navy, ink with a coral-ink z over light content */
+html.clin.nvc body #app .top:not(.dkr .top) .brand span{color:#fff;transition:color .6s ease}
+html.clin.nvc body #app .top:not(.dkr .top) .brand span i{color:#ff6b57;transition:color .6s ease}
+html.clin.nvc.nvlt body #app .top:not(.dkr .top) .brand span{color:var(--wmink)}
+html.clin.nvc.nvlt body #app .top:not(.dkr .top) .brand span i{color:var(--zink)}
+html.clin.nvc body #app .top:not(.dkr .top) .brand{transition:opacity .3s ease}
+html.pzo.clin.nvc body #app .top:not(.dkr .top) .brand::after{transition:background-color .6s ease,color .6s ease}
+html.pzo.clin.nvc.nvlt body #app .top:not(.dkr .top) .brand::after{background:var(--eapl);color:var(--eapi)}
+/* two separate 44px glass circles, 10px apart */
+html.clin.nvc body #app .top:not(.dkr .top) .tr{gap:10px!important}
+html.clin.nvc body #app .top:not(.dkr .top) .icb{width:44px!important;height:44px!important;min-width:44px;min-height:44px;padding:0!important;justify-content:center;border-radius:999px!important;border-width:1px!important;
+ background:rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.22)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px rgba(4,12,26,.18)!important;color:#fff!important;
+ -webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);transition:background-color .6s ease,border-color .6s ease,box-shadow .6s ease,color .6s ease,transform .2s ease!important}
+html.clin.nvc body #app .top:not(.dkr .top) .icb small{display:none!important}
+html.clin.nvc body #app .top:not(.dkr .top) .icb span,html.clin.nvc body #app .top:not(.dkr .top) .icb svg,html.clin.nvc body #app .top:not(.dkr .top) .icb .cic{color:inherit!important}
+html.clin.nvc body #app .top:not(.dkr .top) .icb svg{width:22px;height:22px}
+html.clin.nvc body #app .top:not(.dkr .top) .icb:active{transform:scale(.92)!important;border-bottom-width:1px!important}
+html.clin.nvc.nvlt body #app .top:not(.dkr .top) .icb{background:var(--gbtn)!important;border-color:var(--gbtnb)!important;box-shadow:var(--gbtns)!important;color:var(--wmink)!important}
+html.clin.nvc.nvlt body #app .top:not(.dkr .top) :focus-visible{outline-color:var(--fring,#1a6bff)}
+html.clin.nvc #nvmelt{overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 var(--nvs,0px),transparent var(--nvh,100%));mask-image:linear-gradient(180deg,#000 0,#000 var(--nvs,0px),transparent var(--nvh,100%))}
+/* the soft top edge: no line, ever */
+#nvedge{display:none}
+html.clin.nvc #nvedge{display:block;position:fixed;top:0;left:var(--nvl,0px);right:0;height:max(128px,calc(env(safe-area-inset-top,0px) + 72px));z-index:64;pointer-events:none;border:0;
+ background:linear-gradient(180deg,var(--edge),color-mix(in srgb,var(--edge) 85%,transparent) 60%,var(--edge0));
+ -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(180deg,#000 45%,transparent);mask-image:linear-gradient(180deg,#000 45%,transparent);opacity:0;transition:opacity .6s ease}
+html.clin.nvc.nvlt #nvedge{opacity:1}
+/* below a tab's main page: the page title, small and plain, once the large title has gone */
+html.clin.nvc #nvtt{font:600 17px/1.2 Inter,-apple-system,system-ui,sans-serif!important;letter-spacing:-.01em;color:#fff;opacity:0;pointer-events:none;transition:opacity .3s ease,color .6s ease}
+html.clin.nvc.nvtton #nvtt{opacity:1;pointer-events:auto}
+html.clin.nvc.nvlt #nvtt{color:var(--wmink)}
+/* fallback: no blur, or less transparency asked for */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ html.clin.nvc body #app .top:not(.dkr .top) .icb{background:var(--band,#0a1f3d)!important;box-shadow:none!important}
+ html.clin.nvc.nvlt body #app .top:not(.dkr .top) .icb{background:var(--card)!important;border-color:var(--line)!important;box-shadow:none!important}
+ html.clin.nvc #nvedge{background:linear-gradient(180deg,var(--bg),var(--bg) 62%,transparent);-webkit-mask-image:none;mask-image:none}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+ html.clin.nvc body #app .top:not(.dkr .top) .icb{background:var(--band,#0a1f3d)!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+ html.clin.nvc.nvlt body #app .top:not(.dkr .top) .icb{background:var(--card)!important;border-color:var(--line)!important;box-shadow:none!important}
+ html.clin.nvc #nvedge{background:linear-gradient(180deg,var(--bg),var(--bg) 62%,transparent);-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask-image:none;mask-image:none}}
+@media (prefers-reduced-motion:reduce){html.clin.nvc body #app .top:not(.dkr .top) .icb:active{transform:none!important}}
+/* where text follows the header, the melt stays soft and the text starts where it ends */
+html.clin.nvc body #app :is(.nvband,.nvhd).nvq{padding-bottom:110px!important}
+@media (max-height:500px) and (orientation:landscape){html.clin.nvc body #app :is(.nvband,.nvhd).nvq{padding-bottom:100px!important}}
 `;document.head.appendChild(st)})();
 /* ---------- v539: calmer pages, batch 2 (form frame, Type sheet, extras as rows, References, review sheet) ---------- */
 const pzShield='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/></svg>';
