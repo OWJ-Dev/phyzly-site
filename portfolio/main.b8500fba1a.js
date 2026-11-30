@@ -7503,7 +7503,7 @@ function auScreen(){
   `${pzInv()?`<p class="tag auinw">Phyzly Portfolio is invitation only for now. To ask for a code, email <a class="aul" href="mailto:hello@phyzly.app">hello@phyzly.app</a>.</p>`:""}<p class="tag aulf">For people aged 18 and over.<br><button class="lnk aul" onclick="auLegal('terms')">Terms</button> · <button class="lnk aul" onclick="auLegal('privacy')">Privacy policy</button></p></div>`;
  if(au.v==="form"){const up=au.mode==="up";
   return `<button class="lnk" onclick="auGo('land')">‹ Back</button><div class="auf"><div style="text-align:center">${mascot(72,"cheer")}</div><h1>${up?"Create your account":"Welcome back"}</h1><p class="tag" style="text-align:center;margin:0 0 14px">${up?(window.PZ_ONLY==="portfolio"?"Keep your CPD safe and use it on any device.":"Save your progress and pick up on any device."):"Sign in to carry on where you left off."}</p>`+
-  (up&&pzInv()?"":`<button class="opt ausso" onclick="auSso('apple')"><span class="auic auap" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M12 7.5c1.6-1.6 4.6-1.5 6 .6-1.4.9-2.2 2.2-2 3.9.2 1.7 1.2 2.9 2.6 3.4-.6 1.7-1.6 3.4-2.9 4.4-1 .8-2 .6-3.1.1-1-.4-1.9-.4-2.9 0-1.2.5-2.2.7-3.2-.2C4.2 17.6 3 13.4 4.8 10.4c1-1.7 2.9-2.6 4.5-2.3.9.1 1.8.6 2.7-.6zM12.3 6.6c-.1-1.9 1.4-3.6 3.2-3.8.2 1.9-1.5 3.8-3.2 3.8z"/></svg></span>Continue with Apple</button><button class="opt ausso" onclick="auSso('google')"><span class="auic augo" aria-hidden="true">G</span>Continue with Google</button>`+
+  (up&&pzInv()?"":`<button class="opt ausso" onclick="auSso('apple')"><span class="auic auap" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M12 7.5c1.6-1.6 4.6-1.5 6 .6-1.4.9-2.2 2.2-2 3.9.2 1.7 1.2 2.9 2.6 3.4-.6 1.7-1.6 3.4-2.9 4.4-1 .8-2 .6-3.1.1-1-.4-1.9-.4-2.9 0-1.2.5-2.2.7-3.2-.2C4.2 17.6 3 13.4 4.8 10.4c1-1.7 2.9-2.6 4.5-2.3.9.1 1.8.6 2.7-.6zM12.3 6.6c-.1-1.9 1.4-3.6 3.2-3.8.2 1.9-1.5 3.8-3.2 3.8z"/></svg></span>Continue with Apple</button>`+
   `<div class="audiv"><span>or with email</span></div>`)+
   (up&&pzInv()?`<label class="cfl" for="au-i">Invite code</label><input id="au-i" class="cin" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="24" value="${esc(au.inv)}" oninput="au.inv=this.value;auClr()">`:"")+
   (up?`<label class="cfl" for="au-n">First name</label><input id="au-n" class="cin" autocomplete="given-name" maxlength="40" value="${esc(au.name)}" oninput="au.name=this.value;auClr()">`:"")+
@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v559";let rpCtx=null,rpCat=null;
+ const RP_VER="v560";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -10777,7 +10777,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
     document.addEventListener("keydown",obKey);window.addEventListener("resize",place);window.addEventListener("scroll",place,{passive:true});
     ov.addEventListener("touchmove",obNoScroll,{passive:false});ov.addEventListener("wheel",obNoScroll,{passive:false});document.addEventListener("keydown",obNoKeys);document.documentElement.classList.add("obon")}
    const back=i<TI;TI=i;const c=ov.querySelector(".obtc");
-   if(i<0){TS=null;c.innerHTML=`<div class="obtn">${window._obAgain?"Full tour":"Step "+obN()+" of "+obN()+" · Quick tour"}</div><h3 id="obtt">${window._obAgain?"Where everything is":"You're set up"}</h3><p id="obtd">${offT()}</p><div class="obtb"><button class="lnk" onclick="obTourEnd()">Skip</button><button class="go" onclick="obTour(0)">Show me</button></div>`;place();requestAnimationFrame(()=>{place();c.querySelector(".go").focus()});return}
+   if(i<0){TS=null;c.innerHTML=`<div class="obtn">${window._obAgain?"Full tour":S.s2done?"Quick tour":"Step "+obN()+" of "+obN()+" · Quick tour"}</div><h3 id="obtt">${window._obAgain?"Where everything is":S.s2done?"Want a quick tour?":"You're set up"}</h3><p id="obtd">${offT()}</p><div class="obtb"><button class="lnk" onclick="obTourEnd()">Skip</button><button class="go" onclick="obTour(0)">Show me</button></div>`;place();requestAnimationFrame(()=>{place();c.querySelector(".go").focus()});return}
    const x=TOUR[i];NAVRES=null;document.querySelectorAll(".obcatch").forEach(e=>e.remove());c.style.visibility="hidden";if(BAR){BAR=false;const sv=ov.querySelector(".obsv");if(sv)sv.style.display="none";ov.querySelector(".obhl").style.visibility=""}if(!x.fix&&!x.frz)FR=null;document.body.classList.toggle("obpad",!!(x.fix||x.frz||x.pad));
    if(x.g!=="cpd")CPDRESET();if(x.g!=="onc")ONCRESET();
    const moved=x.g!==cur;
@@ -13052,7 +13052,7 @@ async function grFbViewDel(){const f=grV().find(x=>x.id===gv.id);if(!f)return gr
 
 
 /* ---------- v485: Privacy policy and Terms (the real text), Make a complaint, Report on feedback sent by link ---------- */
-const PZL_DATE="24 November 2026",PZL_ADDR="13 Naseby House, Rothwell Road, Kettering, NN16 8WB",PZL_MAIL="hello@phyzly.app",PZL_VER="v485";
+const PZL_DATE=window.PZ_PUSH?"30 November 2026":"24 November 2026",PZL_ADDR="13 Naseby House, Rothwell Road, Kettering, NN16 8WB",PZL_MAIL="hello@phyzly.app",PZL_VER="v485";
 const pzcNew=()=>({ab:"",tx:"",err:"",busy:false,sent:null,list:null,ref:"",who:"",foc:false,at:0,uid:null});
 let pzlPg=null,pzc=pzcNew();
 /* nothing typed or loaded for one account is ever shown to another */
@@ -13071,13 +13071,13 @@ const pzlH=t=>`<div class="pzlh" role="heading" aria-level="2">${t}</div>`,pzlS=
 const pzlU=a=>`<ul>${a.filter(Boolean).map(x=>`<li>${x}</li>`).join("")}</ul>`;
 const pzlT=(hd,rows)=>rows.filter(Boolean).map(r=>`<div class="pzlr"><b>${r[0]}</b>${r.slice(1).map((c,i)=>`<div><span>${hd[i]}:</span> ${c}</div>`).join("")}</div>`).join("");
 const pzlM=`<a class="aul" href="mailto:${PZL_MAIL}">${PZL_MAIL}</a>`;
-function pzlPrivacy(inApp){const L=pzlLinks(),SO=pzlSo(),PK=pzlPk(),AI=pzlAi(),PY=pzlPay(),RC=pzlRc();return `<p class="tag">Last updated ${PZL_DATE}</p>`+
+function pzlPrivacy(inApp){const PU=!!window.PZ_PUSH,L=pzlLinks(),SO=pzlSo(),PK=pzlPk(),AI=pzlAi(),PY=pzlPay(),RC=pzlRc();return `<p class="tag">Last updated ${PZL_DATE}</p>`+
  pzlH("Who we are")+pzlP("Phyzly is run by Oliver Jones, trading as Phyzly, in the United Kingdom. Oliver is the data controller, which means he is responsible for your information. He is registered with the Information Commissioner's Office, number ZC298395.")+
  pzlP(`Address: ${PZL_ADDR}. Email: ${pzlM}.`)+
  pzlH("The short version")+pzlU([PK&&RC?"Your portfolio is yours. Only you can see it, unless you choose to share your appraisal pack, or one reflection for comments, by link.":PK?"Your portfolio is yours. Only you can see it, unless you choose to share your appraisal pack by link.":"Your portfolio is yours. Only you can see it.","We keep what you add so you can use it on any device. We don't sell it, share it for advertising or use it to train AI.",...(AI?["If you use AI drafting, what you choose to send for a draft goes to an AI service that works for us, to write that draft. It isn't used to train AI."]:[]),...(PY?["If you pay for Phyzly Plus, Stripe takes the payment on its own page. We never see your full card number or security code."]:[]),"Phyzly has no advertising, no tracking and no analytics.",PY?"You can download a copy of everything, or delete it, at any time, whatever your plan.":"You can export or delete everything at any time.","Please don't put patient details in Phyzly."])+
  pzlH("What we collect")+
  pzlS("When you create an account")+pzlU(["Your email address and first name.","How you sign in: a code sent by email, or Sign in with Apple. If you use Apple, Apple gives us your name and an email address, which may be a private relay address.","Your role, for example student, apprentice or registered physiotherapist, your band or year of study, whether you're newly qualified, and whether you're in a static or rotational post.","The area you work in or your current rotation, and your career history (your rotations, placements and posts, and when you moved band or role, with their dates, where you worked or studied, and any notes you add on what you learnt), if you add them in Your details.","That you confirmed you're 18 or over, and whether you asked to receive news by email.","The invite code you used, while Phyzly is invitation only."])+
- pzlS("What you add to your portfolio")+pzlU(["CPD entries: dates, titles, types, time spent, reflections, tags and supervision details.","Photos and PDFs you attach as evidence.","Your HCPC audit pack: your summary of recent work and your personal statement. Your HCPC registration number, in Your details, if you choose to add it.","Preceptorship records: dates, goals, meetings, actions and your preceptor's name and role.","Placement records and apprenticeship records, if you use those tools.",...(SO?["Links you make to ask for a sign-off: your first name, the review or appraisal, the date it was held and your note, which the person you send the link to will see, and the name of the person you're asking, which only you see."]:[]),...(RC?["Links you make to ask for comments on a reflection: your first name, your note and a copy of that one reflection (its title, date, type, time and what you wrote, but not photos or files), which the person you send the link to will see. The copy is deleted when they comment, when you cancel the link or delete the entry, or within a day of the link ending. Your first name, note, the entry it was for and the dates stay with any comment. The name of the person you're asking stays on your device."]:[]),...(PK?["A link you make to share your appraisal pack: a copy of the pack as it stands, which anyone with the link can read, your first name, when the link ends, and how many times and when it was last opened."]:[]),"Development plan: feedback you type in, your SWOC, goals and snapshots"+(L?", and links you make to ask for feedback.":".")])+
+ (PU?pzlS("If you turn on reminders")+pzlU(["Your device's notification address: a web address from your browser's or phone's notification service, and two keys that let us send reminders to it.","Which reminders you chose, the day and time you chose and your time zone, and when each was last sent."]):"")+pzlS("What you add to your portfolio")+pzlU(["CPD entries: dates, titles, types, time spent, reflections, tags and supervision details.","Photos and PDFs you attach as evidence.","Your HCPC audit pack: your summary of recent work and your personal statement. Your HCPC registration number, in Your details, if you choose to add it.","Preceptorship records: dates, goals, meetings, actions and your preceptor's name and role.","Placement records and apprenticeship records, if you use those tools.",...(SO?["Links you make to ask for a sign-off: your first name, the review or appraisal, the date it was held and your note, which the person you send the link to will see, and the name of the person you're asking, which only you see."]:[]),...(RC?["Links you make to ask for comments on a reflection: your first name, your note and a copy of that one reflection (its title, date, type, time and what you wrote, but not photos or files), which the person you send the link to will see. The copy is deleted when they comment, when you cancel the link or delete the entry, or within a day of the link ending. Your first name, note, the entry it was for and the dates stay with any comment. The name of the person you're asking stays on your device."]:[]),...(PK?["A link you make to share your appraisal pack: a copy of the pack as it stands, which anyone with the link can read, your first name, when the link ends, and how many times and when it was last opened."]:[]),"Development plan: feedback you type in, your SWOC, goals and snapshots"+(L?", and links you make to ask for feedback.":".")])+
  (AI?pzlS("If you use AI drafting")+pzlP("AI drafting is offered on some accounts. It writes a draft only when you ask for one.")+pzlU(["What that draft needs is sent to the AI service: your notes and your profession, for a summary of your work; the CPD entries you chose (their titles, dates, types, time spent and reflections), your profession and your summary of work, for a personal statement; up to three photos attached to an entry, for a draft of that entry; an entry's title, type and reflection, for questions to reflect on; or the feedback you've typed in (what was said and the role of the person who said it, not their name) and your SWOC points, for SWOC suggestions. Nothing else in your portfolio is sent, and your name, email address and account details aren't sent unless they're in what you wrote.","We don't keep a separate copy of what is sent or of what comes back. A draft for your summary or statement is added to your audit pack straight away; a draft entry from photos is added only if you choose Use this draft.","We keep a count of the requests you've used each month, and the time and kind of each request for up to two days.","We keep the date you agreed to anything sensitive about yourself being sent for AI drafts, and the date you withdrew if you do."]):"")+
  (L?pzlS("What other people send you")+pzlU(["If you ask a colleague for feedback by link, we store what they write, their role and their name if they give it, so that you can read it."].concat(SO?["If you ask your preceptor, supervisor or appraiser to confirm a review or your appraisal by link, we store their name, their role, their answer, any comment and the date they answered, so that it shows in your record."]:[]).concat(RC?["If you ask someone to comment on a reflection by link, we store their name, their role, their comment and the date, so that it shows with that entry."]:[])):"")+
  (PY?pzlS("If you pay for Phyzly Plus")+pzlU(["Stripe, our payment provider, takes your card details on its own secure page. We never see your full card number or security code. In our Stripe account we can see the type of card, its last four digits and expiry date, and the name and billing address you give Stripe.","We send Stripe your email address, for receipts and reminders, and a reference to your account, so a payment can be matched to it.","Stripe tells us your plan (monthly or yearly), whether it's paid, when it renews or ends, and whether you've cancelled. We keep that, with Stripe's reference numbers for you and your plan.","We record when you first paid, whether and when we refunded you, when we emailed you confirmation of your plan, and the time you chose to make a formatted pack or export within your first 14 days, with the wording you were shown (that ends your right to a refund, so we keep a record of it)."]):"")+pzlS("When you contact us")+pzlU(["Messages you send with Message Phyzly, with the screen you were on, the app version and your browser and device type, so we can find and fix problems.","Complaints you send us, in the app or by email.","Emails you send us."])+
@@ -13101,7 +13101,7 @@ function pzlPrivacy(inApp){const L=pzlLinks(),SO=pzlSo(),PK=pzlPk(),AI=pzlAi(),P
   PY?["Taking payment for Phyzly Plus, and knowing whether you have it","Your email address and account reference (sent to Stripe), your plan, its status and dates, and whether you chose to give up your refund","Contract: we need it to provide the plan you chose"]:null,
   PY?["Keeping a record of what we confirmed to you about your plan (that you have it, that you cancelled, that it was refunded and by how much, that it ended), and of your choice to make a pack within your 14 days","When each was sent or chosen, the wording shown, and the amount of any refund","Legitimate interests: showing what was agreed if there's a question later"]:null,
   PY?["Keeping records of payments for tax","What you paid and when, held by Stripe","Legal obligation"]:null,
-  ["Keeping accounts and the service secure","Sign-in records","Legitimate interests: preventing misuse"],
+  PU?["Sending the reminders you turn on","Your device's notification address and keys, your reminder choices, day, time and time zone, and whether you have CPD entries waiting for a reflection","Contract: reminders are part of the service, and are sent only after you turn them on"]:null,["Keeping accounts and the service secure","Sign-in records","Legitimate interests: preventing misuse"],
   ["Fixing problems and improving Phyzly","Messages you send us; counts of accounts and entries, never their content","Legitimate interests: running a working service"],
   ["Dealing with complaints","What you tell us in the complaint, and your email address so we can reply","Legal obligation"],
   ["Emailing you Phyzly news","Email address and first name","Consent. Only if you ticked the box. You can change your mind at any time."],
@@ -13114,7 +13114,7 @@ function pzlPrivacy(inApp){const L=pzlLinks(),SO=pzlSo(),PK=pzlPk(),AI=pzlAi(),P
   ["GitHub","Hosts the website","Visitors' IP addresses","United States"],
   AI?["Anthropic","Writes AI drafts, when you ask for one","What you send for a draft and the draft it writes, for up to 30 days, or longer if flagged (see How long we keep it). It may not use them to train its AI","United States. Our contract is with Anthropic Ireland, Limited, and the processing is done in the United States by Anthropic, PBC"]:null,
   PY?["Stripe","Takes payments for Phyzly Plus, and sends receipts and renewal reminders","Your email address, your card details, the name and billing address you give it, your payment records, and your IP address and device details for fraud checks. We never see your full card number","The United Kingdom, Ireland, the United States and other countries where Stripe operates. Stripe is also responsible itself for some of this, such as fraud prevention and keeping payment records the law requires, under its own privacy policy. It may block a payment automatically if it looks fraudulent; that is Stripe's decision"]:null,
-  ["Apple","Sign in with Apple, if you choose it","What Apple's own privacy policy describes","Apple acts for itself, not for us"]])+
+  PU?["Apple, Google, Microsoft and Mozilla","Deliver reminders to your device, if you turn them on","Your device's notification address, and each reminder as it passes through. Reminders are encrypted so they can't read them","The United States and other countries. Each delivers notifications for its own phones and browsers, and acts for itself, not for us"]:null,["Apple","Sign in with Apple, if you choose it","What Apple's own privacy policy describes","Apple acts for itself, not for us"]])+
  pzlP("We would also share information if a court or regulator required it by law. We'll never sell your information.")+
  pzlH("Information sent outside the UK")+pzlP("Your portfolio is stored in London. Some of the companies above are based in other countries or have staff there. When information goes outside the UK, it is protected by contract terms approved for that purpose by the UK's data protection regulator, or it goes to a country or scheme the UK government has decided gives equivalent protection. Email us if you'd like more detail.")+
  pzlH("How long we keep it")+pzlU(["<b>Your account and portfolio:</b> until you delete your account. If you don't use Phyzly for three years, we'll email you, and delete the account 30 days later unless you sign in.","<b>Things you delete:</b> removed from our database within 30 days.",
@@ -13123,8 +13123,8 @@ function pzlPrivacy(inApp){const L=pzlLinks(),SO=pzlSo(),PK=pzlPk(),AI=pzlAi(),P
   RC?"<b>Comments on a reflection:</b> until you delete them or your account. The copy of your reflection is deleted when the comment is sent, or within a day of the link ending. A link nobody answers is removed 30 days after it ends.":null,
   PK?"<b>An appraisal pack shared by link:</b> the shared copy is deleted when you stop sharing, and otherwise within a day of the link ending (1, 7 or 14 days after you make it, as you choose).":null,
   AI?"<b>AI drafting:</b> we don't keep a separate copy of what you send or what comes back. The AI service says it deletes both within 30 days. If its safety checks flag a request as breaking its usage rules, it may keep the request for up to two years and a record of the safety check for up to seven. It may also keep something longer if the law requires it. We keep the count of requests you've used for 12 months, and the time and kind of each request for up to two days. We keep the dates you agreed or withdrew until you delete your account. Withdrawing doesn't recall what has already been sent; the AI service deletes that as described here.":null,
-  "<b>Messages you send with Message Phyzly:</b> two years.","<b>Complaints:</b> three years after we close them.","<b>Sign-in emails:</b> 30 days, with our email provider.",PY?"<b>Payments:</b> your plan's details, and the record of what we confirmed to you, are kept until you delete your account. Records of what you paid, held in our Stripe account, are kept for at least five years after the 31 January deadline for the tax year they fall in, as tax law requires. Stripe keeps its own records for as long as payment and anti-fraud laws require.":null,"<b>When you delete your account:</b> everything in it is deleted straight away"+(L?", including feedback you received.":".")])+
- pzlH("What's stored on your device")+pzlP("Phyzly keeps your sign-in and a copy of your portfolio in your browser's storage, so it opens quickly and works when your connection drops."+(PY?" It also keeps whether you have Phyzly Plus, so it knows when you're offline.":"")+" This is needed for Phyzly to work, so we don't ask permission for it. We don't use cookies or similar tools for advertising, tracking or analytics. Signing out removes your portfolio from the device.")+
+  PU?"<b>Reminders:</b> your device's notification address and reminder choices are kept until you turn reminders off on that device, sign out on it or delete your account, or until the notification service tells us the address no longer works.":null,"<b>Messages you send with Message Phyzly:</b> two years.","<b>Complaints:</b> three years after we close them.","<b>Sign-in emails:</b> 30 days, with our email provider.",PY?"<b>Payments:</b> your plan's details, and the record of what we confirmed to you, are kept until you delete your account. Records of what you paid, held in our Stripe account, are kept for at least five years after the 31 January deadline for the tax year they fall in, as tax law requires. Stripe keeps its own records for as long as payment and anti-fraud laws require.":null,"<b>When you delete your account:</b> everything in it is deleted straight away"+(L?", including feedback you received.":".")])+
+ pzlH("What's stored on your device")+pzlP("Phyzly keeps your sign-in and a copy of your portfolio in your browser's storage, so it opens quickly and works when your connection drops."+(PY?" It also keeps whether you have Phyzly Plus, so it knows when you're offline.":"")+" This is needed for Phyzly to work, so we don't ask permission for it. We don't use cookies or similar tools for advertising, tracking or analytics. Signing out removes your portfolio from the device."+(PU?" If you turn on reminders, your browser also keeps this device's reminder subscription, until you turn them off or sign out.":""))+
  pzlH("Your rights")+pzlP("You can:")+pzlU([PY?"see what we hold about you, and get a copy. You can also download a copy of everything you've added yourself, at any time and whatever your plan, from Profile, Your plan;":"see what we hold about you, and get a copy. You can also export your portfolio yourself at any time;","correct anything that's wrong, in the app or by asking us;","delete your account and everything in it, from your Profile;","ask us to stop or limit how we use your information;","object to anything we do on the basis of legitimate interests;","withdraw consent to news emails at any time, with the tick box in Profile, Account, or by emailing us"+(AI?";":"."),...(AI?["withdraw your agreement to sending anything sensitive about yourself, such as your health, for AI drafts, from How AI drafting works, next to any AI button."]:[])])+
  pzlP(`Email ${pzlM}. We'll reply within one month, and it's free.`)+
  (L?pzlH(RC?"If you gave feedback, a sign-off or a comment through a link":SO?"If you gave feedback or a sign-off through a link":"If you gave feedback through a link")+pzlP(PK?"The page you used explains how your answer is handled. In short: it goes to the person who asked. They may share their record, for example with a manager at appraisal, as a PDF or by a read-only link that works for up to 14 days. It stays until they delete it or their account, and you can ask them or us to remove it. Email "+pzlM+" if you no longer have the page.":"The page you used explains how your "+(SO?"answer":"feedback")+" is handled. In short: only the person who asked can see it"+(SO?" in Phyzly, they may share their record, for example with a manager,":",")+" it stays until they delete it or their account, and you can ask them or us to remove it."+(SO?" Email "+pzlM+" if you no longer have the page.":"")):"")+
@@ -14749,7 +14749,7 @@ pfHero=function(){const all=cpdAll().filter(e=>e&&e.id).slice().sort((a,b)=>Stri
   const narrow=innerWidth<600,br=bar&&bar.querySelector(".brand"),trb=bar&&bar.querySelector(".tr");
   if(bar){const bl=bar.getBoundingClientRect(),Rr=trb?Math.round(bl.right-trb.getBoundingClientRect().left+8):56,L=narrow||!br||!br.getClientRects().length?56:Math.round(br.getBoundingClientRect().right-bl.left+8),w=Math.max(L,Rr);geo={tl:narrow?Rr:w,tr:narrow?Rr:w,narrow,rb:Math.round(bl.bottom)}}
   sp(R,"--nvl",nl+"px");sp(R,"--nvs",Math.round(s)+"px");sp(R,"--nvm",m+"px");sp(R,"--nvh",Math.round(s+m)+"px");sp(tte,"--nvtl",geo.tl+"px");sp(tte,"--nvtr",geo.tr+"px");
-  const h1=band.querySelector("h1"),rb=geo.rb||60;let ct=9e9;if(innerWidth<1024){if(sf&&nx)ct=nx.getBoundingClientRect().top+window.scrollY}else{const zs=[],ts=tte.firstChild.getBoundingClientRect();if(ts.width)zs.push([ts.left-12,ts.right+12]);if(trb){const r=trb.getBoundingClientRect();zs.push([r.left-12,r.right+12])}const cs=new Set([nx,nx&&nx.nextElementSibling,...[...A.querySelectorAll(".dk2>.dkr>*")].slice(0,3)].filter(Boolean));cs.forEach(c=>{const r=c.getBoundingClientRect();if(!r.height||!zs.some(([a,b])=>r.right>a&&r.left<b)||!surface(c))return;ct=Math.min(ct,r.top+window.scrollY)})}lth=Math.round(Math.min(s+.65*m-rb,ct-rb+14));hk=[...band.children].filter(c=>c!==bar&&!c.contains(bar)).map(c=>[c,c.getBoundingClientRect().top+window.scrollY-shift]);hb=h1?Math.round(h1.getBoundingClientRect().bottom+window.scrollY-shift):0;sub=!!band.querySelector(":scope>.lnk,:scope>.bkl,:scope>*>.lnk,:scope>*>.bkl");
+  const h1=band.querySelector("h1"),rb=bar?(geo.rb||60):0;let ct=9e9;if(innerWidth<1024){if(sf&&nx)ct=nx.getBoundingClientRect().top+window.scrollY}else{const zs=[],ts=tte.firstChild.getBoundingClientRect();if(ts.width)zs.push([ts.left-12,ts.right+12]);if(trb){const r=trb.getBoundingClientRect();zs.push([r.left-12,r.right+12])}const cs=new Set([nx,nx&&nx.nextElementSibling,...[...A.querySelectorAll(".dk2>.dkr>*")].slice(0,3)].filter(Boolean));cs.forEach(c=>{const r=c.getBoundingClientRect();if(!r.height||!zs.some(([a,b])=>r.right>a&&r.left<b)||!surface(c))return;ct=Math.min(ct,r.top+window.scrollY)})}lth=Math.round(Math.min(s+.65*m-rb,ct-rb+14));hk=[...band.children].filter(c=>c!==bar&&!c.contains(bar)).map(c=>[c,c.getBoundingClientRect().top+window.scrollY-shift]);hb=h1?Math.round(h1.getBoundingClientRect().bottom+window.scrollY-shift):0;sub=!!band.querySelector(":scope>.lnk,:scope>.bkl,:scope>*>.lnk,:scope>*>.bkl");
   scroll()}
  /* v559: no bar. Light content behind the top row turns the wordmark and circles light and brings in the soft edge;
     below a tab's main page the small title shows once the large one has gone */
@@ -14757,7 +14757,7 @@ pfHero=function(){const all=cpdAll().filter(e=>e&&e.id).slice().sort((a,b)=>Stri
   const pz=y>600;if(melt.classList.contains("nvp")!==pz)melt.classList.toggle("nvp",pz);
   shift=RM()?0:Math.min(y,400)*.4;
   const lt=y>lth;if(R.classList.contains("nvlt")!==lt)R.classList.toggle("nvlt",lt);
-  const rb=geo.rb||60,tt=sub&&hb>0&&(o<.05||hb-y+shift<rb);if(R.classList.contains("nvtton")!==tt)R.classList.toggle("nvtton",tt);
+  const rb=bar?(geo.rb||60):0,tt=sub&&hb>0&&(o<.05||hb-y+shift<rb);if(R.classList.contains("nvtton")!==tt)R.classList.toggle("nvtton",tt);
   const br=bar&&bar.querySelector(".brand");if(br){const v=geo.narrow&&tt?"0":"";if(br.style.opacity!==v)br.style.opacity=v}
   /* the fixed top bar sits inside the header, so the fade and drift go on the header's other parts */
   const tf=shift?`translateY(${shift.toFixed(1)}px)`:"";
@@ -17217,7 +17217,7 @@ try{(function(){
   const sr=w.attachShadow({mode:"closed"});sr.adoptedStyleSheets=lvSheets();
   const R=document.documentElement,H=document.createElement("html"),B=document.createElement("body");H.className=R.className;if(R.dataset.theme)H.dataset.theme=R.dataset.theme;H.style.cssText=R.style.cssText;H.style.background="transparent";H.style.minHeight="0";
   B.className=document.body.className;B.style.cssText="margin:0;padding:0;background:transparent;min-height:0";const fn=document.createElement("div");fn.id="nav";fn.className="show";fn.style.cssText="display:none!important";B.appendChild(fn);
-  sn.c.querySelectorAll(".top").forEach(x=>x.remove());sn.c.style.margin="0";sn.c.style.padding=sn.p;sn.c.style.width=sn.w+"px";sn.c.style.maxWidth="none";sn.c.style.boxSizing="border-box";
+  sn.c.querySelectorAll(".top").forEach(x=>x.remove());/* v560: the computer layout pushes #app beside the sidebar with !important rules; the copy already sits there, so these win */const cs=sn.c.style;cs.setProperty("margin","0","important");cs.setProperty("padding",sn.p,"important");cs.setProperty("width",sn.w+"px","important");cs.setProperty("max-width","none","important");cs.setProperty("box-sizing","border-box","important");cs.setProperty("transform","none","important");
   B.appendChild(sn.c);H.appendChild(B);sr.appendChild(H);document.body.appendChild(w);
   const a=w.animate([{opacity:1,filter:"blur(0px)"},{opacity:0,filter:"blur(12px)"}],{duration:PACE*.6,easing:"ease",fill:"forwards"});a.onfinish=()=>w.remove();setTimeout(()=>w.remove(),PACE)}catch(e){}}
  function words(h){if(!h||h.children.length||h.dataset.nvw)return 0;const t=h.textContent,ws=t.split(/(\s+)/);if(ws.length>40)return 0;h.dataset.nvw="1";h.setAttribute("aria-label",t.replace(/\s+/g," ").trim());
@@ -17325,4 +17325,470 @@ try{(function(){
  try{const r0=xpReadyDraw;xpReadyDraw=function(){const r=r0.apply(this,arguments);try{const w=document.getElementById("xprw");if(w&&w.firstElementChild&&XP.ready){const b=w.firstElementChild.getBoundingClientRect();
   if(b.bottom>window.innerHeight-110||b.top<0)w.firstElementChild.scrollIntoView({block:"center",behavior:RM()?"auto":"smooth"})}}catch(e){}return r}}catch(e){}
 })()}catch(e){console.error("pzm",e)}
+
+/* ---------- v560: stage 2 of direction C. Welcome, sign up, email code, log in and the five-step onboarding, from the
+   design canvas (owner, 29 Nov 2026; answers 30 Nov 2026 07:21). Portfolio only: the Claude version keeps the learning
+   app's own sign-up, which sets up a learning plan.
+   - Welcome and log in on full navy; sign up and the code on the melting header.
+   - While Phyzly is invitation only: "I have an invite code" on the welcome; Sign in with Apple on log in only.
+   - One tick box for "I'm 18 or over and I agree to the Terms"; the news tick box stays, unticked.
+   - The code: six boxes over one field (so phones offer the code from the email); Paste asks the browser's permission.
+   - Google sign-in removed (no Google accounts existed); a future addition on the implementation plan.
+   - Onboarding: career stage (six, mapped onto the app's roles, no follow-up questions), what to help with first (role
+     defaults ticked; picks move to the top of Your tools and are switched on), the first entry, reminders (web push),
+     then a summary. Interrupted onboarding opens again at the step it stopped on.
+   - Reminders also live in Profile.
+   The sign-in handlers underneath (invite check, code, Apple) are the existing ones; only the screens are new. ---------- */
+(function(){try{
+ if(window.PZ_ONLY!=="portfolio")return;
+ const A=()=>document.getElementById("app"),R=document.documentElement;
+ const CLon=()=>{try{return !!(window.CL&&CL())}catch(e){return false}};
+ const E2=s=>esc(String(s==null?"":s));
+ const ICO={
+  back:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  chev:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+  tick:'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  tick16:'<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  paste:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/></svg>',
+  alert:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16v.5"/></svg>',
+  apple:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M12 7.5c1.6-1.6 4.6-1.5 6 .6-1.4.9-2.2 2.2-2 3.9.2 1.7 1.2 2.9 2.6 3.4-.6 1.7-1.6 3.4-2.9 4.4-1 .8-2 .6-3.1.1-1-.4-1.9-.4-2.9 0-1.2.5-2.2.7-3.2-.2C4.2 17.6 3 13.4 4.8 10.4c1-1.7 2.9-2.6 4.5-2.3.9.1 1.8.6 2.7-.6zM12.3 6.6c-.1-1.9 1.4-3.6 3.2-3.8.2 1.9-1.5 3.8-3.2 3.8z"/></svg>',
+  cam:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  bell:'<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0112 0v5l1.5 2h-15zM10 20.5a2 2 0 004 0"/></svg>',
+  log:'<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/>',hc:'<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>',
+  pre:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.5a3 3 0 010 5M18 14.5c1.8.9 3 2.9 3 5.5"/>',
+  ap:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',gr:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'};
+ const tileIc=k=>`<span class="s2ti" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg></span>`;
+ const WM=`<span class="s2wm">Phy<span class="z">z</span>ly</span>`;
+ const STRIP=`<div class="s2seg" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>`;
+ const inv=()=>{try{return !!pzInv()}catch(e){return false}};
+ const apple=()=>{try{return !!((window.PZ_CFG||{}).providers||{}).apple}catch(e){return false}};
+ const err=()=>au.err?`<div class="s2err" id="s2ferr" role="alert">${ICO.alert}<p>${E2(au.err)}</p></div>`:"";
+ /* which field an error belongs to */
+ const errFor=()=>{const m=String(au.err||"");if(!m)return "";if(/invite/i.test(m))return "au-i";if(/first name/i.test(m))return "au-n";if(/18 or over|Terms/i.test(m))return "s2agree";if(/email|account/i.test(m))return "au-e";return ""};
+ const inv1=id=>errFor()===id?' aria-invalid="true" aria-describedby="'+(au.v==="form"&&au.mode!=="up"?"s2lerr":"s2ferr")+'"':"";
+
+ /* ---------- the sign-in screens ---------- */
+ function land(){
+  return `<div class="s2nv s2land"><div class="s2glow" aria-hidden="true"></div><div class="s2hero"><h1 class="s2big">Phy<span class="z">z</span>ly</h1><p class="s2strap">Makes being a physiotherapist <b>easier.</b></p>${STRIP}<p class="s2ea">Phyzly Portfolio · early access</p></div>`+
+   `<div class="s2foot"><p class="s2lead">Your CPD, evidence and HCPC audit pack in one place.</p>`+
+   `<button class="s2btn s2w" onclick="auGo('form','up')">${inv()?"I have an invite code":"Get started, it's free"}</button>`+
+   `<button class="s2btn s2o" onclick="auGo('form','in')">I already have an account</button>`+
+   (inv()?`<p class="s2fine">Phyzly Portfolio is invitation only for now. To ask for a code, email <a href="mailto:hello@phyzly.app">hello@phyzly.app</a>.</p>`:"")+
+   `<p class="s2fine">For people aged 18 and over. <button class="s2ln" onclick="auLegal('terms')">Terms</button> · <button class="s2ln" onclick="auLegal('privacy')">Privacy policy</button></p></div></div>`}
+ function login(){
+  return `<div class="s2nv s2login"><div class="s2glow" aria-hidden="true"></div><button class="s2bk s2bkn" onclick="auGo('land')">${ICO.back}Back</button>`+
+   `<div class="s2hero s2heroS"><h1 class="s2big">Phy<span class="z">z</span>ly</h1><p class="s2strap">Makes being a physiotherapist <b>easier.</b></p></div>`+
+   `<div class="s2foot"><h2 class="s2sr">Log in</h2>`+
+   (apple()?`<button class="s2btn s2w s2ap" onclick="auSso('apple')">${ICO.apple}Continue with Apple</button><div class="s2or"><span>or use your email</span></div>`:"")+
+   `<label class="s2lbn" for="au-e">Email</label><input id="au-e"${inv1("au-e")} class="s2in" type="email" inputmode="email" autocomplete="email" autocapitalize="off" maxlength="120" value="${E2(au.email)}" oninput="au.email=this.value;auClr()" enterkeyhint="send" onkeydown="if(event.key==='Enter')auSend()">`+
+   (au.err?`<div class="s2errn" id="s2lerr" role="alert">${ICO.alert}<p>${E2(au.err)}</p></div>`:"")+
+   `<button class="s2btn s2w" ${au.busy?"disabled":""} onclick="auSend()">${au.busy?"Sending…":"Email me a code"}</button>`+
+   `<p class="s2fine s2fl">New to Phyzly? <button class="s2ln" onclick="auGo('form','up')">${inv()?"I have an invite code":"Create an account"}</button></p></div></div>`}
+ const head=(back,t,p)=>`<div class="nvband nvtab s2hd"><div class="s2row">${WM}</div>${back?`<button class="lnk s2bk" onclick="${back}">${ICO.back}Back</button>`:""}<h1>${t}</h1>${p?`<p class="tag">${p}</p>`:""}</div>`;
+ const box=(on,n,d,cl,id)=>`<button class="s2ck${on?" on":""}" role="checkbox" aria-checked="${on}" ${id?`id="${id}"`:""} onclick="${cl}"><i aria-hidden="true">${on?ICO.tick16:""}</i><span>${n}${d?`<small>${d}</small>`:""}</span></button>`;
+ function signup(){const I=inv();
+  return head("auGo('land')","Create your account","No password to remember.")+
+   `<div class="s2card s2form">`+
+   (!I&&apple()?`<button class="s2btn s2dk s2ap" onclick="auSso('apple')">${ICO.apple}Continue with Apple</button><div class="s2or s2orl"><span>or use your email</span></div>`:"")+
+   (I?`<label class="s2lb" for="au-i">Invite code</label><input id="au-i"${inv1("au-i")} class="s2in" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="24" value="${E2(au.inv)}" oninput="au.inv=this.value;auClr()" enterkeyhint="next" onkeydown="if(event.key==='Enter'){event.preventDefault();s2Nx(this)}">`:"")+
+   `<label class="s2lb" for="au-n">First name</label><input id="au-n"${inv1("au-n")} class="s2in" autocomplete="given-name" maxlength="40" value="${E2(au.name)}" oninput="au.name=this.value;auClr()" enterkeyhint="next" onkeydown="if(event.key==='Enter'){event.preventDefault();s2Nx(this)}">`+
+   `<label class="s2lb" for="au-e">Email</label><input id="au-e"${inv1("au-e")} class="s2in" type="email" inputmode="email" autocomplete="email" autocapitalize="off" maxlength="120" value="${E2(au.email)}" oninput="au.email=this.value;auClr()" ${errFor()==="au-e"?"":'aria-describedby="s2eh"'} enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}">`+
+   `<p class="s2hint" id="s2eh">Use a personal email if you can, so your portfolio moves with you between trusts.</p>`+
+   box(!!au.agree,`I'm 18 or over and I agree to the <span class="s2u">Terms</span>`,"","au.agree=!au.agree;auClr();s2Keep()","s2agree").replace('id="s2agree"','id="s2agree"'+inv1("s2agree"))+
+   box(!!au.news,"Email me occasional Phyzly news","Optional. Change this any time in Profile.","au.news=!au.news;s2Keep()")+
+   err()+`<button class="s2btn s2dk" ${au.busy?"disabled":""} onclick="auSend()">${au.busy?"Sending…":"Email me a code"}</button></div>`+
+   `<p class="s2fine2">Read the <button class="lnk s2ln2" onclick="auLegal('terms')">Terms</button> and how your data is used in the <button class="lnk s2ln2" onclick="auLegal('privacy')">Privacy policy</button>.</p>`+
+   `<p class="s2fine2">Already have an account? <button class="lnk s2ln2" onclick="auGo('form','in')">Log in</button></p>`}
+ const codeBad=()=>!!au.err&&/code|token|expired|invalid|match|otp/i.test(au.err);
+ const pasteOk=()=>!!(navigator.clipboard&&navigator.clipboard.readText);
+ function code(){const bad=!!au.err,cb=codeBad(),left=Math.max(0,30-Math.floor((Date.now()-(au.t||0))/1000));
+  const msg=cb?`<b>That code didn't match.</b> It may have run out, or a newer one is waiting in your inbox.`:E2(au.err);
+  return head("auGo('form')","Check your email",`We sent a 6-digit code to <b class="s2em">${E2(String(au.email||"").trim())}</b>`)+
+   `<div class="s2card"><div class="auc s2code${bad?" bad":""}" onclick="document.getElementById('au-c').focus()">${[0,1,2,3,4,5].map(i=>`<span class="${au.code.length===i?"on":""}" aria-hidden="true">${E2(au.code[i]||"")}</span>`).join("")}`+
+   `<input id="au-c" inputmode="numeric" autocomplete="one-time-code" maxlength="20" aria-label="6-digit code"${bad?' aria-invalid="true" aria-describedby="s2cerr"':""} value="${E2(au.code)}" oninput="au.code=this.value.replace(/\\D/g,'').slice(0,6);if(this.value!==au.code)this.value=au.code;if(au.err){au.err='';s2CodeClr()}auCodeRe()"></div>`+
+   (bad?`<div class="s2err" id="s2cerr" role="alert">${ICO.alert}<p>${msg}</p></div>`:`<p class="s2hint s2hintc">You're in as soon as the sixth digit lands. Nothing else to tap.</p>`)+`</div>`+
+   (bad?`<button class="s2btn s2dk" onclick="s2Resend()" ${left?"disabled":""}>${left?`Send a new code in ${left}s`:"Send a new code"}</button>`:
+    (pasteOk()?`<button class="s2btn s2lt" onclick="s2Paste()">${ICO.paste}Paste code</button>`:""))+
+   `<div class="s2card s2list">`+
+   (bad?`<button class="s2rw" onclick="s2Again()"><span>Try typing it again</span>${ICO.chev}</button>`:
+    `<button class="s2rw" id="s2rs" onclick="s2Resend()" ${left?'aria-disabled="true"':""}><span>Send a new code</span><span class="s2rv">${left?`in 0:${String(left).padStart(2,"0")}`:""}</span>${left?"":ICO.chev}</button>`)+
+   `<button class="s2rw" onclick="auGo('form')"><span>Use a different email</span>${ICO.chev}</button></div>`+
+   `<p class="s2fine2">${bad?`Still stuck? Email <a href="mailto:hello@phyzly.app">hello@phyzly.app</a> and we'll get you back in.`:"Can't find it? Check your junk folder. Work email can take a minute."}</p>`}
+ function loading(){return `<div class="s2nv s2ld" role="status"><div class="s2glow" aria-hidden="true"></div><h1 class="s2big">Phy<span class="z">z</span>ly</h1><div class="s2seg s2segld" aria-hidden="true"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div><p>Opening your portfolio</p></div>`}
+
+ const ac9=auClr;auClr=function(){if(!CLon())return ac9.apply(this,arguments);if(au.err){au.err="";document.querySelectorAll("#app #s2ferr,#app #s2lerr").forEach(e=>e.remove());document.querySelectorAll('#app [aria-invalid="true"]').forEach(e=>{if(e.id!=="au-c"){e.removeAttribute("aria-invalid");e.removeAttribute("aria-describedby")}})}};
+ /* after a sign-up or log-in error, focus goes to the field it is about */
+ const errFocus=()=>{const id=errFor();if(!id||au.v!=="form")return;setTimeout(()=>{const e=document.getElementById(id);if(e&&document.activeElement!==e)e.focus()},0)};
+ window.s2Nx=function(el){const L=[...document.querySelectorAll("#app .s2form input.s2in")],i=L.indexOf(el);if(i>=0&&L[i+1])L[i+1].focus()};
+ window.s2Keep=function(){const y=window.scrollY,f=document.activeElement&&document.activeElement.id;welcome();window.scrollTo(0,y);if(f){const e=document.getElementById(f);if(e)e.focus()}};
+ window.s2CodeClr=function(){const c=document.querySelector("#app .s2code");if(c)c.classList.remove("bad");const i=document.getElementById("au-c");if(i){i.removeAttribute("aria-invalid");i.removeAttribute("aria-describedby")}};
+ window.s2Again=function(){au.err="";au.code="";welcome();setTimeout(()=>{const i=document.getElementById("au-c");if(i){i.value="";i.focus()}},60)};
+ window.s2Resend=function(){const left=Math.max(0,30-Math.floor((Date.now()-(au.t||0))/1000));if(left)return;au.err="";au.code="";
+  if(window.auRs)auRs();else if(window.pzResend)pzResend();else{au.t=Date.now();toast("Code sent again");welcome()}
+  setTimeout(()=>{const i=document.getElementById("au-c");if(i){i.value="";i.focus()}},60)};
+ /* Paste asks the browser's permission. Chrome and Android remember it; an iPhone asks with a small Paste bubble each time. */
+ window.s2Paste=async function(){try{const t=await navigator.clipboard.readText(),d=String(t||"").replace(/\D/g,"").slice(0,6);
+   if(d.length!==6){toast("No 6-digit code to paste. Copy the code from the email first.");return}
+   const i=document.getElementById("au-c");au.code=d;au.err="";if(i){i.value=d}auCodeRe()}
+  catch(e){toast("Paste wasn't allowed. Press and hold in the code boxes to paste instead.");const i=document.getElementById("au-c");if(i)i.focus()}};
+ let rsIv=0;function tick(){clearInterval(rsIv);rsIv=setInterval(()=>{if(au.v!=="code"||!document.getElementById("s2rs")&&!document.querySelector("#app .s2code.bad")){clearInterval(rsIv);return}
+   const left=Math.max(0,30-Math.floor((Date.now()-(au.t||0))/1000)),r=document.getElementById("s2rs");
+   if(r){const v=r.querySelector(".s2rv");if(left){if(v)v.textContent="in 0:"+String(left).padStart(2,"0")}else{clearInterval(rsIv);s2Keep()}}
+   else{const b=document.querySelector("#app .s2btn.s2dk");if(b){if(left)b.textContent="Send a new code in "+left+"s";else{b.textContent="Send a new code";b.disabled=false;clearInterval(rsIv)}}}},1000)}
+
+ const as9=auScreen;auScreen=function(){if(!CLon())return as9.apply(this,arguments);
+  queueMicrotask(s2Page);if(au.ld)return loading();
+  if(au.v==="land")return land();
+  if(au.v==="form"){if(au.err&&!au.busy)errFocus();return au.mode==="up"?signup():login()}
+  if(au.v==="code"){setTimeout(tick,0);return code()}
+  return as9.apply(this,arguments)};
+ /* the code: the loading screen shows while the account opens */
+ const av9=auVerify;auVerify=async function(){if(au.v!=="code"||au.code.length!==6||au.busy)return;au.ld=1;const a=A();if(a&&CLon()){a.innerHTML=loading();s2Page()}
+  try{return await av9.apply(this,arguments)}finally{au.ld=0;if(au.v==="code"&&a&&a.querySelector(".s2ld"))welcome()}};
+ /* Google is no longer offered */
+ const ss9=auSso;auSso=function(m){if(m==="google")return;return ss9.apply(this,arguments)};
+
+ /* ---------- onboarding ---------- */
+ const STEPS=["s2c","s2f","s2e","s2r","s2d"];
+ const CAREER=[["stu","Student",""],["app","Apprentice",""],["nq","Newly qualified","In your first year since qualifying"],["b5","Band 5",""],["b6","Band 6 or above",""],["oth","Something else",""]];
+ const careerNow=()=>{const r=S.role;if(!r)return "";if(r==="stu"||r==="app")return r;if(r==="oth")return "oth";if(S.nq)return "nq";if(S.band===5)return "b5";if(S.band>=6)return "b6";return ""};
+ const TL=[["cpd","Keeping a CPD log","Log learning in under a minute","log"],["hc","An HCPC audit pack","Built up as you go","hc"],["pre","Preceptorship","Meetings, goals, review points","pre"],["ap","Appraisal","Your year, pulled together","ap"],["gr","Development plan","Feedback, SWOC and your goals","gr"]];
+ const focusDef=()=>({cpd:1,hc:showHc()?1:0,pre:showPre()?1:0,ap:0,gr:0});
+ const segs=n=>`<div class="s2steps" role="img" aria-label="Step ${n} of 5">${[1,2,3,4,5].map(i=>`<span class="${i<=n?"on":""}"></span>`).join("")}</div>`;
+ const ohead=(n,back,skip,t,p,extra)=>`<div class="nvband nvtab s2hd s2ob"><div class="s2row">${back?`<button class="s2ib" aria-label="Back" onclick="${back}">${ICO.back}</button>`:WM}${skip?`<button class="lnk s2skip" onclick="${skip}">Skip</button>`:""}</div>${segs(n)}<h1 id="s2h">${t}</h1>${p?`<p class="tag">${p}</p>`:""}${extra||""}</div>`;
+ function go(st){S.obFlow=1;S.s2At=st;save();welcome(st);window.scrollTo(0,0)}
+ window.s2Go=go;
+ function career(){const cur=S.s2car||careerNow();
+  return ohead(1,"",`s2Car(null)`,"Where are you in your career?","So Phyzly starts in the right place.")+
+   `<div class="s2card s2list" role="radiogroup" aria-labelledby="s2h">${CAREER.map(([k,n,d])=>`<button class="s2opt${cur===k?" on":""}" role="radio" aria-checked="${cur===k}" onclick="S.s2car='${k}';save();s2Keep()"><span class="s2ot"><b>${n}</b>${d?`<small>${d}</small>`:""}</span>${cur===k?`<span class="s2tk">${ICO.tick}</span>`:""}</button>`).join("")}</div>`+
+   `<p class="s2fine2 s2l">You can change this any time in Profile.</p><div class="s2bar"><button class="s2btn s2dk" onclick="s2Car(S.s2car||'${cur}')">Continue</button></div>`}
+ window.s2Car=function(k){const was=S.role;delete S.oth;delete S.crs;delete S.yr;delete S.cov;
+  const m={stu:["stu"],app:["app"],nq:["sta",5,true],b5:["sta",5,false],b6:["sta",6,false],oth:["oth"]}[k||"oth"]||["oth"];
+  S.role=m[0];if(m[1]){S.band=m[1];S.nq=!!m[2]}else{delete S.band;delete S.nq}
+  /* the Portfolio doesn't need to know static or rotational to start: it's asked for in Your details (about.rsq = not answered yet) */
+  S.about=S.about||{};if(m[1])S.about.rsq=1;else delete S.about.rsq;if(!S.style)S.style="clinical";
+  if(was!==S.role||!S.s2f)S.s2f=focusDef();if(!k)delete S.s2car;go("s2f")};
+ function focus(){const f=S.s2f=S.s2f||focusDef();
+  return ohead(2,"s2Go('s2c')","s2Foc(1)","What do you want help with first?","Pick any. Nothing gets switched off.")+
+   `<div class="s2card s2list" role="group" aria-labelledby="s2h">${TL.map(([k,n,d,ic])=>`<button class="s2opt s2opti" role="checkbox" aria-checked="${!!f[k]}" onclick="S.s2f.${k}=S.s2f.${k}?0:1;save();s2Keep()">${tileIc(ic)}<span class="s2ot"><b>${n}</b><small>${d}</small></span><span class="s2bx${f[k]?" on":""}" aria-hidden="true">${f[k]?ICO.tick16:""}</span></button>`).join("")}</div>`+
+   `<div class="s2bar"><button class="s2btn s2dk" onclick="s2Foc()">Continue</button></div>`}
+ window.s2Foc=function(skip){const f=S.s2f||focusDef();if(!skip){if(f.hc)S.hcTools=true;if(f.pre)S.preTools=true;S.tlOrd=["hc","pre","ap","gr"].filter(k=>f[k])}go("s2e")};
+ const MINS=[[15,"15 minutes"],[30,"30 minutes"],[45,"45 minutes"],[60,"1 hour"],[90,"1½ hours"],[120,"2 hours"],[180,"3 hours"],[240,"4 hours"],[360,"6 hours"],[450,"7½ hours"]];
+ function entry(){const d=S.s2e=S.s2e||{t:"",ty:"inserv",d:isoD(new Date()),m:60,r:""};
+  return ohead(3,"s2Go('s2f')","s2Go('s2r')","Your first entry","One thing you learned this week is enough.")+
+   `<div class="s2card s2form"><label class="s2lb" for="s2t">What was it?</label><input id="s2t" class="s2in"${S.s2eErr?' aria-invalid="true" aria-describedby="s2eerr"':""} maxlength="120" value="${E2(d.t)}" oninput="S.s2e.t=this.value;s2ErrClr()" placeholder="For example, an in-service on airway clearance" enterkeyhint="done">${S.s2eErr?`<div class="s2err" id="s2eerr" role="alert">${ICO.alert}<p>${E2(S.s2eErr)}</p></div>`:""}</div>`+
+   `<div class="s2card s2list">`+
+   `<label class="s2rw s2sel" for="s2ty"><span>Type</span><span class="s2rv">${E2(cptn(d.ty))}</span>${ICO.chev}<select id="s2ty" onchange="S.s2e.ty=this.value;save();s2Keep()">${CPT.filter(x=>x[0]!=="app").map(x=>`<option value="${x[0]}"${x[0]===d.ty?" selected":""}>${E2(x[1])}</option>`).join("")}</select></label>`+
+   `<label class="s2rw s2sel" for="s2dt"><span>Date</span><span class="s2rv">${d.d===isoD(new Date())?"Today":E2(new Date(d.d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}))}</span>${ICO.chev}<input id="s2dt" type="date" value="${E2(d.d)}" max="${isoD(new Date())}" onchange="if(this.value){S.s2e.d=this.value>isoD(new Date())?isoD(new Date()):this.value;save();s2Keep()}"></label>`+
+   `<label class="s2rw s2sel" for="s2m"><span>Time</span><span class="s2rv">${E2((MINS.find(x=>x[0]===+d.m)||[0,fmtH(+d.m||0)])[1])}</span>${ICO.chev}<select id="s2m" onchange="S.s2e.m=+this.value;save();s2Keep()">${MINS.map(x=>`<option value="${x[0]}"${x[0]===+d.m?" selected":""}>${x[1]}</option>`).join("")}</select></label></div>`+
+   `<div class="s2plain"><label class="s2lb" for="s2rf">Reflection <span class="s2opt2">· add now or later</span></label><textarea id="s2rf" class="s2ta" maxlength="6000" placeholder="What did you learn, and how will it change your practice?" oninput="S.s2e.r=this.value">${E2(d.r)}</textarea>`+
+   `<label class="s2ph">${ICO.cam}Start from a photo instead<input type="file" accept="image/*" capture="environment" onchange="s2Photo(this.files)"></label></div>`+
+   `<div class="s2bar"><button class="s2btn s2dk" onclick="s2Save()">Save entry</button></div>`}
+ window.s2ErrClr=function(){if(S.s2eErr){delete S.s2eErr;const e=document.querySelector("#app .s2form .s2err");if(e)e.remove();const i=document.getElementById("s2t");if(i){i.removeAttribute("aria-invalid");i.removeAttribute("aria-describedby")}}};
+ window.s2Save=function(){const d=S.s2e||{};if(!String(d.t||"").trim()){S.s2eErr="Add what it was, or skip this step.";save();s2Keep();const i=document.getElementById("s2t");if(i)i.focus();return}
+  delete S.s2eErr;const td=isoD(new Date());if(!d.d||d.d>td)d.d=td;cf={id:null,d:d.d,t:String(d.t).trim(),ty:d.ty||"inserv",m:+d.m||60,tm:"",otj:false,ks:[],r:{l:String(d.r||"").trim(),c:"",b:""},from:"ob"};
+  S.s2At="s2r";save();cpdSave();delete S.s2e;S.s2added=1;go("s2r")};
+ /* no celebration over the setup steps: the last step shows the figures */
+ const cc9=cpdCelebrate;cpdCelebrate=function(){if((S.obFlow||S.s2Ph)&&VIEWS[S.s2At])return;return cc9.apply(this,arguments)};
+ window.s2Photo=function(fs){if(!fs||!fs.length)return;S.s2At="s2r";S.s2Ph=1;delete S.obFlow;save();cpdSnap(fs)};
+ /* reminders */
+ const REMDEF={fri:1,month:1,refl:0,time:"15:30",day:5};
+ const DAYN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],WK=[1,2,3,4,5,6,0];
+ const dN=r=>DAYN[r.day==null?5:+r.day];
+ const part=t=>{const h=+String(t||"15:30").split(":")[0];return h<12?"morning":h<17?"afternoon":"evening"};
+ const rem=()=>Object.assign({},REMDEF,S.rem||{});
+ const tLbl=t=>{const [h,m]=String(t||"15:30").split(":").map(Number),hh=h%12||12;return hh+(m?":"+String(m).padStart(2,"0"):"")+(h<12?"am":"pm")};
+ const pushOk=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window&&!!(window.PZ&&PZ.on);
+ const isIos=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ const sw=(id,lab,sub,on,cl)=>`<div class="s2sw"><span class="s2ot"><b id="${id}">${lab}</b><small>${sub}</small></span><button class="s2tg${on?" on":""}" role="switch" aria-checked="${!!on}" aria-labelledby="${id}" onclick="${cl}"><i></i></button></div>`;
+ /* the week: a day picker on a line. Tap a day, or use the arrow keys, to move the nudge */
+ const weekStrip=r=>{const d=r.day==null?5:+r.day;return `<div class="s2wk"><div class="s2wkh"><b id="s2wkl">Your week</b><span>${r.fri?`One nudge, ${dN(r)} ${part(r.time)}`:"No weekly nudge"}</span></div>`+
+  `<div class="s2wkd" role="radiogroup" aria-labelledby="s2wkl" onkeydown="s2DayKey(event)">${WK.map(k=>{const on=k===d;return `<button class="s2dy${on?" on":""}" role="radio" aria-checked="${on}" tabindex="${on?0:-1}" aria-label="${DAYN[k]}${on&&r.fri?", at "+tLbl(r.time):""}" onclick="s2Day(${k})"><span aria-hidden="true">${DAYN[k][0]}</span><i aria-hidden="true">${on?ICO.bell:""}</i><small aria-hidden="true">${on&&r.fri?tLbl(r.time):""}</small></button>`}).join("")}</div></div>`};
+ window.s2Day=function(k){const r=rem();r.day=k;S.rem=r;save();if(r.on)s2PushPrefs(r);const y=window.scrollY;
+  if(window.meSub==="Reminders")meScreen();else s2Keep();window.scrollTo(0,y);const b=document.querySelector("#app .s2dy.on");if(b)b.focus({preventScroll:true})};
+ window.s2DayKey=function(e){const m={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!m&&e.key!=="Home"&&e.key!=="End")return;e.preventDefault();
+  const r=rem(),i=WK.indexOf(r.day==null?5:+r.day),n=e.key==="Home"?0:e.key==="End"?6:(i+m+7)%7;s2Day(WK[n])};
+ const remRows=(r,cl)=>sw("s2r1",`${dN(r)} wrap-up`,`${dN(r)}s at ${tLbl(r.time)}`,r.fri,cl+"('fri')")+sw("s2r2","Month-end review",`Last ${dN(r)} of each month`,r.month,cl+"('month')")+sw("s2r3","Reflection reminders","When an entry is waiting for one",r.refl,cl+"('refl')");
+ window.s2RemTg=function(k){const r=rem();r[k]=r[k]?0:1;S.rem=r;save();s2Keep()};
+ function rhythm(){const r=rem(),ok=pushOk(),ios=isIos()&&!(navigator.standalone||matchMedia("(display-mode: standalone)").matches);
+  delete S.obPhoto;
+  const note=S.s2rn?`<div class="s2note" role="status"><p>${E2(S.s2rn)}</p></div>`:ok?`<p class="s2fine2 s2l">Your phone asks for permission next. Change these any time in Profile.</p>`:
+   `<div class="s2note"><p>${ios?"To get reminders on an iPhone, add Phyzly to your Home Screen first: tap Share, then Add to Home Screen. Then turn them on in Profile.":"This browser can't show reminders. Your choices are saved, and you can turn reminders on in Profile on another device."}</p></div>`;
+  return ohead(4,"s2Go('s2e')","","Set your rhythm","CPD sticks when it has a slot.")+
+   `<div class="s2card">${weekStrip(r)}</div><div class="s2card s2list">${remRows(r,"s2RemTg")}</div>${note}`+
+   `<div class="s2bar">${S.s2rn||!ok?`<button class="s2btn s2dk" onclick="s2RemDone(0)">Continue</button>`:`<button class="s2btn s2dk" onclick="s2RemOn()">Turn on reminders</button><button class="s2btn s2tx" onclick="s2RemDone(0)">Not now</button>`}</div>`}
+ window.s2RemDone=function(on){delete S.s2rn;const r=rem();r.on=on?1:0;S.rem=r;save();go("s2d")};
+ window.s2RemOn=async function(){const b=document.querySelector("#app .s2bar .s2dk");if(b){b.disabled=true;b.textContent="Turning on…"}
+  const res=await s2Push(rem());if(res==="ok"){delete S.s2rn;return s2RemDone(1)}
+  S.s2rn=res==="denied"?"Reminders are off because notifications weren't allowed. You can allow them in your phone's settings, then turn reminders on in Profile.":"We couldn't turn on reminders just now. Your choices are saved, so try again from Profile.";
+  const r=rem();r.on=0;S.rem=r;save();s2Keep()};
+ /* web push: the public key comes from the push function; the device's subscription and choices go in push_subs */
+ const b64u=s=>{const p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...b].map(c=>c.charCodeAt(0)))};
+ const tz=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/London"}catch(e){return "Europe/London"}};
+ const subRow=(s,r)=>{const j=s.toJSON();return {endpoint:j.endpoint,p256dh:j.keys&&j.keys.p256dh,auth:j.keys&&j.keys.auth,prefs:{fri:!!r.fri,month:!!r.month,refl:!!r.refl,time:r.time||"15:30",day:r.day==null?5:+r.day},tz:tz()}};
+ window.s2Push=async function(r){try{if(!pushOk())return "unsupported";
+   const p=await Notification.requestPermission();if(p!=="granted")return "denied";
+   const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();
+   if(!s){const C=window.PZ_CFG||{},res=await fetch(C.url+"/functions/v1/push",{headers:{apikey:C.key}});if(!res.ok)return "error";const k=(await res.json()).key;if(!k)return "error";
+    s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(k)})}
+   const {error}=await PZ.sb.from("push_subs").upsert(subRow(s,r),{onConflict:"endpoint"});if(error)return "error";return "ok"}catch(e){console.error("push",e);return "error"}};
+ window.s2PushPrefs=async function(r){try{if(!pushOk())return;const reg=await navigator.serviceWorker.ready,s=await reg.pushManager.getSubscription();if(!s)return;await PZ.sb.from("push_subs").upsert(subRow(s,r),{onConflict:"endpoint"})}catch(e){}};
+ window.s2PushOff=async function(){try{const reg=await navigator.serviceWorker.ready,s=await reg.pushManager.getSubscription();if(s){const ep=s.endpoint;await s.unsubscribe();await PZ.sb.from("push_subs").delete().eq("endpoint",ep)}}catch(e){}};
+ function ready(){const X=(()=>{try{return pfXp()}catch(e){return {streak:0,week:0,lv:1}}})(),E=(S.cpd||[]).filter(e=>e&&e.id),e=E[0],r=rem();
+  const tools=[];if(showHc())tools.push(["HCPC audit pack","On"]);if(showPre())tools.push(["Preceptorship","On"]);tools.push([`${dN(r)} wrap-up`,r.on&&r.fri?`${dN(r).slice(0,3)}, ${tLbl(r.time)}`:"Off"]);
+  return ohead(5,"","","You're set up",e?"Your portfolio has its first entry.":"Your portfolio is ready for your first entry.",
+    `<div class="s2stat" role="group" aria-label="${X.streak} week streak, ${X.week} XP this week, level ${X.lv}"><div><b>${PFFLAME}${X.streak}</b><small>Week streak</small></div><div><b>${X.week}</b><small>XP this week</small></div><div><b>${X.lv}</b><small>Level</small></div></div>`)+
+   `<div class="s2card"><div class="s2ch"><h2>CPD log</h2><span>${E.length===1?"1 entry":E.length+" entries"}</span></div>${e?`<div class="s2ent">${(()=>{try{return nvTile(e)}catch(x){return ""}})()}<span class="s2ot"><b>${E2(e.t)}</b><small>${E2(fmtH(+e.m||0))} · ${E2(cptn(e.ty))} · ${e.d===isoD(new Date())?"Today":E2(pfShortD(e.d))}</small></span></div>`:`<p class="s2hint">Nothing logged yet. Add your first entry from the Portfolio.</p>`}</div>`+
+   `<h2 class="s2h2">Your tools</h2><div class="s2card s2list">${tools.map(t=>`<div class="s2rw s2ro"><span>${t[0]}</span><span class="s2rv">${t[1]}</span></div>`).join("")}</div>`+
+   `<p class="s2fine2 s2l">Phyzly is your personal record. Your trust and the HCPC keep the official ones.</p><div class="s2bar"><button class="s2btn s2dk" onclick="s2Done()">Open my portfolio</button></div>`}
+ window.s2Done=function(){delete S.obFlow;delete S.obAt;delete S.s2At;delete S.obW;delete S.obT0;delete S.s2car;delete S.s2f;delete S.s2added;delete S.obPhoto;delete S.s2Ph;S.s2done=1;S.obTour=0;save();   /* no tour after setup for now (owner, 30 Nov 13:01); Take the full tour stays in Profile */
+  try{A().classList.remove("obpg")}catch(e){}tab="cpd";pf="home";try{cp.v="list"}catch(e){}home();window.scrollTo(0,0)};
+ /* ---------- static or rotational: not asked in setup ---------- */
+ const rsq=()=>!!(S.about&&S.about.rsq)&&(S.role==="sta"||S.role==="rot");
+ try{const rl9=window.roleLbl;window.roleLbl=function(){const t=rl9.apply(this,arguments);return rsq()?String(t).replace(/ · (static|rotational)$/i,""):t}}catch(e){}
+ try{const ar9=abRole;abRole=function(k){const had=rsq();if(S.about)delete S.about.rsq;if(had&&k===S.role){abSave();try{abRe()}catch(e){home()}return}return ar9.apply(this,arguments)}}catch(e){}
+ try{const ah9=abHtml;abHtml=function(){let h=ah9.apply(this,arguments);if(rsq())h=h.replace(/(<button class="abo" role="radio" aria-checked=")true(" onclick="abRole\('sta'\)">[\s\S]*?<span class="abk" aria-hidden="true">)<svg[\s\S]*?<\/svg>/,"$1false$2");return h}}catch(e){}
+ /* ---------- Finish your profile: one quiet card on Portfolio home, after setup, until it's done or hidden ---------- */
+ const pfMiss=()=>{const r=S.role,a=S.about||{};if(r==="sta"||r==="rot")return rsq()||!a.org||!a.area?"Add where you work, and your rotation or speciality.":"";
+  if(r==="stu"||r==="app")return !S.yr?(r==="app"?"Add your year, and where you work.":"Add your year of study."):"";if(r==="oth")return !S.oth?"Tell us a bit more about your role.":"";return ""};
+ const pfShow=()=>!!S.s2done&&!(S.obTour&&!S.tourDone)&&!(S.s2pfx&&Date.now()-S.s2pfx<14*864e5)&&!!pfMiss();
+ window.s2PfHide=function(){S.s2pfx=Date.now();save();const c=document.querySelector("#app .s2pf");if(c)c.remove();try{toast("Hidden for two weeks. It's in Profile, under Your details.")}catch(e){}const f=document.querySelector("#app #pfall,#app .pfc-all");if(f)f.focus()};
+ function pfCard(){const a=A();if(!a||tab!=="cpd"||pf!=="home")return;const old=a.querySelector(".s2pf");if(!pfShow()){if(old)old.remove();return}if(old)return;const hero=a.querySelector(".pfhero");if(!hero)return;
+  hero.insertAdjacentHTML("afterend",`<div class="s2pf" role="group" aria-label="Finish your profile"><button class="s2pfm" onclick="abGo()"><span class="s2ot"><b>Finish your profile</b><small>${E2(pfMiss())}</small></span>${ICO.chev}</button><button class="s2pfx" aria-label="Hide Finish your profile for two weeks" onclick="s2PfHide()"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`)}
+ const VIEWS={s2c:career,s2f:focus,s2e:entry,s2r:rhythm,s2d:ready};
+ /* the older setup's steps: reopening setup part-way asks for one of these, and gets the new step instead */
+ const LEG={course:1,cov:1,band:1,oth:1,start:1,prot:1,tools:1,goal:1};
+ /* choosing a role the older way (Profile, tests) leaves the new setup */
+ try{const sr9=setRole;setRole=function(){delete S.s2At;return sr9.apply(this,arguments)}}catch(e){}
+ const inS2=()=>CLon()&&S.acct&&!S.acct.guest&&S.obFlow&&VIEWS[S.s2At];
+ function show(st){const a=A();if(!a)return;S.s2At=st;a.innerHTML=VIEWS[st]();a.classList.add("s2pg");s2Page()}
+ /* the start of setup for a new account, and setup that stopped part-way */
+ const wl9=welcome;welcome=function(step){
+  if(CLon()&&S.acct&&!S.acct.guest){
+   if(VIEWS[step]){if(!S.obFlow)S.obFlow=1;show(step);return}
+   if(!step&&!S.role){S.obFlow=1;if(!VIEWS[S.s2At])S.s2At="s2c";save();show(S.s2At);return}
+   if(inS2()&&(!step||LEG[step])){show(S.s2At);return}}
+  const a=A();if(a)a.classList.remove("s2pg");const r=wl9.apply(this,arguments);s2Page();return r};
+ const hm9=home;home=function(){
+  const form=typeof cf!=="undefined"&&cf&&cp&&cp.v==="form";
+  if(S.s2Ph&&!form&&VIEWS[S.s2At]){delete S.s2Ph;S.obFlow=1;save();show(S.s2At);return}
+  if(inS2()){show(S.s2At);return}
+  const a=A();if(a)a.classList.remove("s2pg");const r=hm9.apply(this,arguments);try{order()}catch(e){}try{pfCard()}catch(e){}s2Page();return r};
+ /* picks move to the top of Your tools */
+ const TRX={pre:/pf='pre'/,gr:/openGr\(/,ap:/apHome\(/,hc:/hcLand\(/};
+ function order(){const o=S.tlOrd;if(!o||!o.length||tab!=="cpd"||pf!=="home")return;const a=A();if(!a)return;
+  const rows=[...a.querySelectorAll("button.opt")].filter(b=>Object.values(TRX).some(rx=>rx.test(b.getAttribute("onclick")||"")));if(rows.length<2)return;
+  const par=rows[0].parentElement;if(!rows.every(r=>r.parentElement===par))return;const first=rows[0];
+  const key=b=>Object.keys(TRX).find(k=>TRX[k].test(b.getAttribute("onclick")||""));
+  const sorted=rows.slice().sort((x,y)=>{const i=o.indexOf(key(x)),j=o.indexOf(key(y));return (i<0?99:i)-(j<0?99:j)});
+  if(sorted.every((r,i)=>r===rows[i]))return;const mark=document.createComment("t");first.before(mark);sorted.forEach(r=>mark.before(r));mark.remove()}
+ /* the page itself: full navy for the welcome, log in and loading; nothing else changes */
+ function s2Page(){const a=A(),nv=!!(a&&a.querySelector(":scope>.s2nv"));if(R.classList.contains("s2navy")!==nv)R.classList.toggle("s2navy",nv)}
+ window.s2Page=s2Page;
+
+ /* signing out turns reminders off on this device (the row left behind is removed by the push function) */
+ try{if(window.PZ&&PZ.signOut){const so9=PZ.signOut;PZ.signOut=async function(){try{if(pushOk()){const g=await navigator.serviceWorker.getRegistration(),sb=g&&await g.pushManager.getSubscription();if(sb)await PZ.sb.from("push_subs").delete().eq("endpoint",sb.endpoint)}}catch(e){}const r=await so9.apply(this,arguments);if(r===undefined||r==="ok")try{const reg=await navigator.serviceWorker.getRegistration(),sb=reg&&await reg.pushManager.getSubscription();if(sb)await sb.unsubscribe()}catch(e){}return r}}}catch(e){}
+
+ /* ---------- Profile: Reminders ---------- */
+ window.s2RemGo=function(){meSub="Reminders";meScreen();window.scrollTo(0,0)};
+ const keepF=f=>{const a=document.activeElement,id=a&&a.id,lb=a&&a.getAttribute&&a.getAttribute("aria-labelledby");f();const e=id?document.getElementById(id):lb?document.querySelector(`#app [aria-labelledby="${lb}"]`):null;if(e)e.focus({preventScroll:true})};
+ window.s2RemP=function(k){const r=rem();r[k]=r[k]?0:1;S.rem=r;save();if(r.on)s2PushPrefs(r);keepF(()=>meScreen())};
+ window.s2RemT=function(v){const r=rem();r.time=v;S.rem=r;save();if(r.on)s2PushPrefs(r);keepF(()=>meScreen())};
+ let subCk=0;const subCheck=()=>{if(subCk||!rem().on||!pushOk())return;subCk=1;navigator.serviceWorker.ready.then(g=>g.pushManager.getSubscription()).then(sb=>{subCk=0;if(!sb&&rem().on){const r=rem();r.on=0;S.rem=r;save();if(window.meSub==="Reminders")meScreen()}}).catch(()=>{subCk=0})};
+ window.s2RemOnP=async function(){const b=document.getElementById("s2rob");if(b){b.disabled=true;b.textContent="Turning on…"}const res=await s2Push(rem());const r=rem();
+  if(res==="ok"){r.on=1;S.rem=r;delete S.s2rn;save();toast("Reminders are on on this device")}else{r.on=0;S.rem=r;S.s2rn=res==="denied"?"Notifications aren't allowed for Phyzly. Allow them in your phone or browser settings, then try again.":res==="unsupported"?(isIos()?"On an iPhone, add Phyzly to your Home Screen first: tap Share, then Add to Home Screen. Then open it from there and try again.":"This browser can't show reminders."):"We couldn't turn on reminders just now. Try again in a moment.";save()}meScreen()};
+ window.s2RemOffP=async function(){await s2PushOff();const r=rem();r.on=0;S.rem=r;save();toast("Reminders are off on this device");meScreen()};
+ const TIMES=[];for(let h=7;h<=20;h++)["00","30"].forEach(m=>TIMES.push(String(h).padStart(2,"0")+":"+m));
+ function remPage(){const r=rem();setTimeout(subCheck,0);
+  return `<div class="nvband nvme nvtab s2hd"><button class="lnk" onclick="meSub=null;delete S.s2rn;save();meScreen();window.scrollTo(0,0)">‹ Profile</button><h1>Reminders</h1><p class="tag">Nudges that keep your CPD up to date.</p></div>`+
+   `<div class="s2card">${weekStrip(r)}</div><div class="s2card s2list">${remRows(r,"s2RemP")}`+
+   `<label class="s2rw s2sel" for="s2tm"><span>Time</span><span class="s2rv">${tLbl(r.time)}</span>${ICO.chev}<select id="s2tm" onchange="s2RemT(this.value)">${TIMES.map(t=>`<option value="${t}"${t===r.time?" selected":""}>${tLbl(t)}</option>`).join("")}</select></label></div>`+
+   (S.s2rn?`<div class="s2note" role="status"><p>${E2(S.s2rn)}</p></div>`:"")+
+   (r.on?`<p class="s2fine2 s2l">Reminders are on on this device.</p><button class="s2btn s2lt" onclick="s2RemOffP()">Turn off on this device</button>`:
+    `<p class="s2fine2 s2l">Reminders are off on this device.</p><button class="s2btn s2dk" id="s2rob" onclick="s2RemOnP()">Turn on reminders</button>`)}
+ const me9=meScreen;meScreen=function(){if(CLon()&&window.meSub==="Reminders"){const a=A();if(a){window.meSub=null;let r;try{r=me9.apply(this,arguments)}finally{window.meSub="Reminders"}a.innerHTML=remPage();s2Page();return r}}
+  const r=me9.apply(this,arguments);try{remRow()}catch(e){}return r};
+ function remRow(){const a=A();if(!a||!CLon()||a.querySelector(".s2remrow"))return;const H=[...a.querySelectorAll(".mgh")].find(h=>/sound/i.test(h.textContent));if(!H)return;const r=rem();
+  H.insertAdjacentHTML("beforebegin",`<div class="mgh" role="heading" aria-level="2">Reminders</div><div class="mgrp"><button class="mrow s2remrow" onclick="s2RemGo()"><span class="msq" style="background:#1A6BFF;color:#fff">${ICO.bell}</span><span class="mtx"><span class="mlb">Reminders</span></span><span class="mval">${r.on?(r.fri?dN(r).slice(0,3)+", "+tLbl(r.time):"On"):"Off"}</span><span class="mchv"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></div>`)}
+
+ /* ---------- styles ---------- */
+ const st=document.createElement("style");st.id="v560s2";st.textContent=`
+html.clin{--blue2:#1458d6;--blue:#1a6bff;--on-blue:#fff;--cta:#0a1f3d;--cta-ink:#fff;--soft:#f4f7fb;--tint:#eaf1ff;--focus:#1a6bff}
+@media (prefers-color-scheme:dark){html.clin:not([data-theme="light"]){--blue2:#5ca3ff;--blue:#5ca3ff;--on-blue:#04122a;--cta:#5ca3ff;--cta-ink:#04122a;--soft:#0b1f3a;--tint:#12305a;--focus:#8fb4ff}}
+html.clin[data-theme="dark"]{--blue2:#5ca3ff;--blue:#5ca3ff;--on-blue:#04122a;--cta:#5ca3ff;--cta-ink:#04122a;--soft:#0b1f3a;--tint:#12305a;--focus:#8fb4ff}
+html.s2navy,html.s2navy body{background:#0a1f3d!important}
+html.clin.nvc body #app>.nvband.s2hd{padding-top:calc(env(safe-area-inset-top,0px) + 12px)!important}
+html.s2navy #nav{display:none!important}
+#app .s2nv{position:relative;min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;color:#fff;padding:calc(env(safe-area-inset-top,0px) + 24px) 8px calc(env(safe-area-inset-bottom,0px) + 28px);box-sizing:border-box;overflow:hidden}
+#app .s2glow{position:absolute;left:-85px;top:78px;width:560px;height:560px;background:radial-gradient(closest-side,rgba(26,107,255,.34),rgba(26,107,255,0));pointer-events:none;animation:s2br 6s ease-in-out infinite}
+@keyframes s2br{0%,100%{opacity:.75;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){#app .s2glow{animation:none}}
+#app .s2hero{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 0 40px;text-align:center}
+#app .s2heroS{flex:0 0 auto;padding:40px 0 32px}
+#app .s2big{margin:0;font:800 48px/1 Inter,-apple-system,system-ui,sans-serif;letter-spacing:-.04em;color:#fff}
+#app .s2big .z,#app .s2wm .z{color:#ff6b57}
+#app .s2strap{margin:0;max-width:300px;font:600 24px/1.3 Inter,-apple-system,system-ui,sans-serif;letter-spacing:-.02em;color:#b8c4d6;text-wrap:balance}
+#app .s2strap b{color:#fff;font-weight:800}
+#app .s2seg{display:grid;grid-template-columns:3fr 1fr 5fr 2fr 2fr;gap:6px;width:220px;margin-top:14px}
+#app .s2seg>span{height:5px;border-radius:999px;background:#fff;overflow:hidden}
+#app .s2ea{margin:0;font:600 13px/1.45 Inter,system-ui,sans-serif;color:#b8c4d6}
+#app .s2foot{position:relative;display:flex;flex-direction:column;gap:12px;width:100%;max-width:420px;margin:0 auto}
+#app .s2lead{margin:0 0 8px;text-align:center;font-size:15px;line-height:1.45;color:#b8c4d6}
+#app .s2btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin:0;padding:0 20px;border-radius:999px;font:600 17px/1.2 Inter,-apple-system,system-ui,sans-serif;cursor:pointer;box-sizing:border-box;text-align:center}
+#app .s2btn:disabled{opacity:.6;cursor:default}
+#app .s2w{background:#fff;color:#0a1f3d;border:0}
+#app .s2o{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.32)}
+#app .s2dk{background:var(--cta,#0a1f3d);color:var(--cta-ink,#fff);border:0}
+#app .s2lt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+#app .s2tx{background:transparent;color:var(--ink);border:0;min-height:44px}
+#app .s2nv :focus-visible{outline:2px solid #8fb4ff;outline-offset:3px}
+#app .s2fine{margin:4px 0 0;text-align:center;font-size:13px;line-height:1.45;color:#b8c4d6}
+#app .s2fine a,#app .s2ln{color:#fff;font:inherit;font-weight:600;background:none;border:0;padding:4px 2px;text-decoration:underline;cursor:pointer}
+#app .s2fl{font-size:15px}
+#app .s2bk{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 2px!important;margin:0!important;background:none;border:0;color:#b8c4d6!important;font:400 15px Inter,system-ui,sans-serif;cursor:pointer}
+#app .s2bkn{position:relative;align-self:flex-start}
+#app .s2sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#app .s2or{display:flex;align-items:center;gap:12px;font-size:13px;line-height:1.45;color:#b8c4d6}
+#app .s2or::before,#app .s2or::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.22)}
+#app .s2orl{color:var(--mute)}#app .s2orl::before,#app .s2orl::after{background:var(--line)}
+#app .s2lbn{font:600 15px/1.45 Inter,system-ui,sans-serif;color:#fff;padding-left:4px;margin:0 0 -4px}
+#app .s2in{box-sizing:border-box;width:100%;height:50px;margin:0;padding:0 20px;border:1px solid var(--field,#6e88ad);border-radius:999px;background:var(--card,#fff);color:var(--ink);font:400 17px/1.5 Inter,system-ui,sans-serif}
+#app .s2nv .s2in{border-color:#fff;background:#fff;color:#0a1f3d}
+#app .s2in:focus-visible,#app .s2ta:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:3px}
+#app .s2errn{display:flex;gap:10px;align-items:flex-start;background:#fff;color:#0a1f3d;border-radius:16px;padding:12px 14px}
+#app .s2errn svg{flex:none;color:#c2413b;margin-top:2px}#app .s2errn p{margin:0;font-size:15px;line-height:1.45}
+#app .s2hd .s2row{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+#app .s2wm{font:800 22px/1 Inter,-apple-system,system-ui,sans-serif;letter-spacing:-.04em;color:#fff}
+#app .s2hd .s2em{color:#fff;font-weight:600;overflow-wrap:anywhere}
+#app .s2card{background:var(--card);border-radius:20px;box-shadow:var(--s2sh,0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06));padding:20px;margin:0 0 16px;display:flex;flex-direction:column;gap:14px}
+#app .s2hd+.s2card{margin-top:0}
+#app .s2list{padding:0;gap:0;overflow:hidden}
+#app .s2list>:is(.s2opt,.s2rw):focus-visible,#app .s2list>label.s2rw:focus-within{outline:2px solid var(--focus,#1a6bff)!important;outline-offset:-4px!important;border-radius:16px}
+#app .mgrp>.mrow:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:-4px;border-radius:14px}
+#app .s2form{gap:8px}
+#app .s2lb{font:600 15px/1.45 Inter,system-ui,sans-serif;color:var(--ink);padding-left:4px;margin:8px 0 0}
+#app .s2form .s2lb:first-child{margin-top:0}
+#app .s2hint{margin:0;padding:0 4px;font-size:13px;line-height:1.45;color:var(--mute)}
+#app .s2hintc{font-size:15px}
+#app .s2ck{display:flex;gap:12px;align-items:flex-start;width:100%;margin:8px 0 0;padding:8px 4px;background:none;border:0;color:var(--ink);text-align:left;font:400 15px/1.5 Inter,system-ui,sans-serif;cursor:pointer}
+#app .s2ck i{flex:none;width:24px;height:24px;border-radius:8px;border:1.5px solid var(--mute);display:grid;place-items:center;box-sizing:border-box;color:#fff}
+#app .s2ck.on i{background:var(--blue,#1a6bff);border-color:var(--blue,#1a6bff)}
+#app .s2ck small{display:block;color:var(--mute);font-size:13px}
+#app .s2u{text-decoration:underline}
+#app .s2err{display:flex;gap:10px;align-items:flex-start;padding:4px 4px 0}
+#app .s2err svg{flex:none;color:var(--bad,#c2413b);margin-top:2px}#app .s2err p{margin:0;font-size:15px;line-height:1.45;color:var(--ink)}
+#app .s2err b{color:var(--bad,#c2413b);font-weight:600}
+#app .s2form .s2dk{margin-top:12px}
+#app .s2fine2{margin:8px 4px 0;text-align:center;font-size:13px;line-height:1.45;color:var(--mute)}
+#app .s2fine2 a,#app .s2ln2{color:var(--blue2,#1458d6);font:inherit;font-weight:600;padding:4px 2px!important;background:none;border:0;cursor:pointer;text-decoration:underline}
+#app .s2l{text-align:left}
+#app .s2code{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0!important;padding:0!important;background:none!important;border:0!important}
+#app .s2code span{display:grid;place-items:center;height:64px;width:auto!important;border:1px solid var(--field,#6e88ad)!important;border-radius:12px!important;background:var(--card)!important;color:var(--ink);font:600 26px/1 Inter,system-ui,sans-serif!important;box-sizing:border-box;margin:0!important}
+#app .s2code span.on{border:2px solid var(--blue,#1a6bff)!important;box-shadow:0 0 0 3px var(--tint,#eaf1ff)}
+#app .s2code.bad span{border:2px solid var(--bad,#c2413b)!important;box-shadow:none}
+#app .s2code input{position:absolute;inset:0;width:100%!important;height:100%!important;opacity:0;font-size:16px;border:0;padding:0;margin:0;cursor:text}
+#app .s2code:focus-within span.on{outline:2px solid var(--focus,#1a6bff);outline-offset:3px}
+#app .s2code+.s2err,#app .s2code+.s2hint{margin-top:2px}
+#app .s2lt,#app .s2hd~.s2dk{margin:0 0 16px}
+#app .s2rw{position:relative;display:flex;align-items:center;gap:8px;width:100%;min-height:52px;margin:0;padding:0 20px;border:0;border-bottom:1px solid var(--line);background:var(--card);color:var(--ink);font:400 17px/1.35 Inter,system-ui,sans-serif;text-align:left;cursor:pointer;box-sizing:border-box}
+#app .s2rw:last-child{border-bottom:0}
+#app .s2rw>span:first-child{flex:1 0 auto}
+#app .s2rw .s2rv{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#app .s2rw svg{flex:none;color:var(--mute)}
+#app .s2rv{font-size:15px;color:var(--mute);white-space:nowrap}
+#app .s2rw[aria-disabled="true"]{cursor:default}
+#app .s2rw[aria-disabled="true"]>span:first-child{color:var(--mute)}
+#app .s2ro{cursor:default;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+#app .s2ro .s2rv{white-space:normal;text-align:right;margin-left:auto}
+#app .s2sel select,#app .s2sel input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;border:0;margin:0}
+
+#app .s2ob .s2row{min-height:44px}
+#app .s2ib{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin-left:-12px;background:none;border:0;color:#fff;cursor:pointer;border-radius:999px}
+#app .s2ib svg{width:22px;height:22px}
+#app .s2skip{display:flex;align-items:center;min-height:44px;padding:0 4px!important;margin:0!important;color:#b8c4d6!important;font:400 15px Inter,system-ui,sans-serif;background:none;border:0}
+#app .s2hd :focus-visible{outline:2px solid #8fb4ff;outline-offset:2px}
+#app .s2steps{display:grid;grid-template-columns:3fr 1fr 5fr 2fr 2fr;gap:6px;width:min(300px,100%);margin:12px 0 0}
+#app .s2steps span{height:5px;border-radius:999px;background:rgba(255,255,255,.18)}
+#app .s2steps span.on{background:#fff}
+#app .s2ob h1{margin-top:22px!important}
+#app .s2opt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;margin:0;padding:8px 20px;border:0;border-bottom:1px solid var(--line);background:var(--card);color:var(--ink);text-align:left;font:400 17px/1.35 Inter,system-ui,sans-serif;cursor:pointer;box-sizing:border-box}
+#app .s2opt:last-child{border-bottom:0}
+#app .s2opt.on{background:var(--tint,#eaf1ff)}
+#app .s2opt .s2ot{display:flex;flex-direction:column;flex:1;min-width:0}
+#app .s2opt b{font-weight:400}#app .s2opt.on b{font-weight:600}
+#app .s2opt small,#app .s2ot small{font-size:15px;line-height:1.45;color:var(--mute)}
+#app .s2tk{color:var(--blue,#1a6bff);display:flex}
+#app .s2opti{min-height:72px}#app .s2opti b{font-weight:600}
+#app .s2ti{flex:none;width:36px;height:36px;border-radius:12px;background:var(--soft,#f4f7fb);color:var(--blue,#1a6bff);display:grid;place-items:center}
+#app .s2bx{flex:none;width:24px;height:24px;border-radius:8px;border:1.5px solid var(--mute);box-sizing:border-box;display:grid;place-items:center;color:#fff}
+#app .s2bx.on{background:var(--blue,#1a6bff);border-color:var(--blue,#1a6bff)}
+#app .s2bar{position:sticky;bottom:0;z-index:5;margin:8px -16px 0;padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 20px);background:linear-gradient(180deg,rgba(0,0,0,0),var(--bg) 24px);display:flex;flex-direction:column;gap:4px}
+#app .s2plain{display:flex;flex-direction:column;gap:8px;margin:0 0 8px}
+#app .s2opt2{font-weight:400;color:var(--mute)}
+#app .s2ta{box-sizing:border-box;width:100%;min-height:104px;padding:16px 20px;border:1px solid var(--field,#6e88ad);border-radius:20px;background:var(--card);color:var(--ink);resize:vertical;font:400 17px/1.5 Inter,system-ui,sans-serif}
+#app .s2ta::placeholder,#app .s2in::placeholder{color:var(--mute)}
+#app .s2ph{position:relative;align-self:flex-start;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;color:var(--blue2,#1458d6);font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
+#app .s2ph input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+#app .s2ph:focus-within{outline:2px solid var(--focus,#1a6bff);outline-offset:3px;border-radius:8px}
+#app .s2wk{display:flex;flex-direction:column;gap:14px}
+#app .s2wkh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+#app .s2wkh b{font:600 15px/1.35 Inter,system-ui,sans-serif;color:var(--mute)}#app .s2wkh span{font-size:15px;color:var(--mute)}
+#app .s2wkd{position:relative;display:grid;grid-template-columns:repeat(7,1fr);margin:0 -4px}
+#app .s2wkd::before{content:"";position:absolute;left:calc(100% / 14);right:calc(100% / 14);top:44px;height:2px;margin-top:-1px;background:var(--line);border-radius:2px}
+#app .s2dy{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:88px;padding:4px 0 0;margin:0;border:0;background:none;color:var(--mute);cursor:pointer;font:inherit;border-radius:12px}
+#app .s2dy span{font:600 12px/1 Inter,system-ui,sans-serif;color:var(--mute);height:14px;display:flex;align-items:center}
+#app .s2dy i{display:grid;place-items:center;width:14px;height:14px;margin:11px 0;border-radius:999px;border:2px solid var(--line);background:var(--card);box-sizing:border-box;transition:transform .35s cubic-bezier(.3,1.25,.5,1)}
+#app .s2dy.on i{width:40px;height:40px;margin:0;border:0;background:var(--blue,#1a6bff);color:var(--on-blue,#fff);box-shadow:0 0 0 5px var(--tint,#eaf1ff)}
+#app .s2dy.on span{color:var(--ink);font-weight:800}
+#app .s2dy small{min-height:15px;font:600 13px/1.15 Inter,system-ui,sans-serif;color:var(--blue,#1a6bff);white-space:nowrap}
+#app .s2dy:focus-visible{outline:none}
+#app .s2dy:focus-visible i{outline:2px solid var(--focus,#1a6bff);outline-offset:7px}
+#app .s2dy:not(.on):focus-visible i{outline-offset:4px}
+#app .s2dy:active i{transform:scale(.92)}
+@media (prefers-reduced-motion:reduce){#app .s2dy i{transition:none}}
+#app .s2sw{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 20px;border-bottom:1px solid var(--line)}
+#app .s2sw:last-child{border-bottom:0}
+#app .s2sw .s2ot{display:flex;flex-direction:column;flex:1}
+#app .s2sw b{font:600 17px/1.35 Inter,system-ui,sans-serif}
+#app .s2tg{position:relative;flex:none;width:51px;height:31px;border-radius:999px;border:0;background:#7d8ca3;cursor:pointer;padding:0;transition:background .35s ease-out}
+#app .s2tg i{position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .4s cubic-bezier(.3,1.25,.5,1)}
+#app .s2tg.on{background:var(--blue,#1a6bff)}#app .s2tg.on i{transform:translateX(20px)}
+@media (prefers-reduced-motion:reduce){#app .s2tg,#app .s2tg i{transition:none}}
+#app .s2pf{display:flex;align-items:stretch;background:var(--card);border-radius:20px;box-shadow:0 1px 3px rgba(10,31,61,.07);margin:0 0 16px;overflow:hidden}
+#app .s2pfm{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:64px;margin:0;padding:10px 4px 10px 20px;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+#app .s2pfm .s2ot{display:flex;flex-direction:column;flex:1;min-width:0}
+#app .s2pfm b{font:600 17px/1.35 Inter,system-ui,sans-serif}
+#app .s2pfm svg{flex:none;color:var(--mute)}
+#app .s2pfx{flex:none;width:48px;margin:0;padding:0;border:0;border-left:1px solid var(--line);background:none;color:var(--mute);display:grid;place-items:center;cursor:pointer}
+#app .s2pf :focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:-4px;border-radius:16px}
+#app .s2note{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin:0 0 8px}
+#app .s2note p{margin:0;font-size:15px;line-height:1.45;color:var(--ink)}
+#app .s2stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+#app .s2stat b{display:flex;align-items:center;gap:6px;font:700 22px/1.25 Inter,system-ui,sans-serif;color:#fff}
+#app .s2stat b svg{color:#f5c542}
+#app .s2stat small{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:#b8c4d6}
+#app .s2ch{display:flex;justify-content:space-between;align-items:baseline}
+#app .s2ch h2,#app .s2h2{margin:0;font:600 19px/1.3 Inter,system-ui,sans-serif;letter-spacing:-.01em;color:var(--ink)}
+#app .s2ch span{font-size:15px;color:var(--mute)}
+#app .s2h2{font-size:13px;color:var(--mute);margin:8px 4px 8px}
+#app .s2ent{display:flex;align-items:center;gap:12px}
+#app .s2ent .s2ot{display:flex;flex-direction:column;min-width:0}
+#app .s2ent b{font:600 17px/1.35 Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app.s2pg .pzfoot,#app.s2pg~.pzfoot{display:none}
+body:has(#app.s2pg) #nav{display:none!important}
+#app .s2ld{align-items:center;justify-content:center;gap:28px;text-align:center}
+#app .s2ld h1{position:relative}
+#app .s2ld p{position:relative;margin:0;font-size:15px;color:#b8c4d6}
+#app .s2segld{position:relative;margin:0}
+#app .s2segld>span{background:rgba(255,255,255,.18)}
+#app .s2segld i{display:block;height:100%;width:100%;background:#fff;border-radius:999px;transform-origin:left;animation:s2fill 1.6s ease-in-out infinite}
+#app .s2segld>span:nth-child(n+3) i{animation-delay:.4s}
+@keyframes s2fill{0%{transform:scaleX(0)}50%{transform:scaleX(1)}100%{transform:scaleX(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){#app .s2segld i{animation:none}}
+@media (prefers-color-scheme:dark){html.clin:not([data-theme="light"]) #app .s2card{--s2sh:none}html.clin:not([data-theme="light"]) #app .s2dy.on i{color:#04122a}html.clin:not([data-theme="light"]) #app .s2tg i{background:#fff}}
+html.clin[data-theme="dark"] #app .s2card{--s2sh:none}html.clin[data-theme="dark"] #app .s2dy.on i{color:#04122a}
+@media (min-width:720px){#app .s2nv{padding-left:24px;padding-right:24px}}
+`;document.head.appendChild(st);
+ try{if(A()&&A().querySelector(".auh,.auf")&&CLon())welcome();else if(inS2())show(S.s2At)}catch(e){}
+}catch(e){console.error("v560 signup",e)}})();
 
