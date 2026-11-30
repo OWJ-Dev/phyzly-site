@@ -17598,7 +17598,7 @@ try{(function(){
  window.s2RemOnP=async function(){const b=document.getElementById("s2rob");if(b){b.disabled=true;b.textContent="Turning on…"}const res=await s2Push(rem());const r=rem();
   if(res==="ok"){r.on=1;S.rem=r;delete S.s2rn;save();toast("Reminders are on on this device")}else{r.on=0;S.rem=r;S.s2rn=res==="denied"?"Notifications aren't allowed for Phyzly. Allow them in your phone or browser settings, then try again.":res==="unsupported"?(isIos()?"On an iPhone, add Phyzly to your Home Screen first: tap Share, then Add to Home Screen. Then open it from there and try again.":"This browser can't show reminders."):"We couldn't turn on reminders just now. Try again in a moment.";save()}meScreen()};
  window.s2RemOffP=async function(){await s2PushOff();const r=rem();r.on=0;S.rem=r;save();toast("Reminders are off on this device");meScreen()};
- const TIMES=[];for(let h=7;h<=20;h++)["00","30"].forEach(m=>TIMES.push(String(h).padStart(2,"0")+":"+m));
+ const TIMES=[];for(let h=7;h<=20;h++)["00","15","30","45"].forEach(m=>TIMES.push(String(h).padStart(2,"0")+":"+m));   /* every 15 minutes, 7am to 8:45pm (owner, 30 Nov 16:33); the job runs every 15 minutes */
  function remPage(){const r=rem();setTimeout(subCheck,0);
   return `<div class="nvband nvme nvtab s2hd"><button class="lnk" onclick="meSub=null;delete S.s2rn;save();meScreen();window.scrollTo(0,0)">‹ Profile</button><h1>Reminders</h1><p class="tag">Nudges that keep your CPD up to date.</p></div>`+
    `<div class="s2card">${weekStrip(r)}</div><div class="s2card s2list">${remRows(r,"s2RemP")}`+
