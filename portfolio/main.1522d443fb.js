@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v561";let rpCtx=null,rpCat=null;
+ const RP_VER="v562";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -10911,11 +10911,11 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    competencies:()=>({cm:S.cm||null}),
    interview:()=>({iv:S.iv||null}),
    appraisals:()=>({apPast:S.apPast||[],apTpl:S.apTpl||[]}),
-   tools:()=>({gr:S.gr||null,ap:S.ap||null,about:S.about||null,role:S.role||null,band:S.band==null?null:S.band,nq:!!S.nq,oth:S.oth||null,yr:S.yr==null?null:S.yr,crs:S.crs||null})};
+   tools:()=>({gr:S.gr||null,ap:S.ap||null,about:S.about||null,role:S.role||null,band:S.band==null?null:S.band,nq:!!S.nq,oth:S.oth||null,yr:S.yr==null?null:S.yr,crs:S.crs||null,heard:S.heard||null})};
   /* per-group checks for values screens use as numbers */
   const FIX={
    appraisals:v=>{try{v.apPast=apPastFix(v.apPast);v.apTpl=apTplFix(v.apTpl)}catch(e){v.apPast=[];v.apTpl=[]}},
-   tools:v=>{if("about" in v){const A=v.about,o={};if(A&&typeof A==="object"&&!Array.isArray(A)){if(typeof A.area==="string"&&/^[a-z]{2,12}$/.test(A.area))o.area=A.area;if(typeof A.areaTx==="string")o.areaTx=A.areaTx.slice(0,60);if(typeof A.since==="string"&&/^\d{4}-\d{2}$/.test(A.since))o.since=A.since;if(typeof A.nf==="string"&&/^\d{4}-\d{2}$/.test(A.nf))o.nf=A.nf;if(typeof A.n==="string"&&A.n)o.n=A.n.slice(0,2000);if(typeof A.org==="string"&&A.org)o.org=A.org.slice(0,100);if(A.rsq===1||A.rsq===true)o.rsq=1;if(typeof A.uni==="string"&&A.uni)o.uni=A.uni.slice(0,100);if(A.lk&&typeof A.lk==="object"&&!Array.isArray(A.lk)){const L={};Object.keys(A.lk).slice(0,3000).forEach(k=>{const v=A.lk[k];if(/^[cfv]:[A-Za-z0-9_-]{1,64}$/.test(k)&&typeof v==="string"&&/^(none|cur|[a-z0-9]{4,24})$/.test(v))L[k]=v});o.lk=L}
+   tools:v=>{if("heard" in v&&!["col","trust","uni","social","search","else"].includes(v.heard))v.heard=null;if("about" in v){const A=v.about,o={};if(A&&typeof A==="object"&&!Array.isArray(A)){if(typeof A.area==="string"&&/^[a-z]{2,12}$/.test(A.area))o.area=A.area;if(typeof A.areaTx==="string")o.areaTx=A.areaTx.slice(0,60);if(typeof A.since==="string"&&/^\d{4}-\d{2}$/.test(A.since))o.since=A.since;if(typeof A.nf==="string"&&/^\d{4}-\d{2}$/.test(A.nf))o.nf=A.nf;if(typeof A.n==="string"&&A.n)o.n=A.n.slice(0,2000);if(typeof A.org==="string"&&A.org)o.org=A.org.slice(0,100);if(A.rsq===1||A.rsq===true)o.rsq=1;if(typeof A.uni==="string"&&A.uni)o.uni=A.uni.slice(0,100);if(A.lk&&typeof A.lk==="object"&&!Array.isArray(A.lk)){const L={};Object.keys(A.lk).slice(0,3000).forEach(k=>{const v=A.lk[k];if(/^[cfv]:[A-Za-z0-9_-]{1,64}$/.test(k)&&typeof v==="string"&&/^(none|cur|[a-z0-9]{4,24})$/.test(v))L[k]=v});o.lk=L}
      const M=/^\d{4}-(0[1-9]|1[0-2])$/,ST=["stu","app","q","5n","5","6","7","8","nb","oth"],ID=/^[a-z0-9]{4,24}$/;
      if(Array.isArray(A.hist))o.hist=A.hist.filter(e=>e&&typeof e==="object"&&ID.test(String(e.id))&&/^[a-z]{2,12}$/.test(String(e.a))&&M.test(e.f)&&M.test(e.t)&&e.f<=e.t&&ST.includes(e.st)).slice(0,200).map(e=>{const x={id:e.id,a:e.a,f:e.f,t:e.t,st:e.st};if(typeof e.ax==="string")x.ax=e.ax.slice(0,60);if(["rotation","placement","post"].includes(e.w))x.w=e.w;if(typeof e.n==="string"&&e.n)x.n=e.n.slice(0,2000);if(typeof e.o==="string"&&e.o)x.o=e.o.slice(0,100);if(typeof e.u==="string"&&e.u)x.u=e.u.slice(0,100);return x});
      if(Array.isArray(A.ms))o.ms=A.ms.filter(m=>m&&typeof m==="object"&&ID.test(String(m.id))&&M.test(m.d)&&ST.includes(m.st)).slice(0,100).map(m=>{const x={id:m.id,d:m.d,st:m.st};if(ST.includes(m.from))x.from=m.from;return x})}v.about=o}
@@ -10936,7 +10936,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
   /* v452: what belongs to an account on this device. Removed when you sign out, and before a different
      account is used here, so one person's Portfolio can never be read by, or copied into, another's
      (security pass 10 Nov 2026, findings 1 and 3). v454: rotation, qualification and export dates added (R9). */
-  const ACCT_K=["shT","soV","soT","ap","apPast","apTpl","cpd","plc","hc","otj","otjT","ksb","pre","cm","iv","gr","grV","rqT","pfp","role","band","nq","oth","crs","yr","pzAsk","pzAskIds","qualAt","prevRole","rot","rotDate","cpdX","about","cfDraft","tlOrd"];
+  const ACCT_K=["shT","soV","soT","ap","apPast","apTpl","cpd","plc","hc","otj","otjT","ksb","pre","cm","iv","gr","grV","rqT","pfp","role","band","nq","oth","crs","yr","pzAsk","pzAskIds","qualAt","prevRole","rot","rotDate","cpdX","about","cfDraft","tlOrd","heard"];
   const dropAcct=()=>{ACCT_K.forEach(k=>delete S[k]);delete S.sy;try{pzDevReset()}catch(e){}};
   const photosIn=o=>{const out=new Set();(JSON.stringify(o||null).match(/"(?:ph|pd)[a-z0-9]{8,}"/g)||[]).forEach(x=>out.add(x.slice(1,-1)));return out};
   const wipePhotos=async()=>{try{const ks=await phKeys();for(const k of ks)await phDel(k)}catch(e){}};
@@ -13071,12 +13071,12 @@ const pzlH=t=>`<div class="pzlh" role="heading" aria-level="2">${t}</div>`,pzlS=
 const pzlU=a=>`<ul>${a.filter(Boolean).map(x=>`<li>${x}</li>`).join("")}</ul>`;
 const pzlT=(hd,rows)=>rows.filter(Boolean).map(r=>`<div class="pzlr"><b>${r[0]}</b>${r.slice(1).map((c,i)=>`<div><span>${hd[i]}:</span> ${c}</div>`).join("")}</div>`).join("");
 const pzlM=`<a class="aul" href="mailto:${PZL_MAIL}">${PZL_MAIL}</a>`;
-function pzlPrivacy(inApp){const PU=!!window.PZ_PUSH,L=pzlLinks(),SO=pzlSo(),PK=pzlPk(),AI=pzlAi(),PY=pzlPay(),RC=pzlRc();return `<p class="tag">Last updated ${PZL_DATE}</p>`+
+function pzlPrivacy(inApp){const HE=window.PZ_ONLY==="portfolio",PU=!!window.PZ_PUSH,L=pzlLinks(),SO=pzlSo(),PK=pzlPk(),AI=pzlAi(),PY=pzlPay(),RC=pzlRc();return `<p class="tag">Last updated ${PZL_DATE}</p>`+
  pzlH("Who we are")+pzlP("Phyzly is run by Oliver Jones, trading as Phyzly, in the United Kingdom. Oliver is the data controller, which means he is responsible for your information. He is registered with the Information Commissioner's Office, number ZC298395.")+
  pzlP(`Address: ${PZL_ADDR}. Email: ${pzlM}.`)+
  pzlH("The short version")+pzlU([PK&&RC?"Your portfolio is yours. Only you can see it, unless you choose to share your appraisal pack, or one reflection for comments, by link.":PK?"Your portfolio is yours. Only you can see it, unless you choose to share your appraisal pack by link.":"Your portfolio is yours. Only you can see it.","We keep what you add so you can use it on any device. We don't sell it, share it for advertising or use it to train AI.",...(AI?["If you use AI drafting, what you choose to send for a draft goes to an AI service that works for us, to write that draft. It isn't used to train AI."]:[]),...(PY?["If you pay for Phyzly Plus, Stripe takes the payment on its own page. We never see your full card number or security code."]:[]),"Phyzly has no advertising, no tracking and no analytics.",PY?"You can download a copy of everything, or delete it, at any time, whatever your plan.":"You can export or delete everything at any time.","Please don't put patient details in Phyzly."])+
  pzlH("What we collect")+
- pzlS("When you create an account")+pzlU(["Your email address and first name.","How you sign in: a code sent by email, or Sign in with Apple. If you use Apple, Apple gives us your name and an email address, which may be a private relay address.","Your role, for example student, apprentice or registered physiotherapist, your band or year of study, whether you're newly qualified, and whether you're in a static or rotational post.","The area you work in or your current rotation, and your career history (your rotations, placements and posts, and when you moved band or role, with their dates, where you worked or studied, and any notes you add on what you learnt), if you add them in Your details.","That you confirmed you're 18 or over, and whether you asked to receive news by email.","The invite code you used, while Phyzly is invitation only."])+
+ pzlS("When you create an account")+pzlU(["Your email address and first name.","How you sign in: a code sent by email, or Sign in with Apple. If you use Apple, Apple gives us your name and an email address, which may be a private relay address.","Your role, for example student, apprentice or registered physiotherapist, your band or year of study, whether you're newly qualified, and whether you're in a static or rotational post.","The area you work in or your current rotation, and your career history (your rotations, placements and posts, and when you moved band or role, with their dates, where you worked or studied, and any notes you add on what you learnt), if you add them in Your details.","That you confirmed you're 18 or over, and whether you asked to receive news by email.","The invite code you used, while Phyzly is invitation only."].concat(HE?["How you heard about Phyzly, if you tell us when you set up. It isn\'t shown in Profile. Ask us and we\'ll remove it."]:[]))+
  (PU?pzlS("If you turn on reminders")+pzlU(["Your device's notification address: a web address from your browser's or phone's notification service, and two keys that let us send reminders to it.","Which reminders you chose, the day and time you chose and your time zone, and when each was last sent."]):"")+pzlS("What you add to your portfolio")+pzlU(["CPD entries: dates, titles, types, time spent, reflections, tags and supervision details.","Photos and PDFs you attach as evidence.","Your HCPC audit pack: your summary of recent work and your personal statement. Your HCPC registration number, in Your details, if you choose to add it.","Preceptorship records: dates, goals, meetings, actions and your preceptor's name and role.","Placement records and apprenticeship records, if you use those tools.",...(SO?["Links you make to ask for a sign-off: your first name, the review or appraisal, the date it was held and your note, which the person you send the link to will see, and the name of the person you're asking, which only you see."]:[]),...(RC?["Links you make to ask for comments on a reflection: your first name, your note and a copy of that one reflection (its title, date, type, time and what you wrote, but not photos or files), which the person you send the link to will see. The copy is deleted when they comment, when you cancel the link or delete the entry, or within a day of the link ending. Your first name, note, the entry it was for and the dates stay with any comment. The name of the person you're asking stays on your device."]:[]),...(PK?["A link you make to share your appraisal pack: a copy of the pack as it stands, which anyone with the link can read, your first name, when the link ends, and how many times and when it was last opened."]:[]),"Development plan: feedback you type in, your SWOC, goals and snapshots"+(L?", and links you make to ask for feedback.":".")])+
  (AI?pzlS("If you use AI drafting")+pzlP("AI drafting is offered on some accounts. It writes a draft only when you ask for one.")+pzlU(["What that draft needs is sent to the AI service: your notes and your profession, for a summary of your work; the CPD entries you chose (their titles, dates, types, time spent and reflections), your profession and your summary of work, for a personal statement; up to three photos attached to an entry, for a draft of that entry; an entry's title, type and reflection, for questions to reflect on; or the feedback you've typed in (what was said and the role of the person who said it, not their name) and your SWOC points, for SWOC suggestions. Nothing else in your portfolio is sent, and your name, email address and account details aren't sent unless they're in what you wrote.","We don't keep a separate copy of what is sent or of what comes back. A draft for your summary or statement is added to your audit pack straight away; a draft entry from photos is added only if you choose Use this draft.","We keep a count of the requests you've used each month, and the time and kind of each request for up to two days.","We keep the date you agreed to anything sensitive about yourself being sent for AI drafts, and the date you withdrew if you do."]):"")+
  (L?pzlS("What other people send you")+pzlU(["If you ask a colleague for feedback by link, we store what they write, their role and their name if they give it, so that you can read it."].concat(SO?["If you ask your preceptor, supervisor or appraiser to confirm a review or your appraisal by link, we store their name, their role, their answer, any comment and the date they answered, so that it shows in your record."]:[]).concat(RC?["If you ask someone to comment on a reflection by link, we store their name, their role, their comment and the date, so that it shows with that entry."]:[])):"")+
@@ -13104,6 +13104,7 @@ function pzlPrivacy(inApp){const PU=!!window.PZ_PUSH,L=pzlLinks(),SO=pzlSo(),PK=
   PU?["Sending the reminders you turn on","Your device's notification address and keys, your reminder choices, day, time and time zone, and whether you have CPD entries waiting for a reflection","Contract: reminders are part of the service, and are sent only after you turn them on"]:null,["Keeping accounts and the service secure","Sign-in records","Legitimate interests: preventing misuse"],
   ["Fixing problems and improving Phyzly","Messages you send us; counts of accounts and entries, never their content","Legitimate interests: running a working service"],
   ["Dealing with complaints","What you tell us in the complaint, and your email address so we can reply","Legal obligation"],
+  HE?["Knowing how people find Phyzly","How you heard about Phyzly, if you told us. We look at it only as counts","Legitimate interests: knowing which ways of finding Phyzly work, so we can reach other physiotherapists. The question is optional"]:null,
   ["Emailing you Phyzly news","Email address and first name","Consent. Only if you ticked the box. You can change your mind at any time."],
   ["Meeting legal duties","Whatever the law requires","Legal obligation"]])+
  pzlP("We don't make decisions about you by automated means, and we don't build profiles."+(AI?" AI drafting writes text for you to check and change. It doesn't assess you or decide anything about you.":""))+
@@ -17368,9 +17369,32 @@ try{(function(){
  const inv1=id=>errFor()===id?' aria-invalid="true" aria-describedby="'+(au.v==="form"&&au.mode!=="up"?"s2lerr":"s2ferr")+'"':"";
 
  /* ---------- the sign-in screens ---------- */
+ /* computer (1024px and wider): one 568px column, the melting navy header with the card floating over the melt
+    (design canvas, 30 Nov 2026 19:59). Phones keep the screens below. */
+ const DK=()=>!!(window.matchMedia&&matchMedia("(min-width:1024px)").matches);
+ const RM=()=>!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+ const dLinks=`<nav class="s2dln" aria-label="About and legal"><a href="/about.html">About Phyzly</a><button class="s2ln" onclick="auLegal('privacy')">Privacy policy</button><button class="s2ln" onclick="auLegal('terms')">Terms</button></nav>`;
+ const dHead=(back,t,p)=>`<header class="s2dh"><div class="s2glow s2dglow" aria-hidden="true"></div><div class="s2dhi"><span class="s2dwm">Phy<span class="z">z</span>ly</span>${back?`<button class="s2dbk" onclick="${back}">${ICO.back}Back</button>`:""}<h1 id="s2h">${t}</h1>${p?`<p class="s2dp">${p}</p>`:""}</div></header>`;
+ const dPage=(hd,main)=>`<div class="s2dpg">${hd}<main class="s2dmn">${main}</main></div>`;
+ function dLand(){
+  return dPage(`<header class="s2dh s2dhc"><div class="s2glow s2dglow" aria-hidden="true"></div><div class="s2dhi"><h1 class="s2big">Phy<span class="z">z</span>ly</h1><p class="s2strap">Makes being a physiotherapist <b>easier.</b></p><p class="s2ea">Phyzly Portfolio · early access</p></div></header>`,
+   `<div class="s2card s2dcard s2dland"><p class="s2dline">Your CPD, evidence and portfolio tools in one place.</p>`+
+   `<button class="s2btn s2dk" onclick="auGo('form','up')">${inv()?"I have an invite code":"Get started, it's free"}</button><button class="s2btn s2lt" onclick="auGo('form','in')">I already have an account</button></div>`+
+   (inv()?`<p class="s2fine2">Phyzly Portfolio is invitation only for now. To ask for a code, email <a href="mailto:hello@phyzly.app">hello@phyzly.app</a>.</p>`:"")+
+   `<p class="s2fine2 s2fs">For people aged 18 and over.</p>`+dLinks)}
+ function dLogin(){
+  return dPage(dHead("auGo('land')","Welcome back","Sign in to your portfolio."),
+   `<div class="s2card s2dcard">`+
+   (apple()?`<button class="s2btn s2dk s2ap" onclick="auSso('apple')">${ICO.apple}Continue with Apple</button><div class="s2or s2orl"><span>or use your email</span></div>`:"")+
+   `<div><label class="s2lb" for="au-e">Email</label><input id="au-e"${inv1("au-e")} class="s2in" type="email" inputmode="email" autocomplete="email" autocapitalize="off" maxlength="120" placeholder="you@example.com" value="${E2(au.email)}" oninput="au.email=this.value;auClr()" enterkeyhint="send" onkeydown="if(event.key==='Enter')auSend()"></div>`+
+   (au.err?`<div class="s2err" id="s2lerr" role="alert">${ICO.alert}<p>${E2(au.err)}</p></div>`:"")+
+   `<button class="s2btn ${apple()?"s2lt":"s2dk"}" ${au.busy?"disabled":""} onclick="auSend()">${au.busy?"Sending…":"Email me a code"}</button></div>`+
+   `<p class="s2fine2">New to Phyzly? <button class="lnk s2ln2" onclick="auGo('form','up')">${inv()?"I have an invite code":"Create an account"}</button></p>`+dLinks)}
+ const dSignup=()=>dPage(dHead("auGo('land')","Create your account","No password to remember."),signup(1)+dLinks);
+ const dCode=()=>dPage(dHead("auGo('form')","Check your email",`We sent a 6-digit code to <b class="s2em">${E2(String(au.email||"").trim())}</b>`),code(1)+dLinks);
  function land(){
   return `<div class="s2nv s2land"><div class="s2glow" aria-hidden="true"></div><div class="s2hero"><h1 class="s2big">Phy<span class="z">z</span>ly</h1><p class="s2strap">Makes being a physiotherapist <b>easier.</b></p>${STRIP}<p class="s2ea">Phyzly Portfolio · early access</p></div>`+
-   `<div class="s2foot"><p class="s2lead">Your CPD, evidence and HCPC audit pack in one place.</p>`+
+   `<div class="s2foot"><p class="s2lead">Your CPD, evidence and portfolio tools in one place.</p>`+
    `<button class="s2btn s2w" onclick="auGo('form','up')">${inv()?"I have an invite code":"Get started, it's free"}</button>`+
    `<button class="s2btn s2o" onclick="auGo('form','in')">I already have an account</button>`+
    (inv()?`<p class="s2fine">Phyzly Portfolio is invitation only for now. To ask for a code, email <a href="mailto:hello@phyzly.app">hello@phyzly.app</a>.</p>`:"")+
@@ -17386,10 +17410,10 @@ try{(function(){
    `<p class="s2fine s2fl">New to Phyzly? <button class="s2ln" onclick="auGo('form','up')">${inv()?"I have an invite code":"Create an account"}</button></p></div></div>`}
  const head=(back,t,p)=>`<div class="nvband nvtab s2hd"><div class="s2row">${WM}</div>${back?`<button class="lnk s2bk" onclick="${back}">${ICO.back}Back</button>`:""}<h1>${t}</h1>${p?`<p class="tag">${p}</p>`:""}</div>`;
  const box=(on,n,d,cl,id)=>`<button class="s2ck${on?" on":""}" role="checkbox" aria-checked="${on}" ${id?`id="${id}"`:""} onclick="${cl}"><i aria-hidden="true">${on?ICO.tick16:""}</i><span>${n}${d?`<small>${d}</small>`:""}</span></button>`;
- function signup(){const I=inv();
-  return head("auGo('land')","Create your account","No password to remember.")+
-   `<div class="s2card s2form">`+
-   (!I&&apple()?`<button class="s2btn s2dk s2ap" onclick="auSso('apple')">${ICO.apple}Continue with Apple</button><div class="s2or s2orl"><span>or use your email</span></div>`:"")+
+ function signup(dk){const I=inv();
+  return (dk?"":head("auGo('land')","Create your account","No password to remember."))+
+   `<div class="s2card s2form${dk?" s2dcard":""}">`+
+   (!I&&apple()&&!dk?`<button class="s2btn s2dk s2ap" onclick="auSso('apple')">${ICO.apple}Continue with Apple</button><div class="s2or s2orl"><span>or use your email</span></div>`:"")+
    (I?`<label class="s2lb" for="au-i">Invite code</label><input id="au-i"${inv1("au-i")} class="s2in" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="24" value="${E2(au.inv)}" oninput="au.inv=this.value;auClr()" enterkeyhint="next" onkeydown="if(event.key==='Enter'){event.preventDefault();s2Nx(this)}">`:"")+
    `<label class="s2lb" for="au-n">First name</label><input id="au-n"${inv1("au-n")} class="s2in" autocomplete="given-name" maxlength="40" value="${E2(au.name)}" oninput="au.name=this.value;auClr()" enterkeyhint="next" onkeydown="if(event.key==='Enter'){event.preventDefault();s2Nx(this)}">`+
    `<label class="s2lb" for="au-e">Email</label><input id="au-e"${inv1("au-e")} class="s2in" type="email" inputmode="email" autocomplete="email" autocapitalize="off" maxlength="120" value="${E2(au.email)}" oninput="au.email=this.value;auClr()" ${errFor()==="au-e"?"":'aria-describedby="s2eh"'} enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}">`+
@@ -17399,10 +17423,18 @@ try{(function(){
    err()+`<button class="s2btn s2dk" ${au.busy?"disabled":""} onclick="auSend()">${au.busy?"Sending…":"Email me a code"}</button></div>`+
    `<p class="s2fine2">Read the <button class="lnk s2ln2" onclick="auLegal('terms')">Terms</button> and how your data is used in the <button class="lnk s2ln2" onclick="auLegal('privacy')">Privacy policy</button>.</p>`+
    `<p class="s2fine2">Already have an account? <button class="lnk s2ln2" onclick="auGo('form','in')">Log in</button></p>`}
+ const rsLeft=()=>Math.max(0,30-Math.floor((Date.now()-(au.t||0))/1000));
  const codeBad=()=>!!au.err&&/code|token|expired|invalid|match|otp/i.test(au.err);
  const pasteOk=()=>!!(navigator.clipboard&&navigator.clipboard.readText);
- function code(){const bad=!!au.err,cb=codeBad(),left=Math.max(0,30-Math.floor((Date.now()-(au.t||0))/1000));
+ function code(dk){const bad=!!au.err,cb=codeBad(),left=Math.max(0,30-Math.floor((Date.now()-(au.t||0))/1000));
   const msg=cb?`<b>That code didn't match.</b> It may have run out, or a newer one is waiting in your inbox.`:E2(au.err);
+  const boxes=`<div class="auc s2code${bad?" bad":""}" onclick="document.getElementById('au-c').focus()">${[0,1,2,3,4,5].map(i=>`<span class="${au.code.length===i?"on":""}" aria-hidden="true">${E2(au.code[i]||"")}</span>`).join("")}`+
+   `<input id="au-c" inputmode="numeric" autocomplete="one-time-code" maxlength="20" aria-label="6-digit code"${bad?' aria-invalid="true" aria-describedby="s2cerr"':""} value="${E2(au.code)}" oninput="au.code=this.value.replace(/\\D/g,'').slice(0,6);if(this.value!==au.code)this.value=au.code;if(au.err){au.err='';s2CodeClr()}auCodeRe()"></div>`;
+  if(dk)return `<div class="s2card s2dcard">${boxes}`+
+   (bad?`<div class="s2err" id="s2cerr" role="alert">${ICO.alert}<p>${msg}</p></div><div class="s2drow"><button class="s2btn s2dk s2sm" onclick="s2Resend()" ${left?"disabled":""}>${left?`Send a new code in ${left}s`:"Send a new code"}</button><button class="lnk s2ln2" onclick="s2Again()">Try typing it again</button></div>`:
+    `<p class="s2hint s2hintc s2dhint">You're in as soon as the sixth digit lands. Nothing else to press.</p><div class="s2drow">${pasteOk()?`<button class="s2btn s2lt s2sm" onclick="s2Paste()">${ICO.paste}Paste code</button>`:"<span></span>"}`+
+    (left?`<span class="s2drs" id="s2rs">Send a new code <span class="s2rv">in 0:${String(left).padStart(2,"0")}</span></span>`:`<button class="lnk s2ln2" id="s2rs" onclick="s2Resend()">Send a new code</button>`)+`</div>`)+`</div>`+
+   `<p class="s2fine2">${bad?`Still stuck? Email <a href="mailto:hello@phyzly.app">hello@phyzly.app</a> and we'll get you back in.`:`Wrong address? <button class="lnk s2ln2" onclick="auGo('form')">Use a different email</button> · Can't find it? Check your junk folder.`}</p>`;
   return head("auGo('form')","Check your email",`We sent a 6-digit code to <b class="s2em">${E2(String(au.email||"").trim())}</b>`)+
    `<div class="s2card"><div class="auc s2code${bad?" bad":""}" onclick="document.getElementById('au-c').focus()">${[0,1,2,3,4,5].map(i=>`<span class="${au.code.length===i?"on":""}" aria-hidden="true">${E2(au.code[i]||"")}</span>`).join("")}`+
    `<input id="au-c" inputmode="numeric" autocomplete="one-time-code" maxlength="20" aria-label="6-digit code"${bad?' aria-invalid="true" aria-describedby="s2cerr"':""} value="${E2(au.code)}" oninput="au.code=this.value.replace(/\\D/g,'').slice(0,6);if(this.value!==au.code)this.value=au.code;if(au.err){au.err='';s2CodeClr()}auCodeRe()"></div>`+
@@ -17438,9 +17470,10 @@ try{(function(){
 
  const as9=auScreen;auScreen=function(){if(!CLon())return as9.apply(this,arguments);
   queueMicrotask(s2Page);if(au.ld)return loading();
-  if(au.v==="land")return land();
-  if(au.v==="form"){if(au.err&&!au.busy)errFocus();return au.mode==="up"?signup():login()}
-  if(au.v==="code"){setTimeout(tick,0);return code()}
+  const dk=DK();
+  if(au.v==="land")return dk?dLand():land();
+  if(au.v==="form"){if(au.err&&!au.busy)errFocus();return au.mode==="up"?(dk?dSignup():signup()):(dk?dLogin():login())}
+  if(au.v==="code"){setTimeout(tick,0);return dk?dCode():code()}
   return as9.apply(this,arguments)};
  /* the code: the loading screen shows while the account opens */
  const av9=auVerify;auVerify=async function(){if(au.v!=="code"||au.code.length!==6||au.busy)return;au.ld=1;const a=A();if(a&&CLon()){a.innerHTML=loading();s2Page()}
@@ -17450,27 +17483,75 @@ try{(function(){
 
  /* ---------- onboarding ---------- */
  const STEPS=["s2c","s2f","s2e","s2r","s2d"];
- const CAREER=[["stu","Student",""],["app","Apprentice",""],["nq","Newly qualified","In your first year since qualifying"],["b5","Band 5",""],["b6","Band 6 or above",""],["oth","Something else",""]];
- const careerNow=()=>{const r=S.role;if(!r)return "";if(r==="stu"||r==="app")return r;if(r==="oth")return "oth";if(S.nq)return "nq";if(S.band===5)return "b5";if(S.band>=6)return "b6";return ""};
  const TL=[["cpd","Keeping a CPD log","Log learning in under a minute","log"],["hc","An HCPC audit pack","Built up as you go","hc"],["pre","Preceptorship","Meetings, goals, review points","pre"],["ap","Appraisal","Your year, pulled together","ap"],["gr","Development plan","Feedback, SWOC and your goals","gr"]];
  const focusDef=()=>({cpd:1,hc:showHc()?1:0,pre:showPre()?1:0,ap:0,gr:0});
  const segs=n=>`<div class="s2steps" role="img" aria-label="Step ${n} of 5">${[1,2,3,4,5].map(i=>`<span class="${i<=n?"on":""}"></span>`).join("")}</div>`;
  const ohead=(n,back,skip,t,p,extra)=>`<div class="nvband nvtab s2hd s2ob"><div class="s2row">${back?`<button class="s2ib" aria-label="Back" onclick="${back}">${ICO.back}</button>`:WM}${skip?`<button class="lnk s2skip" onclick="${skip}">Skip</button>`:""}</div>${segs(n)}<h1 id="s2h">${t}</h1>${p?`<p class="tag">${p}</p>`:""}${extra||""}</div>`;
  function go(st){S.obFlow=1;S.s2At=st;save();welcome(st);window.scrollTo(0,0)}
  window.s2Go=go;
- function career(){const cur=S.s2car||careerNow();
-  return ohead(1,"",`s2Car(null)`,"Where are you in your career?","So Phyzly starts in the right place.")+
-   `<div class="s2card s2list" role="radiogroup" aria-labelledby="s2h">${CAREER.map(([k,n,d])=>`<button class="s2opt${cur===k?" on":""}" role="radio" aria-checked="${cur===k}" onclick="S.s2car='${k}';save();s2Keep()"><span class="s2ot"><b>${n}</b>${d?`<small>${d}</small>`:""}</span>${cur===k?`<span class="s2tk">${ICO.tick}</span>`:""}</button>`).join("")}</div>`+
-   `<p class="s2fine2 s2l">You can change this any time in Profile.</p><div class="s2bar"><button class="s2btn s2dk" onclick="s2Car(S.s2car||'${cur}')">Continue</button></div>`}
- window.s2Car=function(k){const was=S.role;delete S.oth;delete S.crs;delete S.yr;delete S.cov;
-  const m={stu:["stu"],app:["app"],nq:["sta",5,true],b5:["sta",5,false],b6:["sta",6,false],oth:["oth"]}[k||"oth"]||["oth"];
-  S.role=m[0];if(m[1]){S.band=m[1];S.nq=!!m[2]}else{delete S.band;delete S.nq}
-  /* the Portfolio doesn't need to know static or rotational to start: it's asked for in Your details (about.rsq = not answered yet) */
-  S.about=S.about||{};if(m[1])S.about.rsq=1;else delete S.about.rsq;if(!S.style)S.style="clinical";
-  if(was!==S.role||!S.s2f)S.s2f=focusDef();if(!k)delete S.s2car;go("s2f")};
+ /* ---------- step 1, About you (design canvas, 30 Nov 2026 19:59): four questions, one open at a time. The first three
+    write to the fields Profile already holds under Your details (role or band, static or rotational, area of work),
+    with Profile's own lists; the fourth, how you heard about Phyzly, is the one new field (S.heard, backed up with the
+    other details, not shown in Profile). None is required. ---------- */
+ const HEARD=[["col","A colleague or friend"],["trust","My trust or workplace"],["uni","My university or apprenticeship provider"],["social","Social media"],["search","A search engine"],["else","Somewhere else"]];
+ const qBands=()=>typeof AB_BANDS!=="undefined"?AB_BANDS:[["5n","Band 5, newly qualified"],["5","Band 5"],["6","Band 6"],["7","Band 7"],["8","Band 8a or above"],["nb","Not on NHS bands"]];
+ const qAreas=()=>(typeof AB_AREAS!=="undefined"?AB_AREAS:[]).filter(a=>a[0]!=="other");
+ const qOth=()=>{const r=(typeof AB_ROLES!=="undefined"?AB_ROLES:[]).find(x=>x[0]==="oth");return r?r[1]:"Another role"};
+ const QK=["band","rot","area","heard"];
+ const qOpts={band:()=>[["stu","Student"],["app","Apprentice"]].concat(qBands().map(b=>["b"+b[0],b[1]]),[["oth",qOth()]]),rot:()=>[["rot","Rotational"],["sta","Static"]],area:()=>qAreas(),heard:()=>HEARD};
+ const qUse={band:()=>1,rot:()=>!["stu","app","oth"].includes(S.role),area:()=>1,heard:()=>1};
+ const qAns={
+  band:()=>{const r=S.role;if(r==="stu")return["stu","Student"];if(r==="app")return["app","Apprentice"];if(r==="oth")return["oth",qOth()];
+   if((r==="sta"||r==="rot")&&S.band!=null&&S.band!==""){const k=S.nq&&S.band===5?"5n":String(S.band),b=qBands().find(x=>x[0]===k);return b?["b"+k,b[1]]:null}return null},
+  rot:()=>S.role==="rot"?["rot","Rotational"]:S.role==="sta"&&!(S.about&&S.about.rsq)?["sta","Static"]:null,
+  area:()=>{const a=S.about||{};if(a.area==="other"&&a.areaTx)return["other",a.areaTx];const x=qAreas().find(z=>z[0]===a.area);return x||null},
+  heard:()=>HEARD.find(x=>x[0]===S.heard)||null};
+ const qTitle=k=>k==="band"?"What’s your role or band?":k==="rot"?"Are you rotational or static?":k==="heard"?"How did you hear about Phyzly?":
+  S.role==="rot"?"Which rotation are you on now?":S.role==="sta"&&!(S.about&&S.about.rsq)?"Where do you work?":S.role==="stu"||S.role==="app"?"Where is your current placement?":"Where are you working now?";
+ let qOpen;const qNext=k=>{for(let j=QK.indexOf(k)+1;j<QK.length;j++){const n=QK[j];if(qUse[n]()&&!qAns[n]())return n}return ""};
+ const qFirst=()=>{for(const k of QK)if(qUse[k]()&&!qAns[k]())return k;return ""};
+ function qHead(k,i){const a=qAns[k](),open=qOpen===k,done=!!a&&!open;
+  return `<span class="qn" aria-hidden="true">${done?ICO.tick16:i+1}</span><span class="qtx"><span class="qt">${qTitle(k)}${k==="heard"&&!done?" (optional)":""}</span>${done?`<span class="qa">${E2(a[1])}</span>`:""}</span>${done?`<span class="qc" aria-hidden="true">Change</span>`:""}`}
+ function qBody(k){const a=qAns[k]();
+  return `<div class="chips" role="group" aria-label="${E2(qTitle(k))}">${qOpts[k]().map(([v,n])=>`<button type="button" class="ch${a&&a[0]===v?" on":""}" aria-pressed="${!!(a&&a[0]===v)}" data-v="${v}" onclick="s2Q('${k}','${v}')">${E2(n)}</button>`).join("")}</div>`+
+   (k==="area"?`<div class="oth"><input id="s2qo" type="text" maxlength="60" aria-label="Somewhere else: type where you work" placeholder="Somewhere else? Type it here" value="${a&&a[0]==="other"?E2(a[1]):""}" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();s2QO()}"><button type="button" onclick="s2QO()">Add</button></div>`:"")+
+   (k==="heard"?`<button type="button" class="qskip" onclick="s2QS()">Skip this question</button>`:"")}
+ function qAcc(){if(qOpen===undefined)qOpen=qFirst();
+  let n=0;return `<div class="s2acc">${QK.map(k=>{const a=qAns[k](),open=qOpen===k,use=qUse[k]();if(use)n++;
+   return `<div class="qi ${open?"open":a?"done":"todo"}" data-q="${k}"${use?"":" hidden"}><button type="button" class="qh" id="s2qh-${k}" aria-expanded="${open}" aria-controls="s2qb-${k}" onclick="s2QT('${k}')">${qHead(k,n-1)}</button><div class="qb" id="s2qb-${k}"><div class="qbi"><div class="qbody"${open?"":" inert"}>${qBody(k)}</div></div></div></div>`}).join("")}</div>`}
+ /* update the questions in place, so they open and fold smoothly */
+ function qUpd(focusK){const acc=document.querySelector("#app .s2acc");if(!acc)return;let n=0;
+  QK.forEach((k,i)=>{const el=acc.querySelector(`[data-q="${k}"]`);if(!el)return;const a=qAns[k](),open=qOpen===k,use=qUse[k]();
+   el.hidden=!use;if(use)n++;el.className="qi "+(open?"open":a?"done":"todo");const h=el.querySelector(".qh");h.setAttribute("aria-expanded",open);h.innerHTML=qHead(k,n-1);
+   const b=el.querySelector(".qbody");if(open)b.removeAttribute("inert");else b.setAttribute("inert","");
+   el.querySelectorAll(".ch").forEach(c=>{const on=!!(a&&a[0]===c.dataset.v);c.classList.toggle("on",on);c.setAttribute("aria-pressed",on)})});
+  if(focusK){const h=document.getElementById("s2qh-"+focusK);if(h)h.focus({preventScroll:false})}}
+ let qT=0;
+ function qSet(k,v){S.about=S.about||{};const was=S.role;
+  if(k==="band"){if(v==="stu"||v==="app"||v==="oth"){S.role=v;delete S.band;delete S.nq;delete S.about.rsq}
+   else{const b=v.slice(1);if(S.role!=="sta"&&S.role!=="rot"){S.role="sta";S.about.rsq=1}S.band=b==="5n"?5:b==="nb"?"nb":+b;S.nq=b==="5n"}}
+  if(k==="rot"){S.role=v;delete S.about.rsq}
+  if(k==="area"){if(v==="other")return;S.about.area=v;delete S.about.areaTx}
+  if(k==="heard"){if(S.heard===v)delete S.heard;else S.heard=v}
+  if(was!==S.role){delete S.oth;delete S.crs;delete S.yr;delete S.cov;S.s2f=focusDef()}
+  if(!S.style)S.style="clinical";save()}
+ window.s2Q=function(k,v){qSet(k,v);qUpd();clearTimeout(qT);qT=setTimeout(()=>{qOpen=qNext(k);qUpd(qOpen||k)},420)};
+ window.s2QO=function(){const i=document.getElementById("s2qo"),t=String(i&&i.value||"").trim().slice(0,60);if(!t)return;S.about=S.about||{};S.about.area="other";S.about.areaTx=t;save();qUpd();
+  clearTimeout(qT);qT=setTimeout(()=>{qOpen=qNext("area");qUpd(qOpen||"area")},420)};
+ window.s2QS=function(){clearTimeout(qT);if(S.heard){delete S.heard;save()}qOpen=qNext("heard");qUpd(qOpen||"heard")};
+ /* Export everything includes how you heard about Phyzly, if you told us */
+ try{const ct9=cpdText;cpdText=function(){let t=ct9.apply(this,arguments);try{if(cp.x==="all"&&S.heard){const h=HEARD.find(x=>x[0]===S.heard);if(h)t+="\n\nHOW YOU HEARD ABOUT PHYZLY\n"+h[1]+"\n"}}catch(e){}return t}}catch(e){}
+ window.s2QT=function(k){clearTimeout(qT);qOpen=qOpen===k?"":k;qUpd(qOpen?k:"")};
+ function career(){qOpen=qOpen===undefined||!document.querySelector("#app .s2acc")?qFirst():qOpen;
+  return ohead(1,"",`s2Car(1)`,"About you",DK()?"Four quick questions. Your answers fill in your profile, and you can change them any time.":"Four quick questions for your profile.")+
+   qAcc()+`<div class="s2bar"><button class="s2btn s2dk" onclick="s2Car(1)">Continue</button></div>`}
+ /* Continue and Skip both move on: answers are saved as they're picked. s2Car(stage) is the older one-step choice, kept for tests and links */
+ window.s2Car=function(k){const o=document.getElementById("s2qo"),ot=String(o&&o.value||"").trim().slice(0,60);if(ot&&!(S.about&&S.about.area==="other"&&S.about.areaTx===ot)){S.about=S.about||{};S.about.area="other";S.about.areaTx=ot;save()}
+  if(k&&k!==1){const m={stu:"stu",app:"app",nq:"b5n",b5:"b5",b6:"b6",oth:"oth"}[k];if(m)qSet("band",m)}
+  if(!S.s2f)S.s2f=focusDef();if(!S.style)S.style="clinical";qOpen=undefined;go("s2f")};
  function focus(){const f=S.s2f=S.s2f||focusDef();
   return ohead(2,"s2Go('s2c')","s2Foc(1)","What do you want help with first?","Pick any. Nothing gets switched off.")+
-   `<div class="s2card s2list" role="group" aria-labelledby="s2h">${TL.map(([k,n,d,ic])=>`<button class="s2opt s2opti" role="checkbox" aria-checked="${!!f[k]}" onclick="S.s2f.${k}=S.s2f.${k}?0:1;save();s2Keep()">${tileIc(ic)}<span class="s2ot"><b>${n}</b><small>${d}</small></span><span class="s2bx${f[k]?" on":""}" aria-hidden="true">${f[k]?ICO.tick16:""}</span></button>`).join("")}</div>`+
+   `<div class="s2card s2list" role="group" aria-labelledby="s2h">${TL.map(([k,n,d,ic])=>`<button class="s2opt s2opti" id="s2tl-${k}" role="checkbox" aria-checked="${!!f[k]}" onclick="S.s2f.${k}=S.s2f.${k}?0:1;save();s2Keep()">${tileIc(ic)}<span class="s2ot"><b>${n}</b><small>${d}</small></span><span class="s2bx${f[k]?" on":""}" aria-hidden="true">${f[k]?ICO.tick16:""}</span></button>`).join("")}</div>`+
    `<div class="s2bar"><button class="s2btn s2dk" onclick="s2Foc()">Continue</button></div>`}
  window.s2Foc=function(skip){const f=S.s2f||focusDef();if(!skip){if(f.hc)S.hcTools=true;if(f.pre)S.preTools=true;S.tlOrd=["hc","pre","ap","gr"].filter(k=>f[k])}go("s2e")};
  const MINS=[[15,"15 minutes"],[30,"30 minutes"],[45,"45 minutes"],[60,"1 hour"],[90,"1½ hours"],[120,"2 hours"],[180,"3 hours"],[240,"4 hours"],[360,"6 hours"],[450,"7½ hours"]];
@@ -17541,8 +17622,14 @@ try{(function(){
    `<div class="s2card"><div class="s2ch"><h2>CPD log</h2><span>${E.length===1?"1 entry":E.length+" entries"}</span></div>${e?`<div class="s2ent">${(()=>{try{return nvTile(e)}catch(x){return ""}})()}<span class="s2ot"><b>${E2(e.t)}</b><small>${E2(fmtH(+e.m||0))} · ${E2(cptn(e.ty))} · ${e.d===isoD(new Date())?"Today":E2(pfShortD(e.d))}</small></span></div>`:`<p class="s2hint">Nothing logged yet. Add your first entry from the Portfolio.</p>`}</div>`+
    `<h2 class="s2h2">Your tools</h2><div class="s2card s2list">${tools.map(t=>`<div class="s2rw s2ro"><span>${t[0]}</span><span class="s2rv">${t[1]}</span></div>`).join("")}</div>`+
    `<p class="s2fine2 s2l">Phyzly is your personal record. Your trust and the HCPC keep the official ones.</p><div class="s2bar"><button class="s2btn s2dk" onclick="s2Done()">Open my portfolio</button></div>`}
- window.s2Done=function(){delete S.obFlow;delete S.obAt;delete S.s2At;delete S.obW;delete S.obT0;delete S.s2car;delete S.s2f;delete S.s2added;delete S.obPhoto;delete S.s2Ph;S.s2done=1;S.obTour=0;save();   /* no tour after setup for now (owner, 30 Nov 13:01); Take the full tour stays in Profile */
-  try{A().classList.remove("obpg")}catch(e){}tab="cpd";pf="home";try{cp.v="list"}catch(e){}home();window.scrollTo(0,0)};
+ window.s2Done=function(){const dk=DK()&&!!document.getElementById("s2pnl")&&!RM();
+  /* the app needs a role: if role or band was skipped, it's "Another role" (as Skip did before), changeable in Your details */
+  if(!S.role){S.role="oth";if(!S.style)S.style="clinical"}delete S.obFlow;delete S.obAt;delete S.s2At;delete S.obW;delete S.obT0;delete S.s2car;delete S.s2f;delete S.s2added;delete S.obPhoto;delete S.s2Ph;S.s2done=1;S.obTour=0;save();   /* no tour after setup for now (owner, 30 Nov 13:01); Take the full tour stays in Profile */
+  try{A().classList.remove("obpg")}catch(e){}
+  if(dk)return dLaunch();
+  /* the phone keeps its loading screen, then Home */
+  const a=A();if(a&&!DK()&&!RM()){a.innerHTML=loading();s2Page();setTimeout(()=>{tab="cpd";pf="home";try{cp.v="list"}catch(e){}home();window.scrollTo(0,0)},1800);return}
+  tab="cpd";pf="home";try{cp.v="list"}catch(e){}home();window.scrollTo(0,0)};
  /* ---------- static or rotational: not asked in setup ---------- */
  const rsq=()=>!!(S.about&&S.about.rsq)&&(S.role==="sta"||S.role==="rot");
  try{const rl9=window.roleLbl;window.roleLbl=function(){const t=rl9.apply(this,arguments);return rsq()?String(t).replace(/ · (static|rotational)$/i,""):t}}catch(e){}
@@ -17561,7 +17648,63 @@ try{(function(){
  /* choosing a role the older way (Profile, tests) leaves the new setup */
  try{const sr9=setRole;setRole=function(){delete S.s2At;return sr9.apply(this,arguments)}}catch(e){}
  const inS2=()=>CLon()&&S.acct&&!S.acct.guest&&S.obFlow&&VIEWS[S.s2At];
- function show(st){const a=A();if(!a)return;S.s2At=st;a.innerHTML=VIEWS[st]();a.classList.add("s2pg");s2Page()}
+ function show(st){const a=A();if(!a)return;S.s2At=st;if(DK())return dShow(st);a.innerHTML=VIEWS[st]();a.classList.add("s2pg");s2Page()}
+ /* ---------- setup on a computer (1024px and wider): a navy panel on the left that melts sideways into the page, with
+    the step list; Back and Skip above the step, the main button under it. Only the step moves between steps: the
+    outgoing one slides left under the panel into the melt, the incoming one follows in from the right (Slow, 950ms,
+    cubic-bezier(.5,0,.1,1)); going back mirrors it (design canvas, 30 Nov 2026 19:59). ---------- */
+ const NAMES=["About you","What to help with","Your first entry","Reminders","You’re set up"];
+ const MWS=[640,700,880,600,600];
+ const DSUB={s2f:"Pick any. Nothing gets switched off; this just puts them first."};
+ function dPanel(n){let p=document.getElementById("s2pnl");
+  if(!p){p=document.createElement("section");p.id="s2pnl";p.setAttribute("aria-label","Getting set up");
+   p.innerHTML=`<div class="s2solid" aria-hidden="true"></div><div class="s2glow s2pglow" aria-hidden="true"></div><span class="s2pwm" aria-hidden="true">Phy<span class="z">z</span>ly</span>`+
+    `<div class="s2obs s2pgs"><span class="s2pgl">Getting set up</span><div class="s2psg" role="img">${[0,1,2,3,4].map(()=>`<span class="s2sg"><i></i></span>`).join("")}</div></div>`+
+    `<ol class="s2obs s2psl">${NAMES.map((nm,i)=>`<li class="s2sr"><span class="s2mk" aria-hidden="true"></span><span>${nm}</span></li>`).join("")}</ol>`+
+    `<p class="s2obs s2pft">Five short steps. You can change any of it later in Profile.</p>`;document.body.appendChild(p)}
+  p.querySelector(".s2psg").setAttribute("aria-label",`Step ${n} of 5`);
+  p.querySelectorAll(".s2psg .s2sg").forEach((g,i)=>g.classList.toggle("on",i<n));
+  p.querySelectorAll(".s2psl .s2sr").forEach((li,i)=>{const k=i+1;li.className="s2sr"+(k===n?" cur":k<n?" done":"");if(k===n)li.setAttribute("aria-current","step");else li.removeAttribute("aria-current");
+   const m=li.querySelector(".s2mk"),want=k<n?"t":String(k);if(m.dataset.v!==want){m.dataset.v=want;m.innerHTML=k<n?ICO.tick16:String(k)}});
+  return p}
+ /* the phone step, rearranged: its heading becomes the step's heading, its buttons go to the fixed row */
+ function dParse(st,n){const t=document.createElement("template");t.innerHTML=VIEWS[st]();const f=t.content,hd=f.querySelector(".s2hd"),bar=f.querySelector(".s2bar");
+  const P={back:"",skip:"",btns:[]};
+  if(hd){const b=hd.querySelector(".s2ib"),k=hd.querySelector(".s2skip");P.back=b?b.getAttribute("onclick"):"";P.skip=k?k.getAttribute("onclick"):"";
+   const h=hd.querySelector("h1"),pt=hd.querySelector("p.tag");P.h=h?h.innerHTML:"";P.p=DSUB[st]||(pt?pt.innerHTML:"");
+   P.extra=[...hd.children].filter(c=>!c.matches(".s2row,.s2steps,h1,p.tag")).map(c=>c.outerHTML).join("");hd.remove()}
+  if(bar){P.btns=[...bar.querySelectorAll("button")].map(b=>({t:b.textContent.trim(),on:b.getAttribute("onclick")||"",dk:b.classList.contains("s2dk"),dis:b.disabled}));bar.remove()}
+  const w=document.createElement("div");w.appendChild(f);let body=w.innerHTML;
+  if(st==="s2e")body=`<div class="s2e2"><div class="s2e2l">${body}</div><div class="s2e2r"><h2 class="s2h2">How it’ll look in your log</h2><div class="s2card s2pv"><span class="s2ti s2pvi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${ICO.log}</svg></span><span class="s2ot"><b id="s2pvt">${E2((S.s2e&&S.s2e.t)||"Your first entry")}</b><small>${E2((MINS.find(x=>x[0]===+((S.s2e||{}).m||60))||[0,""])[1])} · ${((S.s2e||{}).d||isoD(new Date()))===isoD(new Date())?"Today":E2(pfShortD(S.s2e.d))}</small></span></div><p class="s2hint">It counts towards your CPD hours straight away. Add the reflection whenever you’re ready.</p></div></div>`;
+  P.html=`<div class="s2sth"><p class="s2stn">Step ${n} of 5</p><h1 id="s2h" tabindex="-1">${P.h||""}</h1>${P.p?`<p class="s2sts">${P.p}</p>`:""}</div>${P.extra||""}${body}`;return P}
+ function dShow(st){const a=A(),n=STEPS.indexOf(st)+1,P=dParse(st,n);dPanel(n);
+  let f=a.querySelector(":scope>.s2obd"),stg,sec=document.createElement("section");sec.className="s2stp";sec.dataset.st=st;sec.setAttribute("aria-labelledby","s2h");sec.style.maxWidth=MWS[n-1]+"px";sec.innerHTML=P.html;
+  const fresh=!f;
+  if(fresh){a.innerHTML=`<div class="s2obd"><div class="s2tb"><button type="button" class="tb s2tbk">${ICO.back}Back</button><button type="button" class="tb s2tsk">Skip</button></div><div class="s2stg"></div><div class="s2acts"></div></div>`;f=a.firstElementChild}
+  stg=f.querySelector(".s2stg");const cur=[...stg.children].filter(x=>!x.classList.contains("gone")&&!x.classList.contains("goner")).pop();
+  if(cur&&cur.dataset.st===st){cur.innerHTML=P.html}
+  else{if(cur){const back=STEPS.indexOf(cur.dataset.st)>STEPS.indexOf(st);cur.classList.remove("cur");cur.classList.add(back?"goner":"gone");cur.setAttribute("aria-hidden","true");cur.inert=true;
+    cur.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));setTimeout(()=>cur.remove(),RM()?450:1300);sec.classList.add(back?"prel":"pre")}
+   stg.appendChild(sec);if(fresh||!cur)sec.classList.add("cur");else if(RM()){void sec.offsetWidth;sec.classList.remove("pre","prel");sec.classList.add("cur")}else{void sec.offsetWidth;requestAnimationFrame(()=>{if(sec.classList.contains("gone")||sec.classList.contains("goner"))return;sec.classList.remove("pre","prel");sec.classList.add("cur")})}
+   if(!fresh)setTimeout(()=>{const h=document.getElementById("s2h");if(h&&!(document.activeElement&&sec.contains(document.activeElement)))h.focus({preventScroll:true})},RM()?0:250)}
+  const bk=f.querySelector(".s2tbk"),sk=f.querySelector(".s2tsk");
+  bk.classList.toggle("off",!(n>1&&n<5&&P.back));bk.setAttribute("onclick",P.back||"");bk.tabIndex=n>1&&n<5&&P.back?0:-1;bk.setAttribute("aria-hidden",n>1&&n<5&&P.back?"false":"true");
+  sk.classList.toggle("off",!(n<=3&&P.skip));sk.setAttribute("onclick",P.skip||"");sk.tabIndex=n<=3&&P.skip?0:-1;sk.setAttribute("aria-hidden",n<=3&&P.skip?"false":"true");
+  const ac=f.querySelector(".s2acts");ac.style.maxWidth=MWS[n-1]+"px";const pr=P.btns.find(b=>b.dk)||P.btns[0],sc=P.btns.filter(b=>b!==pr);
+  const old=ac.querySelector(".s2cta .lab");const same=old&&pr&&old.textContent===pr.t;
+  ac.innerHTML=sc.map(b=>`<button type="button" class="s2btn s2lt" onclick="${E2(b.on)}">${E2(b.t)}</button>`).join("")+(pr?`<button type="button" class="s2btn s2dk s2cta" onclick="${E2(pr.on)}"${pr.dis?" disabled":""}><span class="lab${same||fresh?" still":""}">${E2(pr.t)}</span></button>`:"");
+  const ti=document.getElementById("s2t");if(ti)ti.addEventListener("input",()=>{const v=document.getElementById("s2pvt");if(v)v.textContent=ti.value||"Your first entry"});
+  a.classList.add("s2pg");s2Page()}
+ /* Open my portfolio on a computer: the Portfolio assembles in place, with no page load in between (about 4 seconds;
+    delays from the canvas's OnboardingPlay). The panel narrows into the sidebar and turns solid, the step blurs out to
+    the left, then the header, title, figures, CPD log and tools build in. With reduced motion it simply appears. */
+ function dLaunch(){const R=document.documentElement,pn=document.getElementById("s2pnl"),a=A();
+  R.classList.add("s2launch");
+  setTimeout(()=>{R.classList.add("pzbuild");tab="cpd";pf="home";try{cp.v="list"}catch(e){}home();window.scrollTo(0,0);
+   const xb=document.querySelector("#app .cstrip .cs:nth-child(2) b");if(xb){const to=parseInt(xb.textContent,10)||0;if(to>0){let v=0;const st=Math.max(1,Math.ceil(to/20));xb.textContent="0";
+    setTimeout(()=>{const iv=setInterval(()=>{v=Math.min(to,v+st);xb.textContent=String(v);if(v>=to)clearInterval(iv)},45)},1350)}}},550);
+  setTimeout(()=>R.classList.add("s2hand"),1350);
+  setTimeout(()=>{R.classList.remove("s2launch","pzbuild","s2hand");if(pn)pn.remove();const h=document.querySelector("#app h1");if(h){if(!h.hasAttribute("tabindex"))h.setAttribute("tabindex","-1");h.focus({preventScroll:true})}},4600)}
  /* the start of setup for a new account, and setup that stopped part-way */
  const wl9=welcome;welcome=function(step){
   if(CLon()&&S.acct&&!S.acct.guest){
@@ -17583,7 +17726,9 @@ try{(function(){
   const sorted=rows.slice().sort((x,y)=>{const i=o.indexOf(key(x)),j=o.indexOf(key(y));return (i<0?99:i)-(j<0?99:j)});
   if(sorted.every((r,i)=>r===rows[i]))return;const mark=document.createComment("t");first.before(mark);sorted.forEach(r=>mark.before(r));mark.remove()}
  /* the page itself: full navy for the welcome, log in and loading; nothing else changes */
- function s2Page(){const a=A(),nv=!!(a&&a.querySelector(":scope>.s2nv"));if(R.classList.contains("s2navy")!==nv)R.classList.toggle("s2navy",nv)}
+ function s2Page(){const a=A(),nv=!!(a&&a.querySelector(":scope>.s2nv")),dk=!!(a&&a.querySelector(":scope>.s2dpg")),ob=!!(a&&a.querySelector(":scope>.s2obd"));
+  if(R.classList.contains("s2navy")!==nv)R.classList.toggle("s2navy",nv);R.classList.toggle("s2dsk",dk);R.classList.toggle("s2obk",ob);
+  if(!ob&&!R.classList.contains("s2launch")){const p=document.getElementById("s2pnl");if(p)p.remove()}}
  window.s2Page=s2Page;
 
  /* signing out turns reminders off on this device (the row left behind is removed by the push function) */
@@ -17788,7 +17933,407 @@ body:has(#app.s2pg) #nav{display:none!important}
 @media (prefers-color-scheme:dark){html.clin:not([data-theme="light"]) #app .s2card{--s2sh:none}html.clin:not([data-theme="light"]) #app .s2dy.on i{color:#04122a}html.clin:not([data-theme="light"]) #app .s2tg i{background:#fff}}
 html.clin[data-theme="dark"] #app .s2card{--s2sh:none}html.clin[data-theme="dark"] #app .s2dy.on i{color:#04122a}
 @media (min-width:720px){#app .s2nv{padding-left:24px;padding-right:24px}}
+/* ---------- computer sign-in: one 568px column; the melt starts 10px above the card and reaches the page 150px later ---------- */
+html.s2dsk #nav,html.s2obk #nav{display:none!important}
+html.s2dsk body,html.s2obk body{background:var(--bg)!important;padding-left:0!important}
+html.s2dsk #app{max-width:none!important;width:auto!important;margin:0!important;padding:0!important}
+#app .s2dpg{min-height:100vh;background:var(--bg);color:var(--ink)}
+#app .s2dh{position:relative;z-index:0;overflow:hidden;color:#fff;background:linear-gradient(180deg,var(--band) 0,var(--band) calc(100% - 160px),var(--melt1) calc(100% - 134px),var(--melt2) calc(100% - 108px),var(--melt3) calc(100% - 76px),var(--melt4) calc(100% - 44px),var(--bg) calc(100% - 10px))}
+#app .s2dhi{position:relative;max-width:568px;margin:0 auto;padding:40px 24px 178px;display:flex;flex-direction:column;box-sizing:border-box}
+#app .s2dhc .s2dhi{padding-top:72px;align-items:center;text-align:center;gap:14px}
+#app .s2dhc .s2big{font-size:56px}
+#app .s2dhc .s2strap{margin:2px 0 0;max-width:none;font-size:24px}
+#app .s2dhc .s2ea{margin:0}
+#app .s2dh .s2dglow{left:-200px;top:-230px;width:620px;height:620px;z-index:-1}
+#app .s2dwm{font:800 28px/1 Inter,-apple-system,system-ui,sans-serif;letter-spacing:-.04em;color:#fff}
+#app .s2dwm .z,#s2pnl .z{color:#ff6b57}
+#app .s2dbk{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:12px 0 0 -6px;padding:0 6px;border:0;border-radius:8px;background:none;color:#b8c4d6;font:400 15px/1 Inter,-apple-system,system-ui,sans-serif;cursor:pointer}
+#app .s2dbk:hover{color:#fff}
+#app .s2dh h1{margin:4px 0 0;font:800 34px/1.12 Inter,-apple-system,system-ui,sans-serif;letter-spacing:-.02em;color:#fff}
+#app .s2dp{margin:8px 0 0;font:400 17px/1.5 Inter,-apple-system,system-ui,sans-serif;color:#b8c4d6}
+#app .s2dp b{color:#fff;font-weight:600}
+#app .s2dmn{position:relative;max-width:568px;margin:-150px auto 0;padding:0 24px 48px;display:flex;flex-direction:column;gap:20px;box-sizing:border-box}
+#app .s2dmn>.s2card,#app .s2dcard{margin:0!important}
+#app .s2dcard{padding:24px;display:flex;flex-direction:column;gap:18px}
+#app .s2dcard.s2form{gap:0}
+#app .s2dland{padding:28px;gap:12px}
+#app .s2dline{margin:0 0 6px;text-align:center;font:400 17px/1.5 Inter,-apple-system,system-ui,sans-serif;color:var(--ink)}
+#app .s2dmn>.s2fine2{margin:0;font-size:15px}
+#app .s2dmn>.s2fs{font-size:13px;margin-top:-8px}
+#app .s2dln{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 20px;padding-top:12px}
+#app .s2dln a,#app .s2dln .s2ln{color:var(--mute);font:400 13px/1.45 Inter,-apple-system,system-ui,sans-serif;text-decoration:underline;background:none;border:0;padding:6px 0;cursor:pointer}
+#app .s2drow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+#app .s2drow .s2sm{width:auto;min-height:44px;padding:0 20px;font-size:15px}
+#app .s2drs{font-size:15px;color:var(--mute)}
+#app .s2dcard .s2code{margin:0}
+#app .s2dhint{margin:0!important;text-align:left;font-size:15px}
+/* ---------- computer setup: the panel ---------- */
+#s2pnl{position:fixed;left:0;top:0;bottom:0;width:460px;z-index:40;overflow:hidden;color:#fff;box-sizing:border-box;display:flex;flex-direction:column;gap:44px;padding:40px 170px 40px 48px;font-family:Inter,-apple-system,system-ui,sans-serif;
+ background:linear-gradient(90deg,var(--band,#0a1f3d) 0,var(--band,#0a1f3d) calc(100% - 150px),var(--melt1,#143057) calc(100% - 122px),var(--melt2,#2c4a78) calc(100% - 94px),var(--melt3,#6f8db7) calc(100% - 62px),var(--melt4,#c3d2e6) calc(100% - 30px),var(--bg,#f5f6f8) 100%);
+ transition:width 1.2s cubic-bezier(.5,0,.1,1) .15s,padding 1.2s cubic-bezier(.5,0,.1,1) .15s}
+#s2pnl .s2solid{position:absolute;inset:0;z-index:-2;background:#0a1f3d;opacity:0;transition:opacity .9s ease .2s}
+#s2pnl .s2pglow{position:absolute;left:-230px;top:-230px;z-index:-1;width:560px;height:560px;background:radial-gradient(closest-side,rgba(26,107,255,.34),rgba(26,107,255,0));pointer-events:none;animation:s2br 6s ease-in-out infinite}
+#s2pnl .s2pwm{flex-shrink:0;font:800 28px/1 Inter,-apple-system,system-ui,sans-serif;letter-spacing:-.04em;white-space:nowrap;transition:padding 1.2s cubic-bezier(.5,0,.1,1) .15s,opacity .3s ease}
+#s2pnl .s2obs{transition:opacity .5s ease}
+#s2pnl .s2pgs{display:flex;flex-direction:column;gap:14px}
+#s2pnl .s2pgl{font-size:15px;font-weight:600;color:#b8c4d6}
+#s2pnl .s2psg{display:grid;grid-template-columns:3fr 1fr 5fr 2fr 2fr;gap:6px}
+#s2pnl .s2sg{height:5px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.18)}
+#s2pnl .s2sg i{display:block;height:100%;border-radius:999px;background:#fff;transform:scaleX(0);transform-origin:left center;transition:transform 1.2s cubic-bezier(.22,.7,.12,1) .2s}
+#s2pnl .s2sg.on i{transform:scaleX(1)}
+#s2pnl .s2psl{list-style:none;margin:-16px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+#s2pnl .s2sr{display:flex;align-items:center;gap:12px;height:48px;padding:0 14px;border-radius:999px;border:1px solid transparent;color:#b8c4d6;font-size:15px;font-weight:600;white-space:nowrap;transition:background .7s ease,border-color .7s ease,box-shadow .7s ease,color .7s ease}
+#s2pnl .s2sr.cur{color:#fff;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+#s2pnl .s2mk{flex-shrink:0;width:26px;height:26px;border-radius:999px;display:grid;place-items:center;font-size:13px;font-weight:600;border:1.5px solid rgba(255,255,255,.4);box-sizing:border-box;transition:background .7s ease,color .7s ease,border-color .7s ease}
+#s2pnl .s2sr.cur .s2mk{background:#fff;color:#0a1f3d;border-color:#fff;font-weight:800}
+#s2pnl .s2sr.done .s2mk{background:rgba(255,255,255,.16);border-color:transparent}
+#s2pnl .s2pft{margin:auto 0 0;font-size:13px;line-height:1.45;color:#b8c4d6}
+/* ---------- computer setup: the step ---------- */
+html.s2obk #app.s2pg{max-width:none!important;width:auto!important;margin:0 0 0 460px!important;padding:32px clamp(24px,5vw,72px) 40px!important;min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column}
+#app .s2obd{flex:1;display:flex;flex-direction:column;--sl:cubic-bezier(.5,0,.1,1);transition:opacity .7s ease,filter .7s ease,transform .9s cubic-bezier(.5,0,.1,1)}
+#app .s2tb{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+#app .s2tb .tb{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 6px;border:0;border-radius:8px;background:none;font:600 15px/1 Inter,-apple-system,system-ui,sans-serif;cursor:pointer;transition:opacity .5s ease}
+#app .s2tb .s2tbk{margin-left:-6px;color:var(--blue2,#1458d6)}
+#app .s2tb .s2tsk{margin-left:auto;color:var(--mute)}
+#app .s2tb .tb.off{opacity:0;pointer-events:none}
+#app .s2stg{flex:1;display:grid;padding:24px 0}
+#app .s2stp{grid-area:1/1;justify-self:center;align-self:center;width:100%;display:flex;flex-direction:column;gap:24px;opacity:0;transform:translateX(180px);filter:blur(6px);visibility:hidden;pointer-events:none;
+ transition:transform .95s cubic-bezier(.5,0,.1,1),opacity .65s ease,filter .65s ease,visibility 0s linear .95s}
+#app .s2stp.prel{transform:translateX(-180px)}
+#app .s2stp.gone{transform:translateX(-380px)}
+#app .s2stp.goner{transform:translateX(380px)}
+#app .s2stp.cur{opacity:1;transform:none;filter:none;visibility:visible;pointer-events:auto;transition:transform .95s cubic-bezier(.5,0,.1,1) .22s,opacity .8s ease .3s,filter .8s ease .3s,visibility 0s}
+#app .s2stp .s2card{margin:0}
+#app .s2stp .s2fine2{text-align:left;margin:0}
+#app .s2stn{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--mute)}
+#app .s2sth h1{margin:0;font:800 40px/1.1 Inter,-apple-system,system-ui,sans-serif;letter-spacing:-.02em;text-wrap:balance;color:var(--ink);outline:none}
+#app .s2sts{margin:10px 0 0;font-size:17px;line-height:1.5;color:var(--mute)}
+#app .s2stp .s2stat{display:flex;gap:40px}
+#app .s2acts{width:100%;margin:0 auto;display:flex;justify-content:flex-end;gap:12px;transition:max-width .95s cubic-bezier(.5,0,.1,1)}
+#app .s2acts .s2btn{width:auto;min-width:140px;padding:0 24px}
+#app .s2acts .lab{display:inline-block;animation:s2soft .8s ease-out .3s backwards}
+#app .s2acts .lab.still{animation:none}
+#app .s2stp .s2stat{margin-top:0}#app .s2stp .s2stat b{color:var(--ink)}#app .s2stp .s2stat small{color:var(--mute)}
+@keyframes s2soft{from{opacity:0;filter:blur(10px)}to{opacity:1;filter:none}}
+#app .s2stp[data-st="s2f"] .s2list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px;background:none;box-shadow:none;padding:0;border-radius:0;overflow:visible}
+#app .s2stp[data-st="s2f"] .s2opt{background:var(--card);border:2px solid transparent!important;border-radius:20px;box-shadow:var(--s2sh,0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06));padding:18px;align-items:flex-start}
+#app .s2stp[data-st="s2f"] .s2opt[aria-checked="true"]{border-color:var(--blue)!important}
+#app .s2e2{display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px}
+#app .s2e2l{flex:3 1 360px;min-width:0;display:flex;flex-direction:column;gap:16px}
+#app .s2e2r{flex:2 1 260px;min-width:0;display:flex;flex-direction:column;gap:10px}
+#app .s2e2r .s2h2{margin:0 4px;font-size:13px;line-height:1.45;font-weight:600;color:var(--mute)}
+#app .s2card.s2pv{flex-direction:row;align-items:center;gap:12px;padding:16px 20px;text-align:left}
+#app .s2pv .s2ot{display:flex;flex-direction:column;min-width:0}
+#app .s2pv .s2ot b{font-size:17px;line-height:1.35;overflow-wrap:anywhere}
+#app .s2pv .s2ot small{font-size:15px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){#s2pnl,#s2pnl *,#app .s2acts,#app .s2obd{transition:none!important}#app .s2stp,#app .s2stp.prel,#app .s2stp.gone,#app .s2stp.goner{transform:none!important;filter:none!important;transition:opacity .3s ease,visibility 0s linear .3s!important}#app .s2stp.cur{transition:opacity .3s ease .1s,visibility 0s!important}#s2pnl .s2pglow,#app .s2acts .lab{animation:none!important}}
+/* ---------- About you: the questions (phone and computer) ---------- */
+#app .s2acc{display:flex;flex-direction:column;gap:12px}
+#app .qi{background:var(--card);border-radius:20px;box-shadow:var(--s2q,0 1px 3px rgba(10,31,61,.07));transition:box-shadow .6s ease}
+#app .qi.open{box-shadow:var(--s2sh,0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06))}
+#app .qh{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:12px 20px;border:0;border-radius:20px;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer;box-sizing:border-box}
+#app .qh:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+#app .qn{flex-shrink:0;width:28px;height:28px;border-radius:999px;display:grid;place-items:center;font-size:13px;font-weight:800;border:1.5px solid var(--line);color:var(--mute);box-sizing:border-box;transition:background .5s ease,border-color .5s ease,color .5s ease}
+#app .qi.open .qn{background:var(--cta,#0a1f3d);border-color:var(--cta,#0a1f3d);color:var(--cta-ink,#fff)}
+#app .qi.done .qn{background:#e7f4ec;border-color:#e7f4ec;color:#16813f}
+#app .qtx{flex:1;min-width:0}
+#app .qt{display:block;font-size:17px;line-height:1.35;font-weight:600;transition:color .5s ease}
+#app .qi.todo .qt{color:var(--mute);font-weight:400}
+#app .qi.done .qt{font-size:13px;color:var(--mute)}
+#app .qa{display:block;font-size:17px;line-height:1.35;font-weight:600;overflow-wrap:anywhere}
+#app .qc{flex-shrink:0;font-size:15px;font-weight:600;color:var(--blue2,#1458d6)}
+#app .qb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .7s cubic-bezier(.5,0,.1,1)}
+#app .qi.open .qb{grid-template-rows:1fr}
+#app .qbi{overflow:hidden;min-height:0}
+#app .qbody{padding:4px 20px 20px 62px;display:flex;flex-direction:column;gap:14px;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s linear .35s}
+#app .qi.open .qbody{opacity:1;visibility:visible;transition:opacity .6s ease .25s,visibility 0s}
+@media (max-width:1023px){#app .qbody{padding-left:20px}}
+#app .chips{display:flex;flex-wrap:wrap;gap:8px}
+#app .ch{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px/1.2 Inter,-apple-system,system-ui,sans-serif;cursor:pointer;text-align:left;transition:background .3s ease,border-color .3s ease}
+#app .ch.on{background:var(--tint,#eaf1ff);border-color:var(--blue)}
+#app .ch:focus-visible,#app .oth button:focus-visible,#app .qskip:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+#app .oth{display:flex;gap:8px}
+#app .oth input{flex:1;min-width:0;height:44px;padding:0 16px;border:1px solid var(--field,#6e88ad);border-radius:999px;background:var(--card);color:var(--ink);font:400 15px/1.45 Inter,-apple-system,system-ui,sans-serif;box-sizing:border-box}
+#app .oth input::placeholder{color:var(--mute)}
+#app .oth button{flex-shrink:0;height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--cta,#0a1f3d);color:var(--cta-ink,#fff);font:600 15px/1 Inter,-apple-system,system-ui,sans-serif;cursor:pointer}
+#app .qskip{align-self:flex-start;min-height:44px;padding:0 4px;border:0;background:none;color:var(--mute);font:600 15px/1 Inter,-apple-system,system-ui,sans-serif;cursor:pointer}
+#app .s2hd+.s2acc{margin-top:0}
+@media (prefers-reduced-motion:reduce){#app .qb,#app .qbody,#app .qn,#app .qt,#app .qi,#app .ch{transition:none!important}}
+@media (prefers-color-scheme:dark){html.clin:not([data-theme="light"]) #app .qi{--s2q:none;--s2sh:none}html.clin:not([data-theme="light"]) #app .qi.done .qn{background:#123524;border-color:#123524;color:#6fd69a}}
+html.clin[data-theme="dark"] #app .qi{--s2q:none;--s2sh:none}html.clin[data-theme="dark"] #app .qi.done .qn{background:#123524;border-color:#123524;color:#6fd69a}
+/* ---------- Open my portfolio on a computer: the panel becomes the sidebar, the Portfolio builds in ---------- */
+html.s2launch #s2pnl{width:248px;padding:30px 16px 32px}
+html.s2launch #s2pnl .s2solid{opacity:1}
+html.s2launch #s2pnl .s2obs{opacity:0;pointer-events:none}
+html.s2launch #s2pnl .s2pwm{padding-left:12px}
+html.s2launch #s2pnl .s2pglow{animation:s2bloom 2.6s ease-in-out .8s,s2gone 1s ease 3.4s forwards}
+html.s2hand #s2pnl .s2pwm{opacity:0}
+html.s2launch #app .s2obd{opacity:0;filter:blur(10px);transform:translateX(-60px);pointer-events:none}
+html.s2launch #nav{background:transparent!important;z-index:60!important}
+html.s2launch #nav .sbwm{transition:opacity .3s ease}
+html.s2launch:not(.s2hand) #nav .sbwm{opacity:0}
+html.pzbuild #nav .row>*{animation:s2navin .8s cubic-bezier(.22,.7,.12,1) .45s backwards}
+html.pzbuild #nav .row>*:nth-child(2){animation-delay:.54s}html.pzbuild #nav .row>*:nth-child(3){animation-delay:.63s}html.pzbuild #nav .row>*:nth-child(4){animation-delay:.72s}html.pzbuild #nav .row>*:nth-child(5){animation-delay:.81s}
+html.pzbuild #nav .nf{animation:s2navin .8s cubic-bezier(.22,.7,.12,1) .9s backwards}
+html.pzbuild #app>*{animation:s2rise 1.1s cubic-bezier(.22,.7,.12,1) 1.55s backwards}
+html.pzbuild #app>.nvband{transform-origin:top center;animation:s2bandin 1.2s cubic-bezier(.5,0,.1,1) 0s backwards}
+html.pzbuild #app>.nvband .tr>*{animation:s2popin 1.1s cubic-bezier(.22,.7,.12,1) .65s backwards}
+html.pzbuild #app>.nvband .tr>*:nth-child(2){animation-delay:.75s}
+html.pzbuild #app>.nvband h1{animation:s2wordin 1.1s cubic-bezier(.22,.7,.12,1) .75s backwards}
+html.pzbuild #app>.nvband .tag{animation:s2rise 1.1s cubic-bezier(.22,.7,.12,1) .95s backwards}
+html.pzbuild #app .cstrip .cs{animation:s2rise 1.1s cubic-bezier(.22,.7,.12,1) 1.05s backwards}
+html.pzbuild #app .cstrip .cs:nth-child(2){animation-delay:1.15s}html.pzbuild #app .cstrip .cs:nth-child(3){animation-delay:1.25s}
+html.pzbuild #app>.pfhero{animation-delay:1.35s}
+html.pzbuild #app>.s2pf{animation-delay:1.45s}
+html.pzbuild #app .pfc-m i{transform-origin:bottom center;animation:s2barup .9s cubic-bezier(.22,.7,.12,1) 1.65s backwards}
+html.pzbuild #app .pfc-m span:nth-child(2) i{animation-delay:1.71s}html.pzbuild #app .pfc-m span:nth-child(3) i{animation-delay:1.77s}html.pzbuild #app .pfc-m span:nth-child(4) i{animation-delay:1.83s}html.pzbuild #app .pfc-m span:nth-child(5) i{animation-delay:1.89s}html.pzbuild #app .pfc-m span:nth-child(6) i{animation-delay:1.95s}html.pzbuild #app .pfc-m span:nth-child(7) i{animation-delay:2.01s}html.pzbuild #app .pfc-m span:nth-child(8) i{animation-delay:2.07s}html.pzbuild #app .pfc-m span:nth-child(9) i{animation-delay:2.13s}html.pzbuild #app .pfc-m span:nth-child(10) i{animation-delay:2.19s}html.pzbuild #app .pfc-m span:nth-child(11) i{animation-delay:2.25s}html.pzbuild #app .pfc-m span:nth-child(12) i{animation-delay:2.31s}
+html.pzbuild #app .pfc-rf{animation:s2rise 1.1s cubic-bezier(.22,.7,.12,1) 2.05s backwards}
+html.pzbuild #app .pfc-l .pfc-e{animation:s2rise 1.1s cubic-bezier(.22,.7,.12,1) 2.2s backwards}
+html.pzbuild #app .pfc-l .pfc-e:nth-child(2){animation-delay:2.27s}html.pzbuild #app .pfc-l .pfc-e:nth-child(3){animation-delay:2.34s}
+html.pzbuild #app .pfh-a{animation:s2rise 1.1s cubic-bezier(.22,.7,.12,1) 2.4s backwards}
+html.pzbuild #app #pftools>*{animation:s2rise 1.1s cubic-bezier(.22,.7,.12,1) 1.8s backwards}
+html.pzbuild #app #pftools>*:nth-child(2){animation-delay:1.87s}html.pzbuild #app #pftools>*:nth-child(3){animation-delay:1.94s}html.pzbuild #app #pftools>*:nth-child(4){animation-delay:2.01s}html.pzbuild #app #pftools>*:nth-child(5){animation-delay:2.08s}html.pzbuild #app #pftools>*:nth-child(6){animation-delay:2.15s}html.pzbuild #app #pftools>*:nth-child(7){animation-delay:2.22s}html.pzbuild #app #pftools>*:nth-child(8){animation-delay:2.29s}html.pzbuild #app #pftools>*:nth-child(9){animation-delay:2.36s}
+@keyframes s2rise{from{opacity:0;transform:translateY(28px);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+@keyframes s2popin{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes s2wordin{from{opacity:0;filter:blur(14px)}to{opacity:1;filter:none}}
+@keyframes s2barup{from{transform:scaleY(0)}to{transform:none}}
+@keyframes s2bandin{from{opacity:0;transform:scaleY(.25)}to{opacity:1;transform:none}}
+@keyframes s2navin{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@keyframes s2bloom{0%{transform:scale(.94);opacity:.8}45%{transform:scale(1.35);opacity:1}100%{transform:scale(1);opacity:.85}}
+@keyframes s2gone{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){html.pzbuild *,html.s2launch *{animation:none!important}}
 `;document.head.appendChild(st);
  try{if(A()&&A().querySelector(".auh,.auf")&&CLon())welcome();else if(inS2())show(S.s2At)}catch(e){}
+ try{matchMedia("(min-width:1024px)").addEventListener("change",()=>{try{const a=A();if(!a||document.documentElement.classList.contains("s2launch"))return;
+  if(inS2()){const x=a.querySelector(":scope>.s2obd");if(x)x.remove();show(S.s2At)}else if(a.querySelector(":scope>.s2dpg,:scope>.s2nv,:scope>.s2hd")&&!(S.acct&&!S.acct.guest))welcome()}catch(e){}})}catch(e){}
 }catch(e){console.error("v560 signup",e)}})();
+
+/* ---------- v562: Portfolio home and the CPD log on a computer (design canvas, page "Portfolio": Main and Log;
+   owner, 30 Nov 2026 21:03). 1024px and wider; phones keep their layout. Portfolio only.
+   - The frame: the navy sidebar and the page header read as one L-shape; content centred, 1200px at most.
+   - Portfolio home: title and line on the left, streak, XP and level on the right; CPD log (about two thirds) and
+     Your tools (one third) side by side, 24px apart, stacking when there isn't room.
+   - CPD log: title with three figures; a card of controls and the entries by month on the left; the open entry as one
+     card on the right. Clicking an entry opens it there without leaving the page; the newest is open on arrival; the
+     address follows the open entry (#entry-<id>), so Back and shared links work; Edit and Add entry show the form in
+     the right column. ---------- */
+(function(){try{
+ if(window.PZ_ONLY!=="portfolio")return;
+ const R=document.documentElement,DKQ=window.matchMedia?matchMedia("(min-width:1024px)"):{matches:false},DK=()=>!!DKQ.matches;
+ const A=()=>document.getElementById("app");
+ const E2=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const IC={edit:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
+  more:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>',
+  chev:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+  clip:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5l-8.2 8.2a5 5 0 01-7.1-7.1l8.5-8.5a3.3 3.3 0 014.7 4.7l-8.5 8.5a1.7 1.7 0 01-2.4-2.4l7.8-7.8"/></svg>',
+  tag:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>'};
+ const J=x=>E2(JSON.stringify(String(x)));
+ const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+ /* ---------- Portfolio home ---------- */
+ function homeFix(){const a=A(),h=a.querySelector(":scope>.pfhero");if(!h)return;
+  /* the 12-month strip: taller bars and three-letter months, as drawn */
+  const sp=[...h.querySelectorAll(".pfc-m>span")];if(sp.length===12&&!h.querySelector(".pfc-m[data-pz]")){const m=h.querySelector(".pfc-m");m.setAttribute("data-pz","1");
+   const hs=sp.map(s=>{const i=s.querySelector("i");return i?parseFloat(i.style.height)||0:0}),mx=Math.max(1,...hs),now=new Date();
+   sp.forEach((s,k)=>{const i=s.querySelector("i"),em=s.querySelector("em");if(i&&hs[k]>0)i.style.height=Math.max(4,Math.round(hs[k]*86/mx))+"px";
+    if(em)em.textContent=MON[(now.getMonth()-11+k+24)%12]})}
+  /* Your tools rows end in a chevron */
+  a.querySelectorAll("#pftools>button.opt").forEach(b=>{if(!b.querySelector(".pzch"))b.insertAdjacentHTML("beforeend",`<span class="pzch" aria-hidden="true">${IC.chev}</span>`);
+   const v=b.querySelector(".row>span");if(v&&/^[›>]$/.test(v.textContent.trim()))v.classList.add("pzna");
+   if(b.classList.contains("pfx")&&!b.querySelector("small"))b.querySelector("span").insertAdjacentHTML("afterend","<small>A copy of your whole portfolio</small>")})}
+
+ /* ---------- CPD log ---------- */
+ let openId=null,stack=[],editing=false,formIds=null;
+ const rows=()=>{try{return (S.cpd||[]).filter(e=>e&&e.id).slice().sort((x,y)=>String(y.d).localeCompare(String(x.d))||String(y.id).localeCompare(String(x.id)))}catch(e){return []}};
+ const byId=id=>(S.cpd||[]).find(e=>e&&e.id===id);
+ const longD=d=>{try{return new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}catch(e){return d}};
+ function refHtml(e){let F;try{F=fwOf(e)}catch(x){F={f:[["l","What did you learn?"],["c","How will you use it?"],["b","Who will benefit?"]]}}
+  const r=e.r||{},parts=F.f.filter(x=>String(r[x[0]]||"").trim());
+  if(!parts.length)return `<p class="pzevn">No reflection yet.</p><button type="button" class="pzbtn" onclick="pzEdit(${J(e.id)})">Add reflection</button>`;
+  return parts.map(x=>`<p class="pzevq">${E2(x[1])}</p>`+String(r[x[0]]).trim().split(/\n{2,}/).map(t=>`<p class="pzevp">${E2(t).replace(/\n/g,"<br>")}</p>`).join("")).join("")}
+ function view(e){const id=J(e.id),ph=(e.ph||[]).length,tg=(e.tg||[]);let ty="";try{ty=cpTy(e)}catch(x){ty=""}let tile="";try{tile=nvTile(e)}catch(x){}
+  return `<article class="pzev" aria-labelledby="pzevt"><div class="pzevh">${tile}<span class="pzevk">${E2(ty)}</span>`+
+   `<button type="button" class="pzbtn" onclick="pzEdit(${id})">${IC.edit}Edit</button>`+
+   `<div class="pzmw"><button type="button" class="pzmo" aria-label="More options" aria-expanded="false" aria-controls="pzmenu" onclick="pzMore(this)">${IC.more}</button><div class="pzmenu" id="pzmenu" hidden><button type="button" onclick="pzEdit(${id})">Edit entry</button><button type="button" class="pzdel" onclick="pzDel(${id})">Delete entry</button></div></div></div>`+
+   `<div class="pzevb"><h2 id="pzevt" tabindex="-1">${E2(e.t||"Untitled entry")}</h2><p class="pzevd">${E2(longD(e.d))} · ${E2((()=>{try{return fmtH(+e.m||0)}catch(x){return (e.m||0)+" min"}})())}</p>`+
+   `<h3>Reflection</h3>${refHtml(e)}`+
+   `<div class="pzevr"><button type="button" class="pzrw" onclick="pzEdit(${id})"><span class="pzri">${IC.clip}</span><span class="pzrt">Evidence</span><span class="pzrv">${ph?ph+(ph===1?" photo":" photos"):"None"}</span>${IC.chev}</button>`+
+   `<button type="button" class="pzrw" onclick="pzEdit(${id})"><span class="pzri">${IC.tag}</span><span class="pzrt">Tags</span><span class="pzrv">${tg.length?E2(tg.join(", ")):"None"}</span>${IC.chev}</button></div></div></article>`}
+ const isLog=()=>DK()&&typeof tab!=="undefined"&&tab==="cpd"&&typeof pf!=="undefined"&&pf==="cpd"&&typeof cp!=="undefined"&&cp.v==="list";
+ function setHash(id,push){try{const u=location.pathname+location.search+(id?"#entry-"+encodeURIComponent(id):"");if(location.hash!==(id?"#entry-"+encodeURIComponent(id):""))history.replaceState(history.state,"",u)}catch(e){}}
+ function sel(dk,id){dk.querySelectorAll(".dkl .pzon").forEach(b=>{b.classList.remove("pzon");b.removeAttribute("aria-current")});
+  if(!id)return;dk.querySelectorAll(`.dkl .swp[data-id="${CSS.escape(id)}"]>button.opt,.dkl button[onclick*="'${CSS.escape(id)}'"]`).forEach(b=>{if(b.classList.contains("swd"))return;b.classList.add("pzon");b.setAttribute("aria-current","true")})}
+ /* open an entry on the right, leaving the list (and its scroll position) as it is */
+ const inList=()=>typeof cp!=="undefined"&&cp.v==="list"&&!(typeof cf!=="undefined"&&cf);
+ function show(id,o){const dk=A()&&A().querySelector(":scope>.dk2.pzlog"),R0=dk&&dk.querySelector(":scope>.dkr"),e=byId(id);if(!dk||!R0||!e||!inList())return false;
+  if(o&&o.push&&openId&&openId!==id)stack.push(openId);openId=id;R0.innerHTML=view(e);R0.setAttribute("aria-label","Open entry");R0.scrollTop=0;sel(dk,id);setHash(id);
+  if(o&&o.focus){const t=document.getElementById("pzevt");if(t)t.focus({preventScroll:true})}return true}
+ window.pzOpen=function(id,np){if(!inList()&&pf==="cpd")return;if(!show(id,{push:!np,focus:true})){openId=id;tab="cpd";pf="cpd";cp.v="list";home();window.scrollTo(0,0)}};
+ window.pzEdit=function(id){editing=true;try{cpdEdit0(id)}finally{editing=false}};
+ window.pzDel=function(id){editing=true;try{cpdEdit0(id)}finally{editing=false}setTimeout(()=>{try{cpdDel()}catch(e){}setTimeout(()=>{const y=[...document.querySelectorAll("#app .dkr button")].find(b=>/Yes, delete/.test(b.textContent));if(y){y.scrollIntoView({block:"center"});y.focus({preventScroll:true})}},0)},0)};
+ window.pzMore=function(b){const m=document.getElementById("pzmenu");if(!m)return;const open=m.hidden;m.hidden=!open;b.setAttribute("aria-expanded",String(open));if(open){const f=m.querySelector("button");if(f)f.focus()}};
+ document.addEventListener("focusin",ev=>{const m=document.getElementById("pzmenu");if(m&&!m.hidden&&!ev.target.closest(".pzmw")){m.hidden=true;const b=document.querySelector(".pzmo");if(b)b.setAttribute("aria-expanded","false")}},true);
+ document.addEventListener("click",ev=>{const m=document.getElementById("pzmenu");if(m&&!m.hidden&&!ev.target.closest(".pzmw")){m.hidden=true;const b=document.querySelector(".pzmo");if(b)b.setAttribute("aria-expanded","false")}},true);
+ document.addEventListener("keydown",ev=>{if(ev.key!=="Escape")return;const m=document.getElementById("pzmenu");if(m&&!m.hidden){m.hidden=true;const b=document.querySelector(".pzmo");if(b){b.setAttribute("aria-expanded","false");b.focus()}ev.stopPropagation()}},true);
+ /* a tap on an entry (from the log or Portfolio home) opens it to read on a computer; Edit opens the form */
+ let cpdEdit0=null;
+ try{cpdEdit0=cpdEdit;cpdEdit=function(id,from){if(DK()&&!editing&&!from&&!/^pm_/.test(String(id))&&byId(id)){
+   const lg=typeof pf!=="undefined"&&pf==="cpd"&&cp.v==="list";if(lg&&show(id,{push:true,focus:true}))return;
+   if(typeof cf!=="undefined"&&cf&&cp.v==="form")return cpdEdit0.apply(this,arguments);
+   openId=id;tab="cpd";pf="cpd";cp.v="list";home();window.scrollTo(0,0);setTimeout(()=>{const t=document.getElementById("pzevt");if(t)t.focus({preventScroll:true})},0);return}
+  return cpdEdit0.apply(this,arguments)}}catch(e){console.error("pz desk edit",e)}
+ function logFix(){const a=A(),dk=a&&a.querySelector(":scope>.dk2:not(.hcs):not(.duo)");if(!dk||!DK()||typeof pf==="undefined"||pf!=="cpd")return;
+  dk.classList.add("pzlog");const L=dk.querySelector(":scope>.dkl"),R0=dk.querySelector(":scope>.dkr");if(!L||!R0)return;
+  /* the header spans both columns: back link, title and the three figures */
+  let hd=dk.querySelector(":scope>.pzlh");const band=L.querySelector(":scope>.nvband");
+  if(band){if(!hd){hd=document.createElement("div");hd.className="pzlh";dk.prepend(hd)}hd.innerHTML="";hd.appendChild(band);
+
+   const st=L.querySelector(":scope>.nvst");if(st){band.appendChild(st);const rm=L.querySelector("#cprm"),n=st.querySelector("b.a");
+    if(rm&&n&&+n.textContent>0){const d=n.parentElement,bt=document.createElement("button");bt.type="button";bt.className="pzst";bt.setAttribute("onclick",rm.getAttribute("onclick")||"");bt.setAttribute("aria-label",`${n.textContent} ${+n.textContent===1?"entry needs":"entries need"} a reflection: show ${+n.textContent===1?"it":"them"}`);bt.innerHTML=d.innerHTML;d.replaceWith(bt)}}}
+  /* the controls in one card: search, order and Tags, then Add entry and Add a photo */
+  if(!L.querySelector(":scope>.pzlc")){const qw=L.querySelector(":scope>.cpqw"),ad=L.querySelector(":scope>.cpa2");if(qw||ad){const c=document.createElement("div");c.className="pzlc";L.prepend(c);if(qw)c.appendChild(qw);if(ad)c.appendChild(ad)}}
+  mvBk();mvMo();requestAnimationFrame(()=>{mvBk();mvMo()});
+  const n=rows().length;dk.classList.toggle("pzemp",!n);
+  if(cp.v==="list"&&formIds){const nw=(S.cpd||[]).find(e=>e&&e.id&&!formIds.has(e.id));formIds=null;if(nw)openId=nw.id}
+  if(cp.v==="list"&&n){if(!openId||!byId(openId)){const h=hashId();openId=h&&byId(h)?h:rows()[0].id}
+   /* with a search or filter on, the open entry is one of those shown */
+   const vis=[...L.querySelectorAll(".swp[data-id]")].map(x=>x.dataset.id).filter(x=>byId(x));if(vis.length&&!vis.includes(openId))openId=vis[0];
+   if(!vis.length&&L.querySelector(".swp")===null&&(cp.q||cp.nf||cp.tf)){R0.innerHTML=`<div class="dkempty"><b>No entries match</b><p style="margin:0">Try a different search, or clear the filter.</p></div>`;sel(dk,"");setHash("")}else show(openId)}
+  else if(cp.v==="form"&&typeof cf!=="undefined"&&cf){if(!formIds)formIds=new Set((S.cpd||[]).map(e=>e&&e.id));setHash(cf.id&&byId(cf.id)?cf.id:"");sel(dk,cf.id||"")}}
+ window.pzDeskState=()=>({openId,stack:stack.slice(),log:isLog(),dk:DK(),tab:typeof tab!=="undefined"?tab:"?",pf:typeof pf!=="undefined"?pf:"?",v:typeof cp!=="undefined"?cp.v:"?"});
+ /* the back link lives in the pinned top row, like the circles */
+ /* (a copy: the one in the header stays, hidden, as it marks this as a page under Portfolio for the small title) */
+ function mvMo(){const a=A(),mo=a&&a.querySelector(".pzlh .cphd button"),tr=a&&a.querySelector(".dk2.pzlog .top:not(.dkr .top) .tr");if(!mo||!tr)return;tr.querySelectorAll(":scope>.pzmo2").forEach(x=>x.remove());mo.classList.add("icb","pzmo2");tr.appendChild(mo)}
+ function mvBk(){const a=A(),bk=a&&a.querySelector(".pzlh .nvband>.bkl"),top=a&&a.querySelector(".dk2.pzlog .top:not(.dkr .top)");if(!bk||!top)return;top.querySelectorAll(":scope>.pzbk").forEach(x=>x.remove());
+  const c=bk.cloneNode(true);c.classList.add("pzbk");c.removeAttribute("id");top.prepend(c);bk.classList.add("pzbk0")}
+ const hashId=()=>{const m=/^#entry-(.+)$/.exec(location.hash||"");try{return m?decodeURIComponent(m[1]):null}catch(e){return null}};
+ /* Back goes to the entry open before, while there is one */
+ try{const pb9=pzBack;pzBack=function(){if(!inList()&&typeof pf!=="undefined"&&pf==="cpd")return pb9.apply(this,arguments);const h=hashId();if(DK()&&h&&byId(h)&&h!==openId&&S&&S.acct){pzOpen(h,1);return true}if(isLog()&&stack.length){const p=stack.pop();if(byId(p)&&show(p,{focus:true}))return true}return pb9.apply(this,arguments)}}catch(e){}
+ /* a link to an entry (from Back/Forward or shared) opens it */
+ window.addEventListener("hashchange",()=>{const id=hashId();if(id&&byId(id)&&DK()&&id!==openId&&(inList()||pf!=="cpd"))pzOpen(id,1)});
+ let pending=hashId();
+ /* ---------- after each draw ---------- */
+ function mark(){const a=A();if(!a)return;const home=DK()&&tab==="cpd"&&pf==="home"&&!!a.querySelector(":scope>.pfhero"),log=DK()&&tab==="cpd"&&pf==="cpd"&&!!a.querySelector(":scope>.dk2:not(.hcs):not(.duo)");
+  R.classList.toggle("pzhm",home);R.classList.toggle("pzlg",log);if(!log&&!(pf==="cpd")){stack=[];if(hashId())setHash("")}}
+ function after(){try{mark();if(R.classList.contains("pzhm"))homeFix();if(R.classList.contains("pzlg"))logFix();
+   if(pending&&S&&S.acct&&byId(pending)){const id=pending;pending=null;if(DK())pzOpen(id);else cpdEdit0(id)}}catch(e){console.error("pz desk",e)}}
+ const h9=home;home=function(){const r=h9.apply(this,arguments);after();return r};
+ try{if(typeof cpdScreen==="function"){const c9=cpdScreen;cpdScreen=function(){const r=c9.apply(this,arguments);try{if(DK())logFix()}catch(e){}return r}}}catch(e){}
+ try{DKQ.addEventListener("change",()=>{try{if(S&&S.acct)home()}catch(e){}})}catch(e){}
+ const st=document.createElement("style");st.id="v562dk";st.textContent=`
+@media (min-width:1024px){
+/* the frame: content centred in the space beside the sidebar, 1200px at most */
+html.pzhm.pzo body #app>*:not(.pzx),html.pzhm.pzo body:has(#nav.show) #app>*:not(.pzx),html.pzlg.pzo body #app>*:not(.pzx),html.pzlg.pzo body:has(#nav.show) #app>*:not(.pzx){max-width:none!important;margin-left:0!important;margin-right:0!important}
+html.pzhm #app,html.pzlg #app{max-width:1280px!important;padding-left:clamp(16px,3vw,40px)!important;padding-right:clamp(16px,3vw,40px)!important;box-sizing:border-box}
+/* ---------- Portfolio home ---------- */
+html.pzhm #app>.nvband{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:40px;align-items:end;padding:80px 0 0!important}
+html.pzhm #app>.nvband>.top{grid-column:1/-1}
+html.pzhm #app>.nvband>h1{grid-column:1;grid-row:2;margin:0;font-size:40px!important;line-height:1.1;letter-spacing:-.02em}
+html.pzhm #app>.nvband>.tag{grid-column:1;grid-row:3;margin:8px 0 0;font-size:17px;line-height:1.5}
+html.pzhm #app>.nvband>.cstrip{grid-column:2;grid-row:2/4;align-self:end;display:flex;gap:36px;width:auto;margin:0;padding:0;background:none;border:0;box-shadow:none;text-align:left}
+html.pzhm #app>.nvband>.cstrip .cs{flex:none;width:auto;padding:0;text-align:left;border:0}
+html.pzhm #app>.nvband>.cstrip .cs b{font-size:24px;line-height:1.2;font-weight:700;padding:0}
+html.pzhm #app>.nvband>.cstrip .cs small{font-size:13px;padding:0}
+html.pzhm #app>.pfhero{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;row-gap:20px;padding:28px;margin-top:32px!important}
+html.pzhm #app>.pfhero>*{grid-column:1/-1;margin-top:0!important;margin-bottom:0!important}
+html.pzhm #app>.pfhero>.pfc-h{grid-row:1}
+html.pzhm #app>.pfhero>.pfc-h+div{grid-column:1;grid-row:2;align-self:end}
+html.pzhm #app>.pfhero>#pfrf{grid-column:2;grid-row:2;align-self:end;width:auto;min-height:44px;padding:0;border:0;background:none;box-shadow:none;color:var(--attn,#9a5b00);font-weight:600;gap:4px;justify-content:flex-end}
+html.pzhm #app>.pfhero>#pfrf>span{width:auto;flex:none}
+html.pzhm #app .pfc-n b{font-size:44px;line-height:1;letter-spacing:-.03em}
+html.pzhm #app .pfc-m{height:auto;gap:10px}
+html.pzhm #app .pfc-m>span{height:112px;justify-content:flex-end;gap:8px}
+html.pzhm #app .pfc-m>span i{max-width:40px;width:100%;border-radius:8px}
+html.pzhm #app .pfc-m>span em{font-size:12px;line-height:1;font-weight:600;font-style:normal}
+html.pzhm #app>.pfhero>.pfh-a{display:flex;justify-content:flex-end;gap:12px}
+html.pzhm #app>.pfhero>.pfh-a>*{flex:none!important;width:auto!important;min-width:140px;height:44px!important;min-height:44px;padding:0 20px!important;margin:0!important;font-size:15px!important;border-radius:999px}
+html.pzhm #app>.pfhero>.pfh-a>.go{order:2}
+html.pzhm #app>.pfhero>.pfh-a>label{order:1}
+html.pzhm #app>.sec{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+html.pzhm #app>#pftools{background:var(--card);border-radius:20px;box-shadow:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06);padding:8px 24px;margin:0;overflow:hidden}
+html.pzhm #app>#pftools>button.opt{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"n s c" "d s c";column-gap:12px;align-items:center;min-height:64px;padding:10px 0;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none;text-align:left}
+html.pzhm #app>#pftools>button.opt:last-child{border-bottom:0}
+html.pzhm #app>#pftools>button.opt>.row{display:contents}
+html.pzhm #app>#pftools>button.opt>.row>b{grid-area:n;font-size:17px;line-height:1.35;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.pzhm #app>#pftools>button.opt>.row>b .cic{display:none}
+html.pzhm #app>#pftools>button.opt>.row>span{grid-area:s;font-size:15px;color:var(--mute);white-space:nowrap}
+html.pzhm #app>#pftools>button.opt>small{grid-area:d;display:block;font-size:15px;line-height:1.45;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.pzhm #app>#pftools>button.opt>.row>.pzna,html.pzhm #app>#pftools>button.pfx>.chv{display:none}
+html.pzhm #app>#pftools>button.pfx>span:first-child{grid-area:n;font-size:17px;line-height:1.35;font-weight:600}
+html.pzhm #app>#pftools>button.pfx>small{color:var(--mute)}
+html.pzhm #app>#pftools>button.opt>.pzch{grid-area:c;color:var(--mute);display:flex}
+html.pzhm #app>#pftools>button.opt:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:12px}
+}
+@media (min-width:1200px){
+html.pzhm #app{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);column-gap:24px;align-items:start}
+html.pzhm #app>*{grid-column:1/-1}
+html.pzhm #app>.pfhero{grid-column:1;grid-row:2}
+html.pzhm #app>#pftools{grid-column:2;grid-row:2/span 2;margin-top:0!important}
+html.pzhm #app>.s2pf{grid-column:1;grid-row:3;margin-top:24px}
+}
+@media (min-width:1024px){
+/* ---------- CPD log ---------- */
+html.pzlg #app .dk2.pzlog{display:grid;grid-template-columns:clamp(340px,30vw,420px) minmax(0,1fr);column-gap:24px;row-gap:0;max-width:1200px;align-items:start}
+html.pzlg #app .dk2.pzlog>.pzlh{grid-column:1/-1}
+html.pzlg #app .pzlh>.nvband{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:40px;align-items:end;padding:0!important;margin:0;width:auto;max-width:none;min-height:0!important;background:none;position:relative}
+html.pzlg.pzo body #app .dk2.pzlog>.pzlh>.nvband.nvband{padding-bottom:110px!important;overflow:visible!important}
+html.pzlg #app .top>.pzbk{position:absolute;left:max(calc(clamp(16px,3vw,40px) - 4px),calc((100% - 1200px)/2 - 4px));top:8px;margin:0;display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#b8c4d6;opacity:1!important;transform:none!important;pointer-events:auto}
+html.pzlg.nvlt #app .top>.pzbk{color:var(--blue2,#1458d6)}
+html.pzlg #app .pzlh .nvband>.bkl.pzbk0{position:absolute!important;visibility:hidden!important;pointer-events:none}
+html.pzlg #app .pzlh>.nvband>.cphd{grid-column:1;grid-row:1;margin:0}
+html.pzlg #app .pzlh>.nvband h1{font-size:40px!important;line-height:1.1;letter-spacing:-.02em;margin:0}
+html.pzlg #app .pzlh>.nvband>.tag{display:none}
+html.pzlg #app .pzlh>.nvband>.nvst{grid-column:2;grid-row:1;align-self:end;display:flex;gap:36px;margin:0!important;padding:0!important;min-height:0!important;background:none!important;box-shadow:none!important;border:0;color:#fff}
+html.pzlg #app .pzlh>.nvband>.nvst>*{display:flex;flex-direction:column;align-items:flex-start;padding:0!important;margin:0!important;background:none;border:0;text-align:left;color:#fff;font:inherit;width:auto;min-width:0}
+html.pzlg #app .pzlh>.nvband>.nvst b{font-size:24px;line-height:1.2;font-weight:700;color:#fff}
+html.pzlg #app .pzlh>.nvband>.nvst b.a{color:#f2b35b}
+html.pzlg #app .pzlh>.nvband>.nvst span{margin-top:2px;font-size:13px;line-height:1.45;color:#b8c4d6}
+html.pzlg #app .pzlh>.nvband>.nvst>.pzst{cursor:pointer;border-radius:12px;min-height:44px}
+html.pzlg #app .pzlh>.nvband>.nvst>.pzst:hover span{color:#fff;text-decoration:underline}
+html.pzlg #app .pzlh>.nvband>.nvst>.pzst:focus-visible{outline:2px solid #8fb4ff;outline-offset:4px}
+html.pzlg #app .dk2.pzlog>.dkl{margin-top:-78px;position:relative;z-index:1;display:flex;flex-direction:column;gap:12px}
+html.pzlg #app .dk2.pzlog>.dkl>#cprm{display:none}
+html.pzlg #app .pzlc{background:var(--card);border-radius:20px;box-shadow:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06);padding:16px;display:flex;flex-direction:column;gap:12px;margin-bottom:8px}
+html.pzlg #app .pzlc>*{margin:0!important}
+html.pzlg #app .pzlc .cpqw{display:flex;flex-wrap:wrap;gap:8px}
+html.pzlg #app .pzlc .cpqw>.cpqi{flex:1 1 100%}
+html.pzlg #app .pzlc .cpqw>select,html.pzlg #app .pzlc .cpqw>.cptg{flex:1 1 0;min-height:44px;height:44px;margin:0}
+html.pzlg #app .pzlc select{padding:0 16px!important;font-size:15px!important;line-height:1.2!important}
+html.pzlg #app .pzlc .cpa2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html.pzlg #app .pzlc .cpa2>*{width:auto!important;min-height:44px;height:44px!important;margin:0!important;font-size:15px!important}
+html.pzlg #app .dk2.pzlog>.dkl .pzon{background:var(--tint,#eaf1ff)!important}
+html.pzlg #app .dk2.pzlog>.dkr{margin-top:-78px;z-index:1;top:84px;max-height:calc(100vh - 108px);padding:32px clamp(20px,3vw,40px) 36px}
+html.pzlg #app .dk2.pzlog.pzemp{grid-template-columns:minmax(0,1fr)}
+html.pzlg #app .dk2.pzlog.pzemp>.dkr{display:none}
+html.pzlg #app .pzev{display:flex;flex-direction:column}
+html.pzlg #app .pzevh{display:flex;align-items:center;gap:12px}
+html.pzlg #app .pzevk{flex:1;min-width:0;font-size:15px;font-weight:600;color:var(--mute)}
+html.pzlg #app .pzbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:600 15px/1 Inter,-apple-system,system-ui,sans-serif;cursor:pointer}
+html.pzlg #app .pzmw{position:relative}
+html.pzlg #app .pzmo{width:44px;height:44px;border-radius:999px;display:grid;place-items:center;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+html.pzlg #app .pzmenu{position:absolute;right:0;top:52px;z-index:5;min-width:200px;padding:6px;border-radius:16px;background:var(--card);box-shadow:0 10px 30px rgba(10,31,61,.16),0 1px 3px rgba(10,31,61,.08);display:flex;flex-direction:column}
+html.pzlg #app .pzmenu[hidden]{display:none}
+html.pzlg #app .pzmenu button{min-height:44px;padding:0 14px;border:0;border-radius:10px;background:none;color:var(--ink);font:400 16px Inter,-apple-system,system-ui,sans-serif;text-align:left;cursor:pointer}
+html.pzlg #app .pzmenu button:hover{background:var(--tint,#eaf1ff)}
+html.pzlg #app .pzmenu .pzdel{color:var(--bad,#c2413b)}
+html.pzlg #app .pzevb{max-width:680px}
+html.pzlg #app .pzevb h2{margin:20px 0 0;font-size:26px;line-height:1.2;font-weight:700;letter-spacing:-.02em;color:var(--ink);outline:none;overflow-wrap:anywhere}
+html.pzlg #app .pzevd{margin:6px 0 0;font-size:15px;line-height:1.45;color:var(--mute)}
+html.pzlg #app .pzevb h3{margin:28px 0 8px;font-size:19px;line-height:1.3;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+html.pzlg #app .pzevq{margin:14px 0 4px;font-size:13px;line-height:1.45;font-weight:600;color:var(--mute)}
+html.pzlg #app .pzevq:first-of-type{margin-top:0}
+html.pzlg #app .pzevp{margin:0 0 10px;font-size:17px;line-height:1.6;color:var(--ink);overflow-wrap:anywhere}
+html.pzlg #app .pzevn{margin:0 0 12px;font-size:17px;color:var(--mute)}
+html.pzlg #app .pzevr{margin-top:28px;border:1px solid var(--line);border-radius:20px;padding:0 16px;display:flex;flex-direction:column}
+html.pzlg #app .pzrw{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:400 17px Inter,-apple-system,system-ui,sans-serif;text-align:left;cursor:pointer}
+html.pzlg #app .pzrw:last-child{border-bottom:0}
+html.pzlg #app .pzri{color:var(--mute);display:flex}
+html.pzlg #app .pzrt{flex:1}
+html.pzlg #app .pzrv{font-size:15px;color:var(--mute);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+html.pzlg #app .pzrw svg:last-child{color:var(--mute);flex:none}
+html.pzlg #app .pzev button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+}
+`;document.head.appendChild(st);
+ try{after()}catch(e){}
+}catch(e){console.error("v562 desk",e)}})();
 
