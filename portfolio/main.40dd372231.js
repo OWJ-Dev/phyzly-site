@@ -2383,7 +2383,7 @@ const phKeys=()=>phTx("readonly",s=>s.getAllKeys());
 async function phUrl(id){if(PHU[id])return PHU[id];const b=await phGet(id);if(!b)return null;return PHU[id]=URL.createObjectURL(b)}
 function phShrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const mx=1600,k=Math.min(1,mx/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error("encode")),"image/jpeg",0.72)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("load"))};im.src=u})}
 async function phAdd(files){if(!cf||!files||!files.length)return;const cf0=cf;cf.ph=cf.ph||[];cf.phMsg="Adding…";cfRe();let n=0;
- for(const f of Array.from(files).slice(0,12-cf.ph.length)){try{if(f.type==="application/pdf"||/\.pdf$/i.test(f.name||"")){if(f.size>15e6){cf0.phMsg="That PDF is over 15 MB. Try a smaller copy.";continue}const id="pd"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await phPut(id,f);cf0.ph.push(id);n++;continue}const b=await phShrink(f),id="ph"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await phPut(id,b);cf0.ph.push(id);n++}catch(e){}}
+ for(const f of Array.from(files).slice(0,12-cf.ph.length)){try{if(f.type==="application/pdf"||/\.pdf$/i.test(f.name||"")){if(f.size>31457280){cf0.phMsg="That PDF is over 30 MB. Try a smaller copy.";continue}const id="pd"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await phPut(id,f);cf0.ph.push(id);n++;continue}const b=await phShrink(f),id="ph"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await phPut(id,b);cf0.ph.push(id);n++}catch(e){}}
  if(cf!==cf0){cf0.phMsg="";return}cf.phMsg=n?"":cf.phMsg&&cf.phMsg!=="Adding…"?cf.phMsg:"That file couldn't be added. Try a photo or a PDF.";if(n&&!cpHas({r:cf.r,fw:cf.fw}))cf.nr=true;cfRe();hap("tap")}
 function phFill(){document.querySelectorAll("img[data-ph]").forEach(async im=>{const u=await phUrl(im.dataset.ph);if(u)im.src=u});document.querySelectorAll("[data-pn]").forEach(async el=>{try{const b=await phGet(el.dataset.pn);if(b&&b.name)el.textContent=b.name}catch(e){}});document.querySelectorAll("iframe[data-pf]").forEach(async f=>{const u=await phUrl(f.dataset.pf);if(u)f.src=u})}
 function phView(id){const d=document.createElement("div");d.className="phv";d.innerHTML=`${isPdf(id)?`<iframe title="Attached PDF" data-pf="${esc(id)}" style="width:100%;flex:1;min-height:60vh;border:0;background:#fff;border-radius:10px"></iframe>`:`<img alt="Photo attached to this entry" data-ph="${esc(id)}">`}<div class="phvb"><button class="opt" onclick="this.closest('.phv').remove()">Close</button>${cf||cmf||(typeof pe!=="undefined"&&pe&&pe.v==="mt")||(typeof grf!=="undefined"&&grf&&grf.k==="fb")?`<button class="opt" style="color:var(--bad)" onclick="${cf?"phRm":cmf?"cmPhRm":(typeof grf!=="undefined"&&grf&&grf.k==="fb")?"grPhRm":"mtPhRm"}('${esc(id)}');this.closest('.phv').remove()">${isPdf(id)?"Delete PDF":"Delete photo"}</button>`:""}</div>`;d.onclick=e=>{if(e.target===d)d.remove()};document.body.appendChild(d);phFill()}
@@ -2569,7 +2569,7 @@ function preMtNew(rv){const h=rv&&(S.pre.ms||{})[rv];pe={v:"mt",f:{id:null,d:typ
 function preMtEdit(id){const m=(S.pre.mt||[]).find(x=>x.id===id);if(!m)return;pe={v:"mt",f:{id:m.id,d:m.d,n:m.n||"",ac:(m.ac||[]).map(a=>a.t).join("\n"),rv:m.rv||"",ph:(m.ph||[]).slice(),m:Math.round(+m.m||0)||""}};home();window.scrollTo(0,0)}
 function mtRead(){const f=pe.f,g=k=>{const n=document.getElementById("pm-n"),r=n&&n.closest(".dkr");return r?r.querySelector("#"+k):document.getElementById(k)};if(g("pm-d")&&/^\d{4}-\d{2}-\d{2}$/.test(g("pm-d").value))f.d=g("pm-d").value;if(g("pm-n"))f.n=g("pm-n").value;if(g("pm-a"))f.ac=g("pm-a").value;if(g("pm-rv"))f.rv=g("pm-rv").value;if(g("pm-m"))f.m=g("pm-m").value}
 async function mtPhAdd(files){if(!pe||pe.v!=="mt"||!files||!files.length)return;mtRead();const f=pe.f;f.ph=f.ph||[];f.phMsg="Adding…";cfRe();let n=0;
- for(const x of Array.from(files).slice(0,12-f.ph.length)){try{if(x.type==="application/pdf"||/\.pdf$/i.test(x.name||"")){if(x.size>15e6){f.phMsg="That PDF is over 15 MB. Try a smaller copy.";continue}const id="pd"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await phPut(id,x);f.ph.push(id);n++;continue}const b=await phShrink(x),id="ph"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await phPut(id,b);f.ph.push(id);n++}catch(e){}}
+ for(const x of Array.from(files).slice(0,12-f.ph.length)){try{if(x.type==="application/pdf"||/\.pdf$/i.test(x.name||"")){if(x.size>31457280){f.phMsg="That PDF is over 30 MB. Try a smaller copy.";continue}const id="pd"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await phPut(id,x);f.ph.push(id);n++;continue}const b=await phShrink(x),id="ph"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await phPut(id,b);f.ph.push(id);n++}catch(e){}}
  f.phMsg=n?"":f.phMsg&&f.phMsg!=="Adding…"?f.phMsg:"That file couldn't be added. Try a photo or a PDF.";cfRe();hap("tap")}
 function mtPhRm(id){if(!pe||pe.v!=="mt")return;mtRead();pe.f.ph=(pe.f.ph||[]).filter(x=>x!==id);pe.f.phGone=(pe.f.phGone||[]).concat([id]);cfRe()}
 function preMtForm(){
@@ -2619,7 +2619,7 @@ function compNew(){cmf={id:null,g:cmg==="all"?"core":cmg,t:"",custom:true,l:0,d:
 function cmEv(id){const i=cmf.ev.indexOf(id);if(i>=0)cmf.ev.splice(i,1);else cmf.ev.push(id);cfRe()}
 let cmPend=null;
 async function cmPhAdd(files){if(!cmf||!files||!files.length)return;cmf.ph=cmf.ph||[];cmf.phMsg="Adding…";cfRe();let n=0;
- for(const f of Array.from(files).slice(0,12-cmf.ph.length)){try{if(f.type==="application/pdf"||/\.pdf$/i.test(f.name||"")){if(f.size>15e6){cmf.phMsg="That PDF is over 15 MB. Try a smaller copy.";continue}const id="pd"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await phPut(id,f);cmf.ph.push(id);n++;continue}const b=await phShrink(f),id="ph"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await phPut(id,b);cmf.ph.push(id);n++}catch(e){}}
+ for(const f of Array.from(files).slice(0,12-cmf.ph.length)){try{if(f.type==="application/pdf"||/\.pdf$/i.test(f.name||"")){if(f.size>31457280){cmf.phMsg="That PDF is over 30 MB. Try a smaller copy.";continue}const id="pd"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await phPut(id,f);cmf.ph.push(id);n++;continue}const b=await phShrink(f),id="ph"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await phPut(id,b);cmf.ph.push(id);n++}catch(e){}}
  cmf.phMsg=n?"":cmf.phMsg&&cmf.phMsg!=="Adding…"?cmf.phMsg:"That file couldn't be added. Try a photo or a PDF.";cfRe();hap("tap")}
 function cmPhRm(id){if(!cmf)return;cmf.ph=(cmf.ph||[]).filter(x=>x!==id);cmf.phGone=(cmf.phGone||[]).concat([id]);cfRe()}
 function cmLogNew(){cmPend=cmf;cmf=null;cpdNew();cf.from="cm";cf.t=cmPend.t||"";cf.ty="clin";home();window.scrollTo(0,0)}
@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v562";let rpCtx=null,rpCat=null;
+ const RP_VER="v563";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -12879,7 +12879,7 @@ function grFbForm(){const f=grf,ph=f.ph||[],G=grS(),n=f.id?G.sw.filter(x=>x.ev.s
  `<button class="go" onclick="grFbSave()">Save feedback</button>`+
  (f.id?`<button class="opt" style="text-align:center;margin-top:10px" onclick="grFbRd();grFbToSw()">Use in my SWOC${n?" ("+n+" so far)":""}</button><button class="opt" style="text-align:center;margin-top:10px;${f.del?"border-color:var(--bad);color:var(--bad)":""}" onclick="grFbDel()">${f.del?"Yes, delete":"Delete feedback"}</button>`+grUsedH("fb",f.id):"");setTimeout(phFill,0)}
 async function grPhAdd(files){if(!grf||grf.k!=="fb"||!files||!files.length)return;grFbRd();const f=grf;f.ph=f.ph||[];f.phMsg="Adding…";cfRe();let n=0;
- for(const x of Array.from(files).slice(0,12-f.ph.length)){try{if(x.type==="application/pdf"||/\.pdf$/i.test(x.name||"")){if(x.size>15e6){f.phMsg="That PDF is over 15 MB. Try a smaller copy.";continue}const id="pd"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await phPut(id,x);f.ph.push(id);n++;continue}const b=await phShrink(x),id="ph"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await phPut(id,b);f.ph.push(id);n++}catch(e){}}
+ for(const x of Array.from(files).slice(0,12-f.ph.length)){try{if(x.type==="application/pdf"||/\.pdf$/i.test(x.name||"")){if(x.size>31457280){f.phMsg="That PDF is over 30 MB. Try a smaller copy.";continue}const id="pd"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await phPut(id,x);f.ph.push(id);n++;continue}const b=await phShrink(x),id="ph"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await phPut(id,b);f.ph.push(id);n++}catch(e){}}
  f.phMsg=n?"":f.phMsg&&f.phMsg!=="Adding…"?f.phMsg:"That file couldn't be added. Try a photo or a PDF.";cfRe();try{hap("tap")}catch(e){}}
 function grPhRm(id){if(!grf||grf.k!=="fb")return;grFbRd();grf.ph=(grf.ph||[]).filter(x=>x!==id);grf.phGone=(grf.phGone||[]).concat([id]);cfRe()}
 function grFbPut(){grFbRd();const f=grf,G=grS(),txt=String(f.txt||"").trim().slice(0,3000);if(!/^\d{4}-\d{2}-\d{2}$/.test(f.d||"")){f.err="Choose a date.";home();return null}if(!txt&&!(f.ph||[]).length){f.err="Add what they said, or attach it.";home();return null}
@@ -17213,14 +17213,16 @@ try{(function(){
     the page's own style sheets are adopted there once and reused until the page adds more */
  let lvSh=null,lvN=-1;
  function lvSheets(){const L=[...document.styleSheets];if(lvSh&&lvN===L.length)return lvSh;const out=[];L.forEach(x=>{try{const c=new CSSStyleSheet();c.replaceSync([...x.cssRules].map(r=>r.cssText).join("\n"));out.push(c)}catch(e){}});lvSh=out;lvN=L.length;return out}
- function leave(sn){try{document.querySelectorAll(".pzlv").forEach(x=>x.remove());const w=document.createElement("div");w.className="pzlv";w.setAttribute("aria-hidden","true");w.inert=true;
+ function leave(sn,pace){try{document.querySelectorAll(".pzlv").forEach(x=>x.remove());const w=document.createElement("div");w.className="pzlv";w.setAttribute("aria-hidden","true");w.inert=true;
   w.style.cssText=`position:fixed;left:${sn.l}px;top:${sn.t}px;width:${sn.w}px;z-index:60;pointer-events:none`;
   const sr=w.attachShadow({mode:"closed"});sr.adoptedStyleSheets=lvSheets();
   const R=document.documentElement,H=document.createElement("html"),B=document.createElement("body");H.className=R.className;if(R.dataset.theme)H.dataset.theme=R.dataset.theme;H.style.cssText=R.style.cssText;H.style.background="transparent";H.style.minHeight="0";
   B.className=document.body.className;B.style.cssText="margin:0;padding:0;background:transparent;min-height:0";const fn=document.createElement("div");fn.id="nav";fn.className="show";fn.style.cssText="display:none!important";B.appendChild(fn);
   sn.c.querySelectorAll(".top").forEach(x=>x.remove());/* v560: the computer layout pushes #app beside the sidebar with !important rules; the copy already sits there, so these win */const cs=sn.c.style;cs.setProperty("margin","0","important");cs.setProperty("padding",sn.p,"important");cs.setProperty("width",sn.w+"px","important");cs.setProperty("max-width","none","important");cs.setProperty("box-sizing","border-box","important");cs.setProperty("transform","none","important");
-  B.appendChild(sn.c);H.appendChild(B);sr.appendChild(H);document.body.appendChild(w);
-  const a=w.animate([{opacity:1,filter:"blur(0px)"},{opacity:0,filter:"blur(12px)"}],{duration:PACE*.6,easing:"ease",fill:"forwards"});a.onfinish=()=>w.remove();setTimeout(()=>w.remove(),PACE)}catch(e){}}
+  B.appendChild(sn.c);H.appendChild(B);sr.appendChild(H);const pc=pace||PACE;setTimeout(()=>w.remove(),pc);document.body.appendChild(w);
+  const a=w.animate([{opacity:1,filter:"blur(0px)"},{opacity:0,filter:"blur(12px)"}],{duration:pc*.6,easing:"ease",fill:"forwards"});a.onfinish=()=>w.remove()}catch(e){document.querySelectorAll(".pzlv").forEach(x=>x.remove())}}
+ /* v563: the sign-in screens' own change (Slow pace) uses the same leaving, minus the parts that travel to the new page */
+ window.pzLeave=function(keep,pace){const sn=snap();if(!sn)return;if(keep)sn.c.querySelectorAll(keep).forEach(x=>x.style.visibility="hidden");leave(sn,pace)};
  function words(h){if(!h||h.children.length||h.dataset.nvw)return 0;const t=h.textContent,ws=t.split(/(\s+)/);if(ws.length>40)return 0;h.dataset.nvw="1";h.setAttribute("aria-label",t.replace(/\s+/g," ").trim());
   h.innerHTML=ws.map(x=>/^\s+$/.test(x)?x:`<span class="pzw" aria-hidden="true" style="display:inline-block">${x.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c])}</span>`).join("");
   const sp=[...h.querySelectorAll(".pzw")];let end=0;sp.forEach((x,i)=>{const d=PACE*(.3+i*.17);end=Math.max(end,d+PACE*.9);x.animate([{opacity:0,filter:"blur(14px)"},{opacity:1,filter:"blur(0px)"}],{duration:PACE*.9,delay:d,easing:"ease-out",fill:"backwards"})});
@@ -17360,7 +17362,6 @@ try{(function(){
   ap:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',gr:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'};
  const tileIc=k=>`<span class="s2ti" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg></span>`;
  const WM=`<span class="s2wm">Phy<span class="z">z</span>ly</span>`;
- const STRIP=`<div class="s2seg" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>`;
  const inv=()=>{try{return !!pzInv()}catch(e){return false}};
  const apple=()=>{try{return !!((window.PZ_CFG||{}).providers||{}).apple}catch(e){return false}};
  const err=()=>au.err?`<div class="s2err" id="s2ferr" role="alert">${ICO.alert}<p>${E2(au.err)}</p></div>`:"";
@@ -17375,13 +17376,25 @@ try{(function(){
  const RM=()=>!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
  const dLinks=`<nav class="s2dln" aria-label="About and legal"><a href="/about.html">About Phyzly</a><button class="s2ln" onclick="auLegal('privacy')">Privacy policy</button><button class="s2ln" onclick="auLegal('terms')">Terms</button></nav>`;
  const dHead=(back,t,p)=>`<header class="s2dh"><div class="s2glow s2dglow" aria-hidden="true"></div><div class="s2dhi"><span class="s2dwm">Phy<span class="z">z</span>ly</span>${back?`<button class="s2dbk" onclick="${back}">${ICO.back}Back</button>`:""}<h1 id="s2h">${t}</h1>${p?`<p class="s2dp">${p}</p>`:""}</div></header>`;
- const dPage=(hd,main)=>`<div class="s2dpg">${hd}<main class="s2dmn">${main}</main></div>`;
+ const dPage=(hd,main,en)=>`<div class="s2dpg${en?en.c:""}"${en?en.st:""}>${hd}<main class="s2dmn">${main}</main></div>`;
+ /* ---------- the sign-in entrance (style guide, Motion; owner 30 Nov 2026 22:27): every time the sign-in screen loads,
+    the wordmark fades up alone (0.25s), the strapline arrives word by word from a blur (1.0, 1.2, 1.4, 1.6s), "easier."
+    at 2.15s, "Phyzly Portfolio · early access" at 2.5s, then the card rises (2.7s) with its buttons (3.0s and 3.2s), the
+    note at 3.5s and the bottom line at 3.7s (owner, 30 Nov 2026 22:54). A tap skips it; reduced motion: none. ---------- */
+ const STRAP=`<p class="s2strap">${[["Makes",1],["being",1.2],["a",1.4],["physiotherapist",1.6]].map(([w,d])=>`<span class="s2wd" style="--d:${d}s">${w}</span>`).join(" ")} <b class="s2wd" style="--d:2.15s">easier.</b></p>`;
+ let ent0=0,entSkip=false,lastV="",glBack=false;
+ const ent=()=>{if(RM()||entSkip||!ent0)return {c:"",st:""};const off=(Date.now()-ent0)/1000;return off>4.5?{c:"",st:""}:{c:" s2play",st:` style="--s2o:${(-off).toFixed(2)}s"`}};
+ const entDone=()=>{entSkip=true;document.querySelectorAll("#app .s2play").forEach(e=>e.classList.add("s2entx"))};
+ /* a tap skips it (and doesn't also press whatever was under it); a key skips it too */
+ document.addEventListener("pointerdown",ev=>{if(entSkip||!ent0||Date.now()-ent0>3700||!document.querySelector("#app .s2play"))return;entDone();
+  const stop=e=>{e.preventDefault();e.stopPropagation();document.removeEventListener("click",stop,true)};document.addEventListener("click",stop,true);setTimeout(()=>document.removeEventListener("click",stop,true),800)},true);
+ document.addEventListener("keydown",()=>{if(entSkip||!ent0||Date.now()-ent0>3700||!document.querySelector("#app .s2play"))return;entDone()},true);
  function dLand(){
-  return dPage(`<header class="s2dh s2dhc"><div class="s2glow s2dglow" aria-hidden="true"></div><div class="s2dhi"><h1 class="s2big">Phy<span class="z">z</span>ly</h1><p class="s2strap">Makes being a physiotherapist <b>easier.</b></p><p class="s2ea">Phyzly Portfolio · early access</p></div></header>`,
+  const en=ent();return dPage(`<header class="s2dh s2dhc"><div class="s2glow s2dglow" aria-hidden="true"></div><div class="s2dhi"><h1 class="s2big">Phy<span class="z">z</span>ly</h1>${STRAP}<p class="s2ea">Phyzly Portfolio · early access</p></div></header>`,
    `<div class="s2card s2dcard s2dland"><p class="s2dline">Your CPD, evidence and portfolio tools in one place.</p>`+
    `<button class="s2btn s2dk" onclick="auGo('form','up')">${inv()?"I have an invite code":"Get started, it's free"}</button><button class="s2btn s2lt" onclick="auGo('form','in')">I already have an account</button></div>`+
    (inv()?`<p class="s2fine2">Phyzly Portfolio is invitation only for now. To ask for a code, email <a href="mailto:hello@phyzly.app">hello@phyzly.app</a>.</p>`:"")+
-   `<p class="s2fine2 s2fs">For people aged 18 and over.</p>`+dLinks)}
+   `<p class="s2fine2 s2fs">For people aged 18 and over.</p>`+dLinks,en)}
  function dLogin(){
   return dPage(dHead("auGo('land')","Welcome back","Sign in to your portfolio."),
    `<div class="s2card s2dcard">`+
@@ -17392,22 +17405,66 @@ try{(function(){
    `<p class="s2fine2">New to Phyzly? <button class="lnk s2ln2" onclick="auGo('form','up')">${inv()?"I have an invite code":"Create an account"}</button></p>`+dLinks)}
  const dSignup=()=>dPage(dHead("auGo('land')","Create your account","No password to remember."),signup(1)+dLinks);
  const dCode=()=>dPage(dHead("auGo('form')","Check your email",`We sent a 6-digit code to <b class="s2em">${E2(String(au.email||"").trim())}</b>`),code(1)+dLinks);
+ /* ---------- sign-in to log in or create account, and Back (owner 30 Nov 2026 22:54): the standard screen change at the
+    Slow pace (950ms), no new motion. The card and notes blur out (0.6 of the pace); the header shrinks and the wordmark
+    glides from the centre to the top left, 48px to 22px (1.5 of the pace, the soft ease-in-out); the title arrives word by
+    word, then its line, then the card rises. Back reverses it (and doesn't replay the first-launch entrance). Phones only;
+    reduced motion: the screens just change. ---------- */
+ const SL=950,EZ="cubic-bezier(.5,0,.1,1)",EI="cubic-bezier(.22,.7,.12,1)";
+ try{["--nvs","--nvh"].forEach(n=>CSS.registerProperty({name:n,syntax:"<length>",inherits:true,initialValue:"0px"}))}catch(e){}
+ const rise=(el,d,dur)=>el.animate([{opacity:0,transform:"translateY(20px)",filter:"blur(12px)"},{opacity:1,transform:"none",filter:"blur(0px)"}],{duration:dur||SL*1.35,delay:d,easing:EI,fill:"backwards"});
+ const soft=(el,d,dur)=>el.animate([{opacity:0,filter:"blur(14px)"},{opacity:1,filter:"blur(0px)"}],{duration:dur||SL*1.4,delay:d,easing:"ease-out",fill:"backwards"});
+ function glWords(h,E){if(!h)return 0;if(h.querySelector(".s2wd")){const w=[...h.querySelectorAll(".s2wd")];w.forEach((x,i)=>soft(x,E+SL*(.5+i*.17)));return w.length}
+  if(h.children.length)return 0;const t=h.textContent,ws=t.split(/(\s+)/);h.setAttribute("aria-label",t.replace(/\s+/g," ").trim());
+  const lb=h.getAttribute("aria-label");h.innerHTML=ws.map(x=>/^\s+$/.test(x)?x:`<span class="s2gw" aria-hidden="true" style="display:inline-block">${E2(x)}</span>`).join("");
+  const sp=[...h.children];let end=0;sp.forEach((x,i)=>{const d=E+SL*(.5+i*.17);end=Math.max(end,d+SL*1.4);soft(x,d)});
+  /* put the plain title back, unless the page has moved on and the heading now says something else */
+  clearTimeout(h._s2gt);h._s2gt=setTimeout(()=>{if(h.isConnected&&h.getAttribute("aria-label")===lb&&h.firstElementChild&&h.firstElementChild.classList.contains("s2gw")){h.textContent=t;h.removeAttribute("aria-label")}},end+60);return sp.length}
+ let glT=0;
+ /* the tapped button has gone with the old page, so the new page's heading takes focus (screen readers announce it) */
+ function s2Head(){try{const ae=document.activeElement;if(ae&&ae!==document.body&&ae.isConnected)return;const h=document.querySelector("#app .s2hd h1");if(!h)return;h.setAttribute("tabindex","-1");h.focus({preventScroll:true})}catch(e){}}
+ const ag9=auGo;auGo=function(v,mode){
+  const a=A(),toIn=au.v==="land"&&v==="form",toLand=au.v==="form"&&v==="land";
+  if(CLon()&&a&&(toIn||toLand)&&!au.ld&&!DK()&&(RM()||window.__pzNoAnim)){const o=ag9.apply(this,arguments);s2Head();return o}
+  if(!CLon()||!a||!(toIn||toLand)||au.ld||DK()||RM()||window.__pzNoAnim)return ag9.apply(this,arguments);
+  const ow=a.querySelector(toIn?".s2lh .s2big":".s2hd .s2wm");if(!ow)return ag9.apply(this,arguments);
+  const r0=ow.getBoundingClientRect();
+  if(toIn)entDone();   /* so the copy that blurs out shows the finished screen */
+  try{window.pzLeave&&pzLeave(toIn?".s2big":".s2wm",SL)}catch(e){}
+  if(toLand)glBack=true;
+  window.__pzNoAnim=true;R.classList.add("s2gl");clearTimeout(glT);let out;
+  try{out=ag9.apply(this,arguments)}finally{setTimeout(()=>{window.__pzNoAnim=false},80);glT=setTimeout(()=>R.classList.remove("s2gl"),SL*2.4);glBack=false;s2Head()}
+  try{const b=A(),band=b.querySelector(".s2hd"),E=SL*.6;if(band){
+   const nw=band.querySelector(toLand?".s2big":".s2wm");
+   if(nw){const r1=nw.getBoundingClientRect();if(r1.width){nw.style.transformOrigin="0 0";
+    nw.animate([{transform:`translate(${(r0.left-r1.left).toFixed(1)}px,${(r0.top-r1.top).toFixed(1)}px) scale(${(r0.width/r1.width).toFixed(4)})`},{transform:"none"}],{duration:SL*1.5,delay:E,easing:EZ,fill:"backwards"})}}
+   const n=glWords(band.querySelector(toLand?".s2strap":"h1"),E);
+   const ds=band.querySelector(toLand?".s2ea":"p.tag");if(ds)rise(ds,E+SL*(.75+n*.17));
+   band.querySelectorAll(".s2bk").forEach(x=>x.animate([{opacity:0},{opacity:1}],{duration:SL,delay:E+SL*.5,easing:"ease",fill:"backwards"}));
+   let x=band.nextElementSibling,i=0;while(x){if(!x.matches(".pzfoot,script,style"))rise(x,E+SL*[.9,1.3,1.5][Math.min(i,2)]);i++;x=x.nextElementSibling}}}catch(e){}
+  return out};
+
+ /* ---------- phone sign-in and log in (design canvas, owner 30 Nov 2026 22:54): no longer full navy. Like every other page
+    they open on the melting navy header with a card floating over the melt. Sign-in: the wordmark (48px) centred 120px
+    from the top of the screen, the glow behind it; navy solid to 330px, melting over the next 150px; the card at 340px;
+    the note under it; the age and legal line pinned to the bottom. Short screens scroll. Log in: the Create account
+    header, navy solid to 224px. ---------- */
  function land(){
-  return `<div class="s2nv s2land"><div class="s2glow" aria-hidden="true"></div><div class="s2hero"><h1 class="s2big">Phy<span class="z">z</span>ly</h1><p class="s2strap">Makes being a physiotherapist <b>easier.</b></p>${STRIP}<p class="s2ea">Phyzly Portfolio · early access</p></div>`+
-   `<div class="s2foot"><p class="s2lead">Your CPD, evidence and portfolio tools in one place.</p>`+
-   `<button class="s2btn s2w" onclick="auGo('form','up')">${inv()?"I have an invite code":"Get started, it's free"}</button>`+
-   `<button class="s2btn s2o" onclick="auGo('form','in')">I already have an account</button>`+
-   (inv()?`<p class="s2fine">Phyzly Portfolio is invitation only for now. To ask for a code, email <a href="mailto:hello@phyzly.app">hello@phyzly.app</a>.</p>`:"")+
-   `<p class="s2fine">For people aged 18 and over. <button class="s2ln" onclick="auLegal('terms')">Terms</button> · <button class="s2ln" onclick="auLegal('privacy')">Privacy policy</button></p></div></div>`}
+  const en=ent();return `<div class="s2lw s2lwl${en.c}"${en.st}><div class="nvband nvtab s2hd s2lh"><h1 class="s2big">Phy<span class="z">z</span>ly</h1>${STRAP}<p class="s2ea">Phyzly Portfolio · early access</p></div>`+
+   `<div class="s2card s2lcard"><p class="s2dline">Your CPD, evidence and portfolio tools in one place.</p>`+
+   `<button class="s2btn s2dk" onclick="auGo('form','up')">${inv()?"I have an invite code":"Get started, it's free"}</button>`+
+   `<button class="s2btn s2lt" onclick="auGo('form','in')">I already have an account</button></div>`+
+   (inv()?`<p class="s2fine2 s2inv">Phyzly Portfolio is invitation only for now. To ask for a code, email <a href="mailto:hello@phyzly.app">hello@phyzly.app</a>.</p>`:"")+
+   `<p class="s2fine2 s2legal">For people aged 18 and over. <button class="s2ln2" onclick="auLegal('terms')">Terms</button> · <button class="s2ln2" onclick="auLegal('privacy')">Privacy policy</button></p></div>`}
  function login(){
-  return `<div class="s2nv s2login"><div class="s2glow" aria-hidden="true"></div><button class="s2bk s2bkn" onclick="auGo('land')">${ICO.back}Back</button>`+
-   `<div class="s2hero s2heroS"><h1 class="s2big">Phy<span class="z">z</span>ly</h1><p class="s2strap">Makes being a physiotherapist <b>easier.</b></p></div>`+
-   `<div class="s2foot"><h2 class="s2sr">Log in</h2>`+
-   (apple()?`<button class="s2btn s2w s2ap" onclick="auSso('apple')">${ICO.apple}Continue with Apple</button><div class="s2or"><span>or use your email</span></div>`:"")+
-   `<label class="s2lbn" for="au-e">Email</label><input id="au-e"${inv1("au-e")} class="s2in" type="email" inputmode="email" autocomplete="email" autocapitalize="off" maxlength="120" value="${E2(au.email)}" oninput="au.email=this.value;auClr()" enterkeyhint="send" onkeydown="if(event.key==='Enter')auSend()">`+
-   (au.err?`<div class="s2errn" id="s2lerr" role="alert">${ICO.alert}<p>${E2(au.err)}</p></div>`:"")+
-   `<button class="s2btn s2w" ${au.busy?"disabled":""} onclick="auSend()">${au.busy?"Sending…":"Email me a code"}</button>`+
-   `<p class="s2fine s2fl">New to Phyzly? <button class="s2ln" onclick="auGo('form','up')">${inv()?"I have an invite code":"Create an account"}</button></p></div></div>`}
+  return `<div class="s2lw s2lwi">`+head("auGo('land')","Welcome back","Sign in to your portfolio.")+
+   `<div class="s2card s2lgc">`+
+   (apple()?`<button class="s2btn s2dk s2ap" onclick="auSso('apple')">${ICO.apple}Continue with Apple</button><div class="s2or s2orl"><span>or use your email</span></div>`:"")+
+   `<div class="s2fld"><label class="s2lb" for="au-e">Email</label><input id="au-e"${inv1("au-e")} class="s2in" type="email" inputmode="email" autocomplete="email" autocapitalize="off" maxlength="120" placeholder="you@example.com" value="${E2(au.email)}" oninput="au.email=this.value;auClr()" enterkeyhint="send" onkeydown="if(event.key==='Enter')auSend()"></div>`+
+   (au.err?`<div class="s2err" id="s2lerr" role="alert">${ICO.alert}<p>${E2(au.err)}</p></div>`:"")+
+   `<button class="s2btn ${apple()?"s2lt":"s2dk"}" ${au.busy?"disabled":""} onclick="auSend()">${au.busy?"Sending…":"Email me a code"}</button></div>`+
+   `<p class="s2fine2 s2new">New to Phyzly? <button class="lnk s2ln2" onclick="auGo('form','up')">${inv()?"I have an invite code":"Create an account"}</button></p>`+
+   `<p class="s2fine2 s2legal"><button class="s2ln2" onclick="auLegal('terms')">Terms</button> · <button class="s2ln2" onclick="auLegal('privacy')">Privacy policy</button></p></div>`}
  const head=(back,t,p)=>`<div class="nvband nvtab s2hd"><div class="s2row">${WM}</div>${back?`<button class="lnk s2bk" onclick="${back}">${ICO.back}Back</button>`:""}<h1>${t}</h1>${p?`<p class="tag">${p}</p>`:""}</div>`;
  const box=(on,n,d,cl,id)=>`<button class="s2ck${on?" on":""}" role="checkbox" aria-checked="${on}" ${id?`id="${id}"`:""} onclick="${cl}"><i aria-hidden="true">${on?ICO.tick16:""}</i><span>${n}${d?`<small>${d}</small>`:""}</span></button>`;
  function signup(dk){const I=inv();
@@ -17469,6 +17526,8 @@ try{(function(){
    else{const b=document.querySelector("#app .s2btn.s2dk");if(b){if(left)b.textContent="Send a new code in "+left+"s";else{b.textContent="Send a new code";b.disabled=false;clearInterval(rsIv)}}}},1000)}
 
  const as9=auScreen;auScreen=function(){if(!CLon())return as9.apply(this,arguments);
+  /* the sign-in entrance starts each time the sign-in screen is arrived at (not when it's merely redrawn) */
+  const v=au.ld?"ld":au.v;if(v==="land"&&lastV!=="land"){if(glBack||lastV==="legal"){glBack=false;ent0=0}else{ent0=Date.now();entSkip=false}}lastV=v;
   queueMicrotask(s2Page);if(au.ld)return loading();
   const dk=DK();
   if(au.v==="land")return dk?dLand():land();
@@ -17728,6 +17787,7 @@ try{(function(){
  /* the page itself: full navy for the welcome, log in and loading; nothing else changes */
  function s2Page(){const a=A(),nv=!!(a&&a.querySelector(":scope>.s2nv")),dk=!!(a&&a.querySelector(":scope>.s2dpg")),ob=!!(a&&a.querySelector(":scope>.s2obd"));
   if(R.classList.contains("s2navy")!==nv)R.classList.toggle("s2navy",nv);R.classList.toggle("s2dsk",dk);R.classList.toggle("s2obk",ob);
+  const lw=!!(a&&a.querySelector(":scope>.s2lw")),ll=!!(a&&a.querySelector(":scope>.s2lwl"));R.classList.toggle("s2lgn",lw);R.classList.toggle("s2lnd",ll);
   if(!ob&&!R.classList.contains("s2launch")){const p=document.getElementById("s2pnl");if(p)p.remove()}}
  window.s2Page=s2Page;
 
@@ -17933,6 +17993,51 @@ body:has(#app.s2pg) #nav{display:none!important}
 @media (prefers-color-scheme:dark){html.clin:not([data-theme="light"]) #app .s2card{--s2sh:none}html.clin:not([data-theme="light"]) #app .s2dy.on i{color:#04122a}html.clin:not([data-theme="light"]) #app .s2tg i{background:#fff}}
 html.clin[data-theme="dark"] #app .s2card{--s2sh:none}html.clin[data-theme="dark"] #app .s2dy.on i{color:#04122a}
 @media (min-width:720px){#app .s2nv{padding-left:24px;padding-right:24px}}
+/* ---------- the sign-in entrance ---------- */
+@keyframes s2wfade{from{opacity:0;filter:blur(14px)}to{opacity:1;filter:none}}
+@keyframes s2in{from{opacity:0;transform:translateY(20px);filter:blur(12px)}to{opacity:1;transform:none;filter:none}}
+#app .s2play .s2big{animation:s2wfade 1.5s ease-out calc(.25s + var(--s2o,0s)) backwards}
+#app .s2play .s2strap .s2wd{display:inline-block;animation:s2wfade 1.33s ease-out calc(var(--d) + var(--s2o,0s)) backwards}
+#app .s2play .s2ea{animation:s2in 1.28s cubic-bezier(.22,.7,.12,1) calc(2.5s + var(--s2o,0s)) backwards}
+#app .s2play .s2lcard,#app .s2play .s2dland{animation:s2in 1.28s cubic-bezier(.22,.7,.12,1) calc(2.7s + var(--s2o,0s)) backwards}
+#app .s2play .s2lcard>.s2btn:nth-of-type(1),#app .s2play .s2dland>.s2btn:nth-of-type(1){animation:s2in 1.2s cubic-bezier(.22,.7,.12,1) calc(3s + var(--s2o,0s)) backwards}
+#app .s2play .s2lcard>.s2btn:nth-of-type(2),#app .s2play .s2dland>.s2btn:nth-of-type(2){animation:s2in 1.28s cubic-bezier(.22,.7,.12,1) calc(3.2s + var(--s2o,0s)) backwards}
+#app .s2play .s2inv,#app .s2play .s2dmn>.s2fine2:not(.s2fs){animation:s2in 1.28s cubic-bezier(.22,.7,.12,1) calc(3.5s + var(--s2o,0s)) backwards}
+#app .s2play .s2legal,#app .s2play .s2dmn>.s2fs,#app .s2play .s2dln{animation:s2in 1.28s cubic-bezier(.22,.7,.12,1) calc(3.7s + var(--s2o,0s)) backwards}
+#app .s2play.s2entx *,#app .s2play.s2entx{animation-name:none!important}
+#app .s2play.s2entx .s2glow{animation-name:s2br!important}
+
+/* ---------- the wordmark at full size (48px; 56px on a computer). The app's type scale sets every h1 with !important, which
+   had shrunk it to 26px on the sign-in screen and the loading screen. ---------- */
+html.clin #app h1.s2big,html.clin.nvc body #app :is(.nvband,.nvhd) h1.s2big{font-size:48px!important;line-height:1!important;font-weight:800!important;letter-spacing:-.04em!important;margin:0!important;color:#fff}
+html.clin #app .s2dhc h1.s2big{font-size:56px!important}
+#app .s2strap .s2wd{display:inline-block}
+
+/* ---------- phone sign-in and log in: the melting header with a floating card ---------- */
+html.clin.nvc body #app>.s2lw>.nvband.s2hd{padding-top:calc(env(safe-area-inset-top,0px) + 12px)!important}
+html.clin.nvc body #app>.s2lw>.nvband.s2lh{padding-top:calc(env(safe-area-inset-top,0px) + 72px)!important;padding-bottom:20px!important;display:flex!important;flex-direction:column;align-items:center;text-align:center}
+#app .s2lh .s2strap{margin:18px 0 0}
+#app .s2lh .s2ea{margin:16px 0 37px}
+html.clin.nvc.s2lnd #nvmelt i{left:calc(50% - 270px);top:calc(env(safe-area-inset-top,0px) - 174px)}
+html.s2lgn #app,html.s2lgn body{padding-bottom:0!important}
+#app>.s2lw{display:flex;flex-direction:column;min-height:calc(100dvh - 18px)}
+#app .s2lw>.s2card{margin:0}
+#app .s2lcard{gap:12px}
+#app .s2lcard .s2dline{margin:0 0 4px;text-align:center;font-size:17px;line-height:1.5;color:var(--ink);text-wrap:balance}
+#app .s2lw .s2card .s2btn,#app .s2dland>.s2btn{margin:0!important}
+#app .s2inv{margin:20px 8px 0;font-size:15px;line-height:1.5;text-wrap:balance}
+#app .s2lgc{gap:18px}
+#app .s2lgc .s2fld{display:flex;flex-direction:column;gap:8px}
+#app .s2lgc .s2lb{margin:0}
+#app .s2new{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 6px;min-height:44px;margin:20px 4px 0;font-size:15px}
+#app .s2legal{margin:auto 8px 0;padding:24px 0 max(24px,env(safe-area-inset-bottom,0px))}
+html.s2lgn #app>.pzfoot{display:none!important}
+#app .s2hd h1[tabindex="-1"]:focus{outline:none}
+/* the change to log in or create account: the header and the glow travel at the Slow pace, after the old page has gone */
+html.s2gl{transition:--nvs 1.425s cubic-bezier(.5,0,.1,1) .57s,--nvh 1.425s cubic-bezier(.5,0,.1,1) .57s}
+html.s2gl #nvmelt i{transition:left 1.425s cubic-bezier(.5,0,.1,1) .57s,top 1.425s cubic-bezier(.5,0,.1,1) .57s}
+@media (prefers-reduced-motion:reduce){#app .s2play *:not(.s2glow){animation:none!important}}
+
 /* ---------- computer sign-in: one 568px column; the melt starts 10px above the card and reaches the page 150px later ---------- */
 html.s2dsk #nav,html.s2obk #nav{display:none!important}
 html.s2dsk body,html.s2obk body{background:var(--bg)!important;padding-left:0!important}
@@ -18193,7 +18298,7 @@ html.pzbuild #app #pftools>*:nth-child(2){animation-delay:1.87s}html.pzbuild #ap
   /* the controls in one card: search, order and Tags, then Add entry and Add a photo */
   if(!L.querySelector(":scope>.pzlc")){const qw=L.querySelector(":scope>.cpqw"),ad=L.querySelector(":scope>.cpa2");if(qw||ad){const c=document.createElement("div");c.className="pzlc";L.prepend(c);if(qw)c.appendChild(qw);if(ad)c.appendChild(ad)}}
   mvBk();mvMo();requestAnimationFrame(()=>{mvBk();mvMo()});
-  const n=rows().length;dk.classList.toggle("pzemp",!n);
+  const n=(S.cpd||[]).length;dk.classList.toggle("pzemp",!n);   /* (a count, not a sort: this runs on every redraw, keystrokes in the form included) */
   if(cp.v==="list"&&formIds){const nw=(S.cpd||[]).find(e=>e&&e.id&&!formIds.has(e.id));formIds=null;if(nw)openId=nw.id}
   if(cp.v==="list"&&n){if(!openId||!byId(openId)){const h=hashId();openId=h&&byId(h)?h:rows()[0].id}
    /* with a search or filter on, the open entry is one of those shown */
