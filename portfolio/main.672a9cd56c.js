@@ -2208,7 +2208,7 @@ function cpdSave(){
  if(!cf.t.trim()&&cf.ty==="mentor")cf.t=svClean(cf.sv).k||"Supervision";if(!cf.t.trim()){cf.err="Add a title.";return home()}
  if(cf.mErr){cf.err=cf.mErr;return home()}if(Math.round(+cf.m||0)>1440){cf.err=CF_MAXT;return home()}const m=Math.max(0,Math.min(1440,Math.round(+cf.m||0)));if(!/^\d{4}-\d{2}-\d{2}$/.test(cf.d)){cf.err="Choose a date.";return home()}
  S.cpd=S.cpd||[];const r={};Object.keys(FW).forEach(k=>FW[k].f.forEach(x=>{const v=cf.r[x[0]];if(v&&String(v).trim())r[x[0]]=String(v).slice(0,6000)}));
- const e={id:cf.id||cpId(),d:cf.d,t:cf.t.trim().slice(0,120),ty:cf.ty,m,fw:FW[cf.fw]?cf.fw:"std",r,tm:/^\d{2}:\d{2}$/.test(cf.tm||"")?cf.tm:"",otj:!!cf.otj,ks:(cf.ks||[]).slice(0,60)};if((cf.ph||[]).length)e.ph=cf.ph.slice(0,12);if(cf.auto)e.auto=1;if((cf.ss||[]).length)e.ss=cf.ss.slice(0,50);if(cf.pre)e.pre=1;if(e.ty==="mentor"&&cf.sv)e.sv=svClean(cf.sv);if(cf.ns)e.ns=1;{const rf=String(cf.ref||"").replace(/\r/g,"").trim();if(rf)e.ref=rf.slice(0,2000)}{const rd=rdClean(cf.rd);if(rd.length)e.rd=rd}{const fu=rdFu(cf.fu);if(fu)e.fu=fu}{const tg=tgClean(cf.tg);if(tg.length)e.tg=tg}if(Array.isArray(cf.pp)){const pp=ppClean(cf.pp);if(pp.length||ppOf({tg:e.tg}).length)e.pp=pp}
+ const e={id:cf.id||cpId(),d:cf.d,t:cf.t.trim().slice(0,120),ty:cf.ty,m,fw:FW[cf.fw]?cf.fw:"std",r,tm:/^\d{2}:\d{2}$/.test(cf.tm||"")?cf.tm:"",otj:!!cf.otj,ks:(cf.ks||[]).slice(0,60)};if((cf.ph||[]).length)e.ph=cf.ph.slice(0,12);if(cf.auto)e.auto=1;if((cf.ss||[]).length)e.ss=cf.ss.slice(0,50);if(cf.pre)e.pre=1;if(e.ty==="mentor"&&cf.sv)e.sv=svClean(cf.sv);if(cf.ns)e.ns=1;{const rf=String(cf.ref||"").replace(/\r/g,"").trim();if(rf)e.ref=rf.slice(0,2000)}{const rs=rfFixAll(cf.rf,50).filter(x=>!x.tx);if(rs.length)e.rf=rs}{const rd=rdClean(cf.rd);if(rd.length)e.rd=rd}{const fu=rdFu(cf.fu);if(fu)e.fu=fu}{const tg=tgClean(cf.tg);if(tg.length)e.tg=tg}if(Array.isArray(cf.pp)){const pp=ppClean(cf.pp);if(pp.length||ppOf({tg:e.tg}).length)e.pp=pp}
  const i=S.cpd.findIndex(x=>x.id===e.id),old=i>=0?S.cpd[i]:null;if(i>=0)S.cpd[i]=e;else S.cpd.unshift(e);try{if(!old&&!e.auto&&!e.ns)fdPost("📒","Logged CPD: "+cptn(e.ty)+" · "+fmtH(e.m||0),"cpd:"+e.id)}catch(er){}try{const ci=cpdXpCalc(old,e);if(ci){S.xpT=(S.xpT||0)+ci.xp;S.xpW=(S.xpW||0)+ci.xp;save();setTimeout(()=>cpdCelebrate(ci),60)}}catch(er){}rdMark(e);const fr=cf.from;if(fr==="cm"){const nid=e.id;S.cpd=S.cpd||[];const i2=S.cpd.findIndex(x=>x.id===e.id);if(i2>=0)S.cpd[i2]=e;else S.cpd.unshift(e);save();cf=null;return cmBack(nid)}if(fr==="hc"){pf="hc";hc.v="ev"}if(fr==="pre"){tab="cpd";pf="pre";pe=null}(cf.phGone||[]).forEach(id=>phDel(id).catch(()=>{}));if(e.otj)om=String(e.d).slice(0,7);save();cf=null;cp.v="list";if(fr==="otj")pf="otj";if(fr==="hc"){tab="cpd";pf="hc";hc.v="ev"}if(fr==="hcr")hcRfWhere(e);if(fr==="rd")rdWhere(e.fu?"log":"");if(fr==="pre"){tab="cpd";pf="pre";pe=null}home();window.scrollTo(0,0)}
 function armTap(re,lab){const b=[...document.querySelectorAll("#app button")].find(x=>re.test(x.textContent.trim()));if(!b)return false;b.textContent=lab;b.style.borderColor="var(--bad)";b.style.color="var(--bad)";return true}
 function cpdDel(){if(cf&&cf.from==="hcr"&&cf.del){const r=cpdDel0();if(!cf){hcRfWhere(null,"del");home();window.scrollTo(0,0)}return r}if(cf&&cf.from==="rd"&&cf.del){const r=cpdDel0();if(!cf){rdWhere("del");home();window.scrollTo(0,0)}return r}return cpdDel0()}
@@ -2362,7 +2362,7 @@ function cpdScreen(){
  app.innerHTML=h+`<p class="tag">Saved on this device only. Export a copy now and then so you never lose it.${S.cpdX?" Last exported "+esc(S.cpdX)+".":""}</p>`;
 }
 const cpdRows=()=>cpdAll().slice().sort((a,b)=>a.d.localeCompare(b.d));
-const cpdRef=e=>{const F=fwOf(e);return F.f.map(x=>x[1]+": "+(((e.r||{})[x[0]])||"-")).concat(String(e.ref||"").trim()?["References: "+String(e.ref).trim()]:[])};
+const cpdRef=e=>{const F=fwOf(e);return F.f.map(x=>x[1]+": "+(((e.r||{})[x[0]])||"-")).concat(rfAllTx(e)?["References: "+rfAllTx(e)]:[])};
 function cpdText(){return ("CPD record\nExported "+isoD(new Date())+"\n\n"+cpdRows().map(e=>[e.d+"  "+e.t,"Type: "+cpTy(e)+" · "+(e.m||0)+" minutes"+(e.tm?" · started "+e.tm:"")].concat((e.ss||[]).length>1?["Sessions: "+ssStr(e)]:[],["Reflection model: "+fwOf(e).n]).concat((e.tg&&e.tg.length)?["Tags: "+e.tg.join(", ")]:[]).concat(e.otj?["Off-the-job training: yes"]:[],(e.ks&&e.ks.length)?["KSBs: "+ksbCodes(e.ks)]:[]).concat(cpdRef(e)).join("\n")).join("\n\n")+(cp.x==="all"?"\n\n"+pfText():"")).replace(/\n{3,}/g,"\n\n")}
 function cpdCsv(){const q=v=>{v=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};return ["Date,Start time,Sessions,Title,Type,Tags,Minutes,Reflection model,Reflection"].concat(cpdRows().map(e=>[e.d,e.tm||"",ssStr(e),e.t,cpTy(e),(e.tg||[]).join("; "),e.m||0,fwOf(e).n,cpdRef(e).join("\n")].map(q).join(","))).join("\r\n")}
 async function cpdFile(kind){try{const dl=await claude.use("downloads");if(!dl)return cpdMsg("Saving a file is not available here. Use Copy instead.");const csv=kind==="csv";await dl.save({filename:"phyzly-"+(cp.x==="rev"?"content-review-":"cpd-")+isoD(new Date())+(csv?".csv":".txt"),data:csv?cpdCsv():cpdText()});S.cpdX=isoD(new Date());save();cpdMsg("Saved.")}catch(e){cpdMsg(e&&e.code==="declined"?"Not saved.":"Saving a file is not available here. Use Copy instead.")}}
@@ -7223,7 +7223,7 @@ function hcExp(){const C=hcChecks(),bad=C.filter(c=>!c[0]),H=hcS(),ne=hcEv().len
  `<div class="note">Saved and copied text leaves Phyzly. Check it for patient details before you send it anywhere.</div>`+hcMoreH(1)}
 function hcHtml(withImgs,imgs){const H=hcS(),ev=hcEv(),L=hcList(),g=hcGaps().filter(x=>(H.gap[x.k]||"").trim());
  const para=t=>String(t||"").trim().split(/\n{2,}/).map(p=>`<p>${esc(p).replace(/\n/g,"<br>")}</p>`).join("")||"<p>-</p>";
- const evSec=withImgs?ev.map(x=>{const e=x.e;let b="";if(x.k.startsWith("r:")){b=`<p><b>${esc(e.t)}</b><br>${esc(dFmt(e.d))} · ${esc(cpTy(e))} · ${esc(fmtH(e.m||0))}</p>`+fwOf(e).f.map(f=>`<p><b>${esc(f[1])}</b><br>${esc(((e.r||{})[f[0]])||"-").replace(/\n/g,"<br>")}</p>`).join("")+(String(e.ref||"").trim()?`<p><b>References</b><br>${esc(String(e.ref).trim()).replace(/\n/g,"<br>")}</p>`:"")}else if(isPdf(x.f))b=`<p>PDF document${imgs[x.f]&&imgs[x.f].name?": "+esc(imgs[x.f].name):""}. Uploaded as a separate file.</p>`;else b=imgs[x.f]?`<img src="${imgs[x.f].src}" alt="${esc(x.d)}">`:"<p>Image not found on this device.</p>";return `<section class="ev"><h3>Evidence ${x.n}: ${esc(x.d)}</h3>${b}</section>`}).join(""):"";
+ const evSec=withImgs?ev.map(x=>{const e=x.e;let b="";if(x.k.startsWith("r:")){b=`<p><b>${esc(e.t)}</b><br>${esc(dFmt(e.d))} · ${esc(cpTy(e))} · ${esc(fmtH(e.m||0))}</p>`+fwOf(e).f.map(f=>`<p><b>${esc(f[1])}</b><br>${esc(((e.r||{})[f[0]])||"-").replace(/\n/g,"<br>")}</p>`).join("")+(rfAllTx(e)?`<p><b>References</b><br>${esc(rfAllTx(e)).replace(/\n/g,"<br>")}</p>`:"")}else if(isPdf(x.f))b=`<p>PDF document${imgs[x.f]&&imgs[x.f].name?": "+esc(imgs[x.f].name):""}. Uploaded as a separate file.</p>`;else b=imgs[x.f]?`<img src="${imgs[x.f].src}" alt="${esc(x.d)}">`:"<p>Image not found on this device.</p>";return `<section class="ev"><h3>Evidence ${x.n}: ${esc(x.d)}</h3>${b}</section>`}).join(""):"";
  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CPD profile</title><style>body{font:11pt/1.5 Arial,Helvetica,sans-serif;max-width:780px;margin:0 auto;padding:20px;color:#111}h1{font-size:18pt;margin:0 0 4px}h2{font-size:13pt;border-bottom:2px solid #333;padding-bottom:3px;margin:24px 0 8px}h3{font-size:11.5pt;margin:0 0 6px}table{border-collapse:collapse;width:100%;margin:6px 0}td,th{border:1px solid #777;padding:5px 7px;vertical-align:top;text-align:left}th{background:#eee}.m{color:#444}.ev{page-break-before:always;padding-top:8px}img{max-width:100%;border:1px solid #bbb}@media print{.np{display:none}}</style></head><body>`+
  (withImgs?`<p class="np" style="background:#FFF7D6;border:1px solid #E5C100;padding:8px;border-radius:6px">This yellow note won't appear when you print. To make a PDF, print this page and choose Save as PDF.</p>`:"")+
  `<h1>Continuing professional development profile</h1><table><tr><th style="width:35%">Profession</th><td>${esc(H.prof)||"&nbsp;"}</td></tr><tr><th>CPD number</th><td>${esc(H.no)||"&nbsp;"}</td></tr><tr><th>Period covered</th><td>${esc(dFmt(H.from))} to ${esc(dFmt(H.to))}</td></tr></table>`+
@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v566";let rpCtx=null,rpCat=null;
+ const RP_VER="v567";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -10898,12 +10898,12 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    if(e.ph!==undefined)e.ph=Array.isArray(e.ph)?e.ph.map(sid):[];
    if(e.tg!==undefined){const o=[],seen={};(Array.isArray(e.tg)?e.tg:[]).forEach(t=>{if(typeof t!=="string")return;t=t.replace(/[^\p{L}\p{N} &'()\/+.-]/gu,"").replace(/\s+/g," ").trim().slice(0,30);const k=t.toLowerCase();if(t&&!seen[k]&&o.length<8){seen[k]=1;o.push(t)}});if(o.length)e.tg=o;else delete e.tg}
    if(e.sv!==undefined){const v=e.sv&&typeof e.sv==="object"?e.sv:{};e.sv={k:String(v.k==null?"":v.k).replace(/[<>]/g,"").slice(0,40),dir:v.dir==="giv"?"giv":"rcv",who:String(v.who==null?"":v.who).replace(/[<>]/g,"").slice(0,60)}}
-   if(e.ref!==undefined)e.ref=typeof e.ref==="string"?e.ref.slice(0,2000):"";if(e.ss!==undefined)e.ss=Array.isArray(e.ss)?e.ss.filter(s=>s&&typeof s==="object").slice(-50).map(s=>({tm:HM.test(String(s.tm||""))?s.tm:"",m:mins(s.m)})):[];
+   if(e.ref!==undefined)e.ref=typeof e.ref==="string"?e.ref.slice(0,2000):"";if(e.rf!==undefined){const rs=rfFixAll(e.rf,50).filter(x=>!x.tx);if(rs.length)e.rf=rs;else delete e.rf}if(e.ss!==undefined)e.ss=Array.isArray(e.ss)?e.ss.filter(s=>s&&typeof s==="object").slice(-50).map(s=>({tm:HM.test(String(s.tm||""))?s.tm:"",m:mins(s.m)})):[];
    return e};
 
   /* saved groups (user_state) */
   const GROUPS={
-   settings:()=>({style:S.style,goal:S.goal,appTools:S.appTools,preTools:S.preTools,pre466:S.pre466,hcTools:S.hcTools,ivTools:S.ivTools,plcTools:S.plcTools,tourDone:S.tourDone,lnView:S.lnView,qualAt:S.qualAt,prevRole:S.prevRole,rot:S.rot,rotDate:S.rotDate,cpdX:S.cpdX,tlOrd:Array.isArray(S.tlOrd)?S.tlOrd.join(" "):S.tlOrd}),
+   settings:()=>({style:S.style,goal:S.goal,appTools:S.appTools,preTools:S.preTools,pre466:S.pre466,hcTools:S.hcTools,ivTools:S.ivTools,plcTools:S.plcTools,tourDone:S.tourDone,lnView:S.lnView,qualAt:S.qualAt,prevRole:S.prevRole,rot:S.rot,rotDate:S.rotDate,cpdX:S.cpdX,tlOrd:Array.isArray(S.tlOrd)?S.tlOrd.join(" "):S.tlOrd,refStyle:S.refStyle}),
    placements:()=>({plc:S.plc||[]}),
    audit:()=>({hc:S.hc||null}),
    apprenticeship:()=>({otj:S.otj||[],otjT:S.otjT||{},ksb:S.ksb||{}}),
@@ -10911,10 +10911,15 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    competencies:()=>({cm:S.cm||null}),
    interview:()=>({iv:S.iv||null}),
    appraisals:()=>({apPast:S.apPast||[],apTpl:S.apTpl||[]}),
-   tools:()=>({gr:S.gr||null,ap:S.ap||null,about:S.about||null,role:S.role||null,band:S.band==null?null:S.band,nq:!!S.nq,oth:S.oth||null,yr:S.yr==null?null:S.yr,crs:S.crs||null,heard:S.heard||null,rdOwn:Array.isArray(S.rdOwn)&&S.rdOwn.length?S.rdOwn:null})};
+   tools:()=>({gr:S.gr||null,ap:S.ap||null,about:S.about||null,role:S.role||null,band:S.band==null?null:S.band,nq:!!S.nq,oth:S.oth||null,yr:S.yr==null?null:S.yr,crs:S.crs||null,heard:S.heard||null,rdOwn:Array.isArray(S.rdOwn)&&S.rdOwn.length?S.rdOwn:null}),
+   references:()=>({refs:S.refs&&typeof S.refs==="object"&&((S.refs.it||[]).length||(S.refs.ls||[]).length)?S.refs:null})};
   /* per-group checks for values screens use as numbers */
   const FIX={
    appraisals:v=>{try{v.apPast=apPastFix(v.apPast);v.apTpl=apTplFix(v.apTpl)}catch(e){v.apPast=[];v.apTpl=[]}},
+   references:v=>{const R=v.refs;if(!R||typeof R!=="object"||Array.isArray(R)){v.refs=null;return}const it=rfFixAll(R.it,300),ids={};
+    const ls=(Array.isArray(R.ls)?R.ls:[]).filter(l=>l&&typeof l==="object"&&typeof l.n==="string"&&l.n.replace(/\s+/g," ").trim()).slice(0,50).map(l=>{let id=/^[A-Za-z0-9_-]{1,24}$/.test(String(l.id||""))?String(l.id):"l"+Math.random().toString(36).slice(2,9);if(ids[id])id="l"+Math.random().toString(36).slice(2,9);ids[id]=1;
+     return {id,n:l.n.replace(/[\u0000-\u001f]/g," ").replace(/\s+/g," ").trim().slice(0,60),k:[...new Set((Array.isArray(l.k)?l.k:[]).filter(k=>typeof k==="string"&&/^[tds][0-9a-z]{1,8}$/.test(k)))].slice(0,500)}});
+    v.refs=it.length||ls.length?{it,ls}:null},
    tools:v=>{if("rdOwn" in v){const L=Array.isArray(v.rdOwn)?v.rdOwn:[],o=[],seen={};let nt=0,nl=0;L.forEach(x=>{if(!x||typeof x!=="object"||typeof x.t!=="string")return;const t=x.t.replace(/\s+/g," ").trim().slice(0,300),lg=typeof x.lg==="string"&&/^[A-Za-z0-9_-]{1,40}$/.test(x.lg)?x.lg:"",k=t.toLowerCase()+"|"+lg;if(!t||seen[k]||(lg?nl>=100:nt>=100))return;seen[k]=1;if(lg)nl++;else nt++;const y={i:String(x.i||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,24)||("i"+Date.now().toString(36)+o.length),t,a:/^\d{4}-\d{2}-\d{2}$/.test(String(x.a||""))?String(x.a):""};if(lg)y.lg=lg;o.push(y)});v.rdOwn=o.length?o:null}if("heard" in v&&!["col","trust","uni","social","search","else"].includes(v.heard))v.heard=null;if("about" in v){const A=v.about,o={};if(A&&typeof A==="object"&&!Array.isArray(A)){if(typeof A.area==="string"&&/^[a-z]{2,12}$/.test(A.area))o.area=A.area;if(typeof A.areaTx==="string")o.areaTx=A.areaTx.slice(0,60);if(typeof A.since==="string"&&/^\d{4}-\d{2}$/.test(A.since))o.since=A.since;if(typeof A.nf==="string"&&/^\d{4}-\d{2}$/.test(A.nf))o.nf=A.nf;if(typeof A.n==="string"&&A.n)o.n=A.n.slice(0,2000);if(typeof A.org==="string"&&A.org)o.org=A.org.slice(0,100);if(A.rsq===1||A.rsq===true)o.rsq=1;if(typeof A.uni==="string"&&A.uni)o.uni=A.uni.slice(0,100);if(A.lk&&typeof A.lk==="object"&&!Array.isArray(A.lk)){const L={};Object.keys(A.lk).slice(0,3000).forEach(k=>{const v=A.lk[k];if(/^[cfv]:[A-Za-z0-9_-]{1,64}$/.test(k)&&typeof v==="string"&&/^(none|cur|[a-z0-9]{4,24})$/.test(v))L[k]=v});o.lk=L}
      const M=/^\d{4}-(0[1-9]|1[0-2])$/,ST=["stu","app","q","5n","5","6","7","8","nb","oth"],ID=/^[a-z0-9]{4,24}$/;
      if(Array.isArray(A.hist))o.hist=A.hist.filter(e=>e&&typeof e==="object"&&ID.test(String(e.id))&&/^[a-z]{2,12}$/.test(String(e.a))&&M.test(e.f)&&M.test(e.t)&&e.f<=e.t&&ST.includes(e.st)).slice(0,200).map(e=>{const x={id:e.id,a:e.a,f:e.f,t:e.t,st:e.st};if(typeof e.ax==="string")x.ax=e.ax.slice(0,60);if(["rotation","placement","post"].includes(e.w))x.w=e.w;if(typeof e.n==="string"&&e.n)x.n=e.n.slice(0,2000);if(typeof e.o==="string"&&e.o)x.o=e.o.slice(0,100);if(typeof e.u==="string"&&e.u)x.u=e.u.slice(0,100);return x});
@@ -10936,7 +10941,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
   /* v452: what belongs to an account on this device. Removed when you sign out, and before a different
      account is used here, so one person's Portfolio can never be read by, or copied into, another's
      (security pass 10 Nov 2026, findings 1 and 3). v454: rotation, qualification and export dates added (R9). */
-  const ACCT_K=["shT","soV","soT","ap","apPast","apTpl","cpd","plc","hc","otj","otjT","ksb","pre","cm","iv","gr","grV","rqT","pfp","role","band","nq","oth","crs","yr","pzAsk","pzAskIds","qualAt","prevRole","rot","rotDate","cpdX","about","cfDraft","tlOrd","heard","rdOwn"];
+  const ACCT_K=["shT","soV","soT","ap","apPast","apTpl","cpd","plc","hc","otj","otjT","ksb","pre","cm","iv","gr","grV","rqT","pfp","role","band","nq","oth","crs","yr","pzAsk","pzAskIds","qualAt","prevRole","rot","rotDate","cpdX","about","cfDraft","tlOrd","heard","rdOwn","refs","refStyle"];
   const dropAcct=()=>{ACCT_K.forEach(k=>delete S[k]);delete S.sy;try{pzDevReset()}catch(e){}};
   const photosIn=o=>{const out=new Set();(JSON.stringify(o||null).match(/"(?:ph|pd)[a-z0-9]{8,}"/g)||[]).forEach(x=>out.add(x.slice(1,-1)));return out};
   const wipePhotos=async()=>{try{const ks=await phKeys();for(const k of ks)await phDel(k)}catch(e){}};
@@ -10987,7 +10992,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
       if(JSON.stringify(v).length>180000){if(k==="appraisals")window.pzApNoSync=1;big=k;break}
       const res=sy.sat[k]?await sb.from("user_state").update({value:v}).eq("user_id",uid).eq("key",k).eq("updated_at",sy.sat[k]).select("updated_at")
                          :await sb.from("user_state").insert({user_id:uid,key:k,value:v}).select("updated_at");
-      live();const dup=!!(res.error&&(res.error.code==="23505"||/duplicate/i.test(String(res.error.message||""))));if(res.error&&!dup){if(k==="appraisals"&&String(res.error.code||"")==="23514"){window.pzApNoSync=1;break}throw res.error}
+      live();const dup=!!(res.error&&(res.error.code==="23505"||/duplicate/i.test(String(res.error.message||""))));if(res.error&&!dup){if(k==="appraisals"&&String(res.error.code||"")==="23514"){window.pzApNoSync=1;break}if(k==="references"&&String(res.error.code||"")==="23514"){window.pzRfNoSync=/user_state_key_check/.test(String(res.error.message||""))?"key":"big";break}throw res.error}
       const row=!res.error&&Array.isArray(res.data)&&res.data[0];
       if(row){sy.sat[k]=row.updated_at||null;sy.st[k]=h;sy.base[k]=mgCl(v);break}
       /* saved elsewhere in between (or this device didn't know the account's copy yet): fetch it and merge */
@@ -11898,7 +11903,7 @@ function xpPeriod(rows){const P=xpSel(),from=xpFrom(),to=xpTo(),t=isoD(new Date(
 function xpStats(rows){const ty={},tg={},mo={};let min=0,refl=0,ph=0,pd=0;rows.forEach(e=>{const m=e.m||0;min+=m;if(cpHas(e))refl++;(e.ph||[]).forEach(f=>isPdf(f)?pd++:ph++);
  const k=cptn(e.ty);(ty[k]=ty[k]||{n:0,m:0}).n++;ty[k].m+=m;(e.tg||[]).forEach(t=>{(tg[t]=tg[t]||{n:0,m:0}).n++;tg[t].m+=m});const mk=e.d.slice(0,7);(mo[mk]=mo[mk]||{n:0,m:0}).n++;mo[mk].m+=m});
  return {n:rows.length,min,refl,ph,pd,ty,tg,mo}}
-const xpRefl=e=>fwOf(e).f.map(x=>[x[1],String(((e.r||{})[x[0]])||"").trim()]).filter(x=>x[1]).concat(String(e.ref||"").trim()?[["References",String(e.ref).trim()]]:[]);
+const xpRefl=e=>fwOf(e).f.map(x=>[x[1],String(((e.r||{})[x[0]])||"").trim()]).filter(x=>x[1]).concat(rfAllTx(e)?[["References",rfAllTx(e)]]:[]);
 const xpFileBase=k=>(k==="hc"?"hcpc-cpd-profile-":"cpd-record-")+isoD(new Date());
 
 /* ---------- delivery ---------- */
@@ -12090,7 +12095,7 @@ function hcFoot(n){const H=hcS(),no=String(H.no||"").trim();return "CPD profile"
 async function hcEvPage(L,x,alone){const e=x.e;
  if(x.f&&isPdf(x.f)){const b=await xpBlob(x.f);if(b){const bytes=await b.arrayBuffer();L.insert(bytes,()=>{L.text("Evidence "+x.n+": "+x.d,{sz:13.5,w:"bold",gap:6});L.text("PDF document"+(b.name?": "+b.name:"")+". It follows on the next page.",{sz:10,c:L.mute})});return}}
  if(!alone)L.page();L.text("Evidence "+x.n+": "+x.d,{sz:13.5,w:"bold",gap:8});
- if(x.k.startsWith("r:")){L.text(e.t,{sz:11.5,w:"bold",gap:1});L.text(xpLong(e.d)+" · "+cptn(e.ty)+" · "+fmtH(e.m||0),{sz:9.5,c:L.mute,gap:10});fwOf(e).f.forEach(f=>{L.text(f[1],{sz:9,w:"bold",c:L.mute,gap:1});L.text(String(((e.r||{})[f[0]])||"-").trim()||"-",{gap:7})});if(String(e.ref||"").trim()){L.text("References",{sz:9,w:"bold",c:L.mute,gap:1});L.text(String(e.ref).trim(),{gap:7})}}
+ if(x.k.startsWith("r:")){L.text(e.t,{sz:11.5,w:"bold",gap:1});L.text(xpLong(e.d)+" · "+cptn(e.ty)+" · "+fmtH(e.m||0),{sz:9.5,c:L.mute,gap:10});fwOf(e).f.forEach(f=>{L.text(f[1],{sz:9,w:"bold",c:L.mute,gap:1});L.text(String(((e.r||{})[f[0]])||"-").trim()||"-",{gap:7})});if(rfAllTx(e)){L.text("References",{sz:9,w:"bold",c:L.mute,gap:1});L.text(rfAllTx(e),{gap:7})}}
  else if(x.f){const b=await xpBlob(x.f);if(b)await L.images([b],()=>"");else L.text("Image not found on this device.",{c:L.mute})}}
 /* ---------- the export screen ---------- */
 function xpScreen(){const P=xpSel(),rows=xpRows(),st=xpStats(rows),all=cp.x==="all",used={};(S.cpd||[]).forEach(e=>(e.tg||[]).forEach(t=>used[t]=1));const tags=Object.keys(used).sort();if(P.tg&&!used[P.tg])P.tg=null;const tyu=[...new Set((S.cpd||[]).filter(e=>e).map(e=>cptn(e.ty)))],ord=CPT.map(x=>x[1]),tys=tyu.sort((a,b)=>(ord.indexOf(a)<0?99:ord.indexOf(a))-(ord.indexOf(b)<0?99:ord.indexOf(b)));if(P.ty&&!tys.includes(P.ty))P.ty=null;const bad=P.per==="custom"&&xpDay(P.df)&&xpDay(P.dt)&&P.df>P.dt;
@@ -13052,7 +13057,7 @@ async function grFbViewDel(){const f=grV().find(x=>x.id===gv.id);if(!f)return gr
 
 
 /* ---------- v485: Privacy policy and Terms (the real text), Make a complaint, Report on feedback sent by link ---------- */
-const PZL_DATE=window.PZ_PUSH?"30 November 2026":"24 November 2026",PZL_ADDR="13 Naseby House, Rothwell Road, Kettering, NN16 8WB",PZL_MAIL="hello@phyzly.app",PZL_VER="v485";
+const PZL_DATE=window.PZ_CITE?"1 December 2026":window.PZ_PUSH?"30 November 2026":"24 November 2026",PZL_ADDR="13 Naseby House, Rothwell Road, Kettering, NN16 8WB",PZL_MAIL="hello@phyzly.app",PZL_VER="v485";
 const pzcNew=()=>({ab:"",tx:"",err:"",busy:false,sent:null,list:null,ref:"",who:"",foc:false,at:0,uid:null});
 let pzlPg=null,pzc=pzcNew();
 /* nothing typed or loaded for one account is ever shown to another */
@@ -13079,6 +13084,7 @@ function pzlPrivacy(inApp){const HE=window.PZ_ONLY==="portfolio",PU=!!window.PZ_
  pzlS("When you create an account")+pzlU(["Your email address and first name.","How you sign in: a code sent by email, or Sign in with Apple. If you use Apple, Apple gives us your name and an email address, which may be a private relay address.","Your role, for example student, apprentice or registered physiotherapist, your band or year of study, whether you're newly qualified, and whether you're in a static or rotational post.","The area you work in or your current rotation, and your career history (your rotations, placements and posts, and when you moved band or role, with their dates, where you worked or studied, and any notes you add on what you learnt), if you add them in Your details.","That you confirmed you're 18 or over, and whether you asked to receive news by email.","The invite code you used, while Phyzly is invitation only."].concat(HE?["How you heard about Phyzly, if you tell us when you set up. It isn\'t shown in Profile. Ask us and we\'ll remove it."]:[]))+
  (PU?pzlS("If you turn on reminders")+pzlU(["Your device's notification address: a web address from your browser's or phone's notification service, and two keys that let us send reminders to it.","Which reminders you chose, the day and time you chose and your time zone, and when each was last sent."]):"")+pzlS("What you add to your portfolio")+pzlU(["CPD entries: dates, titles, types, time spent, reflections, tags and supervision details.","Photos and PDFs you attach as evidence.","Your HCPC audit pack: your summary of recent work and your personal statement. Your HCPC registration number, in Your details, if you choose to add it.","Preceptorship records: dates, goals, meetings, actions and your preceptor's name and role.","Placement records and apprenticeship records, if you use those tools.",...(SO?["Links you make to ask for a sign-off: your first name, the review or appraisal, the date it was held and your note, which the person you send the link to will see, and the name of the person you're asking, which only you see."]:[]),...(RC?["Links you make to ask for comments on a reflection: your first name, your note and a copy of that one reflection (its title, date, type, time and what you wrote, but not photos or files), which the person you send the link to will see. The copy is deleted when they comment, when you cancel the link or delete the entry, or within a day of the link ending. Your first name, note, the entry it was for and the dates stay with any comment. The name of the person you're asking stays on your device."]:[]),...(PK?["A link you make to share your appraisal pack: a copy of the pack as it stands, which anyone with the link can read, your first name, when the link ends, and how many times and when it was last opened."]:[]),"Development plan: feedback you type in, your SWOC, goals and snapshots"+(L?", and links you make to ask for feedback.":".")])+
  (AI?pzlS("If you use AI drafting")+pzlP("AI drafting is offered on some accounts. It writes a draft only when you ask for one.")+pzlU(["What that draft needs is sent to the AI service: your notes and your profession, for a summary of your work; the CPD entries you chose (their titles, dates, types, time spent and reflections), your profession and your summary of work, for a personal statement; up to three photos attached to an entry, for a draft of that entry; an entry's title, type and reflection, for questions to reflect on; or the feedback you've typed in (what was said and the role of the person who said it, not their name) and your SWOC points, for SWOC suggestions. Nothing else in your portfolio is sent, and your name, email address and account details aren't sent unless they're in what you wrote.","We don't keep a separate copy of what is sent or of what comes back. A draft for your summary or statement is added to your audit pack straight away; a draft entry from photos is added only if you choose Use this draft.","We keep a count of the requests you've used each month, and the time and kind of each request for up to two days.","We keep the date you agreed to anything sensitive about yourself being sent for AI drafts, and the date you withdrew if you do."]):"")+
+ (window.PZ_CITE?pzlS("If you use Find details on a reference")+pzlU(["When you paste a link or a DOI and choose Find details, it is sent to our server. For a DOI, or a journal article page that names one, our server looks up the details in Crossref, a public database of published works. For any other link, our server visits that page once and reads only its title, author, site name and dates. Nothing else on the page is kept.","Crossref and the website see a request from our server, not from you. They get the DOI or the link, and nothing else: not your name, your email address or your IP address.","We keep the references you add (type, authors, year, title, journal or website, publisher, link, DOI and the date you accessed it) and your named lists with your portfolio.","We count how often each account uses Find details, to stop it being overused, and keep the time of each request (not what was looked up) for up to two days."]):"")+
  (L?pzlS("What other people send you")+pzlU(["If you ask a colleague for feedback by link, we store what they write, their role and their name if they give it, so that you can read it."].concat(SO?["If you ask your preceptor, supervisor or appraiser to confirm a review or your appraisal by link, we store their name, their role, their answer, any comment and the date they answered, so that it shows in your record."]:[]).concat(RC?["If you ask someone to comment on a reflection by link, we store their name, their role, their comment and the date, so that it shows with that entry."]:[])):"")+
  (PY?pzlS("If you pay for Phyzly Plus")+pzlU(["Stripe, our payment provider, takes your card details on its own secure page. We never see your full card number or security code. In our Stripe account we can see the type of card, its last four digits and expiry date, and the name and billing address you give Stripe.","We send Stripe your email address, for receipts and reminders, and a reference to your account, so a payment can be matched to it.","Stripe tells us your plan (monthly or yearly), whether it's paid, when it renews or ends, and whether you've cancelled. We keep that, with Stripe's reference numbers for you and your plan.","We record when you first paid, whether and when we refunded you, when we emailed you confirmation of your plan, and the time you chose to make a formatted pack or export within your first 14 days, with the wording you were shown (that ends your right to a refund, so we keep a record of it)."]):"")+pzlS("When you contact us")+pzlU(["Messages you send with Message Phyzly, with the screen you were on, the app version and your browser and device type, so we can find and fix problems.","Complaints you send us, in the app or by email.","Emails you send us."])+
  pzlS("Technical records")+pzlU(["Our database provider records sign-ins, including the time, your IP address and your browser type, to keep accounts secure.","The company that hosts our website records visitors' IP addresses for security.",...(AI?["Our database provider also records each AI drafting request: the time, your browser type and IP address, the kind of draft and how it ended. It never records what you sent or the draft."]:[])])+
@@ -13123,6 +13129,7 @@ function pzlPrivacy(inApp){const HE=window.PZ_ONLY==="portfolio",PU=!!window.PZ_
   SO?"<b>Sign-offs given through a link:</b> until you delete them or your account. A link nobody answers is removed 30 days after it expires.":null,
   RC?"<b>Comments on a reflection:</b> until you delete them or your account. The copy of your reflection is deleted when the comment is sent, or within a day of the link ending. A link nobody answers is removed 30 days after it ends.":null,
   PK?"<b>An appraisal pack shared by link:</b> the shared copy is deleted when you stop sharing, and otherwise within a day of the link ending (1, 7 or 14 days after you make it, as you choose).":null,
+  window.PZ_CITE?"<b>References and lists:</b> until you delete them or your account. <b>Find details:</b> the time of each request for up to two days; we don't keep what was looked up.":null,
   AI?"<b>AI drafting:</b> we don't keep a separate copy of what you send or what comes back. The AI service says it deletes both within 30 days. If its safety checks flag a request as breaking its usage rules, it may keep the request for up to two years and a record of the safety check for up to seven. It may also keep something longer if the law requires it. We keep the count of requests you've used for 12 months, and the time and kind of each request for up to two days. We keep the dates you agreed or withdrew until you delete your account. Withdrawing doesn't recall what has already been sent; the AI service deletes that as described here.":null,
   PU?"<b>Reminders:</b> your device's notification address and reminder choices are kept until you turn reminders off on that device, sign out on it or delete your account, or until the notification service tells us the address no longer works.":null,"<b>Messages you send with Message Phyzly:</b> two years.","<b>Complaints:</b> three years after we close them.","<b>Sign-in emails:</b> 30 days, with our email provider.",PY?"<b>Payments:</b> your plan's details, and the record of what we confirmed to you, are kept until you delete your account. Records of what you paid, held in our Stripe account, are kept for at least five years after the 31 January deadline for the tax year they fall in, as tax law requires. Stripe keeps its own records for as long as payment and anti-fraud laws require.":null,"<b>When you delete your account:</b> everything in it is deleted straight away"+(L?", including feedback you received.":".")])+
  pzlH("What's stored on your device")+pzlP("Phyzly keeps your sign-in and a copy of your portfolio in your browser's storage, so it opens quickly and works when your connection drops."+(PY?" It also keeps whether you have Phyzly Plus, so it knows when you're offline.":"")+" This is needed for Phyzly to work, so we don't ask permission for it. We don't use cookies or similar tools for advertising, tracking or analytics. Signing out removes your portfolio from the device."+(PU?" If you turn on reminders, your browser also keeps this device's reminder subscription, until you turn them off or sign out.":""))+
@@ -13144,6 +13151,7 @@ function pzlTerms(inApp){const L=pzlLinks(),SO=pzlSo(),PK=pzlPk(),AI=pzlAi(),PY=
  (L?H("Asking for feedback")+pzlP("You can make a link to ask someone for feedback on your practice.")+pzlU(["Send each link only to the one person you're asking, and only to people who know you through your work or study.","Don't send links to patients or their families.","What they write is their own view. We don't check it and aren't responsible for it.","You can't edit feedback that arrives this way. You can delete it.","If the person asks you to delete their feedback, please do. If they ask us, we may remove it and will tell you.","If feedback is abusive, or includes something it shouldn't, use Report this feedback. We'll look at it and may remove it."])+
  H("Illegal content and reports")+pzlU([(RC?"Feedback, sign-off answers, comments on reflections and the notes you send with a link":SO?"Feedback, sign-off answers and the notes you send with a link":"Feedback sent through a link")+" must not contain anything illegal, abusive or threatening, and must not contain web or email addresses.",PK?"An appraisal pack you share by link must not contain anything illegal, abusive or threatening. Anyone who reads it can report it to us. If it is reported, Oliver reads that shared copy only, usually within 48 hours; if it is illegal or breaks these terms, we stop the link and delete the copy, and tell you.":null,(RC?"We don't read feedback, sign-off answers or comments before they reach you, and we don't use automated tools to scan them.":SO?"We don't read feedback or sign-off answers before they reach you, and we don't use automated tools to scan them.":"We don't read feedback before it reaches you, and we don't use automated tools to scan it."),(RC?"If you report a piece of feedback, a sign-off answer or a comment, Oliver reads that piece only,":SO?"If you report a piece of feedback or a sign-off answer, Oliver reads that piece only,":"If you report a piece of feedback, Oliver reads that piece only,")+" usually within 48 hours. If it is illegal or breaks these terms, we delete it.","We email you the outcome, within 30 days at most.",`If we remove something you wrote, or restrict your account, and you think we got it wrong, email ${pzlM}. We'll decide within 14 days and put it right where we can.`,"We report child sexual abuse material to the National Crime Agency, as the law requires."]):"")+(SO?H("Asking for a sign-off")+pzlP("You can make a link to ask your preceptor or supervisor to confirm a review point, for example your 6-month review, or to ask your appraiser to confirm that your appraisal took place.")+pzlU(["Send each link only to the person who should confirm it.","Their answer is a record in your own portfolio. It doesn't replace your employer's paperwork, and Phyzly doesn't check who answers a link.","An appraiser's answer confirms only that your appraisal took place on the date shown. It isn't your employer's appraisal record, and it doesn't approve your pack, your objectives or pay progression. It counts only while the appraisal date in your pack is the date they confirmed.","Don't answer your own link, and don't ask anyone to answer as someone they aren't.","You can't edit an answer that arrives this way. You can delete it.","If the person asks you to delete their answer, please do. If they ask us, we may remove it and will tell you.","Don't present an answer as something it isn't, for example by changing an exported record.","If an answer is abusive, or includes something it shouldn't, use Report this answer. We deal with reports as set out under Illegal content and reports."]):"")+(RC?H("Asking for comments on a reflection")+pzlP("You can make a link to ask a mentor, supervisor or educator to comment on one reflection in your CPD log.")+pzlU(["Before you make the link, check the reflection has no patient details, and nothing about a colleague you shouldn't pass on. The person you send it to reads it as you wrote it. If you share patient details by mistake, cancel the link straight away (the copy is deleted at once) and tell your employer's information governance team.","Send each link only to the person you're asking. Anyone who has the link can read that reflection and comment once, until it ends after 14 days.","Their comment is a record in your own portfolio. It isn't an assessment or a sign-off, and Phyzly doesn't check who comments.","Don't comment on your own link, and don't ask anyone to comment as someone they aren't.","You can't edit a comment that arrives this way. You can delete it.","If the person asks you to delete their comment, please do. If they ask us, we may remove it and will tell you.","If a comment is abusive, or includes something it shouldn't, use Report. We deal with reports as set out under Illegal content and reports."]):"")+(PK?H("Sharing your appraisal pack by link")+pzlP("You can make a link to a read-only copy of your appraisal pack, for 1, 7 or 14 days.")+pzlU(["Anyone who has the link can read the pack until the link ends, without an account. Send it only to your appraiser, and ask them not to pass it on.","You're responsible for what the pack says. Before you share it, check there are no patient details in it, and nothing about a colleague that you shouldn't pass on. Feedback in the pack shows the names people gave.","The shared copy is your own record. It isn't your employer's appraisal form, and Phyzly doesn't check it.","While the link is live, the copy follows your pack: what you add or change later, including new feedback, shows there too. Making a new link ends the old one.","You can stop sharing at any time. The copy is deleted when you stop, or within a day of the link ending.","Whoever reads the pack can print or save it. We can't take that back when the link ends, and we aren't responsible for what a reader does with it.","Don't share anything your employer's policies say you mustn't, for example details of incidents, complaints or investigations.","If someone named in your pack asks us to remove what it says about them, we may stop the link, and we'll tell you.","We may stop a link without notice if we need to, for example to protect someone or to keep the service secure.","We count how many times the link is opened and when it was last opened, and show you both. We don't record who opened it."]):"")+
  (AI?H("AI drafting")+pzlP("If AI drafting is on for your account, you can ask Phyzly to draft text for you: a summary of your work and a personal statement for an HCPC audit, a CPD entry from photos of your notes or a certificate, and questions to help you reflect. The drafts are written by an AI service run by Anthropic.")+pzlU(["<b>A draft is a starting point.</b> AI can get things wrong, leave things out or state something that isn't true. Check every draft against what you did, and put it into your own words before you use it.","<b>What you submit is yours.</b> You're responsible for anything you send to the HCPC, your employer or your university. It must be your own work and a true account of what you did. Check what they say about using AI.","<b>No patient details.</b> Don't send anything that could identify a patient, including in photos of notes.","<b>Say AI helped where you're asked.</b> If the HCPC, your employer or your university asks whether you used AI, or doesn't allow it, follow what they say. Don't hand in an AI draft as work you wrote without help where that isn't allowed.","<b>Limits.</b> There is a limit on the number of requests each month, shown in the app. A request that fails usually isn't counted. If several fail in one day after the AI service has done the work, later ones are. We may change the limit, or pause AI drafting, to keep it fair and its cost under control.","<b>Fair use.</b> Don't use AI drafting to produce anything unlawful, abusive or misleading, or try to make it do anything other than the drafts above."])+pzlP("Our Privacy policy explains what is sent and how long it is kept."):"")+
+ (window.PZ_CITE?H("References")+pzlP("Phyzly can find a reference's details and format it in the style you choose. References are produced automatically as an aid and may contain errors. Check each one against its source and your course's or journal's guidance before you use it: you're responsible for the references you submit.")+pzlP("The formatting uses open Citation Style Language styles and citeproc-js; their authors and licences are listed in About Phyzly."):"")+
  H("What Phyzly is not")+pzlU(["<b>Not clinical advice.</b> Phyzly helps you learn and keep records. It doesn't replace your training, your clinical judgement, supervision, local policies or national guidance.","<b>Not an official record.</b> Your employer's, university's and the HCPC's records are the official ones. Phyzly isn't endorsed by or connected to the HCPC, the NHS or the Chartered Society of Physiotherapy.","<b>No guarantee of an outcome.</b> We can't promise that using Phyzly will meet any audit, appraisal, course or job requirement. Check what your regulator, employer or university asks for."])+
  H("Our content")+pzlP("The Phyzly name, design, software and written content belong to us or to those who license them to us. You may use Phyzly for your own learning and professional development. You may not copy, sell or republish it.")+
  (PY?H("Phyzly Plus: price and payment")+
@@ -14988,6 +14996,23 @@ html.clin.nvc body #app :is(.nvband,.nvhd).nvq{padding-bottom:110px!important}
 /* ---------- v539: calmer pages, batch 2 (form frame, Type sheet, extras as rows, References, review sheet) ---------- */
 const pzShield='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/></svg>';
 let cfOpenM={o:null,s:{}},cfTyH="";
+/* v567: a reference kept as fields (or a line kept as typed), checked; null if there's nothing usable */
+function rfFix(r){if(!r||typeof r!=="object"||Array.isArray(r))return null;const s=(x,n)=>typeof x==="string"||typeof x==="number"?String(x).replace(/[\u0000-\u001f\u007f]/g," ").replace(/\s+/g," ").trim().slice(0,n):"";
+ const o={id:/^[A-Za-z0-9_-]{1,24}$/.test(String(r.id||""))?String(r.id):"r"+Math.random().toString(36).slice(2,10)};
+ if(typeof r.tx==="string"){const t=s(r.tx,600);if(!t)return null;o.tx=t}
+ else{o.ty=["web","article","book","guide","report"].includes(r.ty)?r.ty:"web";
+  o.au=(Array.isArray(r.au)?r.au:[]).slice(0,100).map(a=>{if(!a||typeof a!=="object")return null;if(a.l!=null){const l=s(a.l,200);return l?{l}:null}const f=s(a.f,80),g=s(a.g,80);return f||g?{f,g}:null}).filter(Boolean);
+  [["ti",600],["ct",300],["cs",120],["vol",20],["iss",30],["pg",30],["pub",200],["pl",100],["ed",10],["no",40]].forEach(([k,n])=>{const v=s(r[k],n);if(v)o[k]=v});
+  if(/^\d{4}$/.test(String(r.yr||"")))o.yr=String(r.yr);
+  const u=s(r.url,2000);if(/^https?:\/\/[^\s<>"]+$/i.test(u))o.url=u;
+  const d=s(r.doi,300);if(/^10\.\d{4,9}\/[^\s<>"]+$/.test(d))o.doi=d;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(String(r.acc||"")))o.acc=String(r.acc);
+  if(!o.ti&&!o.au.length)return null}
+ if(/^\d{4}-\d{2}-\d{2}$/.test(String(r.a||"")))o.a=String(r.a);
+ return o}
+function rfFixAll(a,max){const o=[],ids={};(Array.isArray(a)?a:[]).forEach(x=>{if(o.length>=max)return;const y=rfFix(x);if(!y)return;if(ids[y.id])y.id="r"+Math.random().toString(36).slice(2,10);ids[y.id]=1;o.push(y)});return o}
+function rfAllTx(e){const t=String(e&&e.ref||"").replace(/\r/g,"").trim(),L=t?[t]:[];(Array.isArray(e&&e.rf)?e.rf:[]).forEach(r=>{if(!r||typeof r!=="object")return;let x="";try{x=typeof window.pzRfLine==="function"?window.pzRfLine(r):""}catch(er){}
+ L.push(x||[(Array.isArray(r.au)?r.au:[]).map(a=>a&&(a.l||[a.f,a.g].filter(Boolean).join(", "))).filter(Boolean).join("; "),r.yr,r.ti,r.ct||r.pub,r.doi?"https://doi.org/"+r.doi:r.url].filter(Boolean).join(". "))});return L.join("\n")}
 function cfOpenK(k){return cfOpenM.o===cf&&!!cfOpenM.s[k]}
 function cfRowT(k){if(cfOpenM.o!==cf)cfOpenM={o:cf,s:{}};cfOpenM.s[k]=!cfOpenM.s[k];const op=cfOpenM.s[k];cfRe();
  if(op)setTimeout(()=>{const g=document.getElementById("cfg-"+k);if(!g)return;try{g.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}catch(e){}if(k==="ref"||k==="rd"){const t=document.getElementById("cf-"+k);if(t)try{t.focus({preventScroll:true})}catch(e){}}},30)}
@@ -15409,7 +15434,7 @@ function pzWords(){try{const A=document.getElementById("app");if(!A)return;
 /* ---------- v509: batch J, CPD log usability ---------- */
 /* CPD-08: search and order */
 const cpQw=()=>String(cp.q||"").toLowerCase().split(/\s+/).filter(Boolean);
-function cpQm(e){const W=cpQw();if(!W.length)return true;let h="";try{h=[e.t,cpTy(e),(e.tg||[]).join(" "),Object.values(e.r||{}).join(" "),e.ref||"",e.sv&&e.sv.k||"",e.d,dFmt(e.d,{day:"numeric",month:"long",year:"numeric"})].join(" ").toLowerCase()}catch(er){h=String(e.t||"").toLowerCase()}
+function cpQm(e){const W=cpQw();if(!W.length)return true;let h="";try{h=[e.t,cpTy(e),(e.tg||[]).join(" "),Object.values(e.r||{}).join(" "),rfAllTx(e),e.sv&&e.sv.k||"",e.d,dFmt(e.d,{day:"numeric",month:"long",year:"numeric"})].join(" ").toLowerCase()}catch(er){h=String(e.t||"").toLowerCase()}
  return W.every(w=>h.indexOf(w)>=0)}
 function cpSearch(n){if(n<2&&!cp.q&&!cp.so)return "";
  return `<div class="cpqw"><div class="cpqi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="cp-q" class="cin" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search your entries" aria-label="Search your entries" value="${esc(cp.q||"")}" oninput="cpQ(this.value)"></div>`+
@@ -15844,7 +15869,7 @@ function rcH(){if(!cf||!cf.id||!rcOn())return "";const V=rcV(),id=cf.id,td=isoD(
 function rcBlockH(){return cf&&cf.id&&!cf.auto&&rcOn()?`<div class="rcw" id="rcw">${rcH()}</div>`:""}
 function rcSaved(){return (S.cpd||[]).find(e=>e.id===(cf&&cf.id))||null}
 function rcDirty(){try{if(typeof pzSer!=="function"||typeof pzSnap==="undefined"||!pzSnap.has(cf))return false;return pzSnap.get(cf)!==pzSer(cf)}catch(e){return false}}
-function rcContent(e){const f=fwOf(e).f.map(x=>[String(x[1]).replace(/\s+/g," ").trim().slice(0,120),String(((e.r||{})[x[0]])||"").trim().slice(0,6000)]).filter(x=>x[0]&&x[1]).slice(0,9);if(f.length&&String(e.ref||"").trim())f.push(["References",String(e.ref).trim().slice(0,6000)]);
+function rcContent(e){const f=fwOf(e).f.map(x=>[String(x[1]).replace(/\s+/g," ").trim().slice(0,120),String(((e.r||{})[x[0]])||"").trim().slice(0,6000)]).filter(x=>x[0]&&x[1]).slice(0,9);if(f.length&&rfAllTx(e))f.push(["References",rfAllTx(e).slice(0,6000)]);
  return {t:String(e.t||"").replace(/\s+/g," ").trim().slice(0,200)||"CPD entry",d:e.d,ty:String(cpTy(e)||"").slice(0,120),m:Math.max(0,Math.min(100000,Math.round(+e.m||0))),f}}
 function rcAsk(){rc.err="";rc.show=null;const e=rcSaved();if(!e)return;
  if(rcDirty()){rc.err="Save your changes first, so the link shows your reflection as it is now.";return rcRe()}
@@ -16702,7 +16727,7 @@ async function pzPayCopy(){if(XP.busy)return;
    exported:new Date().toISOString(),app:"Phyzly Portfolio",account:{first_name:a.name||"",email:a.email||""},
    profile:{role:S.role||null,band:S.band==null?null:S.band,newly_qualified:!!S.nq,other_role:S.oth||null,course:S.crs||null,course_year:S.yr==null?null:S.yr},
    cpd_entries:S.cpd||[],hcpc_audit_pack:S.hc||null,preceptorship:S.pre||null,feedback_swoc_and_plan:S.gr||null,feedback_by_link:S.grV||null,sign_offs:S.soV||null,comments_on_reflections:(()=>{try{return rcV().l.map(a=>{const q=rcV().rq.find(r=>r.id===a.rq);return {entry:q?q.e:null,name:a.nm,role:a.ro,comment:a.c,date:a.d,note:"Comment received by link. Phyzly doesn't check who comments."}})}catch(e){return null}})(),
-   appraisal:S.ap||null,finished_appraisals:S.apPast||[],appraisal_templates:S.apTpl||[],career_history:S.about||null,placements:S.plc||[],competencies:S.cm||null,interview_prep:S.iv||null,apprenticeship:{otj:S.otj||[],otj_targets:S.otjT||{},ksb:S.ksb||{}}};
+   appraisal:S.ap||null,finished_appraisals:S.apPast||[],appraisal_templates:S.apTpl||[],career_history:S.about||null,placements:S.plc||[],competencies:S.cm||null,interview_prep:S.iv||null,apprenticeship:{otj:S.otj||[],otj_targets:S.otjT||{},ksb:S.ksb||{}},reading_list_added_on_the_page:S.rdOwn||[],reference_list:{note:"References added on the Reference list page (references added on an entry are with the entry, in rf, or in ref when typed), and your named lists. A list holds keys that match its references.",usual_style:S.refStyle||"apa",added_on_the_page:(S.refs&&S.refs.it)||[],lists:(S.refs&&S.refs.ls)||[]}};
   const ids=[...new Set((JSON.stringify(data).match(/"(?:ph|pd)[a-z0-9]{8,40}"/g)||[]).map(x=>x.slice(1,-1)))].filter(id=>/^(ph|pd)[a-z0-9]{8,40}$/.test(id));
   const out=[{name:"phyzly-data.json",data:JSON.stringify(data,null,2)},{name:"README.txt",data:"Phyzly Portfolio: a copy of your data, made "+xpLong(isoD(new Date()))+".\r\n\r\nphyzly-data.json holds everything you've added, in JSON, a standard format other apps and spreadsheets can read.\r\nThe files folder holds your photos and PDFs. Each is named by the reference used for it in phyzly-data.json.\r\n\r\nCheck it for patient details before you share it with anyone.\r\n"}];
   /* a reference with a digit is surely a file; one without might be a word, so it's looked for on this device only */
@@ -18520,7 +18545,7 @@ html.pzlg #app .pzev button:focus-visible{outline:2px solid var(--focus);outline
 
  /* ---------- opening and coming back ---------- */
  const op0=rdOpen;rdOpen=function(){rlMode="rd";rlArm=null;return op0.apply(this,arguments)};
- window.rfOpen=function(from){rlArm=null;rlMode="rf";rfQ="";rfF=null;rfX={};cp.rdb=from==="cpd"?"cpd":"home";rdArm=null;cf=null;tab="cpd";pf="cpd";cp.v="rd";home();window.scrollTo(0,0)};
+ window.rfOpen=function(from){rlArm=null;rlMode="rf";rfQ="";rfF=null;rfX={};try{window.pzRf&&pzRf.reset()}catch(e){}cp.rdb=from==="cpd"?"cpd":"home";rdArm=null;cf=null;tab="cpd";pf="cpd";cp.v="rd";home();window.scrollTo(0,0)};
  /* after Log it, Remove, Cancel or Delete: back to the Reading list (it always has something to show now) */
  rdWhere=function(how){rlMode="rd";const n=rdAll().length;tab="cpd";pf="cpd";cp.v="rd";let m="";
   if(how==="log")m=rlNew?"Logged. "+(n?n+" left to read.":"Nothing left to read."):"Saved.";else if(how==="rm")m="Removed. "+(n?n+" left to read.":"Nothing left to read.");else if(how==="del")m="Entry deleted."+(n?" "+n+" left to read.":"");
@@ -18607,7 +18632,8 @@ html.pzlg #app .pzev button:focus-visible{outline:2px solid var(--focus);outline
    `<div class="rlw rfw"><section class="rlm" aria-label="References"><div class="rlcard rfcc">${ctl}<div class="rfl2" id="rflist">${rfList()}</div><p class="rfsr" id="rfsr" role="status"></p></div></section>${rfSide()}</div>`}
 
  /* ---------- which page draws ---------- */
- rdScreen=function(){app.innerHTML=rlMode==="rf"?rfPage():rdPage()};
+ /* v567: the Reference list page is drawn by the reference tool (layers/pz_cite.js) when it's there */
+ rdScreen=function(){app.innerHTML=rlMode==="rf"?(window.pzRf?pzRf.page():rfPage()):rdPage()};
 
  /* ---------- after every draw: the home tiles, the computer header ---------- */
  function tiles(){const a=A(),t=a&&a.querySelector("#pftools");if(!t||typeof pf==="undefined"||pf!=="home")return;
@@ -18615,7 +18641,7 @@ html.pzlg #app .pzev button:focus-visible{outline:2px solid var(--focus);outline
   let w=t.parentElement.classList.contains("pzcol2")?t.parentElement:null;
   if(!w){w=document.createElement("div");w.className="pzcol2";t.before(w);w.appendChild(t)}
   w.querySelectorAll(":scope>.pzls2,:scope>.pzlists").forEach(x=>x.remove());
-  const n=rdAll().length,d=rlDone().length,r=rfAll().length;
+  const n=rdAll().length,d=rlDone().length,r=window.pzRf?pzRf.count():rfAll().length;
   const rc=n?n+" to read":d?"All read":"Nothing yet",fc=r?r+(r===1?" reference":" references"):"Nothing yet";
   w.insertAdjacentHTML("beforeend",`<div class="sec pzls2" role="heading" aria-level="2">Your lists</div><div class="pzlists" role="group" aria-label="Your lists">`+
    `<button class="pzlt" onclick="rdOpen('home')"><span class="pzlti">${SV(IC.book)}</span><span class="pzltx"><b>Reading list</b><span>${rc}</span></span></button>`+
@@ -18623,7 +18649,7 @@ html.pzlg #app .pzev button:focus-visible{outline:2px solid var(--focus);outline
  function deskHead(){const a=A();if(!a)return;const on=DK()&&typeof pf!=="undefined"&&pf==="cpd"&&cp.v==="rd";R.classList.toggle("pzls",on);R.classList.toggle("pzlsf",on&&rlMode==="rf");
   const band=a.querySelector(":scope>.nvband");if(!band||!(pf==="cpd"&&cp.v==="rd"))return;
   band.querySelectorAll(":scope>.pzst").forEach(x=>x.remove());const h1=band.querySelector("h1");if(!h1)return;
-  const st=rlMode==="rf"?[[rfAll().length,"References"],[rfEnts().length,"Entries"]]:[[rdAll().length,"To read"],[rlDone().length,"Read and logged"]];
+  const st=rlMode==="rf"?(window.pzRf?pzRf.stats():[[rfAll().length,"References"],[rfEnts().length,"Entries"]]):[[rdAll().length,"To read"],[rlDone().length,"Read and logged"]];
   h1.insertAdjacentHTML("afterend",`<div class="pzst">${st.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div>`);
   /* the back link sits in the top row, lined up with the title, as on the CPD log */
   const bk=band.querySelector(":scope>.bkl"),top=band.querySelector(":scope>.top");if(!bk||!top||!on)return;top.querySelectorAll(":scope>.pzbk").forEach(x=>x.remove());
@@ -18770,4 +18796,718 @@ html[data-theme="dark"] #app :is(.rlcard,.rfctl,.rfl2){box-shadow:none}
 @media (prefers-reduced-motion:reduce){#app .rlc i,#app .rlc i svg{transition:none}}
 `;document.head.appendChild(st);
 }catch(e){console.error("pz lists",e)}})();
+
+/* ---------- v567: reference formatting (owner, 1 Dec 2026 13:52). Portfolio only.
+   Formats references with open Citation Style Language (CSL) styles and the citeproc-js processor, both served unmodified
+   from /vendor/csl/ (see vendor/csl/README.txt for sources and licences). Nothing here hand-codes a format: each reference
+   is kept as fields, turned into a CSL item of the matching type, and the style file decides how it reads.
+   Loaded on first use (about 1 MB), then kept. window.pzCsl = {ST, load, ready, fmt, item, safe}. ---------- */
+(function(){try{
+ const B="/vendor/csl/";
+ /* the three styles: the file, the language its guide is written for, and the guide and edition the file follows */
+ const ST={
+  apa:{f:"apa.csl",loc:"en-US",n:"APA 7th",g:"APA Style, 7th edition"},
+  harvard:{f:"harvard-cite-them-right.csl",loc:"en-GB",n:"Harvard",g:"Cite Them Right, 12th edition"},
+  vancouver:{f:"nlm-citation-sequence.csl",loc:"en-US",n:"Vancouver",g:"Citing Medicine, 2nd edition"}};
+ const KEYS=["apa","harvard","vancouver"];
+ let P=null,ok=false,GEN=0;const XML={},LOC={},ENG={};let ITEMS={};
+ function script(src){return new Promise((res,rej)=>{
+  /* the processor is a CommonJS file: it ends with module.exports = CSL. A stand-in "module" lets it load as it is,
+     and is taken away again afterwards. */
+  const had=Object.prototype.hasOwnProperty.call(window,"module"),old=window.module;window.module={exports:{}};
+  const s=document.createElement("script");s.src=src;s.async=true;
+  const done=()=>{const C=window.module&&window.module.exports;if(had)window.module=old;else{try{delete window.module}catch(e){window.module=undefined}}return C};
+  s.onload=()=>{const C=done();if(C&&C.Engine){window.pzCSLlib=C;res(C)}else rej(new Error("no processor"))};
+  s.onerror=()=>{done();rej(new Error("load"))};document.head.appendChild(s)})}
+ function load(){if(P)return P;
+  P=(async()=>{const t=f=>fetch(B+f,{credentials:"omit"}).then(r=>{if(!r.ok)throw new Error(f+" "+r.status);return r.text()});
+   const [C]=await Promise.all([window.pzCSLlib?Promise.resolve(window.pzCSLlib):script(B+"citeproc-2.4.63.js"),
+    ...KEYS.map(k=>t(ST[k].f).then(x=>{XML[k]=x})),t("locales-en-GB.xml").then(x=>{LOC["en-GB"]=x}),t("locales-en-US.xml").then(x=>{LOC["en-US"]=x})]);
+   ok=true;return C})();
+  P.catch(()=>{P=null});return P}
+ const lib=()=>window.pzCSLlib;
+ function eng(k){if(ENG[k])return ENG[k];const C=lib();
+  /* uppercase_subtitles is the processor's own option for APA's capital after a colon (Publication Manual 6.17) */
+  const sys={retrieveLocale:l=>LOC[l]||LOC["en-US"],retrieveItem:id=>ITEMS[id],uppercase_subtitles:k==="apa"};
+  return ENG[k]=new C.Engine(sys,XML[k],ST[k].loc,true)}
+
+ /* ---------- a stored reference -> a CSL item ---------- */
+ /* the CSL item type for each kind of source; a guideline is a report in CSL (it has no guideline type) */
+ const TY={web:"webpage",article:"article-journal",book:"book",guide:"report",report:"report"};
+ /* only these few tags may sit inside a title (Crossref uses them for species names and chemical formulas) */
+ const tags=s=>{const keep=[];return String(s==null?"":s).replace(/<\/?(i|b|sup|sub)>/gi,t=>{keep.push(t.toLowerCase());return "\u0000"+(keep.length-1)+"\u0001"}).replace(/<[^>]*>?/g,"").replace(/[<>]/g,"").replace(/\u0000(\d+)\u0001/g,(m,i)=>keep[+i]||"")};
+ const txt=s=>tags(s).replace(/\s+/g," ").trim();
+ function item(r,id,k){const o={id:String(id),type:TY[r.ty]||"webpage"};
+  const au=(Array.isArray(r.au)?r.au:[]).map(a=>a&&a.l?{literal:txt(a.l)}:a&&(a.f||a.g)?{family:txt(a.f),given:txt(a.g)}:null).filter(Boolean);
+  if(au.length)o.author=au;
+  if(/^\d{4}$/.test(String(r.yr||"")))o.issued={"date-parts":[[+r.yr]]};
+  if(r.ti)o.title=txt(r.ti);
+  if(r.ct)o["container-title"]=txt(r.ct);
+  if(r.cs&&r.ty==="article")o["container-title-short"]=txt(r.cs);
+  if(r.vol)o.volume=txt(r.vol);if(r.iss)o.issue=txt(r.iss);if(r.pg)o.page=txt(r.pg).replace(/\s*[-–—]\s*/g,"-");
+  if(r.pub)o.publisher=txt(r.pub);if(r.pl)o["publisher-place"]=txt(r.pl);if(r.ed)o.edition=txt(r.ed);if(r.no)o.number=txt(r.no);
+  if(r.doi)o.DOI=String(r.doi).trim();else if(r.url)o.URL=String(r.url).trim();
+  if(r.doi&&r.url&&!/doi\.org\//i.test(r.url)&&r.ty!=="article")o.URL=String(r.url).trim();
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(r.acc||""));if(m&&(o.URL||!o.DOI))o.accessed={"date-parts":[[+m[1],+m[2],+m[3]]]};
+  /* a site name written like a web address (nhs.uk) keeps its own capitals */
+  if(o["container-title"]&&/^[^\s]+\.[a-z]{2,}$/i.test(o["container-title"]))o["container-title"]='<span class="nocase">'+o["container-title"]+"</span>";
+  /* What each guide leaves out, which its style file doesn't: the fields are only left out, the file still decides how
+     everything reads. APA: no site name or publisher that repeats the author (Publication Manual 9.25, 10.16).
+     Cite Them Right: a web page has no site name, and a report or guideline online has its link instead of a
+     publisher. Vancouver: a web page is cited as a page in its own right (Citing Medicine, chapter 22). */
+  const one=s=>String(s||"").replace(/^the\s+/i,"").replace(/\s+/g," ").trim().toLowerCase(),who=au.length===1&&au[0].literal?one(au[0].literal):"";
+  if(k==="apa"&&who){if(one(r.ct)===who&&o.type==="webpage")delete o["container-title"];if(one(r.pub)===who){delete o.publisher;delete o["publisher-place"]}}
+  if(k==="harvard"){if(o.type==="webpage")delete o["container-title"];if(o.type==="report"&&(o.URL||o.DOI)){delete o.publisher;delete o["publisher-place"]}}
+  if(k==="vancouver"&&o.type==="webpage")delete o["container-title"];
+  return o}
+
+ /* ---------- the processor's output, made safe to show ---------- */
+ /* HTML from the processor is escaped already; this keeps only <i>, <b>, <sup>, <sub> and small-caps spans and escapes
+    anything else, so nothing typed into a field can become markup */
+ function safe(h){const st=[];return String(h).replace(/<[^>]*>/g,t=>{if(/^<\/?(i|b|sup|sub)>$/i.test(t))return t.toLowerCase();
+  if(/^<span\b/i.test(t)){const c=/font-variant:\s*small-caps/i.test(t)?"csc":/font-style:\s*normal/i.test(t)?"csn":/font-weight:\s*normal/i.test(t)?"cwn":"";st.push(c);return c?'<span class="'+c+'">':""}
+  if(/^<\/span>$/i.test(t))return st.length&&st.pop()?"</span>":"";return ""})+st.filter(Boolean).map(()=>"</span>").join("")}
+ const EN={amp:"&",lt:"<",gt:">",quot:'"',apos:"'",nbsp:"\u00a0"};
+ const unent=s=>String(s).replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi,(m,e)=>{if(e[0]==="#"){const c=e[1]==="x"||e[1]==="X"?parseInt(e.slice(2),16):+e.slice(1);try{return String.fromCodePoint(c)}catch(x){return ""}}return EN[e.toLowerCase()]??m});
+ function clean(h,k){let x=String(h||"").replace(/^\s*<div class="csl-entry">/,"").replace(/<\/div>\s*$/,"");
+  x=x.replace(/<div class="csl-left-margin">[^<]*<\/div>/,"").replace(/<div class="csl-right-inline">/,"").replace(/<\/div>\s*$/,"");
+  x=x.replace(/<\/?div[^>]*>/g,"").replace(/\s+/g," ").trim();
+  return safe(x)}
+ /* {id: {h: html, t: plain text}} for every item, in one run so the style can tell apart two by the same author in
+    the same year (2020a, 2020b). The app decides the order and numbering. */
+ function fmt(list,k){if(!ok||!lib())return null;k=ST[k]?k:"apa";const out={};if(!list.length)return out;
+  /* fresh ids each run, so the processor never reuses an earlier copy of an item that has since changed */
+  const tag="g"+(++GEN)+"_",back={};ITEMS={};list.forEach((x,i)=>{const id=tag+i;back[id]=x.id;ITEMS[id]=Object.assign({},x,{id})});const e=eng(k);
+  e.updateItems(Object.keys(ITEMS));
+  e.setOutputFormat("html");const r=e.makeBibliography();
+  if(!r)return out;const [p,bib]=r;(p.entry_ids||[]).forEach((ids,i)=>{const id=back[String(ids[0])];const h=clean(bib[i],k);out[id]={h,t:unent(h.replace(/<[^>]*>/g,"")).replace(/\s+/g," ").trim()}});
+  return out}
+ window.pzCsl={ST,KEYS,load,ready:()=>ok,fmt,item,safe,tags,lab:k=>ST[k]?ST[k].n+" ("+ST[k].g+")":""};
+}catch(e){console.error("pz csl",e)}})();
+
+/* ---------- v567: the reference tool (owner, 1 Dec 2026 13:52; boards AddReference and ReferenceList on the computer and
+   phone canvases). Portfolio only. Free for everyone.
+   - "Add a reference": one field and Find details. A link or DOI goes to the "cite" server function (Crossref for DOIs and
+     journal links, the page's own details for other links); "Check the details" opens in place with every field
+     editable, where each guess came from, and "Not found on the page" in the attention colour for anything missing
+     (never a guess). "How it will read" formats it with the chosen style as the fields change. "Add it as typed" keeps
+     today's behaviour: one unformatted line.
+   - On an entry: in the References row under "More about this entry" (closed by default, "None" or "2 added").
+     New references are kept as fields (e.rf); lines typed before, or added as typed, stay as text (e.ref).
+   - On the Reference list page: the same component at the top; references added there belong to no entry and are kept
+     with Your details (S.refs.it, user_state 'references'), with the named lists (S.refs.ls). Style switch, select,
+     lists, copy and export, report a problem.
+   - Formatting is done by layers/pz_csl.js (CSL styles with citeproc-js); nothing here hand-codes a format.
+   - Profile: "Usual reference style" (S.refStyle, default APA 7th) sets the starting style. ---------- */
+(function(){try{
+ if(window.PZ_ONLY!=="portfolio")return;
+ const CS=window.pzCsl;if(!CS)return;
+ const A=()=>document.getElementById("app");
+ const DK=()=>!!(window.matchMedia&&matchMedia("(min-width:1024px)").matches);
+ const RM=()=>!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)||window.__pzNoAnim===true;
+ const E2=s=>esc(String(s==null?"":s));
+ const J=x=>E2(JSON.stringify(String(x)));
+ const SV=(p,w=20,c="currentColor",sw=1.75)=>`<svg aria-hidden="true" width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg>`;
+ const IC={copy:"M9 9h10a1 1 0 011 1v10a1 1 0 01-1 1H9a1 1 0 01-1-1V10a1 1 0 011-1zM5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1",
+  dl:"M12 4v11M7 10l5 5 5-5M5 20h14",more:"M5 12h.01M12 12h.01M19 12h.01",tick:"M5 12.5l4.5 4.5L19 7.5",chev:"M9 5l7 7-7 7",search:"M10.5 17a6.5 6.5 0 110-13 6.5 6.5 0 010 13zM20 20l-4.8-4.8",
+  x:"M6 6l12 12M18 6L6 18",ok:"M5 12.5l4.5 4.5L19 7.5",quote:"M9 7H6a1 1 0 00-1 1v4h4V8a1 1 0 00-1-1zM9 12c0 3-1.5 4.5-4 5M19 7h-3a1 1 0 00-1 1v4h4V8a1 1 0 00-1-1zM19 12c0 3-1.5 4.5-4 5"};
+ const today=()=>isoD(new Date());
+ const longD=d=>{try{return new Date(d+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}catch(e){return String(d||"")}};
+ const shD=d=>{try{return pfShortD(d).replace(/ /g," ")}catch(e){return String(d||"")}};
+ const ttl=e=>String(e&&e.t||"").trim()||"an entry";
+ const byId=id=>(S.cpd||[]).find(e=>e&&e.id===id)||null;
+ const usual=()=>CS.ST[S.refStyle]?S.refStyle:"apa";
+ let pgS=null;const sty=()=>CS.ST[pgS]?pgS:usual();
+ const SN=k=>CS.ST[k].n;
+ const TYL={web:"Web page",article:"Journal article",book:"Book",guide:"Guideline",report:"Report"},TYO=["web","article","book","guide","report"];
+ const COPIED="Copied. Check these against your course's referencing guide before you submit.";
+ const fold=(id,open,inner,cls)=>`<div class="arfo${cls?" "+cls:""}${open?" open":""}" id="${id}"${open?"":" inert"}><div class="arfi"><div class="arfb">${inner}</div></div></div>`;
+ /* open or close a fold in place (700ms, as the About you fold); the content stays until it has closed */
+ function foldTo(el,open,done){if(!el){if(done)done();return}if(open){el.removeAttribute("inert");requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add("open")));if(done)setTimeout(done,RM()?0:700);return}
+  el.classList.remove("open");el.setAttribute("inert","");setTimeout(()=>{if(done)done()},RM()?0:700)}
+
+ /* ---------- the data ---------- */
+ const norm=s=>String(s||"").toLowerCase().replace(/<[^>]*>/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+ const h32=s=>{let h=0x811c9dc5;for(const c of String(s)){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(36)};
+ const au0=r=>{const a=(r.au||[])[0];return a?(a.l||a.f||""):""};
+ /* one key per reference, wherever it is kept: the same DOI, or the same title, year and first author, is the same
+    reference; a typed line is the same line typed again. Lists hold these keys. */
+ const rkey=r=>r.tx!=null?"t"+h32(norm(r.tx)):r.doi?"d"+h32(String(r.doi).toLowerCase()):"s"+h32(norm(r.ti)+"|"+(r.yr||"")+"|"+norm(au0(r)));
+ const rid=()=>"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ const fix=r=>typeof rfFix==="function"?rfFix(r):null;
+ const own=()=>S.refs&&Array.isArray(S.refs.it)?S.refs.it:[];
+ const lists=()=>S.refs&&Array.isArray(S.refs.ls)?S.refs.ls:[];
+ const refsW=()=>{if(!S.refs||typeof S.refs!=="object")S.refs={};if(!Array.isArray(S.refs.it))S.refs.it=[];if(!Array.isArray(S.refs.ls))S.refs.ls=[];return S.refs};
+ const tidy=()=>{if(S.refs&&!own().length&&!lists().length)delete S.refs};
+ const OWNMAX=300,LISTMAX=50,ENTBYTES=18000,OWNBYTES=150000;
+ const bytes=o=>{try{return new TextEncoder().encode(JSON.stringify(o)).length}catch(e){return 1e9}};
+ /* what the entry keeps beyond its main columns (the database allows 20,000 bytes for it; this keeps clear of that) */
+ const NOTX=["id","d","t","ty","m","fw","r","tm","otj","ks","from","del","err","mErr","phGone","ai","phMsg","__mv"];
+ const extraBytes=c=>{const x={};Object.keys(c||{}).forEach(k=>{if(!NOTX.includes(k))x[k]=c[k]});return bytes(x)};
+ function tLines(t){const seen={};return String(t||"").replace(/\r/g,"").split("\n").map(x=>x.replace(/\s+/g," ").trim()).filter(x=>{if(!x||seen[x])return false;seen[x]=1;return true})}
+ const erf=e=>Array.isArray(e&&e.rf)?e.rf.filter(r=>r&&typeof r==="object"&&r.tx==null):[];
+ function ents(){return (S.cpd||[]).filter(e=>e&&e.id&&(tLines(e.ref).length||erf(e).length)).sort((a,b)=>String(b.d).localeCompare(String(a.d))||String(b.id).localeCompare(String(a.id)))}
+ /* every reference once: {k, r, E (entries it's in), own (the item added on the page, if it was)} */
+ function all(){const m=new Map();const put=(r,e,o)=>{const k=rkey(r);let x=m.get(k);if(!x){x={k,r,E:[],own:null};m.set(k,x)}if(e){if(!x.E.includes(e))x.E.push(e)}if(o){x.own=o;x.r=o}return x};
+  own().forEach(o=>put(o,null,o));
+  ents().forEach(e=>{tLines(e.ref).forEach(t=>put({tx:t},e,null));erf(e).forEach(r=>put(r,e,null))});
+  return [...m.values()]}
+
+ /* ---------- formatting (the style files decide; one run for everything, so 2020a and 2020b come out right) ---------- */
+ let FC={sig:"",m:{}},waiting=false;const FCM=new Map();
+ function fmtMap(rows,k){const st=rows.filter(x=>x.r.tx==null);const sig=k+"|"+st.map(x=>x.k+":"+h32(JSON.stringify(x.r))).join(",");
+  if(FCM.has(sig)){FC={sig,m:FCM.get(sig)};return FC.m}if(!CS.ready()){need();return null}
+  let m={};try{m=CS.fmt(st.map(x=>CS.item(x.r,x.k,k)),k)||{}}catch(e){console.error("pz cite format",e)}if(FCM.size>12)FCM.clear();FCM.set(sig,m);FC={sig,m};return m}
+ /* the formatter loads on first use (about 1 MB); until then rows show their title quietly, then everything redraws */
+ function need(){if(waiting)return;waiting=true;CS.load().then(()=>{waiting=false;redraw()},()=>{waiting=false;setTimeout(()=>{if(!CS.ready())need()},4000)})}
+ function redraw(){try{if(onPage())pageDraw(true);const f=document.getElementById("cfg-ref");if(f&&typeof cf!=="undefined"&&cf)formLines();prevDraw()}catch(e){console.error("pz cite",e)}}
+ const plainOf=r=>r.tx!=null?r.tx:[au0(r),r.yr,r.ti].filter(Boolean).join(". ");
+ function F(x,m){if(x.r.tx!=null)return {h:E2(x.r.tx),t:x.r.tx,typed:1};const f=m&&m[x.k];return f?{h:f.h,t:f.t}:{h:`<span class="arwait">${E2(plainOf(x.r))}</span>`,t:plainOf(x.r),wait:1}}
+
+ /* ---------- the add component (one at a time: on the entry form, or on the Reference list page) ---------- */
+ const ctxSty=()=>AR.ctx==="page"?sty():usual();
+ const AR={ctx:null,q:"",ph:"start",d:null,f0:null,how:{},src:"",dom:"",sty:null,ed:null,msg:"",err:"",busy:0,fresh:null};
+ const arReset=ctx=>{Object.assign(AR,{ctx,q:"",ph:"start",d:null,f0:null,how:{},src:"",dom:"",sty:null,ed:null,msg:"",err:"",busy:0})};
+ const auStr=au=>(au||[]).map(a=>a.l!=null?a.l:[a.f,a.g].filter(Boolean).join(", ")).join("; ");
+ /* "Surname, Given; Surname, Given" -> people; a name with no comma is an organisation (or "Surname AB" for initials) */
+ function auParse(s,was){const parts=String(s||"").split(";").map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean);const keep={};(was||[]).forEach(a=>{keep[auStr([a])]=a});
+  return parts.map(p=>{if(keep[p])return Object.assign({},keep[p]);if(p.includes(",")){const i=p.indexOf(",");return {f:p.slice(0,i).trim(),g:p.slice(i+1).trim()}}const m=/^([^\s]+)\s+([A-Z]{1,2})$/.exec(p);if(m&&parts.length>1)return {f:m[1],g:m[2].split("").join(". ")+"."};return {l:p}})}
+ const isLink=q=>/^(doi:\s*)?10\.\d{4,9}\/\S+$/i.test(q)||/^https?:\/\/\S+$/i.test(q)||/^www\.\S+\.\S+$/i.test(q)||/^[a-z0-9-]+(\.[a-z0-9-]+)+\/\S*$/i.test(q);
+ const doiOf=s=>{const m=/(?:^|[^\w.-])(10\.\d{4,9}\/[^\s"'<>]+)/i.exec(" "+String(s||""));return m?m[1].replace(/[.,;:]+$/,""):""};
+ /* fields shown for each type, and the ones a lookup should have found (marked when it didn't) */
+ const FLD={web:["ct"],article:["ct","vol","iss","pg"],book:["ed","pub","pl"],guide:["no","pub","pl"],report:["no","pub","pl"]};
+ const NEED={web:["au","ti","yr"],article:["au","ti","yr","ct","vol","pg"],book:["au","ti","yr","pub"],guide:["au","ti","yr"],report:["au","ti","yr"]};
+ const LAB={au:"Author or organisation",ti:"Title",yr:"Year",ct:"",vol:"Volume",iss:"Issue",pg:"Pages",ed:"Edition",pub:"Publisher",pl:"Place",no:"Number",url:"Link"};
+ const ctLab=ty=>ty==="article"?"Journal":"Website";
+ function draftFrom(r){const d=Object.assign({},r);d.aus=auStr(r.au);d.au0=JSON.parse(JSON.stringify(r.au||[]));if(r.doi)d.link="https://doi.org/"+r.doi;else d.link=r.url||"";return d}
+ function draftItem(){const d=AR.d||{};const o={id:d.id||rid(),ty:TYO.includes(d.ty)?d.ty:"web",au:auParse(d.aus,d.au0)};
+  /* only the fields this type shows are kept, so nothing hidden is saved */
+  ["ti","yr"].concat(FLD[o.ty]).forEach(k=>{const v=String(d[k]==null?"":d[k]).replace(/\s+/g," ").trim();if(v)o[k]=v});
+  if(o.ct&&d.cs&&AR.f0&&o.ct===AR.f0.ct)o.cs=d.cs;
+  const l=String(d.link||"").trim(),di=doiOf(l);if(di&&/doi\.org\/|^doi:|^10\./i.test(l))o.doi=di;else if(l){o.url=/^https?:\/\//i.test(l)?l:"https://"+l}
+  if(o.url&&!o.doi)o.acc=d.acc||today();
+  if(o.ed){const m=/^(\d+)\s*(st|nd|rd|th)?\.?\s*(edn\.?|ed\.?|edition)?$/i.exec(o.ed);if(m)o.ed=m[1]}
+  return o}
+ const miss=k=>{if(!AR.src||!AR.f0||!AR.d||!(NEED[AR.d.ty]||[]).includes(k))return false;const was=k==="au"?(AR.f0.au||[]).length:String(AR.f0[k]||"").trim();const now=k==="au"?String(AR.d.aus||"").trim():String(AR.d[k]||"").trim();return !was&&!now};
+ const notFound=()=>AR.src==="crossref"?"Not found on Crossref":"Not found on the page";
+ function hint(k){const h=AR.how||{};
+  if(k==="au"&&h.au==="site"&&AR.d&&AR.f0&&AR.d.aus===auStr(AR.f0.au))return "Taken from the site’s name. Change it if a person wrote the page.";
+  if(k==="au")return "For people, write Surname, First name, with a semicolon between people.";
+  if(k==="ti"&&h.ti==="tab"&&AR.d&&AR.f0&&AR.d.ti===AR.f0.ti)return "Taken from the page’s tab title. Check it matches the heading on the page.";
+  if(k==="yr"&&h.yr==="updated"&&AR.d&&AR.f0&&AR.d.yr===AR.f0.yr)return "The year the page was last updated.";
+  if(k==="ty"&&h.ty==="guess"&&AR.d&&AR.f0&&AR.d.ty===AR.f0.ty)return "A guess from the site. Change it if it’s wrong.";
+  if(k==="pub"&&h.pub==="site"&&AR.d&&AR.f0&&AR.d.pub===AR.f0.pub)return "Taken from the site’s name. Check it’s the publisher.";
+  if(k==="no")return "For example NG59, if it has one.";
+  if(k==="ed")return "Leave empty for a first edition.";
+  return ""}
+ function field(k,wide){const d=AR.d,id="ar-"+k,lab=k==="ct"?ctLab(d.ty):LAB[k],v=k==="au"?d.aus:d[k],h=hint(k),ms=miss(k);
+  const ds=[ms?"arm-"+k:"",h?"arh-"+k:""].filter(Boolean).join(" ");
+  return `<div class="arf${wide?" arw":""}"><label class="fl" for="${id}">${lab}</label><input id="${id}" class="fin" type="text" ${k==="yr"?'inputmode="numeric" maxlength="4"':""} autocomplete="off" value="${E2(v||"")}" oninput="arIn('${k}',this.value)"${ds?` aria-describedby="${ds}"`:""}>`+
+   `<p class="fh arms" id="arm-${k}"${ms?"":" hidden"}>${notFound()}</p>${h?`<p class="fh" id="arh-${k}">${h}</p>`:""}${k==="ti"&&AR.err?`<p class="fh arer" id="arer" role="alert">${E2(AR.err)}</p>`:""}</div>`}
+ function bodyHtml(){const d=AR.d,ty=d.ty;
+  const head0=AR.src||!AR.ed||AR.msg?(AR.src?`<h3 class="arhd" id="arhd-${AR.ctx}" tabindex="-1">Check the details</h3><p class="arsub">${AR.src==="crossref"?"Found on Crossref":"Found on "+E2(AR.dom)}. Change anything that looks wrong.</p>`
+   :`<h3 class="arhd" id="arhd-${AR.ctx}" tabindex="-1">Check the details</h3><p class="arsub arno">${E2(AR.msg||"We couldn't find the details.")} Fill them in below, or <button type="button" class="linkb" onclick="arTyped()">add it as typed</button>.</p>`)
+   :`<h3 class="arhd" id="arhd-${AR.ctx}" tabindex="-1">Edit the details</h3><p class="arsub">Change anything that looks wrong.</p>`;
+  const head=`<div class="arhw">${head0}</div>`;
+  const extra=FLD[ty].map(k=>field(k,k==="ct")).join("");
+  const showAcc=!!(String(d.link||"").trim()&&!(/doi\.org\/|^doi:|^10\./i.test(String(d.link).trim())));
+  const s=AR.sty||ctxSty();
+  return head+`<div class="argr">`+field("au",true)+field("ti",true)+field("yr",false)+
+   `<div class="arf"><label class="fl" for="ar-ty">Type</label><select id="ar-ty" class="fin arsel" onchange="arTy(this.value)"${hint("ty")?' aria-describedby="arh-ty"':""}>${TYO.map(t=>`<option value="${t}"${t===ty?" selected":""}>${TYL[t]}</option>`).join("")}</select>${hint("ty")?`<p class="fh" id="arh-ty">${hint("ty")}</p>`:""}</div>`+
+   extra+`<div class="arf arw"><label class="fl" for="ar-link">Link</label><input id="ar-link" class="fin" type="url" autocomplete="off" value="${E2(d.link||"")}" oninput="arIn('link',this.value)"></div>`+
+   (showAcc?`<div class="arf"><span class="fl">Accessed</span><span class="fst">${d.acc&&d.acc!==today()?E2(longD(d.acc)):"Today, "+E2(longD(today()))}</span></div>`:"")+`</div>`+
+   `<div class="arpv"><div class="arpvh"><span class="fl" id="arpl-${AR.ctx}">How it will read</span>${seg("arSty",s,"arpl-"+AR.ctx)}</div><p class="ared" id="ared-${AR.ctx}">${E2(CS.ST[s].g)}</p><div class="prev" id="arpv-${AR.ctx}" aria-live="polite">${prevHtml()}</div></div>`+
+   `<div class="arbt"><button type="button" class="b44 lt" onclick="arCancel()">Cancel</button><button type="button" class="b44 dk" onclick="arAdd()">${AR.ed?"Save changes":"Add reference"}</button></div>`}
+ /* the style switch: the guide and edition are its accessible names, and show under it */
+ function seg(fn,cur,lab){return `<div class="rsgm" role="group" aria-labelledby="${lab}">${CS.KEYS.map(k=>`<button type="button" class="rsgb${k===cur?" on":""}" aria-pressed="${k===cur}" aria-label="${E2(CS.lab(k))}" onclick="${fn}('${k}')">${SN(k)}</button>`).join("")}</div>`}
+ function prevHtml(){const it=draftItem();if(!it.ti&&!it.au.length)return `<span class="arwait">Fill in the details to see it here.</span>`;
+  if(!CS.ready()){need();return `<span class="arwait">${E2(plainOf(it))}</span>`}
+  const k=AR.sty||ctxSty();try{const m=CS.fmt([CS.item(it,"p",k)],k);return m&&m.p?m.p.h:""}catch(e){return ""}}
+ let pvT=0;function prevDraw(){const p=document.getElementById("arpv-"+AR.ctx);if(p&&AR.d)p.innerHTML=prevHtml()}
+ function arHtml(ctx){if(AR.ctx!==ctx)arReset(ctx);const open=AR.ph==="check"&&!!AR.d;
+  return `<div class="ar" id="ar-${ctx}"><label class="fl arl" for="ar-q">${AR.ed&&AR.ph!=="check"?"Edit the reference":"Add a reference"}</label>`+
+   `<div class="arrow"><input id="ar-q" class="fin" type="text" autocomplete="off" enterkeyhint="search" placeholder="Paste a link or DOI, or type the reference" value="${E2(AR.q)}" oninput="arQ(this.value)" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();arFind()}" aria-describedby="ar-hl"><button type="button" class="b44 dk argo" onclick="arFind()"${AR.ph==="finding"?' aria-disabled="true"':""}>Find details</button></div>`+
+   (AR.ph==="finding"?`<div class="ldr" role="status" id="ar-hl"><span class="lsg" aria-hidden="true"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></span>Reading the page</div>`
+    :`<p class="fh arhl" id="ar-hl">Works with web pages, journal article links and DOIs. <button type="button" class="linkb" onclick="arTyped()">Add it as typed</button></p>`)+
+   fold("arpn-"+ctx,open,open?bodyHtml():"","arpn")+`</div>`}
+ function arDraw(focus){const w=document.getElementById("ar-"+AR.ctx);if(!w)return;const t=document.createElement("template");t.innerHTML=arHtml(AR.ctx);w.replaceWith(t.content.firstChild);if(focus)setTimeout(()=>{const x=document.getElementById(focus);if(x)try{x.focus({preventScroll:true})}catch(e){}},0)}
+ function bodyDraw(){const p=document.querySelector("#arpn-"+AR.ctx+" .arfb");if(p)p.innerHTML=bodyHtml()}
+ window.arQ=v=>{AR.q=String(v||"")};
+ window.arIn=(k,v)=>{if(!AR.d)return;if(k==="au")AR.d.aus=v;else AR.d[k]=v;if(k==="ti"&&AR.err){AR.err="";const e=document.getElementById("arer");if(e)e.remove()}
+  const m=document.getElementById("arm-"+k);if(m)m.hidden=!miss(k);
+  if(k==="link"){const had=!!document.querySelector("#arpn-"+AR.ctx+" .fst");const want=!!(String(v).trim()&&!/doi\.org\/|^doi:|^10\./i.test(String(v).trim()));if(had!==want){bodyDraw();setTimeout(()=>{const x=document.getElementById("ar-link");if(x){try{x.focus({preventScroll:true});x.setSelectionRange(x.value.length,x.value.length)}catch(e){}}},0)}}
+  clearTimeout(pvT);pvT=setTimeout(prevDraw,120)};
+ window.arTy=v=>{if(!AR.d||!TYO.includes(v))return;AR.d.ty=v;bodyDraw();setTimeout(()=>{const x=document.getElementById("ar-ty");if(x)try{x.focus({preventScroll:true})}catch(e){}},0)};
+ window.arSty=k=>{if(!CS.ST[k])return;AR.sty=k;const w=document.getElementById("arpn-"+AR.ctx);if(!w)return;w.querySelectorAll(".arpv .rsgb").forEach(b=>{const on=b.getAttribute("onclick").includes("'"+k+"'");b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});const g=document.getElementById("ared-"+AR.ctx);if(g)g.textContent=CS.ST[k].g;prevDraw()};
+ /* Find details */
+ window.arFind=async function(){if(AR.ph==="finding")return;const q=String(AR.q||"").trim();const ctx=AR.ctx;
+  if(!q){const x=document.getElementById("ar-q");if(x)x.focus();return}
+  const open=d=>{AR.d=d;AR.f0=JSON.parse(JSON.stringify(d));AR.err="";const was=AR.ph==="check";AR.ph="check";arDraw();need();
+   const p=document.getElementById("arpn-"+ctx);if(p&&!was){p.classList.remove("open");p.setAttribute("inert","");foldTo(p,true)}
+   setTimeout(()=>{const h=document.getElementById("arhd-"+ctx);if(h)try{h.focus({preventScroll:true});const r=h.getBoundingClientRect();if(r.top<80||r.top>innerHeight-120)h.scrollIntoView({block:"start",behavior:RM()?"auto":"smooth"})}catch(e){}},80)};
+  const blank=()=>{const d={ty:"web",aus:"",link:""};if(isLink(q)){const di=doiOf(q);if(di&&!/^https?:\/\/(?!(dx\.)?doi\.org)/i.test(q)){d.link="https://doi.org/"+di;d.ty="article"}else d.link=/^https?:\/\//i.test(q)?q:"https://"+q}return d};
+  if(!isLink(q)){AR.src="";AR.how={};AR.msg="That doesn't look like a link or a DOI, so there was nothing to look up.";open(blank());return}
+  if(!(window.PZ&&PZ.sb&&PZ.user)){AR.src="";AR.how={};AR.msg="Finding details needs you to be signed in.";open(blank());return}
+  AR.ph="finding";arDraw();const gen=++AR.busy,t0=Date.now();need();
+  let j=null;try{const r=await PZ.sb.functions.invoke("cite",{body:{q},region:"eu-west-2"});j=r&&r.data;if(r&&r.error){j=null;try{const c=r.error.context;if(c&&typeof c.json==="function")j=await c.json()}catch(e){}}if(typeof j==="string"){try{j=JSON.parse(j)}catch(e){j=null}}}catch(e){j=null}
+  const wait=Math.max(0,(RM()?0:600)-(Date.now()-t0));await new Promise(r=>setTimeout(r,wait));
+  if(gen!==AR.busy||AR.ctx!==ctx||!document.getElementById("ar-"+ctx))return;
+  if(j&&j.ok===true&&j.item&&typeof j.item==="object"){const it=fix(Object.assign({},j.item,{id:rid()}))||{ty:"web",au:[]};
+   if(it.url&&!it.doi)it.acc=today();AR.src=j.src==="crossref"?"crossref":"page";AR.dom=String(j.dom||"").replace(/[^a-z0-9.-]/gi,"").slice(0,80);
+   AR.how=j.how&&typeof j.how==="object"?{pub:j.how.pub==="site"?"site":"",au:j.how.au==="site"?"site":"",ti:j.how.ti==="tab"?"tab":"",yr:j.how.yr==="updated"?"updated":"",ty:j.how.ty==="guess"?"guess":""}:{};
+   const d=draftFrom(it);if(!d.link&&isLink(q)&&!doiOf(q))d.link=q;AR.ed=AR.ed&&AR.ed.k?AR.ed:null;open(d);return}
+  const why=j&&j.why,M={notfound:"We couldn't find that page or DOI.",nothing:"The page doesn't say what it is.",blocked:"Phyzly only reads public web pages, and that link isn't one.",unreachable:"We couldn't reach that page.",slow:"That page took too long to answer.",
+   notpage:j&&j.pdf?"That link is a PDF, which Phyzly can't read.":"That link isn't a web page Phyzly can read.",limit:"You've looked up a lot of references in a short time. Try again in a few minutes.",notlink:"That doesn't look like a link or a DOI, so there was nothing to look up."};
+  AR.src="";AR.how={};AR.msg=M[why]||"Finding details isn't working right now.";open(blank())};
+ /* Add it as typed: one unformatted line, as before */
+ window.arTyped=function(){const ctx=AR.ctx;const t=String(AR.q||"").replace(/\s+/g," ").trim();if(!t){const x=document.getElementById("ar-q");if(x)x.focus();return}
+  if(ctx==="form"){if(typeof cf==="undefined"||!cf)return;const L=tLines(cf.ref);if(AR.ed&&AR.ed.k==="tx"){const i=L.indexOf(AR.ed.t);if(i>=0)L.splice(i,1)}
+   if(L.includes(t)){say("That reference is already on this entry.");return}const nx=L.concat(t).join("\n");if(nx.length>2000||extraBytes(Object.assign({},cf,{ref:nx}))>ENTBYTES){say("This entry can't hold any more references.");return}
+   if(AR.ed&&AR.ed.k==="tx"){cf.__mv=(cf.__mv||[]).concat([["t"+h32(norm(AR.ed.t)),"t"+h32(norm(t))]])}
+   cf.ref=nx;AR.fresh="t"+h32(norm(t));closeAfterAdd();formRow();formLines();return}
+  const R=refsW();let it=null;if(AR.ed&&AR.ed.k==="own"){it=R.it.find(x=>x.id===AR.ed.id)}
+  const k="t"+h32(norm(t));if(all().some(x=>x.k===k&&x.own&&x.own!==it)){dupe(k);return}
+  if(!it&&(R.it.length>=OWNMAX||bytes(R)>OWNBYTES)){say("Your Reference list is full. Delete something you don't need first.");return}
+  if(it){const old=rkey(it);Object.keys(it).forEach(x=>{if(!["id","a"].includes(x))delete it[x]});it.tx=t.slice(0,600);moveKey(old,rkey(it))}else{it={id:rid(),tx:t.slice(0,600),a:today()};R.it.unshift(it)}
+  addToOpen(rkey(it));save();AR.fresh=rkey(it);closeAfterAdd();pageDraw()};
+ /* Cancel: the panel folds away; what was typed stays */
+ /* already added here: if a list is open it goes into that list */
+ function dupe(k){const L0=lv?lists().find(l=>l.id===lv):null;if(L0&&!L0.k.includes(k)){L0.k.push(k);save();AR.fresh=k;closeAfterAdd();pageDraw();ok("That reference was already here, so it's been added to "+L0.n+".");return}say("That reference is already on your list.")}
+ window.arCancel=function(){const ctx=AR.ctx,p=document.getElementById("arpn-"+ctx);AR.ph="start";AR.err="";AR.ed=null;
+  foldTo(p,false,()=>{if(AR.ctx===ctx&&AR.ph==="start"){AR.d=null;arDraw()}});
+  setTimeout(()=>{const x=document.getElementById("ar-q");if(x)try{x.focus({preventScroll:true})}catch(e){}},0)};
+ function closeAfterAdd(){const ctx=AR.ctx,p=document.getElementById("arpn-"+ctx);AR.q="";AR.ph="start";AR.err="";AR.ed=null;const x=document.getElementById("ar-q");if(x)x.value="";
+  foldTo(p,false,()=>{if(AR.ctx===ctx&&AR.ph==="start"){AR.d=null;arDraw()}});if(x)try{x.focus({preventScroll:true})}catch(e){}}
+ /* Add reference */
+ window.arAdd=function(){const ctx=AR.ctx;if(!AR.d)return;const it0=draftItem();
+  if(!it0.ti){AR.err="Add a title.";bodyDraw();setTimeout(()=>{const x=document.getElementById("ar-ti");if(x)x.focus()},0);return}
+  if(it0.yr&&!/^\d{4}$/.test(it0.yr)){AR.err="";say("Write the year as four figures, such as 2023.");const x=document.getElementById("ar-yr");if(x)x.focus();return}
+  const it=fix(it0);if(!it){say("Add a title or an author first.");return}const k=rkey(it);
+  if(ctx==="form"){if(typeof cf==="undefined"||!cf)return;let L=Array.isArray(cf.rf)?cf.rf.slice():[];let T=null;
+   if(AR.ed&&AR.ed.k==="rf"){if(L.some(x=>x.id!==AR.ed.id&&rkey(x)===k)){say("That reference is already on this entry.");return}const i=L.findIndex(x=>x.id===AR.ed.id);if(i>=0)L[i]=Object.assign(it,{id:AR.ed.id});else L.push(it)}
+   else{if(L.some(x=>rkey(x)===k)){say("That reference is already on this entry.");return}L.push(it);
+    /* a typed line looked up and added as fields replaces the line */
+    if(AR.ed&&AR.ed.k==="tx"){T=tLines(cf.ref).filter(x=>x!==AR.ed.t).join("\n")}}
+   if(L.length>50||extraBytes(Object.assign({},cf,{rf:L},T!=null?{ref:T}:{}))>ENTBYTES){say("This entry can't hold any more references.");return}
+   if(T!=null){if(T)cf.ref=T;else delete cf.ref;cf.__mv=(cf.__mv||[]).concat([["t"+h32(norm(AR.ed.t)),k]])}
+   cf.rf=L;AR.fresh=k;closeAfterAdd();formRow();formLines();return}
+  const R=refsW();
+  if(AR.ed&&AR.ed.k==="own"){const o=R.it.find(x=>x.id===AR.ed.id);if(all().some(x=>x.k===k&&x.own&&x.own!==o)){say("That reference is already on your list.");return}if(o){const ok=rkey(o);Object.keys(o).forEach(x=>{if(!["id","a"].includes(x))delete o[x]});Object.assign(o,it,{id:o.id,a:o.a||today()});moveKey(ok,rkey(o))}}
+  else{if(all().some(x=>x.k===k&&x.own)){dupe(k);return}if(R.it.length>=OWNMAX||bytes(R)+bytes(it)>OWNBYTES){say("Your Reference list is full. Delete something you don't need first.");return}R.it.unshift(Object.assign(it,{a:today()}));addToOpen(k)}
+  save();AR.fresh=k;closeAfterAdd();pageDraw()};
+ const say=m=>{try{toast(m)}catch(e){}};
+
+ /* ---------- on the entry form ---------- */
+ const nAdded=()=>(typeof cf!=="undefined"&&cf)?tLines(cf.ref).length+(Array.isArray(cf.rf)?cf.rf.length:0):0;
+ function formRow(){const b=document.getElementById("cfr-ref");if(!b)return;const n=nAdded(),v=n?n+" added":"None";const s=b.querySelector("small");if(s)s.textContent=v;b.setAttribute("aria-label","References, "+v)}
+ function formLinesHtml(){const k=usual(),T=tLines(cf.ref),Rr=Array.isArray(cf.rf)?cf.rf:[];
+  const rows=T.map(t=>({k:"t"+h32(norm(t)),r:{tx:t}})).concat(Rr.map(r=>({k:rkey(r),r,id:r.id})));
+  if(!rows.length)return "";const m=fmtMap(rows,k),V=k==="vancouver";
+  return `<ul class="arls" role="list" aria-label="References on this entry">${rows.map((x,i)=>{const f=F(x,m),sh=E2(f.t.length>40?f.t.slice(0,40)+"…":f.t);
+   return `<li class="arli${AR.fresh===x.k?" nw":""}">${V?`<span class="rnum">${i+1}</span>`:""}<span class="artx">${f.h}${f.typed?`<span class="tagt">As typed</span>`:""}</span>`+
+    `<span class="arac"><button type="button" class="arib" aria-label="Edit: ${sh}" onclick="arFEdit(${i})">Edit</button><button type="button" class="arib arrm${arArm===x.k?" on":""}" aria-label="${arArm===x.k?"Yes, remove":"Remove"}: ${sh}" onclick="arFRm(${i})">${arArm===x.k?"Yes, remove":"Remove"}</button></span></li>`}).join("")}</ul>`}
+ let arArm=null;
+ function formLines(){const g=document.getElementById("arfl");if(g)g.innerHTML=formLinesHtml();if(AR.fresh)setTimeout(()=>{AR.fresh=null},2700)}
+ const fRows=()=>{const T=tLines(cf.ref),Rr=Array.isArray(cf.rf)?cf.rf:[];return T.map(t=>({tx:t})).concat(Rr.map(r=>({rf:r})))};
+ window.arFRm=function(i){const x=fRows()[i];if(!x)return;const k=x.tx!=null?"t"+h32(norm(x.tx)):rkey(x.rf);
+  if(arArm!==k){arArm=k;formLines();setTimeout(()=>{const b=document.querySelectorAll("#arfl .arrm")[i];if(b)b.focus()},0);return}
+  arArm=null;if(x.tx!=null){const L=tLines(cf.ref).filter(t=>t!==x.tx);if(L.length)cf.ref=L.join("\n");else delete cf.ref}else{cf.rf=cf.rf.filter(r=>r!==x.rf);if(!cf.rf.length)delete cf.rf}
+  formRow();formLines();say("Removed.");setTimeout(()=>{const q=document.getElementById("ar-q");if(q)q.focus()},0)};
+ window.arFEdit=function(i){const x=fRows()[i];if(!x)return;arArm=null;
+  if(x.tx!=null){AR.q=x.tx;AR.ed={k:"tx",t:x.tx};AR.ph="start";AR.d=null;arDraw("ar-q");const L=document.getElementById("ar-q");if(L)try{L.select()}catch(e){}return}
+  AR.ed={k:"rf",id:x.rf.id};AR.src="";AR.how={};AR.msg="";AR.d=draftFrom(x.rf);AR.f0=JSON.parse(JSON.stringify(AR.d));const was=AR.ph==="check";AR.ph="check";arDraw();
+  const p=document.getElementById("arpn-form");if(p&&!was){p.classList.remove("open");p.setAttribute("inert","");foldTo(p,true)}setTimeout(()=>{const h=document.getElementById("arhd-form");if(h)try{h.focus()}catch(e){}},80)};
+ /* saving the entry: not while a reference is still being checked; and a reference edited on the entry (or a typed line
+    replaced) keeps its place in your lists */
+ const cs1=cpdSave;cpdSave=function(){
+  if(typeof cf!=="undefined"&&cf&&AR.ctx==="form"&&AR.ph==="check"&&AR.d&&document.getElementById("arpn-form")){say("Add the reference or cancel it first.");const h=document.getElementById("arhd-form");if(h)try{h.focus()}catch(e){}return}
+  const id=cf&&cf.id,old=id?byId(id):null,was=old?Object.fromEntries(erf(old).map(r=>[r.id,rkey(r)])):{},mv=(cf&&cf.__mv)||[];
+  const r=cs1.apply(this,arguments);
+  try{const e=id&&byId(id);if(e&&!(typeof cf!=="undefined"&&cf&&cf.id===id)&&lists().length){const now=new Set(all().map(x=>x.k));let ch=0;
+   erf(e).forEach(x=>{const a=was[x.id],b=rkey(x);if(a&&a!==b&&!now.has(a)){moveKey(a,b);ch=1}});
+   mv.forEach(([a,b])=>{if(a&&b&&a!==b&&!now.has(a)){moveKey(a,b);ch=1}});if(ch)save()}}catch(e){console.error("pz cite",e)}
+  return r};
+ /* the References row: closed by default, opens in place with the About you fold; nothing else on the form changes */
+ function formMount(){const g=document.getElementById("cfg-ref"),b=document.getElementById("cfr-ref");if(!g||!b||typeof cf==="undefined"||!cf)return;
+  if(AR.ctx!=="form"||AR.cf!==cf){arReset("form");AR.cf=cf}
+  const op=typeof cfOpenK==="function"&&cfOpenK("ref");g.hidden=false;g.classList.add("arg");
+  g.innerHTML=fold("arfr",op,`<div id="arfl">${formLinesHtml()}</div>${arHtml("form")}`,"arfr");
+  b.setAttribute("onclick","arRowT()");b.classList.toggle("aropen",op);formRow()}
+ window.arRowT=function(){if(typeof cfOpenM==="undefined"||!cf)return;if(cfOpenM.o!==cf)cfOpenM={o:cf,s:{}};const op=cfOpenM.s.ref=!cfOpenM.s.ref;
+  const b=document.getElementById("cfr-ref"),f=document.getElementById("arfr");if(b){b.setAttribute("aria-expanded",op);b.classList.toggle("aropen",op)}
+  foldTo(f,op);if(op){need();setTimeout(()=>{const q=document.getElementById("ar-q");if(q)try{q.focus({preventScroll:true})}catch(e){}},120)}};
+
+ /* ---------- the Reference list page ---------- */
+ let rfQ="",rfM="az",rfF=null,lv=null,sel=null,mode=null,rfX={},menu=null,arm=null,okMsg="",okT=0,ren=false,lsArm=false,soft=false;
+ const onPage=()=>typeof pf!=="undefined"&&pf==="cpd"&&typeof cp!=="undefined"&&cp.v==="rd"&&!!document.getElementById("rfpg");
+ function reset(){pgS=null;rfQ="";rfM="az";rfF=null;lv=null;sel=null;mode=null;rfX={};menu=null;arm=null;okMsg="";ren=false;lsArm=false;arReset("page")}
+ const hit=x=>{const q=rfQ.trim().toLowerCase();if(!q)return true;const f=F(x,FC.m);return f.t.toLowerCase().includes(q)||x.E.some(e=>ttl(e).toLowerCase().includes(q))};
+ const cmp=(a,b)=>a.t.localeCompare(b.t,"en-GB",{sensitivity:"base",ignorePunctuation:true})||a.t.localeCompare(b.t);
+ /* what is showing, in order: [{x, g: the group (By entry), t: text}] */
+ function shown(){const k=sty(),A2=all(),m=fmtMap(A2,k);let L=A2;
+  if(lv&&!lists().some(l=>l.id===lv))lv=null;if(rfF&&rfF!=="_here"&&!byId(rfF))rfF=null;
+  if(lv){const ks=new Set(lists().find(l=>l.id===lv).k);L=L.filter(x=>ks.has(x.k))}
+  if(rfF==="_here")L=L.filter(x=>x.own);else if(rfF)L=L.filter(x=>x.E.some(e=>e.id===rfF));
+  L=L.filter(hit);const T=x=>({x,t:F(x,m).t});
+  if(rfM==="ent"){const out=[];const H=L.filter(x=>x.own);H.map(T).sort(cmp).forEach(v=>out.push(Object.assign(v,{g:"_here"})));
+   ents().filter(e=>!(rfF==="_here")&&(!rfF||e.id===rfF)).forEach(e=>{L.filter(x=>x.E.includes(e)).map(T).forEach(v=>out.push(Object.assign(v,{g:e})))});return {L:out,m}}
+  return {L:L.map(T).sort(cmp),m}}
+ const uniq=L=>{const s=new Set();return L.filter(v=>{if(s.has(v.x.k))return false;s.add(v.x.k);return true})};
+ function srcHtml(x,i){if(x.own&&!x.E.length)return `<span class="rfsrc">Added here</span>`;
+  if(!x.own&&x.E.length===1)return `<a class="rllk rfin" href="#" onclick="event.preventDefault();rlGo(${J(x.E[0].id)})">In ${E2(ttl(x.E[0]))}</a>`;
+  const o=!!rfX[x.k],n=x.E.length;return `<button type="button" class="rllk rfin" aria-expanded="${o}" onclick="rfTogX(${i})">${x.own?"Added here and in ":"In "}${n} ${n===1?"entry":"entries"}</button>`+(o?`<span class="rfmany">${x.E.map(e=>`<a class="rllk" href="#" onclick="event.preventDefault();rlGo(${J(e.id)})">${E2(ttl(e))}</a>`).join("")}</span>`:"")}
+ function rowHtml(v,i,num,m){const x=v.x,fm=F(x,m),sh=E2(fm.t.length>40?fm.t.slice(0,40)+"…":fm.t),V=sty()==="vancouver",on=sel&&sel.has(x.k),mo=menu===i;
+  const ck=sel?`<button type="button" class="ckb${on?" on":""}" role="checkbox" aria-checked="${!!on}" aria-label="Select: ${sh}" onclick="rfTick(${i})"><i>${SV(IC.tick,14,"#fff",3)}</i></button>`:"";
+  const items=[];if(x.own){items.push(`<button type="button" class="rfmi" onclick="rfEdit(${i})">Edit</button>`);items.push(`<button type="button" class="rfmi rfdel${arm===x.k?" on":""}" onclick="rfDel(${i})">${arm===x.k?"Yes, delete":"Delete"}</button>`)}
+  else if(x.E.length)items.push(`<button type="button" class="rfmi" onclick="rlGo(${J(x.E[0].id)})">Edit on the entry</button>`);
+  if(lv)items.push(`<button type="button" class="rfmi" onclick="rfOut(${i})">Remove from this list</button>`);
+  items.push(`<button type="button" class="rfmi" onclick="rfReport(${i})">Report a problem with this reference</button>`);
+  return `<li class="rfr${AR.fresh===x.k?" nw":""}${on?" rfon":""}" data-k="${x.k}">${ck}${V?`<span class="rnum">${num}</span>`:""}<span class="rftx"><span class="rft">${fm.h}</span>${rfM!=="ent"?srcHtml(x,i):""}${fm.typed?`<span class="tagt">As typed</span>`:""}</span>`+
+   `<span class="rfrb"><button type="button" class="rfc" aria-label="Copy: ${sh}" onclick="rfCopy1(${i})">${SV(IC.copy,20)}</button><button type="button" class="rfc" aria-label="More for: ${sh}" aria-expanded="${mo}" aria-controls="rfmn-${i}" onclick="rfMenu(${i})">${SV(IC.more,22,"currentColor",3)}</button></span>`+
+   fold("rfmn-"+i,mo,`<div class="rfmn" role="group" aria-label="More for this reference">${items.join("")}</div>`,"rfmf")+`</li>`}
+ function listHtml(){const {L}=shown();window.__rfL2=L;const A2=all();const mv=fmtMap(uniq(L).map(v=>v.x),sty());window.__rfM=mv;
+  if(!A2.length)return `<p class="rlempty">No references yet. Add one above, or on a CPD entry.</p>`;
+  const fl=rfF?`<div class="rffl"><span>Showing references ${rfF==="_here"?"<b>added here</b>":"in <b>"+E2(ttl(byId(rfF)))+"</b>"}</span><button type="button" class="rllk" onclick="rfFilt(null)">${SV(IC.x,16)}Show all</button></div>`:"";
+  if(!L.length)return fl+`<p class="rlempty">${rfQ.trim()?`No references match “${E2(rfQ.trim())}”.`:lv?"Nothing in this list yet. Press Select, tick references, then Add to a list.":"Nothing here."}</p>`;
+  const nums={};let n=0;L.forEach(v=>{if(!nums[v.x.k])nums[v.x.k]=++n});
+  if(rfM==="ent"){let h="",g=null,gi=0;L.forEach((v,i)=>{if(v.g!==g){if(g)h+=`</ul>`;g=v.g;gi++;const t=g==="_here"?"Added here":ttl(g);
+     h+=`<div class="rfg"><h2>${g==="_here"?"Added here":`<a class="rllk" href="#" onclick="event.preventDefault();rlGo(${J(g.id)})">${E2(t)}</a>`}${g==="_here"?"":`<span>${E2(shD(g.d))}</span>`}</h2><button type="button" class="linkb rfgc" aria-label="Copy the references ${g==="_here"?"added here":"in "+E2(t)}" onclick="rfCopyG(${J(g==="_here"?"_here":g.id)})">Copy</button></div><ul class="rll" role="list">`}
+    h+=rowHtml(v,i,nums[v.x.k],mv)});return fl+h+`</ul>`}
+  return fl+`<ul class="rll" role="list">${L.map((v,i)=>rowHtml(v,i,nums[v.x.k],mv)).join("")}</ul>`}
+ const cnt=()=>all().length;
+ function sideHtml(){const A2=all(),here=A2.filter(x=>x.own).length,E=ents();
+  const LS=lists();const vw=(on,lab,n,fn,extra)=>`<li><button type="button" class="vw${on?" on":""}" aria-pressed="${on}" onclick="${fn}"${extra||""}><span>${lab}</span><em>${n}</em></button></li>`;
+  return `<section class="rfside" aria-label="Your lists and where they came from"><div class="rlcard rlside rfsc"><h2 class="rlsh">Your lists</h2><ul class="rll rfvl" role="list">`+
+   vw(!lv,"All references",A2.length,"rfList(null)")+LS.map(l=>vw(lv===l.id,E2(l.n),lsCount(l),`rfList(${J(l.id)})`)).join("")+`</ul>`+
+   `<p class="rfsn">Press Select, tick the references you need, then add them to a list for an assignment.</p></div>`+
+   `<div class="rlcard rlside rfsc"><h2 class="rlsh">Where they came from</h2><ul class="rll" role="list">`+
+   `<li><button type="button" class="rfe${rfF==="_here"?" on":""}" aria-pressed="${rfF==="_here"}" onclick="rfFilt(${rfF==="_here"?"null":"'_here'"})"><span class="rltx"><b>Added here</b></span><span class="rfn">${here}</span>${SV(IC.chev,18)}</button></li>`+
+   E.map(e=>{const k=new Set();tLines(e.ref).forEach(t=>k.add("t"+h32(norm(t))));erf(e).forEach(r=>k.add(rkey(r)));return `<li><button type="button" class="rfe${rfF===e.id?" on":""}" aria-pressed="${rfF===e.id}" onclick="rfFilt(${rfF===e.id?"null":J(e.id)})"><span class="rltx"><b>${E2(ttl(e))}</b></span><span class="rfn">${k.size}</span>${SV(IC.chev,18)}</button></li>`}).join("")+
+   `</ul></div><p class="rlnote">Your usual style is set in Profile.</p></section>`}
+ const lsCount=l=>{const ks=new Set(all().map(x=>x.k));return l.k.filter(k=>ks.has(k)).length};
+ function chipsHtml(){const LS=lists();if(!LS.length)return "";return `<div class="vchips" role="group" aria-label="Your lists"><button type="button" class="vch${!lv?" on":""}" aria-pressed="${!lv}" onclick="rfList(null)">All references</button>${LS.map(l=>`<button type="button" class="vch${lv===l.id?" on":""}" aria-pressed="${lv===l.id}" onclick="rfList(${J(l.id)})">${E2(l.n)}</button>`).join("")}</div>`}
+ function ctlHtml(){const k=sty(),A2=all();if(!A2.length)return "";const L0=lv?lists().find(l=>l.id===lv):null;
+  const copyLab=(L0?"Copy list":"Copy all"),desk=DK();
+  const acts=sel?`<div class="selbar" role="group" aria-label="Selected references"><b class="seln" id="rfseln" aria-live="polite">${sel.size} selected</b><span class="selbt"><button type="button" class="b44 dk" onclick="rfMode2('list')" aria-expanded="${mode==="list"}">Add to a list</button><button type="button" class="b44 lt" onclick="rfCopySel()">${SV(IC.copy,18)}Copy</button><button type="button" class="b44 lt" onclick="rfMode2('exp')" aria-expanded="${mode==="exp"}">${SV(IC.dl,18)}Export</button><button type="button" class="b44 tx" onclick="rfSel(false)">Done</button></span></div>`
+   :`<button type="button" class="b44 lt rfselb" onclick="rfSel(true)">Select</button><button type="button" class="b44 lt rfexp" onclick="rfMode2('exp')" aria-expanded="${mode==="exp"}">${SV(IC.dl,18)}Export</button><button type="button" class="b44 dk rfcall" onclick="rfCopyAll()">${SV(IC.copy,18)}<span class="rfcl">${copyLab} in ${SN(k)}</span><span class="rfcs">${copyLab}</span></button>`;
+  const LSH=lists().length?`<div class="arlo"><p class="fl">Add to one of your lists</p><div class="arlc">${lists().map(l=>`<button type="button" class="vch" onclick="rfAddTo(${J(l.id)})">${E2(l.n)}</button>`).join("")}</div></div>`:"";
+  const listP=`<div class="arlist">${LSH}<div class="arlo"><label class="fl" for="rf-nl">${lists().length?"Or start a new list":"Start a new list"}</label><div class="arrow"><input id="rf-nl" class="fin" type="text" maxlength="60" autocomplete="off" placeholder="For example, the assignment’s name" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();rfNewList()}"><button type="button" class="b44 dk" onclick="rfNewList()">Create list</button></div></div></div>`;
+  const expP=`<div class="arlist"><p class="fl">Export ${sel?"the selected references":L0?"this list":"what's showing"} in ${E2(CS.lab(k))}</p><div class="arbt arbl"><button type="button" class="b44 lt" onclick="rfExport('docx')">Word document</button><button type="button" class="b44 lt" onclick="rfExport('txt')">Plain text</button></div></div>`;
+  return `<div class="rfctl${sel?" rfsel":""}">${desk?"":chipsHtml()}<label class="rfq">${SV(IC.search,18)}<input type="search" id="rf-q" aria-label="Search references" placeholder="Search references" value="${E2(rfQ)}" oninput="rfSearch(this.value)"></label>`+
+   `<div class="rsgm rfseg" role="group" aria-label="Order"><button type="button" class="rsgb${rfM==="az"?" on":""}" data-m="az" aria-pressed="${rfM==="az"}" onclick="rfMode('az')">A to Z</button><button type="button" class="rsgb${rfM==="ent"?" on":""}" data-m="ent" aria-pressed="${rfM==="ent"}" onclick="rfMode('ent')">By entry</button></div>`+
+   `<div class="rfstyle"><span class="fl rfstl" id="rfstl">Style</span>${seg("rfStyle",k,"rfstl")}<span class="rfed" id="rfed">${E2(CS.ST[k].g)}</span></div>`+acts+
+   fold("rfpl",mode==="list"&&!!sel,listP,"rfpf")+fold("rfpx",mode==="exp",expP,"rfpf")+`<p class="rfok" id="rfok" role="status">${okMsg?SV(IC.ok,18,"currentColor",2.4)+E2(okMsg):""}</p></div>`}
+ function lvHead(){const L0=lv?lists().find(l=>l.id===lv):null;if(!L0)return "";const n=lsCount(L0);
+  if(ren)return `<div class="rflh"><div class="arrow"><input id="rf-ren" class="fin" type="text" maxlength="60" value="${E2(L0.n)}" aria-label="List name" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();rfRename(true)}if(event.key==='Escape'){rfRename(false)}"><button type="button" class="b44 dk" onclick="rfRename(true)">Save</button><button type="button" class="b44 tx" onclick="rfRename(false)">Cancel</button></div></div>`;
+  return `<div class="rflh"><div><h2 class="rflt">${E2(L0.n)}</h2><p class="rfls">${n} ${n===1?"reference":"references"} in this list</p></div><span class="rflb"><button type="button" class="linkb" onclick="rfDraw2('rf-ren')">Rename</button><button type="button" class="linkb rfdl${lsArm?" on":""}" onclick="rfDelList()">${lsArm?"Yes, delete list":"Delete list"}</button></span></div>`}
+ window.rfDraw2=f=>{ren=true;pageDraw(false,f)};
+ function pageHtml(){const k=sty(),A2=all(),bk=cp.rdb==="home"?"Portfolio":"CPD log",n=A2.length;fmtMap(A2,k);
+  const tag=n?`${n} ${n===1?"reference":"references"}`:"Nothing yet";
+  return head()+tabs()+`<button class="lnk" onclick="rdBack()">‹ ${bk}</button><h1>Reference list</h1><p class="tag">${tag}</p>`+
+   `<div class="rlw rfw" id="rfpg"${typeof cf!=="undefined"&&cf?" inert":""}><section class="rlm" aria-label="References"><div class="rlcard rfcc">`+
+   `<div class="rfbk rfbadd">${arHtml("page")}</div><div class="rfbk rfbctl">${ctlHtml()}</div>`+
+   `<div class="rfbk rfblist"><div id="rfwrap">${lvHead()}<div class="rfl2" id="rflist">${listHtml()}</div></div>`+
+   (n?`<p class="rfnote">Made with open Citation Style Language styles. Lines marked “As typed” stay as you wrote them. Check each one against your course or journal guidance.</p>`:"")+
+   `<p class="rfsr" id="rfsr" role="status"></p>${window.pzRfNoSync?`<p class="rfnote rfns">${window.pzRfNoSync==="big"?"Your references added here and your lists are too large to back up. They're kept on this device. Delete some you don't need.":"References added here and your lists are kept on this device for now. They'll back up after an update to Phyzly."}</p>`:""}</div></div></section>${sideHtml()}</div>`}
+ /* redraw the page's parts in place (keeps the add component and scroll); soft = the list re-enters softly */
+ /* the header's counts (computer) and the line under the title (phone) */
+ function headUpd(){const a=A();if(!a)return;const n=cnt(),st=a.querySelectorAll(".nvband .pzst>div b");if(st.length===2){st[0].textContent=n;st[1].textContent=ents().length}const t=a.querySelector(".nvband .tag");if(t)t.textContent=n?n+(n===1?" reference":" references"):"Nothing yet"}
+ function pageDraw(full,focusId){if(!onPage())return;const y=window.scrollY;headUpd();const kv={};["rf-nl","rf-ren"].forEach(id=>{const x=document.getElementById(id);if(x)kv[id]=x.value});
+  const c=document.querySelector("#rfpg .rfbctl");if(c)c.innerHTML=ctlHtml();
+  const w=document.getElementById("rfwrap");if(w)w.innerHTML=lvHead()+`<div class="rfl2" id="rflist">${listHtml()}</div>`;
+  const s=document.querySelector("#rfpg .rfside");if(s)s.outerHTML=sideHtml();
+  if(full){const a=document.getElementById("ar-page");if(a&&AR.ctx==="page")arDraw()}
+  if(soft&&!RM()){const l=document.getElementById("rflist");if(l){l.classList.remove("rin");void l.offsetWidth;l.classList.add("rin")}}soft=false;
+  Object.keys(kv).forEach(id=>{const x=document.getElementById(id);if(x&&!(id==="rf-ren"&&!ren))x.value=kv[id]});
+  window.scrollTo(0,y);if(AR.fresh)setTimeout(()=>{AR.fresh=null},2700);
+  if(focusId)setTimeout(()=>{const x=document.getElementById(focusId)||document.querySelector(focusId);if(x)try{x.focus({preventScroll:true})}catch(e){}},0)}
+ const focusSel=s=>setTimeout(()=>{const x=document.querySelector(s);if(x)try{x.focus({preventScroll:true})}catch(e){}},0);
+ let sT=0;window.rfSearch=function(v){rfQ=String(v||"");rfX={};menu=null;const w=document.getElementById("rfwrap");if(w)w.innerHTML=lvHead()+`<div class="rfl2" id="rflist">${listHtml()}</div>`;
+  clearTimeout(sT);sT=setTimeout(()=>{const s=document.getElementById("rfsr");if(s){const n=uniq(shown().L).length;s.textContent=n?n+(n===1?" reference":" references"):"No references match"}},500)};
+ window.rfMode=function(m){rfM=m==="ent"?"ent":"az";rfX={};menu=null;soft=true;pageDraw(false,`#rfpg .rfseg [data-m="${rfM}"]`)};
+ window.rfStyle=function(k){if(!CS.ST[k])return;pgS=k;menu=null;soft=true;pageDraw(false,null);const b=[...document.querySelectorAll("#rfpg .rfstyle .rsgb")].find(x=>x.getAttribute("onclick").includes("'"+k+"'"));if(b)try{b.focus({preventScroll:true})}catch(e){}};
+ window.rfTogX=function(i){const v=(window.__rfL2||[])[i];if(!v)return;rfX[v.x.k]=!rfX[v.x.k];pageDraw(false);focusSel(`#rflist .rfr[data-k="${v.x.k}"] .rfin`)};
+ window.rfFilt=function(id){rfF=id==="_here"?"_here":id&&byId(id)?id:null;rfX={};menu=null;soft=true;pageDraw(false,rfF?"#rflist .rffl .rllk":"#rfpg .rfside .rfe")};
+ window.rfList=function(id){lv=id&&lists().some(l=>l.id===id)?id:null;menu=null;ren=false;lsArm=false;soft=true;pageDraw(false,DK()?`#rfpg .rfvl .vw.on`:`#rfpg .vch.on`)};
+ function menus(){document.querySelectorAll("#rflist .rfr").forEach((li,j)=>{const f=li.querySelector(".rfmf"),b=li.querySelectorAll(".rfrb .rfc")[1];const o=menu===j;if(b)b.setAttribute("aria-expanded",o);if(f&&o!==f.classList.contains("open"))foldTo(f,o)})}
+ window.rfMenu=function(i){menu=menu===i?null:i;arm=null;menus();
+  if(menu===i)setTimeout(()=>{const f=document.querySelector(`#rfmn-${i} .rfmi`);if(f)try{f.focus({preventScroll:true})}catch(e){}},80)};
+ const vAt=i=>(window.__rfL2||[])[i];
+ window.rfEdit=function(i){const v=vAt(i);if(!v||!v.x.own)return;const o=v.x.own;menu=null;arReset("page");AR.ed={k:"own",id:o.id};
+  if(o.tx!=null){AR.q=o.tx;arDraw("ar-q");pageDraw(false);window.scrollTo({top:0,behavior:RM()?"auto":"smooth"});return}
+  AR.d=draftFrom(o);AR.f0=JSON.parse(JSON.stringify(AR.d));AR.ph="check";arDraw();pageDraw(false);const p=document.getElementById("arpn-page");if(p){p.classList.remove("open");p.setAttribute("inert","");foldTo(p,true)}
+  setTimeout(()=>{const h=document.getElementById("arhd-page");if(h)try{h.focus({preventScroll:true});h.scrollIntoView({block:"start",behavior:RM()?"auto":"smooth"})}catch(e){}},80)};
+ window.rfDel=function(i){const v=vAt(i);if(!v||!v.x.own)return;const k=v.x.k;if(arm!==k){arm=k;const b=document.querySelector(`#rfmn-${i} .rfdel`);if(b){b.textContent="Yes, delete";b.classList.add("on");b.focus()}return}
+  arm=null;menu=null;const R=refsW();R.it=R.it.filter(x=>x.id!==v.x.own.id);if(!v.x.E.length)R.ls.forEach(l=>{l.k=l.k.filter(x=>x!==k)});tidy();save();pageDraw(false);ok("Deleted.");focusSel("#ar-q")};
+ window.rfOut=function(i){const v=vAt(i),L0=lists().find(l=>l.id===lv);if(!v||!L0)return;L0.k=L0.k.filter(x=>x!==v.x.k);save();menu=null;pageDraw(false);ok("Removed from "+L0.n+".");focusSel("#rf-q")};
+ window.rfReport=function(i){const v=vAt(i);if(!v)return;menu=null;const f=F(v.x,FC.m),k=sty();try{rpOpen("g")}catch(e){return}
+  const d=document.getElementById("rpov");if(!d)return;d.setAttribute("aria-label","Report a problem");const h=d.querySelector("h2");if(h)h.textContent="Report a problem";
+  const c=d.querySelector(".rpctx");if(c)c.textContent=("Reference ("+SN(k)+"): "+f.t).slice(0,290);
+  const ch=d.querySelector(".rpch");if(ch)ch.innerHTML=["Wrong details","Wrong format for the style","Something else"].map(x=>`<button type="button" aria-pressed="false" onclick="rpPick(this)">${x}</button>`).join("");
+  const l=d.querySelector('label[for="rptx"]');if(l)l.textContent="What's wrong with it?";const t=d.querySelector("#rptx");if(t)t.placeholder="For example: the year should be 2019"};
+ /* select */
+ window.rfSel=function(on){sel=on?new Set():null;mode=null;menu=null;pageDraw(false,on?"#rflist .ckb":"#rfpg .rfselb")};
+ window.rfTick=function(i){const v=vAt(i);if(!v||!sel)return;const k=v.x.k;if(sel.has(k))sel.delete(k);else sel.add(k);
+  document.querySelectorAll(`#rflist .rfr[data-k="${k}"]`).forEach(li=>{const b=li.querySelector(".ckb"),on=sel.has(k);li.classList.toggle("rfon",on);if(b){b.classList.toggle("on",on);b.setAttribute("aria-checked",on)}});
+  const n=document.getElementById("rfseln");if(n)n.textContent=sel.size+" selected"};
+ window.rfMode2=function(m){const was=mode;mode=mode===m?null:m;if(mode==="list"&&!sel)mode=null;if(mode==="list"&&!sel.size){mode=null;ok("Tick at least one reference first.");return}
+  if(mode==="exp"&&sel&&!sel.size){mode=null;ok("Tick at least one reference first.");return}
+  ["rfpl","rfpx"].forEach(id=>{const f=document.getElementById(id),o=(id==="rfpl"&&mode==="list")||(id==="rfpx"&&mode==="exp");if(f&&o!==f.classList.contains("open"))foldTo(f,o)});
+  document.querySelectorAll('#rfpg .rfctl [onclick^="rfMode2"]').forEach(b=>{const m2=b.getAttribute("onclick").includes("'list'")?"list":"exp";b.setAttribute("aria-expanded",mode===m2)});
+  if(mode)setTimeout(()=>{const f=document.querySelector(mode==="list"?"#rfpl .vch, #rf-nl":"#rfpx .b44");if(f)try{f.focus({preventScroll:true})}catch(e){}},120)};
+ function ok(m){okMsg=m;const e=document.getElementById("rfok");if(e)e.innerHTML=SV(IC.ok,18,"currentColor",2.4)+E2(m);clearTimeout(okT);okT=setTimeout(()=>{okMsg="";const x=document.getElementById("rfok");if(x)x.textContent=""},7000)}
+ /* lists */
+ function addToOpen(k){if(!lv)return;const L0=lists().find(l=>l.id===lv);if(L0&&!L0.k.includes(k))L0.k.push(k)}
+ function moveKey(a,b){if(!a||!b||a===b)return;lists().forEach(l=>{const i=l.k.indexOf(a);if(i>=0){if(l.k.includes(b))l.k.splice(i,1);else l.k[i]=b}})}
+ function addSel(L0){const ks=[...sel],n0=L0.k.length;if(n0+ks.length>500||bytes(S.refs)+ks.length*14>OWNBYTES){ok("That list can't hold any more. Start a new list, or remove some first.");return}ks.forEach(k=>{if(!L0.k.includes(k))L0.k.push(k)});save();const n=ks.length;sel=null;mode=null;pageDraw(false,"#rfpg .rfselb");ok("Added "+n+" to "+L0.n)}
+ window.rfAddTo=function(id){const L0=lists().find(l=>l.id===id);if(!L0||!sel||!sel.size)return;addSel(L0)};
+ window.rfNewList=function(){const x=document.getElementById("rf-nl"),n=String(x&&x.value||"").replace(/\s+/g," ").trim().slice(0,60);if(!n){if(x)x.focus();return}if(!sel||!sel.size)return;
+  if(lists().some(l=>l.n.toLowerCase()===n.toLowerCase())){addSel(lists().find(l=>l.n.toLowerCase()===n.toLowerCase()));return}
+  if(lists().length>=LISTMAX){ok("You have as many lists as Phyzly can keep. Delete one you don't need first.");return}
+  const R=refsW(),L0={id:"l"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),n,k:[]};R.ls.push(L0);addSel(L0)};
+ window.rfRename=function(saveIt){const L0=lists().find(l=>l.id===lv);if(saveIt&&L0){const x=document.getElementById("rf-ren"),n=String(x&&x.value||"").replace(/\s+/g," ").trim().slice(0,60);if(!n){if(x)x.focus();return}L0.n=n;save()}
+  ren=false;pageDraw(false,"#rfwrap .rflb .linkb");if(saveIt&&L0)ok("Renamed.")};
+ window.rfDelList=function(){const L0=lists().find(l=>l.id===lv);if(!L0)return;if(!lsArm){lsArm=true;const b=document.querySelector("#rfwrap .rfdl");if(b){b.textContent="Yes, delete list";b.classList.add("on")}return}
+  lsArm=false;const R=refsW();R.ls=R.ls.filter(l=>l!==L0);tidy();save();lv=null;soft=true;pageDraw(false,DK()?"#rfpg .rfvl .vw":"#rf-q");ok("List deleted. Its references are still here.")};
+ document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(lsArm||arm){lsArm=false;arm=null;if(onPage())pageDraw(false)}else if(menu!=null&&onPage()){const i=menu;menu=null;menus();const b=document.querySelectorAll("#rflist .rfr")[i];const c=b&&b.querySelectorAll(".rfrb .rfc")[1];if(c)try{c.focus({preventScroll:true})}catch(x){}}});
+ /* copy: the chosen style, one per line, in order (Vancouver numbered); italics kept where the app pasted into takes them */
+ function pack(L){const V=sty()==="vancouver";const U=uniq(L);const m=fmtMap(U.map(v=>v.x),sty());const f=U.map(v=>F(v.x,m));return {wait:!m||f.some(x=>x.wait),t:f.map((x,i)=>(V?(i+1)+". ":"")+x.t).join("\n"),h:f.map((x,i)=>`<p>${V?(i+1)+". ":""}${x.h}</p>`).join(""),n:f.length,f}}
+ async function copyOut(p){if(!p.n)return;if(p.wait){need();ok("The references are still being formatted. Try again in a moment.");return}const done=()=>{ok(COPIED)};
+  try{if(navigator.clipboard&&navigator.clipboard.write&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({"text/plain":new Blob([p.t],{type:"text/plain"}),"text/html":new Blob(["<meta charset=\"utf-8\">"+p.h],{type:"text/html"})})]);done();return}}catch(e){}
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(p.t);done();return}}catch(e){}
+  try{const a=document.createElement("textarea");a.value=p.t;a.setAttribute("readonly","");a.style.cssText="position:fixed;left:-9999px;top:0";document.body.appendChild(a);a.select();const r=document.execCommand("copy");a.remove();if(r){done();return}}catch(e){}
+  ok("Couldn't copy. Select the text and copy it instead.")}
+ window.rfCopyAll=function(){copyOut(pack(shown().L))};
+ window.rfCopy1=function(i){const v=vAt(i);if(v)copyOut(pack([v]))};
+ function selRows(){const L=shown().L.filter(v=>sel.has(v.x.k)),have=new Set(L.map(v=>v.x.k)),m=fmtMap(all(),sty());return L.concat(all().filter(x=>sel.has(x.k)&&!have.has(x.k)).map(x=>({x,t:F(x,m).t})).sort(cmp))}
+ window.rfCopySel=function(){if(!sel||!sel.size){ok("Tick at least one reference first.");return}copyOut(pack(selRows()))};
+ window.rfCopyG=function(g){copyOut(pack(shown().L.filter(v=>g==="_here"?v.g==="_here":v.g&&v.g.id===g)))};
+ /* export: a Word document or plain text, in the chosen style and order */
+ const xe=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+ const un=s=>String(s).replace(/&#38;/g,"&").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&#(\d+);/g,(m,n)=>String.fromCharCode(+n));
+ function runs(h){const out=[];let i=0,b=0,su=0,sb=0,sc=0;String(h).split(/(<[^>]+>)/).forEach(p=>{if(!p)return;if(p[0]==="<"){const c=p[1]==="/";const t=p.replace(/[<\/>]/g,"").split(/\s/)[0].toLowerCase();const d=c?-1:1;if(t==="i")i+=d;else if(t==="b")b+=d;else if(t==="sup")su+=d;else if(t==="sub")sb+=d;else if(t==="span")sc+=c?-1:(/csc/.test(p)?1:0);return}
+  const pr=(i>0?"<w:i/>":"")+(b>0?"<w:b/>":"")+(sc>0?"<w:smallCaps/>":"")+(su>0?'<w:vertAlign w:val="superscript"/>':sb>0?'<w:vertAlign w:val="subscript"/>':"");out.push(`<w:r>${pr?"<w:rPr>"+pr+"</w:rPr>":""}<w:t xml:space="preserve">${xe(un(p))}</w:t></w:r>`)});return out.join("")}
+ function docx(p,k,title){const V=k==="vancouver",apa=k==="apa";
+  const ppr=V?'<w:pPr><w:spacing w:after="160" w:line="276" w:lineRule="auto"/><w:ind w:left="567" w:hanging="567"/></w:pPr>':`<w:pPr><w:spacing w:after="${apa?0:160}" w:line="${apa?480:276}" w:lineRule="auto"/><w:ind w:left="720" w:hanging="720"/></w:pPr>`;
+  const body=`<w:p><w:pPr>${apa?'<w:jc w:val="center"/>':""}<w:spacing w:after="240"/></w:pPr><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">${xe(title)}</w:t></w:r></w:p>`+
+   p.f.map((x,i)=>`<w:p>${ppr}${V?`<w:r><w:t xml:space="preserve">${i+1}.</w:t></w:r><w:r><w:tab/></w:r>`:""}${runs(x.h)}</w:p>`).join("");
+  const W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  return [{name:"[Content_Types].xml",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'},
+   {name:"_rels/.rels",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
+   {name:"word/_rels/document.xml.rels",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+   {name:"word/styles.xml",data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="en-GB"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="160" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>`},
+   {name:"word/document.xml",data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:document ${W}><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`}]}
+ function dl(blob,name){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.rel="noopener";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+ window.rfExport=function(kind){const k=sty(),L=sel?selRows():shown().L,p=pack(L);if(!p.n){ok("There's nothing to export.");return}if(p.wait){need();ok("The references are still being formatted. Try again in a moment.");return}
+  const L0=lv?lists().find(l=>l.id===lv):null,nm=(L0?L0.n:"Reference list").replace(/[\\/:*?"<>|]+/g,"").trim()||"Reference list",fn=nm+" ("+SN(k)+")";
+  const title=k==="harvard"?"Reference list":"References";
+  try{if(kind==="docx"){if(typeof xpZip!=="function")throw 0;const z=xpZip(docx(p,k,title));dl(z instanceof Blob?new Blob([z],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}):new Blob([z],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}),fn+".docx")}
+   else dl(new Blob(["﻿"+p.t.replace(/\n/g,"\r\n")+"\r\n"],{type:"text/plain;charset=utf-8"}),fn+".txt")}catch(e){ok("The export didn't work. Try again.");return}
+  mode=null;const f=document.getElementById("rfpx");if(f)foldTo(f,false);ok("Exported.")};
+
+ /* ---------- Profile: Usual reference style ---------- */
+ window.pzRefStyleSheet=function(){const cur=usual();try{infoSheet(`<h2 style="margin:6px 0 4px;font-size:1.25rem">Usual reference style</h2><p class="tag" style="margin:0 0 10px">The style your reference lists start in. You can change it on any list.</p><div class="arsty" role="radiogroup" aria-label="Usual reference style">${CS.KEYS.map(k=>`<button type="button" class="opt arsto" role="radio" aria-checked="${k===cur}" data-close onclick="pzRefStyleSet('${k}')"><b>${SN(k)}</b><small>${E2(CS.ST[k].g)}</small>${k===cur?SV(IC.tick,18,"currentColor",2.4):""}</button>`).join("")}</div>`,"Usual reference style")}catch(e){}};
+ window.pzRefStyleSet=function(k){if(!CS.ST[k])return;S.refStyle=k;save();try{meScreen()}catch(e){}setTimeout(()=>{const b=document.getElementById("pzrefsty");if(b)try{b.focus({preventScroll:true})}catch(e){}},260)};
+ function profRow(){if(typeof tab==="undefined"||tab!=="me")return;const a=A();if(!a||a.querySelector("#pzrefsty"))return;const r=a.querySelector(".s2remrow");const g=r&&r.closest(".mgrp"),h=g&&g.previousElementSibling;if(!h||!h.matches(".mgh"))return;
+  const k=usual();h.insertAdjacentHTML("beforebegin",`<div class="mgh" role="heading" aria-level="2">References</div><div class="mgrp"><button class="mrow" id="pzrefsty" onclick="pzRefStyleSheet()" aria-label="Usual reference style, ${E2(CS.lab(k))}"><span class="msq" style="background:#2F4A8A;color:#fff">${SV(IC.quote,17,"#fff",2)}</span><span class="mtx"><span class="mlb">Usual reference style</span></span><span class="mval">${SN(k)}</span><span class="mchv"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button></div>`)}
+
+ /* ---------- About Phyzly: the credit for the formatter and the style files (their licences ask for it) ---------- */
+ try{const ab=pzAboutHtml;pzAboutHtml=function(){const h=ab.apply(this,arguments),L=(u,t)=>`<a class="aul" href="${u}" target="_blank" rel="noopener">${t}</a>`;
+  const c=`<div class="pzlh" role="heading" aria-level="2">Reference styles</div><p>References are formatted with ${L("https://github.com/juris-m/citeproc-js","citeproc-js")} by Frank Bennett, used unchanged under the Common Public Attribution License, and with open ${L("https://citationstyles.org/","Citation Style Language")} styles, used unchanged under the ${L("https://creativecommons.org/licenses/by-sa/3.0/","Creative Commons Attribution-ShareAlike 3.0 licence")}:</p><ul>`+
+   `<li>${L("https://www.zotero.org/styles/apa","APA Style 7th edition")}, by Brenton M. Wiernik and Andrew Dunning, with Jay Pfaffman</li>`+
+   `<li>${L("https://www.zotero.org/styles/harvard-cite-them-right","Cite Them Right 12th edition (Harvard)")}, by Patrick O'Brien</li>`+
+   `<li>${L("https://www.zotero.org/styles/nlm-citation-sequence","NLM/Vancouver: Citing Medicine 2nd edition")}, by Michael Berkowitz and Andrew Dunning, with Petr Hlustik, Sebastian Karcher, Charles Parnot and Sean Takats</li></ul>`+
+   `<p class="tag">The style files and the processor are served as they are, at phyzly.app/vendor/csl/, with their licence notices. Phyzly isn't connected with the APA, Cite Them Right or the US National Library of Medicine.</p>`;
+  const i=h.lastIndexOf('<p class="tag" style="margin:18px 0 0">Phyzly is run by');return i>0?h.slice(0,i)+c+h.slice(i):h+c}}catch(e){}
+
+ /* ---------- an entry's references in exports and search (core rfAllTx): formatted in the usual style once the
+    formatter is loaded; it loads quietly a few seconds after start when any entry has references kept as fields ---------- */
+ const LC=new Map();
+ window.pzRfLine=function(r){if(!CS.ready())return "";const k=usual(),sig=k+"|"+JSON.stringify(r);if(LC.has(sig))return LC.get(sig);let t="";try{const m=CS.fmt([CS.item(r,"x",k)],k);t=m&&m.x?m.x.t:""}catch(e){}if(LC.size>2000)LC.clear();LC.set(sig,t);return t};
+ setTimeout(()=>{try{if((S.cpd||[]).some(e=>e&&Array.isArray(e.rf)&&e.rf.length)||own().length)need()}catch(e){}},4000);
+
+ /* ---------- hooks ---------- */
+ window.pzRf={page:()=>{try{return pageHtml()}catch(e){console.error("pz cite page",e);return head()+tabs()+"<h1>Reference list</h1>"}},count:cnt,stats:()=>[[cnt(),"References"],[ents().length,"Entries"]],reset,all,rkey,need,shown:()=>shown().L};
+ function after(){try{if(typeof cf!=="undefined"&&cf&&document.getElementById("cfr-ref"))formMount();else if(AR.ctx==="form"&&!(typeof cf!=="undefined"&&cf))arReset(null);
+   if(onPage()){if(all().some(x=>x.r.tx==null))need()}profRow()}catch(e){console.error("pz cite",e)}}
+ const h9=home;home=function(){const r=h9.apply(this,arguments);after();return r};
+ try{const ms=meScreen;meScreen=function(){const r=ms.apply(this,arguments);try{profRow()}catch(e){}return r}}catch(e){}
+
+ /* ---------- styles ---------- */
+ const st=document.createElement("style");st.id="v567cite";st.textContent=`
+#app .ar{display:block}
+#app .arl{margin:0 0 6px 4px}
+#app .fl{display:block;margin:0 0 6px 4px;font-size:13px;line-height:1.45;font-weight:600;color:var(--ink)}
+#app .fin{box-sizing:border-box;width:100%;height:44px;margin:0;padding:0 16px;border:1px solid var(--field,#6e88ad);border-radius:999px;background:var(--card);color:var(--ink);font:400 15px/1.45 Inter,system-ui,sans-serif}
+#app .fin::placeholder{color:var(--mute)}
+#app .fin:focus-visible,#app .arsel:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:3px}
+#app .arsel{-webkit-appearance:none;appearance:none;padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%234a6285' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
+#app .fh{margin:6px 4px 0;font-size:13px;line-height:1.45;color:var(--mute)}
+#app .fh.arms,#app .fh.arer{color:var(--attn,#9a5b00);font-weight:600}
+#app .fst{display:flex;align-items:center;min-height:44px;padding:0 4px;font-size:15px;line-height:1.45;color:var(--mute);overflow-wrap:anywhere}
+#app .arrow{display:flex;flex-wrap:wrap;gap:8px}
+#app .arrow>.fin{flex:1 1 220px;min-width:0}
+#app .linkb{display:inline;width:auto;min-height:0;margin:0;padding:0;border:0;background:none;color:var(--blue2,#1458d6);font:600 13px/1.45 Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+#app .linkb:hover{text-decoration:underline}
+#app .linkb:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:2px;border-radius:4px}
+#app .b44{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;height:44px;min-height:44px;margin:0;padding:0 18px;border-radius:999px;font:600 15px/1 Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+#app .b44.dk{border:0;background:var(--cta,#0a1f3d);color:var(--cta-ink,#fff)}
+#app .b44.lt{border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#app .b44.tx{border:0;background:none;color:var(--blue2,#1458d6);padding:0 10px}
+#app .b44:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:3px}
+#app .b44[aria-disabled="true"]{opacity:.6;cursor:default}
+#app .ldr{display:flex;align-items:center;gap:12px;margin:12px 4px 0;font-size:15px;line-height:1.45;color:var(--mute)}
+#app .lsg{display:grid;grid-template-columns:3fr 1fr 5fr 2fr 2fr;gap:4px;width:120px;flex:none}
+#app .lsg span{height:5px;border-radius:999px;overflow:hidden;background:var(--line)}
+#app .lsg i{display:block;height:100%;border-radius:999px;background:var(--cta,#0a1f3d);transform-origin:left center;animation:1.7s ease-in-out infinite}
+#app .lsg span:nth-child(1) i{animation-name:arS1}#app .lsg span:nth-child(2) i{animation-name:arS2}#app .lsg span:nth-child(3) i{animation-name:arS3}#app .lsg span:nth-child(4) i{animation-name:arS4}#app .lsg span:nth-child(5) i{animation-name:arS5}
+@keyframes arS1{0%{transform:scaleX(0)}20%,100%{transform:scaleX(1)}}@keyframes arS2{0%,20%{transform:scaleX(0)}27%,100%{transform:scaleX(1)}}@keyframes arS3{0%,27%{transform:scaleX(0)}60%,100%{transform:scaleX(1)}}@keyframes arS4{0%,60%{transform:scaleX(0)}73%,100%{transform:scaleX(1)}}@keyframes arS5{0%,73%{transform:scaleX(0)}86%,100%{transform:scaleX(1)}}
+#app .arhl{margin:6px 4px 0}
+/* the folds: 0.7s, as the About you fold */
+#app .arfo{display:grid;grid-template-rows:0fr;transition:grid-template-rows .7s cubic-bezier(.5,0,.1,1)}
+#app .arfo.open{grid-template-rows:1fr}
+#app .arfi{overflow:hidden;min-height:0}
+#app .arfb{opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s linear .35s}
+#app .arfo.open>.arfi>.arfb{opacity:1;visibility:visible;transition:opacity .6s ease .25s,visibility 0s}
+#app .arpn>.arfi>.arfb{margin-top:16px;padding:20px;border-radius:20px;background:var(--bg);display:flex;flex-direction:column;gap:16px}
+#app .arhd{margin:0!important;font-size:17px!important;line-height:1.35!important;font-weight:600!important;letter-spacing:0!important;color:var(--ink)}
+#app .arhd:focus{outline:none}#app .arhd:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:3px;border-radius:4px}
+#app .arsub{margin:2px 0 0;font-size:13px;line-height:1.45;color:var(--mute)}
+#app .arsub.arno{font-size:15px;color:var(--ink)}
+#app .arsub.arno .linkb{font-size:15px}
+#app .argr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+#app .arf{min-width:0}#app .arw{grid-column:1/-1}
+@media (max-width:420px){#app .argr{grid-template-columns:minmax(0,1fr)}}
+#app .arpv{display:flex;flex-direction:column;gap:8px}
+#app .arpvh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+#app .arpvh .fl{margin:0 0 0 4px}
+#app .ared,#app .rfed{margin:0 4px;font-size:13px;line-height:1.45;color:var(--mute)}
+#app .ared{text-align:right}
+#app .prev{padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:15px;line-height:1.55;color:var(--ink);overflow-wrap:anywhere}
+#app .arwait{color:var(--mute)}
+#app .csc{font-variant:small-caps}#app .csn{font-style:normal}#app .cwn{font-weight:normal}
+#app .arbt{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+#app .arbt.arbl{justify-content:flex-start}
+#app .rsgm{display:flex;padding:3px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+#app .rsgb{display:inline-flex;align-items:center;justify-content:center;flex:1 1 auto;width:auto;height:36px;min-height:36px;margin:0;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--mute);font:600 15px/1 Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer;transition:background .35s ease,color .35s ease,box-shadow .35s ease}
+#app .rsgb.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(10,31,61,.12)}
+#app .rsgb:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:1px}
+#app .rnum{flex:none;width:26px;font-size:15px;line-height:1.6;font-weight:600;color:var(--mute)}
+#app .tagt{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--soft,#f4f7fb);color:var(--mute);font-size:12px;line-height:1.4;font-weight:600;vertical-align:1px;white-space:nowrap}
+@keyframes arNw{0%{background:var(--tint,#eaf1ff)}70%{background:var(--tint,#eaf1ff)}100%{background:transparent}}
+#app .nw{margin-left:-12px;margin-right:-12px;padding-left:12px!important;padding-right:12px!important;border-radius:12px;animation:arNw 2.6s ease-out forwards}
+@keyframes arRin{from{opacity:0;filter:blur(8px)}to{opacity:1;filter:none}}
+#app .rin{animation:arRin .7s ease-out backwards}
+/* on the entry form */
+#app .cfgrp.arg{padding:0 16px}
+#app #cfr-ref .chv{transition:transform .5s cubic-bezier(.5,0,.1,1)}
+#app #cfr-ref.aropen .chv{transform:rotate(90deg)}
+#app .arfr>.arfi>.arfb{padding:4px 0 16px;display:flex;flex-direction:column;gap:14px}
+#app .arls{list-style:none;margin:0;padding:0}
+#app .arli{display:flex;align-items:flex-start;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+#app .artx{flex:1;min-width:0;font-size:17px;line-height:1.5;color:var(--ink);overflow-wrap:anywhere}
+#app .arac{flex:none;display:flex;gap:2px;margin:-8px -8px -8px 0}
+#app .arib{width:auto;min-height:44px;margin:0;padding:0 8px;border:0;border-radius:999px;background:none;color:var(--blue2,#1458d6);font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+#app .arib.on{color:var(--bad,#c2413b)}
+#app .arib:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:-2px}
+/* the Reference list page */
+#app .rfbk{display:flex;flex-direction:column;gap:12px}
+#app .rfbadd{padding:16px;border-radius:20px;background:var(--card);box-shadow:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06)}
+#app .rfbadd .arl{font-size:15px}
+#app .rfbadd .argo{width:100%}
+#app .rfcc>.rfbctl>.rfctl{margin:0}
+/* phone: search; style; order and Select; Export and Copy all (the board's order). Computer: search and order; style;
+   Select, Export, Copy all in a row */
+#app .rfctl{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px 8px}
+#app .rfctl>*{min-width:0}
+#app .rfctl>.vchips{order:0;flex:1 1 100%}
+#app .rfctl>.rfq{order:1;flex:1 1 100%}
+#app .rfctl>.rfstyle{order:2;flex:1 1 100%}
+#app .rfctl>.rfseg{order:3;flex:none}
+#app .rfctl>.rfselb{order:4;margin-left:auto}
+#app .rfctl>.rfexp{order:5;flex:1 1 calc(50% - 4px)}
+#app .rfctl>.rfcall{order:6;flex:1 1 calc(50% - 4px)}
+#app .rfctl>.selbar{order:7;flex:1 1 100%}
+#app .rfctl>.arfo,#app .rfctl>.rfok{order:8;flex:1 1 100%}
+#app .rfstyle{display:flex;flex-direction:column;gap:6px}
+#app .rfstyle .rfstl{display:none}
+#app .rfstyle .rsgb{flex:1 1 0}
+#app .rfcl{display:none}
+#app .selbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px 10px 16px;border-radius:16px;background:var(--tint,#eaf1ff)}
+#app .seln{flex:1 1 auto;font-size:15px;font-weight:600;color:var(--ink)}
+#app .selbt{display:flex;flex-wrap:wrap;gap:8px}
+#app .rfpf>.arfi>.arfb{padding:16px;border-radius:16px;background:var(--bg)}
+#app .arlist{display:flex;flex-direction:column;gap:14px}
+#app .arlc{display:flex;flex-wrap:wrap;gap:8px}
+#app .vchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+#app .vchips::-webkit-scrollbar{display:none}
+#app .vch{display:inline-flex;align-items:center;flex:none;width:auto;height:36px;min-height:36px;margin:0;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px/1 Inter,system-ui,sans-serif;cursor:pointer;transition:background .3s ease,border-color .3s ease;white-space:nowrap}
+#app .vch.on{background:var(--tint,#eaf1ff);border-color:var(--blue,#1a6bff)}
+#app .vch:focus-visible,#app .vw:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:2px}
+#app .rfok{display:flex;align-items:center;gap:8px;margin:0 4px;font-size:15px;line-height:1.45;font-weight:600;color:var(--ok,#16813f)}
+#app .rfok:empty{display:none}
+#app .rfok svg{flex:none}
+#app .rfblist{padding:0 16px;border-radius:20px;background:var(--card);box-shadow:0 1px 3px rgba(10,31,61,.07)}
+#app .rfblist>#rfwrap>.rfl2{margin:0;padding:0;background:none;box-shadow:none}
+#app .rfr{position:relative;display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 12px;padding:12px 0}
+#app .rfr>.rftx{flex:1;min-width:0}
+#app .rfr>.arfo{flex:0 0 100%}
+#app .rfr .ckb{flex:none;width:44px;height:44px;margin:-9px -6px 0 -10px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+#app .ckb i{width:24px;height:24px;border-radius:999px;border:1.5px solid var(--field,#6e88ad);background:var(--card);display:grid;place-items:center;box-sizing:border-box;transition:background .25s ease,border-color .25s ease}
+#app .ckb svg{opacity:0;transform:scale(.5);transition:opacity .2s ease,transform .3s cubic-bezier(.22,.7,.12,1)}
+#app .ckb.on i{background:var(--blue,#1a6bff);border-color:var(--blue,#1a6bff)}#app .ckb.on svg{opacity:1;transform:none}
+#app .ckb:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:-2px;border-radius:999px}
+#app button.rfin{min-height:0;margin:0;padding:4px 0;line-height:1.45;vertical-align:baseline}
+#app .rfsrc{display:inline-block;margin-top:2px;font-size:13px;line-height:1.45;color:var(--mute)}
+#app .rfrb{flex:none;display:flex;margin:-4px -8px 0 0}
+#app .rfmn{display:flex;flex-wrap:wrap;gap:4px 16px;padding:8px 0 0}
+#app .rfmi{width:auto;min-height:44px;margin:0;padding:0;border:0;background:none;color:var(--blue2,#1458d6);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;text-align:left}
+#app .rfmi.on,#app .rfdl.on{color:var(--bad,#c2413b)}
+#app .rfmi:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:2px;border-radius:4px}
+#app .rfg{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:16px 0 0;padding:0 0 6px;border-bottom:1px solid var(--line)}
+#app .rfg:first-child{margin-top:12px}
+#app .rfg h2{display:flex;align-items:baseline;gap:12px;flex:1;min-width:0;margin:0!important;font-size:15px!important;line-height:1.4!important;font-weight:600!important;letter-spacing:0!important;color:var(--ink)}
+#app .rfg h2 .rllk{color:var(--ink);font-weight:600}
+#app .rfg h2>span{font-size:13px;font-weight:400;color:var(--mute);white-space:nowrap}
+#app .rfgc{flex:none;min-height:44px;margin:-12px 0 -10px}
+#app .rflh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 0 4px;border-bottom:1px solid var(--line)}
+#app .rflt{margin:0!important;font-size:19px!important;line-height:1.3!important;font-weight:600!important;letter-spacing:-.01em;color:var(--ink)}
+#app .rfls{margin:2px 0 0;font-size:13px;line-height:1.45;color:var(--mute)}
+#app .rflb{display:flex;gap:16px}#app .rflb .linkb{font-size:15px;min-height:44px}
+#app .rflh .arrow{flex:1}
+#app .rfnote{margin:4px 0 14px;font-size:13px;line-height:1.45;color:var(--mute)}
+#app .rfsc{padding:0 16px}
+#app .vw{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 12px;margin:0 -12px;width:calc(100% + 24px);border:0;border-radius:12px;background:none;color:var(--ink);font:600 17px/1.35 Inter,system-ui,sans-serif;text-align:left;cursor:pointer;transition:background .35s ease}
+#app .vw.on{background:var(--tint,#eaf1ff)}#app .vw span{flex:1;min-width:0}#app .vw em{font-style:normal;font-weight:400;font-size:15px;color:var(--mute)}
+#app .rfvl>li{border:0!important}
+#app .rfsn{margin:8px 0 16px;font-size:13px;line-height:1.45;color:var(--mute)}
+#app .arsty{display:flex;flex-direction:column;gap:8px}
+.ifsh .arsto{display:grid!important;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;text-align:left!important}
+.ifsh .arsto b{grid-column:1;font-weight:600}.ifsh .arsto small{grid-column:1;color:var(--mute)}.ifsh .arsto svg{grid-column:2;grid-row:1/3;color:var(--blue,#1a6bff)}
+.ifsh .arsto[aria-checked="true"]{border-color:var(--blue,#1a6bff)}
+@media (min-width:1024px){
+ html.pzls #app .rfcc{padding:24px 28px 12px;background:var(--card);box-shadow:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06);border-radius:20px;gap:0}
+ html.pzls #app .rfbadd{padding:0 0 20px;margin-bottom:16px;border-radius:0;box-shadow:none;background:none;border-bottom:1px solid var(--line)}
+ html.pzls #app .rfbadd .argo{width:auto}
+ html.pzls #app .rfblist{padding:0;box-shadow:none;background:none}
+ html.pzls #app .rfctl{padding:0;margin:0;background:none;box-shadow:none;border-radius:0}
+ html.pzls #app .rfctl>.rfq{flex:1 1 180px}
+ html.pzls #app .rfctl>.rfseg{order:1}
+ html.pzls #app .rfctl>.rfselb{margin-left:0}
+ html.pzls #app .rfctl>:is(.rfexp,.rfcall){flex:none}
+ html.pzls #app .rfstyle{flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px 12px}
+ html.pzls #app .rfstyle .rfstl{display:block;margin:0;font-size:15px}
+ html.pzls #app .rfstyle .rsgb{flex:1 1 auto}
+ html.pzls #app .rfcl{display:inline}html.pzls #app .rfcs{display:none}
+ html.pzls #app .rft{font-size:17px;line-height:1.5}
+ html.pzls #app .rfsrc{font-size:15px}
+ html.pzls #app .rfsc{padding:22px 24px 12px}
+ html.pzls #app .rfsc+.rfsc{margin-top:20px}
+ html.pzls #app .rfside>.rlnote{display:block}
+}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) #app :is(.rfbadd,.rfblist){box-shadow:none}html:not([data-theme="light"]) #app .rsgb.on{box-shadow:none}}
+html[data-theme="dark"] #app :is(.rfbadd,.rfblist){box-shadow:none}html[data-theme="dark"] #app .rsgb.on{box-shadow:none}
+@media (prefers-reduced-motion:reduce){#app :is(.arfo,.arfb,.rsgb,.ckb i,.ckb svg,.vw,.vch,#cfr-ref .chv){transition:none!important}#app :is(.rin,.nw,.lsg i){animation:none!important}}
+`;document.head.appendChild(st);
+}catch(e){console.error("pz cite",e)}})();
 
