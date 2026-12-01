@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v563";let rpCtx=null,rpCat=null;
+ const RP_VER="v564";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -17232,8 +17232,17 @@ try{(function(){
   const fade=(el,d,blur)=>el.animate([{opacity:0,filter:`blur(${blur}px)`},{opacity:1,filter:"blur(0px)"}],{duration:PACE*.9,delay:d,easing:"ease-out",fill:"backwards"});
   if(band)[...band.children].forEach(c=>{if(c.matches(".top"))return;if(c.contains(h)){if(c!==h)[...c.children].forEach(x=>{if(!x.contains(h))fade(x,dd,8)});return}fade(c,dd,8)});else if(h&&!n)fade(h,PACE*.3,14);
   const root=A.querySelector(".dk2>.dkl")||A,after=[...root.children].filter(c=>c!==band&&!c.contains(band)&&!c.matches(".top,.pzfoot,script,style")&&c.offsetParent!==null);
-  after.forEach((c,i)=>{const d=PACE*.45+Math.min(i,2)*PACE*.15;if(i<3)c.animate([{opacity:0,transform:"translateY(20px)",filter:"blur(12px)"},{opacity:1,transform:"none",filter:"blur(0px)"}],{duration:PACE,delay:d,easing:EZ,fill:"backwards"});
-   else c.animate([{opacity:0},{opacity:1}],{duration:PACE*.6,delay:PACE*.75,easing:"ease-out",fill:"backwards"})})}catch(e){}}
+  /* v564 (owner, 1 Dec 2026): the page arrives as one group. The first three cards rise one after another; every card after
+     the third rises together with the third, so nothing is on screen before it. A section heading travels with the card
+     under it, and a note under a card with that card, so a section never rises on its own. Cards already below the screen
+     only fade (no blur to work out for something nobody can see yet). An unfinished rise from a quick earlier change is
+     dropped first, as the page reuses what it can. */
+  const HEAD=".mgh,.sec,h2,h3",FOOT=".mgf",ix=[];let n0=0;
+  after.forEach((c,i)=>{if(i&&c.matches(FOOT)){ix.push(ix[i-1]);return}ix.push(n0);if(!c.matches(HEAD))n0++});
+  const vh=window.innerHeight||800;
+  after.forEach((c,i)=>{try{c.getAnimations().forEach(a=>{if(!(window.CSSAnimation&&a instanceof CSSAnimation)&&!(window.CSSTransition&&a instanceof CSSTransition))a.cancel()})}catch(e){}
+   const d=PACE*.45+Math.min(ix[i],2)*PACE*.15,off=c.getBoundingClientRect().top>vh;
+   c.animate(off?[{opacity:0},{opacity:1}]:[{opacity:0,transform:"translateY(20px)",filter:"blur(12px)"},{opacity:1,transform:"none",filter:"blur(0px)"}],{duration:PACE,delay:d,easing:EZ,fill:"backwards"})})}catch(e){}}
  function after(){const p=pend;pend=null;if(!p)return;const h=title();if(h===p.h&&tabNow()===p.tab)return;   /* nothing moved */
   try{window.navReveal&&navReveal()}catch(e){}
   if(p.k==="tab"){tabMem[p.tab]={h:p.h,y:p.y};const m=tabMem[tabNow()];if(m&&m.h===h)window.scrollTo(0,m.y);stack.length=0;anim("tab",p.sn);return}
