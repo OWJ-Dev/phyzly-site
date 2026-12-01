@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v565";let rpCtx=null,rpCat=null;
+ const RP_VER="v566";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -10911,11 +10911,11 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    competencies:()=>({cm:S.cm||null}),
    interview:()=>({iv:S.iv||null}),
    appraisals:()=>({apPast:S.apPast||[],apTpl:S.apTpl||[]}),
-   tools:()=>({gr:S.gr||null,ap:S.ap||null,about:S.about||null,role:S.role||null,band:S.band==null?null:S.band,nq:!!S.nq,oth:S.oth||null,yr:S.yr==null?null:S.yr,crs:S.crs||null,heard:S.heard||null})};
+   tools:()=>({gr:S.gr||null,ap:S.ap||null,about:S.about||null,role:S.role||null,band:S.band==null?null:S.band,nq:!!S.nq,oth:S.oth||null,yr:S.yr==null?null:S.yr,crs:S.crs||null,heard:S.heard||null,rdOwn:Array.isArray(S.rdOwn)&&S.rdOwn.length?S.rdOwn:null})};
   /* per-group checks for values screens use as numbers */
   const FIX={
    appraisals:v=>{try{v.apPast=apPastFix(v.apPast);v.apTpl=apTplFix(v.apTpl)}catch(e){v.apPast=[];v.apTpl=[]}},
-   tools:v=>{if("heard" in v&&!["col","trust","uni","social","search","else"].includes(v.heard))v.heard=null;if("about" in v){const A=v.about,o={};if(A&&typeof A==="object"&&!Array.isArray(A)){if(typeof A.area==="string"&&/^[a-z]{2,12}$/.test(A.area))o.area=A.area;if(typeof A.areaTx==="string")o.areaTx=A.areaTx.slice(0,60);if(typeof A.since==="string"&&/^\d{4}-\d{2}$/.test(A.since))o.since=A.since;if(typeof A.nf==="string"&&/^\d{4}-\d{2}$/.test(A.nf))o.nf=A.nf;if(typeof A.n==="string"&&A.n)o.n=A.n.slice(0,2000);if(typeof A.org==="string"&&A.org)o.org=A.org.slice(0,100);if(A.rsq===1||A.rsq===true)o.rsq=1;if(typeof A.uni==="string"&&A.uni)o.uni=A.uni.slice(0,100);if(A.lk&&typeof A.lk==="object"&&!Array.isArray(A.lk)){const L={};Object.keys(A.lk).slice(0,3000).forEach(k=>{const v=A.lk[k];if(/^[cfv]:[A-Za-z0-9_-]{1,64}$/.test(k)&&typeof v==="string"&&/^(none|cur|[a-z0-9]{4,24})$/.test(v))L[k]=v});o.lk=L}
+   tools:v=>{if("rdOwn" in v){const L=Array.isArray(v.rdOwn)?v.rdOwn:[],o=[],seen={};let nt=0,nl=0;L.forEach(x=>{if(!x||typeof x!=="object"||typeof x.t!=="string")return;const t=x.t.replace(/\s+/g," ").trim().slice(0,300),lg=typeof x.lg==="string"&&/^[A-Za-z0-9_-]{1,40}$/.test(x.lg)?x.lg:"",k=t.toLowerCase()+"|"+lg;if(!t||seen[k]||(lg?nl>=100:nt>=100))return;seen[k]=1;if(lg)nl++;else nt++;const y={i:String(x.i||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,24)||("i"+Date.now().toString(36)+o.length),t,a:/^\d{4}-\d{2}-\d{2}$/.test(String(x.a||""))?String(x.a):""};if(lg)y.lg=lg;o.push(y)});v.rdOwn=o.length?o:null}if("heard" in v&&!["col","trust","uni","social","search","else"].includes(v.heard))v.heard=null;if("about" in v){const A=v.about,o={};if(A&&typeof A==="object"&&!Array.isArray(A)){if(typeof A.area==="string"&&/^[a-z]{2,12}$/.test(A.area))o.area=A.area;if(typeof A.areaTx==="string")o.areaTx=A.areaTx.slice(0,60);if(typeof A.since==="string"&&/^\d{4}-\d{2}$/.test(A.since))o.since=A.since;if(typeof A.nf==="string"&&/^\d{4}-\d{2}$/.test(A.nf))o.nf=A.nf;if(typeof A.n==="string"&&A.n)o.n=A.n.slice(0,2000);if(typeof A.org==="string"&&A.org)o.org=A.org.slice(0,100);if(A.rsq===1||A.rsq===true)o.rsq=1;if(typeof A.uni==="string"&&A.uni)o.uni=A.uni.slice(0,100);if(A.lk&&typeof A.lk==="object"&&!Array.isArray(A.lk)){const L={};Object.keys(A.lk).slice(0,3000).forEach(k=>{const v=A.lk[k];if(/^[cfv]:[A-Za-z0-9_-]{1,64}$/.test(k)&&typeof v==="string"&&/^(none|cur|[a-z0-9]{4,24})$/.test(v))L[k]=v});o.lk=L}
      const M=/^\d{4}-(0[1-9]|1[0-2])$/,ST=["stu","app","q","5n","5","6","7","8","nb","oth"],ID=/^[a-z0-9]{4,24}$/;
      if(Array.isArray(A.hist))o.hist=A.hist.filter(e=>e&&typeof e==="object"&&ID.test(String(e.id))&&/^[a-z]{2,12}$/.test(String(e.a))&&M.test(e.f)&&M.test(e.t)&&e.f<=e.t&&ST.includes(e.st)).slice(0,200).map(e=>{const x={id:e.id,a:e.a,f:e.f,t:e.t,st:e.st};if(typeof e.ax==="string")x.ax=e.ax.slice(0,60);if(["rotation","placement","post"].includes(e.w))x.w=e.w;if(typeof e.n==="string"&&e.n)x.n=e.n.slice(0,2000);if(typeof e.o==="string"&&e.o)x.o=e.o.slice(0,100);if(typeof e.u==="string"&&e.u)x.u=e.u.slice(0,100);return x});
      if(Array.isArray(A.ms))o.ms=A.ms.filter(m=>m&&typeof m==="object"&&ID.test(String(m.id))&&M.test(m.d)&&ST.includes(m.st)).slice(0,100).map(m=>{const x={id:m.id,d:m.d,st:m.st};if(ST.includes(m.from))x.from=m.from;return x})}v.about=o}
@@ -10936,7 +10936,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
   /* v452: what belongs to an account on this device. Removed when you sign out, and before a different
      account is used here, so one person's Portfolio can never be read by, or copied into, another's
      (security pass 10 Nov 2026, findings 1 and 3). v454: rotation, qualification and export dates added (R9). */
-  const ACCT_K=["shT","soV","soT","ap","apPast","apTpl","cpd","plc","hc","otj","otjT","ksb","pre","cm","iv","gr","grV","rqT","pfp","role","band","nq","oth","crs","yr","pzAsk","pzAskIds","qualAt","prevRole","rot","rotDate","cpdX","about","cfDraft","tlOrd","heard"];
+  const ACCT_K=["shT","soV","soT","ap","apPast","apTpl","cpd","plc","hc","otj","otjT","ksb","pre","cm","iv","gr","grV","rqT","pfp","role","band","nq","oth","crs","yr","pzAsk","pzAskIds","qualAt","prevRole","rot","rotDate","cpdX","about","cfDraft","tlOrd","heard","rdOwn"];
   const dropAcct=()=>{ACCT_K.forEach(k=>delete S[k]);delete S.sy;try{pzDevReset()}catch(e){}};
   const photosIn=o=>{const out=new Set();(JSON.stringify(o||null).match(/"(?:ph|pd)[a-z0-9]{8,}"/g)||[]).forEach(x=>out.add(x.slice(1,-1)));return out};
   const wipePhotos=async()=>{try{const ks=await phKeys();for(const k of ks)await phDel(k)}catch(e){}};
@@ -18383,25 +18383,26 @@ html.pzhm #app>.pfhero>.pfh-a>*{flex:none!important;width:auto!important;min-wid
 html.pzhm #app>.pfhero>.pfh-a>.go{order:2}
 html.pzhm #app>.pfhero>.pfh-a>label{order:1}
 html.pzhm #app>.sec{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
-html.pzhm #app>#pftools{background:var(--card);border-radius:20px;box-shadow:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06);padding:8px 24px;margin:0;overflow:hidden}
-html.pzhm #app>#pftools>button.opt{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"n s c" "d s c";column-gap:12px;align-items:center;min-height:64px;padding:10px 0;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none;text-align:left}
-html.pzhm #app>#pftools>button.opt:last-child{border-bottom:0}
-html.pzhm #app>#pftools>button.opt>.row{display:contents}
-html.pzhm #app>#pftools>button.opt>.row>b{grid-area:n;font-size:17px;line-height:1.35;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html.pzhm #app>#pftools>button.opt>.row>b .cic{display:none}
-html.pzhm #app>#pftools>button.opt>.row>span{grid-area:s;font-size:15px;color:var(--mute);white-space:nowrap}
-html.pzhm #app>#pftools>button.opt>small{grid-area:d;display:block;font-size:15px;line-height:1.45;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html.pzhm #app>#pftools>button.opt>.row>.pzna,html.pzhm #app>#pftools>button.pfx>.chv{display:none}
-html.pzhm #app>#pftools>button.pfx>span:first-child{grid-area:n;font-size:17px;line-height:1.35;font-weight:600}
-html.pzhm #app>#pftools>button.pfx>small{color:var(--mute)}
-html.pzhm #app>#pftools>button.opt>.pzch{grid-area:c;color:var(--mute);display:flex}
-html.pzhm #app>#pftools>button.opt:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:12px}
+html.pzhm #app #pftools{background:var(--card);border-radius:20px;box-shadow:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06);padding:8px 24px;margin:0;overflow:hidden}
+html.pzhm #app #pftools>button.opt{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"n s c" "d s c";column-gap:12px;align-items:center;min-height:64px;padding:10px 0;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none;text-align:left}
+html.pzhm #app #pftools>button.opt:last-child{border-bottom:0}
+html.pzhm #app #pftools>button.opt>.row{display:contents}
+html.pzhm #app #pftools>button.opt>.row>b{grid-area:n;font-size:17px;line-height:1.35;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.pzhm #app #pftools>button.opt>.row>b .cic{display:none}
+html.pzhm #app #pftools>button.opt>.row>span{grid-area:s;font-size:15px;color:var(--mute);white-space:nowrap}
+html.pzhm #app #pftools>button.opt>small{grid-area:d;display:block;font-size:15px;line-height:1.45;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.pzhm #app #pftools>button.opt>.row>.pzna,html.pzhm #app #pftools>button.pfx>.chv{display:none}
+html.pzhm #app #pftools>button.pfx>span:first-child{grid-area:n;font-size:17px;line-height:1.35;font-weight:600}
+html.pzhm #app #pftools>button.pfx>small{color:var(--mute)}
+html.pzhm #app #pftools>button.opt>.pzch{grid-area:c;color:var(--mute);display:flex}
+html.pzhm #app #pftools>button.opt:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:12px}
 }
 @media (min-width:1200px){
-html.pzhm #app{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);column-gap:24px;align-items:start}
+/* the board's split: CPD log 520px and Your tools 320px to start with, any extra shared 2 to 1 */
+html.pzhm #app{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,calc((100% - 864px)/3 + 320px));column-gap:24px;align-items:start}
 html.pzhm #app>*{grid-column:1/-1}
 html.pzhm #app>.pfhero{grid-column:1;grid-row:2}
-html.pzhm #app>#pftools{grid-column:2;grid-row:2/span 2;margin-top:0!important}
+html.pzhm #app>.pzcol2{grid-column:2;grid-row:2/span 2;margin-top:0!important;min-width:0}
 html.pzhm #app>.s2pf{grid-column:1;grid-row:3;margin-top:24px}
 }
 @media (min-width:1024px){
@@ -18469,4 +18470,304 @@ html.pzlg #app .pzev button:focus-visible{outline:2px solid var(--focus);outline
 `;document.head.appendChild(st);
  try{after()}catch(e){}
 }catch(e){console.error("v562 desk",e)}})();
+
+/* ---------- v566: the Reading list and the Reference list (owner, 1 Dec 2026 09:27; boards Main/Home, ReadingList and
+   ReferenceList on the computer and phone canvases). Portfolio only.
+   - Two tiles on Portfolio home, under the tools list: Reading list ("3 to read") and Reference list ("7 references").
+   - Reading list: the further reading already kept on entries (e.rd), plus things added on the page itself. Those have no
+     entry to live on, so they are kept with Your details (S.rdOwn, backed up in user_state 'tools'; no database change).
+     Ticking one off opens a new entry filled in and linked back (the existing follow-up link, e.fu); saving it moves the
+     item to Read and logged; closing the form leaves it where it was. Removing uses the two-tap Remove the list had.
+   - Reference list: every reference line from every entry (e.ref, one per line), read-only; identical lines once.
+   - Computer: the CPD log's frame. Phone: the sub-page header; the add field and To read share one card. ---------- */
+(function(){try{
+ if(window.PZ_ONLY!=="portfolio")return;
+ const A=()=>document.getElementById("app"),R=document.documentElement;
+ const DK=()=>!!(window.matchMedia&&matchMedia("(min-width:1024px)").matches);
+ const RM=()=>!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+ const E2=s=>esc(String(s==null?"":s));
+ const J=x=>E2(JSON.stringify(String(x)));
+ const SV=(p,w=20,c="currentColor",sw=1.75)=>`<svg aria-hidden="true" width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg>`;
+ const IC={book:"M6 4h11a2 2 0 012 2v14H7a2 2 0 01-2-2V5a1 1 0 011-1zM5 18a2 2 0 012-2h12M9 8h6",quote:"M9 7H6a1 1 0 00-1 1v4h4V8a1 1 0 00-1-1zM9 12c0 3-1.5 4.5-4 5M19 7h-3a1 1 0 00-1 1v4h4V8a1 1 0 00-1-1zM19 12c0 3-1.5 4.5-4 5",
+  copy:"M9 9h10a1 1 0 011 1v10a1 1 0 01-1 1H9a1 1 0 01-1-1V10a1 1 0 011-1zM5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1",search:"M10.5 17a6.5 6.5 0 110-13 6.5 6.5 0 010 13zM20 20l-4.8-4.8",
+  chev:"M9 5l7 7-7 7",tick:"M5 12.5l4.5 4.5L19 7.5",bin:"M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3",x:"M6 6l12 12M18 6L6 18"};
+ const shD=d=>{try{return pfShortD(d).replace(/ /g,"\u00a0")}catch(e){return String(d||"")}};
+ const dur=m=>{m=Math.max(0,Math.round(+m||0));const h=Math.floor(m/60),r=m%60;if(!h)return r+" min";return h+(h===1?" hour":" hours")+(r?" "+r+" min":"")};
+ const ids=()=>new Set((S.cpd||[]).map(e=>e&&e.id));
+ const byId=id=>(S.cpd||[]).find(e=>e&&e.id===id)||null;
+ const ttl=e=>String(e&&e.t||"").trim()||"an entry";
+ let rlMode="rd";
+
+ /* ---------- things added on the page (no entry to live on) ---------- */
+ const OWNMAX=100;
+ /* at most 100 still to read and 100 read; a title already read can go on the list again without losing its record */
+ function ownClean(a){const I=ids(),seen={},o=[];let nt=0,nl=0;(Array.isArray(a)?a:[]).forEach(x=>{if(!x||typeof x.t!=="string")return;const t=x.t.replace(/\s+/g," ").trim().slice(0,300),lg=x.lg&&I.has(x.lg)?String(x.lg):"",k=t.toLowerCase()+"|"+lg;
+  if(!t||seen[k])return;if(lg?nl>=OWNMAX:nt>=OWNMAX)return;seen[k]=1;if(lg)nl++;else nt++;const y={i:String(x.i||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,24)||rdId(),t,a:/^\d{4}-\d{2}-\d{2}$/.test(String(x.a||""))?x.a:""};if(lg)y.lg=lg;o.push(y)});return o}
+ window.rlOwnClean=ownClean;
+ const own=()=>{if(!Array.isArray(S.rdOwn))return [];return S.rdOwn};
+ /* still to read: the entries' items (as before) and your own, newest first */
+ const rd0=rdAll;rdAll=function(){const I=ids(),L=rd0.apply(this,arguments).map(x=>({e:x.e,it:x.it,d:String(x.e&&x.e.d||"")}));
+  own().forEach(it=>{if(it&&it.t&&!(it.lg&&I.has(it.lg)))L.push({e:null,it,own:1,d:String(it.a||"")})});
+  return L.sort((a,b)=>b.d.localeCompare(a.d))};
+ function rlDone(){const I=ids(),L=[];(S.cpd||[]).forEach(e=>{if(e&&Array.isArray(e.rd))e.rd.forEach(it=>{if(it&&it.t&&it.lg&&I.has(it.lg))L.push({it,to:byId(it.lg)})})});
+  own().forEach(it=>{if(it&&it.t&&it.lg&&I.has(it.lg))L.push({it,to:byId(it.lg)})});
+  return L.filter(x=>x.to).sort((a,b)=>String(b.to.d).localeCompare(String(a.to.d)))}
+ /* saving an entry logged from your own item ticks that item off (the entries' items are ticked off as before) */
+ const mk0=rdMark;rdMark=function(e){const f=e&&e.fu;if(f&&f.e==="_own"){const it=own().find(x=>x.i===f.i);if(it)it.lg=e.id;return}return mk0.apply(this,arguments)};
+ function logOwn(iid){const it=own().find(x=>x.i===iid);if(!it)return;rdArm=null;
+  cf={id:null,d:isoD(new Date()),t:rdTitle(it.t),ty:"read",m:60,tm:"",otj:false,ks:[],r:{l:"",c:"",b:""},ref:String(it.t).slice(0,2000),fu:{e:"_own",i:it.i},from:"rd"};
+  cp.v="form";tab="cpd";pf="cpd";home();window.scrollTo(0,0);if(!cf.t)setTimeout(()=>{const x=document.getElementById("cf-t");if(x)try{x.focus({preventScroll:true})}catch(e){}},60)}
+
+ /* ---------- opening and coming back ---------- */
+ const op0=rdOpen;rdOpen=function(){rlMode="rd";rlArm=null;return op0.apply(this,arguments)};
+ window.rfOpen=function(from){rlArm=null;rlMode="rf";rfQ="";rfF=null;rfX={};cp.rdb=from==="cpd"?"cpd":"home";rdArm=null;cf=null;tab="cpd";pf="cpd";cp.v="rd";home();window.scrollTo(0,0)};
+ /* after Log it, Remove, Cancel or Delete: back to the Reading list (it always has something to show now) */
+ rdWhere=function(how){rlMode="rd";const n=rdAll().length;tab="cpd";pf="cpd";cp.v="rd";let m="";
+  if(how==="log")m=rlNew?"Logged. "+(n?n+" left to read.":"Nothing left to read."):"Saved.";else if(how==="rm")m="Removed. "+(n?n+" left to read.":"Nothing left to read.");else if(how==="del")m="Entry deleted."+(n?" "+n+" left to read.":"");
+  setTimeout(()=>{try{if(m)hcSay(m);const h=document.querySelector("#app h1");if(h){h.setAttribute("tabindex","-1");h.focus({preventScroll:true})}}catch(e){}},120)};
+ /* an entry opened from the Reference list comes back to it */
+ const cc0=cpdCancel;cpdCancel=function(){if(cf&&cf.from==="rf"){const r=cc0.apply(this,arguments);rlMode="rf";tab="cpd";pf="cpd";cp.v="rd";home();window.scrollTo(0,0);return r}return cc0.apply(this,arguments)};
+ const cd0=cpdDel;cpdDel=function(){const rf=!!(cf&&cf.from==="rf"&&cf.del);const r=cd0.apply(this,arguments);if(rf&&!cf){rlMode="rf";tab="cpd";pf="cpd";cp.v="rd";home();window.scrollTo(0,0)}return r};
+ let rlNew=false;
+ const cs0=cpdSave;cpdSave=function(){const fr=cf&&cf.from;rlNew=!!(cf&&!cf.id);const r=cs0.apply(this,arguments);if(fr==="rf"&&!cf){rlMode="rf";tab="cpd";pf="cpd";cp.v="rd";home();window.scrollTo(0,0)}return r};
+ /* open an entry: on a computer in the CPD log; on a phone the entry itself, coming back here */
+ window.rlGo=function(id){if(!byId(id))return;rlArm=null;if(DK())return cpdEdit(id);cpdEdit(id,rlMode==="rf"?"rf":"rd")};
+
+ /* ---------- the Reading list page ---------- */
+ let rlArm=null,rlBusy=false;
+ window.rlAdd=function(){const i=document.getElementById("rl-add");const t=String(i&&i.value||"").replace(/\s+/g," ").trim();if(!t){if(i)i.focus();return}
+  const L=own().slice();if(L.some(x=>x.t.toLowerCase()===t.slice(0,300).toLowerCase()&&!(x.lg&&ids().has(x.lg)))){hcSay("That's already on your list.");return}
+  if(L.filter(x=>!(x.lg&&ids().has(x.lg))).length>=OWNMAX){hcSay("Your list is full. Log or remove something first.");return}
+  L.unshift({i:rdId(),t:t.slice(0,300),a:isoD(new Date())});S.rdOwn=ownClean(L);save();home();
+  setTimeout(()=>{const x=document.getElementById("rl-add");if(x){x.value="";try{x.focus({preventScroll:true})}catch(e){}}hcSay("Added.")},0)};
+ window.rlTick=function(k,eid,iid,btn){if(rlBusy)return;rlBusy=true;rlArm=null;const go=()=>{rlBusy=false;if(!(typeof pf!=="undefined"&&pf==="cpd"&&cp.v==="rd"&&rlMode==="rd"&&!cf))return;
+   const I=ids(),it=k==="own"?own().find(x=>x.i===iid):((byId(eid)||{}).rd||[]).find(x=>x.i===iid);if(!it||(it.lg&&I.has(it.lg))){home();return}if(k==="own")logOwn(iid);else rdLog(eid,iid)};
+  const c=btn&&btn.closest(".rlr");if(c)c.classList.add("rldo");setTimeout(go,RM()?80:400)};
+ window.rlRm=function(k,eid,iid){const key=k+"|"+eid+"|"+iid;if(rlArm!==key){rlArm=key;home();setTimeout(()=>{const b=document.getElementById("rlrm-"+iid);if(b)try{b.focus({preventScroll:true})}catch(e){}},0);return}
+  rlArm=null;if(k==="own"){S.rdOwn=own().filter(x=>x.i!==iid);if(!S.rdOwn.length)delete S.rdOwn}else{const o=byId(eid);if(o&&Array.isArray(o.rd)){o.rd=o.rd.filter(x=>x.i!==iid);if(!o.rd.length)delete o.rd}}
+  save();home();const n=rdAll().length;setTimeout(()=>{hcSay("Removed. "+(n?n+" left to read.":"Nothing left to read."));const x=document.getElementById("rl-add");if(x)try{x.focus({preventScroll:true})}catch(e){}},60)};
+ document.addEventListener("keydown",e=>{if(e.key!=="Escape"||!rlArm)return;const k=rlArm,on=typeof pf!=="undefined"&&pf==="cpd"&&cp.v==="rd"&&rlMode==="rd";rlArm=null;if(!on)return;home();const iid=k.split("|")[2];setTimeout(()=>{const b=document.getElementById("rlrm-"+iid);if(b)try{b.focus({preventScroll:true})}catch(x){}},0)});
+ const rb0=rdBack;rdBack=function(){rlArm=null;return rb0.apply(this,arguments)};
+ const rowT=t=>rdLink(t);
+ /* a link to an entry (a link, not a button, so a long title wraps with the line it sits in) */
+ const lk=(id,t,c)=>`<a class="rllk${c?" "+c:""}" href="#" onclick="event.preventDefault();rlGo(${J(id)})">${E2(t)}</a>`;
+ function rdPage(){const L=rdAll(),D=rlDone(),bk=cp.rdb==="home"?"Portfolio":"CPD log";
+  const todo=L.map(({e,it,own:o})=>{const k=o?"own":"e",ei=o?"":e.id,ar=rlArm===k+"|"+ei+"|"+it.i,sh=E2(it.t.length>60?it.t.slice(0,60)+"…":it.t);
+   const src=o?`Added by you${it.a?" · "+E2(shD(it.a)):""}`:`From ${lk(e.id,ttl(e))} · ${E2(shD(e.d))}`;
+   return `<li class="rlr"><button class="rlc" aria-label="Log as read: ${sh}" onclick="rlTick(${J(k)},${J(ei)},${J(it.i)},this)"><i>${SV(IC.tick,16,"currentColor",2.5)}</i></button>`+
+    `<span class="rltx"><b>${rowT(it.t)}</b><span>${src}</span></span>`+
+    `<span class="rlac"><button class="rllog" onclick="rlTick(${J(k)},${J(ei)},${J(it.i)},this)" aria-label="Log as read: ${sh}">Log as read</button>`+
+    `<button class="rlrm${ar?" on":""}" id="rlrm-${E2(it.i)}" aria-label="${ar?"Yes, remove":"Remove"}: ${sh}" onclick="rlRm(${J(k)},${J(ei)},${J(it.i)})">${ar?"Yes, remove":SV(IC.bin,20)}</button></span></li>`}).join("");
+  const done=D.map(({it,to})=>`<li><button class="rld" onclick="rlGo(${J(to.id)})"><span class="rlok">${SV(IC.tick,16,"currentColor",2.5)}</span><span class="rltx"><b>${E2(it.t)}</b><span>Logged ${E2(shD(to.d))} · ${E2(dur(to.m))}</span></span>${SV(IC.chev,18)}</button></li>`).join("");
+  const tag=`${L.length?L.length+" to read":"Nothing to read"}${D.length?" · "+D.length+" read and logged":""}`;
+  return head()+tabs()+`<button class="lnk" onclick="rdBack()">‹ ${bk}</button><h1>Reading list</h1><p class="tag">${tag}</p>`+
+   `<div class="rlw"${typeof cf!=="undefined"&&cf?" inert":""}><section class="rlm rlcard" aria-label="To read"><div class="rladd"><input id="rl-add" type="text" maxlength="300" autocomplete="off" aria-label="Add something to read" placeholder="Add something to read" enterkeyhint="done" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();rlAdd()}"><button class="rlgo" onclick="rlAdd()">Add</button></div>`+
+   `<div class="rlh"><h2>To read</h2><span>Tick one off to log it as CPD.</span></div>`+
+   (L.length?`<ul class="rll" role="list">${todo}</ul>`:`<p class="rlempty">Nothing to read yet. Add something here, or add further reading on a CPD entry.</p>`)+`</section>`+
+   `<section class="rls" aria-label="Read and logged"><h2 class="rlh3">Read and logged</h2><div class="rlcard rlside"><h2 class="rlsh">Read and logged</h2>${D.length?`<ul class="rll" role="list">${done}</ul>`:`<p class="rlempty">Nothing logged from your list yet.</p>`}</div><p class="rlnote">Each one links to the CPD entry it became.</p></section></div>`}
+
+ /* ---------- the Reference list page ---------- */
+ let rfQ="",rfM="az",rfF=null,rfX={};
+ function rfLines(e){const seen={};return String(e&&e.ref||"").replace(/\r/g,"").split("\n").map(x=>x.replace(/\s+/g," ").trim()).filter(x=>{if(!x||seen[x])return false;seen[x]=1;return true})}
+ function rfEnts(){return (S.cpd||[]).filter(e=>e&&e.id&&rfLines(e).length).sort((a,b)=>String(b.d).localeCompare(String(a.d))||String(b.id).localeCompare(String(a.id)))}
+ function rfAll(){const m=new Map();rfEnts().forEach(e=>rfLines(e).forEach(t=>{if(!m.has(t))m.set(t,[]);m.get(t).push(e)}));return [...m].map(([t,E])=>({t,E}))}
+ const rfCmp=(a,b)=>a.t.localeCompare(b.t,"en-GB",{sensitivity:"base",ignorePunctuation:true})||a.t.localeCompare(b.t);
+ const rfHit=(t,e)=>{const q=rfQ.trim().toLowerCase();if(!q)return true;return t.toLowerCase().includes(q)||(e&&ttl(e).toLowerCase().includes(q))};
+ /* what is showing, in order: [{t, E (entries), g (group entry, By entry only)}] */
+ function rfShow(){if(rfF&&!byId(rfF))rfF=null;
+  if(rfM==="ent"){const out=[];rfEnts().filter(e=>!rfF||e.id===rfF).forEach(e=>{rfLines(e).forEach(t=>{if(rfHit(t,e))out.push({t,E:[e],g:e})})});return out}
+  const q=rfQ.trim().toLowerCase();
+  return rfAll().map(r=>({t:r.t,E:rfF?r.E.filter(e=>e.id===rfF):r.E})).filter(r=>r.E.length&&(!q||r.t.toLowerCase().includes(q)||r.E.some(e=>ttl(e).toLowerCase().includes(q)))).sort(rfCmp)}
+ function rfRow(r,i){const t=E2(r.t),sh=E2(r.t.length>40?r.t.slice(0,40)+"…":r.t);let where="";
+  if(rfM!=="ent"){if(r.E.length===1)where=lk(r.E[0].id,"In "+ttl(r.E[0]),"rfin");
+   else{const o=!!rfX[r.t];where=`<button class="rllk rfin" aria-expanded="${o}" onclick="rfTog(${i})">In ${r.E.length} entries</button>`+(o?`<span class="rfmany">${r.E.map(e=>lk(e.id,ttl(e))).join("")}</span>`:"")}}
+  return `<li class="rfr"><span class="rftx"><span class="rft">${t}</span>${where}</span><button class="rfc" aria-label="Copy: ${sh}" onclick="rfCopy(${i})">${SV(IC.copy,20)}</button></li>`}
+ function rfList(){const L=rfShow();window.__rfL=L;if(!rfAll().length)return `<p class="rlempty">No references yet. Add them on a CPD entry, one line at a time.</p>`;
+  let fl=rfF?`<div class="rffl"><span>Showing references in <b>${E2(ttl(byId(rfF)))}</b></span><button class="rllk" onclick="rfFilt(null)">${SV(IC.x,16)}Show all</button></div>`:"";
+  if(!L.length)return fl+`<p class="rlempty">No references match “${E2(rfQ.trim())}”.</p>`;
+  if(rfM==="ent"){let h="",g=null;L.forEach((r,i)=>{if(r.g!==g){if(g)h+=`</ul>`;g=r.g;h+=`<h2 class="rfg">${lk(g.id,ttl(g))}<span>${E2(shD(g.d))}</span></h2><ul class="rll" role="list">`}h+=rfRow(r,i)});return fl+h+`</ul>`}
+  return fl+`<ul class="rll" role="list">${L.map(rfRow).join("")}</ul>`}
+ function rfDraw(){const w=document.getElementById("rflist");if(w)w.innerHTML=rfList();const s=document.querySelector("#app .rfside");if(s)s.outerHTML=rfSide()}
+ let rfT=0;window.rfSearch=function(v){rfQ=String(v||"");rfX={};rfDraw();clearTimeout(rfT);rfT=setTimeout(()=>{const s=document.getElementById("rfsr");if(s){const n=rfShow().length;s.textContent=n?n+(n===1?" reference":" references"):"No references match"}},500)};
+ window.rfMode=function(m){rfM=m==="ent"?"ent":"az";rfX={};home();setTimeout(()=>{const b=document.querySelector(`#app .rfseg [data-m="${rfM}"]`);if(b)try{b.focus({preventScroll:true})}catch(e){}},0)};
+ window.rfTog=function(i){const r=(window.__rfL||[])[i];if(!r)return;rfX[r.t]=!rfX[r.t];rfDraw();setTimeout(()=>{const b=document.querySelectorAll("#app .rfr")[i];const x=b&&b.querySelector(".rfin");if(x)try{x.focus({preventScroll:true})}catch(e){}},0)};
+ window.rfFilt=function(id){rfF=id&&byId(id)?id:null;rfX={};rfDraw();setTimeout(()=>{const x=rfF?document.querySelector("#app .rffl .rllk"):document.querySelector(`#app .rfside button`);if(x)try{x.focus({preventScroll:true})}catch(e){}},0)};
+ function copyTx(t){const ok=()=>{try{toast("Copied")}catch(e){}};const fb=()=>{try{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;left:-9999px;top:0";document.body.appendChild(a);a.select();const r=document.execCommand("copy");a.remove();if(r)ok();else toast("Couldn't copy. Select the text and copy it instead.")}catch(e){}};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb()}catch(e){fb()}}
+ window.rfCopy=function(i){const r=(window.__rfL||[])[i];if(r)copyTx(r.t)};
+ window.rfCopyAll=function(){const L=rfShow();if(!L.length)return;copyTx(L.map(r=>r.t).join("\n"))};
+ function rfSide(){const E=rfEnts();if(!E.length)return `<section class="rfside" aria-label="Entries with references" hidden></section>`;
+  return `<section class="rfside" aria-label="Entries with references"><div class="rlcard rlside"><h2 class="rlsh">Entries with references</h2><ul class="rll" role="list">${E.map(e=>`<li><button class="rfe${rfF===e.id?" on":""}" aria-pressed="${rfF===e.id}" onclick="rfFilt(${rfF===e.id?"null":J(e.id)})"><span class="rltx"><b>${E2(ttl(e))}</b></span><span class="rfn">${rfLines(e).length}</span>${SV(IC.chev,18)}</button></li>`).join("")}</ul></div><p class="rlnote">References are added on an entry, one line at a time. They all collect here.</p></section>`}
+ function rfPage(){const all=rfAll(),E=rfEnts(),bk=cp.rdb==="home"?"Portfolio":"CPD log";
+  const tag=all.length?`${all.length} ${all.length===1?"reference":"references"} from ${E.length} ${E.length===1?"entry":"entries"}`:"Nothing yet";
+  const ctl=all.length?`<div class="rfctl"><label class="rfq">${SV(IC.search,18)}<input type="search" id="rf-q" aria-label="Search references" placeholder="Search references" value="${E2(rfQ)}" oninput="rfSearch(this.value)"></label>`+
+   `<div class="rfrow"><div class="rfseg" role="group" aria-label="Order"><button data-m="az" aria-pressed="${rfM==="az"}" onclick="rfMode('az')">A to Z</button><button data-m="ent" aria-pressed="${rfM==="ent"}" onclick="rfMode('ent')">By entry</button></div>`+
+   `<button class="rlgo rfall" onclick="rfCopyAll()">${SV(IC.copy,18)}Copy all</button></div></div>`:"";
+  return head()+tabs()+`<button class="lnk" onclick="rdBack()">‹ ${bk}</button><h1>Reference list</h1><p class="tag">${tag}</p>`+
+   `<div class="rlw rfw"><section class="rlm" aria-label="References"><div class="rlcard rfcc">${ctl}<div class="rfl2" id="rflist">${rfList()}</div><p class="rfsr" id="rfsr" role="status"></p></div></section>${rfSide()}</div>`}
+
+ /* ---------- which page draws ---------- */
+ rdScreen=function(){app.innerHTML=rlMode==="rf"?rfPage():rdPage()};
+
+ /* ---------- after every draw: the home tiles, the computer header ---------- */
+ function tiles(){const a=A(),t=a&&a.querySelector("#pftools");if(!t||typeof pf==="undefined"||pf!=="home")return;
+  a.querySelectorAll("#pfrd").forEach(x=>x.remove());   /* the tiles take over from the old link in the CPD log card */
+  let w=t.parentElement.classList.contains("pzcol2")?t.parentElement:null;
+  if(!w){w=document.createElement("div");w.className="pzcol2";t.before(w);w.appendChild(t)}
+  w.querySelectorAll(":scope>.pzls2,:scope>.pzlists").forEach(x=>x.remove());
+  const n=rdAll().length,d=rlDone().length,r=rfAll().length;
+  const rc=n?n+" to read":d?"All read":"Nothing yet",fc=r?r+(r===1?" reference":" references"):"Nothing yet";
+  w.insertAdjacentHTML("beforeend",`<div class="sec pzls2" role="heading" aria-level="2">Your lists</div><div class="pzlists" role="group" aria-label="Your lists">`+
+   `<button class="pzlt" onclick="rdOpen('home')"><span class="pzlti">${SV(IC.book)}</span><span class="pzltx"><b>Reading list</b><span>${rc}</span></span></button>`+
+   `<button class="pzlt" onclick="rfOpen('home')"><span class="pzlti">${SV(IC.quote)}</span><span class="pzltx"><b>Reference list</b><span>${fc}</span></span></button></div>`)}
+ function deskHead(){const a=A();if(!a)return;const on=DK()&&typeof pf!=="undefined"&&pf==="cpd"&&cp.v==="rd";R.classList.toggle("pzls",on);R.classList.toggle("pzlsf",on&&rlMode==="rf");
+  const band=a.querySelector(":scope>.nvband");if(!band||!(pf==="cpd"&&cp.v==="rd"))return;
+  band.querySelectorAll(":scope>.pzst").forEach(x=>x.remove());const h1=band.querySelector("h1");if(!h1)return;
+  const st=rlMode==="rf"?[[rfAll().length,"References"],[rfEnts().length,"Entries"]]:[[rdAll().length,"To read"],[rlDone().length,"Read and logged"]];
+  h1.insertAdjacentHTML("afterend",`<div class="pzst">${st.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div>`);
+  /* the back link sits in the top row, lined up with the title, as on the CPD log */
+  const bk=band.querySelector(":scope>.bkl"),top=band.querySelector(":scope>.top");if(!bk||!top||!on)return;top.querySelectorAll(":scope>.pzbk").forEach(x=>x.remove());
+  const c=bk.cloneNode(true);c.classList.add("pzbk");c.removeAttribute("id");top.prepend(c);bk.classList.add("pzbk0")}
+ /* the form opened from the Reference list says where Back goes */
+ function rfBack(){if(typeof cf==="undefined"||!cf||cf.from!=="rf"||cp.v!=="form")return;document.querySelectorAll("#app button").forEach(b=>{if(/^‹\s*CPD log$/.test(b.textContent.trim())&&/cpdCancel/.test(b.getAttribute("onclick")||""))b.textContent="‹ Reference list"})}
+ function after(){try{tiles();deskHead();rfBack()}catch(e){console.error("pz lists",e)}}
+ const h9=home;home=function(){const r=h9.apply(this,arguments);after();return r};
+ try{window.matchMedia("(min-width:1024px)").addEventListener("change",()=>{try{after()}catch(e){}})}catch(e){}
+
+ /* ---------- styles ---------- */
+ const st=document.createElement("style");st.id="v566ls";st.textContent=`
+#app .pzlists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#app .pzlt{display:flex;flex-direction:column;align-items:flex-start;gap:10px;width:100%;min-width:0;margin:0;padding:14px 16px;border:0;border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(10,31,61,.07);text-align:left;font:inherit;cursor:pointer}
+#app .pzlt:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:3px}
+#app .pzlti{flex:none;width:36px;height:36px;border-radius:12px;background:var(--soft,#f4f7fb);color:var(--ink);display:grid;place-items:center}
+#app .pzltx{display:block;min-width:0}
+#app .pzltx b{display:block;font-size:17px;line-height:1.35;font-weight:600}
+#app .pzltx span{display:block;font-size:15px;line-height:1.45;color:var(--mute)}
+#app .pzcol2>.pzls2{margin-top:20px}
+@media (min-width:1024px){
+ #app .pzcol2>.pzls2{display:none}
+ #app .pzlists{grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));margin-top:16px}
+ #app .pzlt{flex-direction:row;align-items:center;gap:12px;min-height:72px;box-shadow:var(--s2sh,0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06))}
+}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) #app .pzlt{box-shadow:none}}
+html[data-theme="dark"] #app .pzlt{box-shadow:none}
+
+/* the pages */
+#app .rlw{display:flex;flex-direction:column;gap:20px}
+#app .rlcard{background:var(--card);border-radius:20px;box-shadow:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06)}
+#app .rlm.rlcard{padding:16px 16px 4px}
+#app .rladd{display:flex;gap:8px}
+#app .rladd input,#app .rfq{flex:1;min-width:0;box-sizing:border-box;height:44px;margin:0;padding:0 18px;border:1px solid var(--field,#6e88ad);border-radius:999px;background:var(--card);color:var(--ink);font:400 15px/1.45 Inter,system-ui,sans-serif}
+#app .rladd input:focus-visible,#app .rfq:focus-within{outline:2px solid var(--focus,#1a6bff);outline-offset:3px}
+#app .rladd input::placeholder,#app .rfq input::placeholder{color:var(--mute)}
+#app .rlgo{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;margin:0;padding:0 18px;border:0;border-radius:999px;background:var(--cta,#0a1f3d);color:var(--cta-ink,#fff);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;width:auto}
+#app .rlh{margin:20px 0 0}
+#app .rlh h2,#app .rlsh{margin:0;font-size:19px!important;line-height:1.3!important;font-weight:600!important;letter-spacing:-.01em;color:var(--ink)}
+#app .rlh span{display:block;margin:2px 0 4px;font-size:13px;line-height:1.45;color:var(--mute)}
+#app .rll{list-style:none;margin:0;padding:0}
+#app .rll>li{margin:0;border-bottom:1px solid var(--line)}
+#app .rll>li:last-child{border-bottom:0}
+#app .rlr{display:flex;align-items:flex-start;gap:12px;min-height:68px;padding:10px 0;box-sizing:border-box}
+#app .rlc{flex:none;width:44px;height:44px;margin:0 -8px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;color:#fff}
+#app .rlc i{width:26px;height:26px;border-radius:999px;border:1.5px solid var(--field,#6e88ad);background:var(--card);display:grid;place-items:center;box-sizing:border-box;transition:background .4s ease,border-color .4s ease}
+#app .rlc i svg{opacity:0;transform:scale(.5);transition:opacity .3s ease .1s,transform .4s cubic-bezier(.22,.7,.12,1) .1s}
+#app .rldo .rlc i{background:var(--blue,#1a6bff);border-color:var(--blue,#1a6bff)}
+#app .rldo .rlc i svg{opacity:1;transform:none}
+#app .rlc:focus-visible,#app .rlrm:focus-visible,#app .rfc:focus-visible,#app .rllog:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:2px;border-radius:999px}
+#app .rltx{flex:1;min-width:0;display:block}
+#app .rltx>b{display:block;font-size:17px;line-height:1.35;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+#app .rltx>b a{color:inherit;text-decoration:underline}
+#app .rltx>span{display:block;margin-top:2px;font-size:15px;line-height:1.45;color:var(--mute);overflow-wrap:anywhere}
+#app a.rllk:hover{color:var(--ink)}
+#app .rllk{display:inline;margin:0;padding:0;border:0;background:none;color:var(--mute);font:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left;width:auto;min-height:0}
+#app a.rllk{padding:8px 0;margin:-8px 0}
+#app .rfin{display:inline-block;padding:10px 0;margin:-8px 0 -10px}
+#app .rfside[hidden]{display:none!important}
+#app .rfsr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+#app .rllk:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:2px;border-radius:4px}
+#app .rlac{flex:none;display:flex;align-items:center;gap:4px;align-self:center}
+#app .rllog{display:none;height:44px;margin:0;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;width:auto}
+#app .rlrm{flex:none;min-width:44px;height:44px;margin:0 -10px 0 0;padding:0;border:0;border-radius:999px;background:none;color:var(--mute);display:grid;place-items:center;cursor:pointer;font:600 15px Inter,system-ui,sans-serif;width:auto}
+#app .rlrm.on{padding:0 14px;margin-right:0;border:1px solid var(--bad,#c2413b);color:var(--bad,#c2413b)}
+#app .rlempty{margin:12px 0 14px;font-size:15px;line-height:1.5;color:var(--mute)}
+#app .rls{display:block}
+#app .rlh3{margin:0 4px 8px!important;font-size:13px!important;line-height:1.45!important;font-weight:600!important;letter-spacing:0!important;color:var(--mute)!important}
+#app .rlside{padding:0 16px;box-shadow:0 1px 3px rgba(10,31,61,.07)}
+#app .rlside .rlsh{display:none}
+#app .rld,#app .rfe{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin:0;padding:10px 0;border:0;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+#app .rld:focus-visible,#app .rfe:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:-2px;border-radius:12px}
+#app .rld>svg,#app .rfe>svg{flex:none;color:var(--mute)}
+#app .rlok{flex:none;width:26px;height:26px;margin:0 1px;border-radius:999px;background:var(--okbg,#e7f4ec);color:var(--ok,#16813f);display:grid;place-items:center}
+#app .rlnote{display:none;margin:12px 4px 0;font-size:13px;line-height:1.45;color:var(--mute)}
+/* the Reference list */
+#app .rfcc{padding:16px;display:flex;flex-direction:column;gap:12px;background:none;box-shadow:none}
+#app .rfctl{display:flex;flex-direction:column;gap:12px;padding:16px;margin:-16px -16px 0;border-radius:20px;background:var(--card);box-shadow:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06)}
+#app .rfq{display:flex;align-items:center;gap:8px;color:var(--mute)}
+#app .rfq input{flex:1;min-width:0;height:42px;margin:0;padding:0;border:0;outline:0;background:none;color:var(--ink);font:400 15px/1.45 Inter,system-ui,sans-serif;-webkit-appearance:none;appearance:none}
+#app .rfrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#app .rfseg{flex:none;display:flex;padding:3px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+#app .rfseg button{height:36px;margin:0;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--mute);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;width:auto}
+#app .rfseg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(10,31,61,.12)}
+#app .rfseg button:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:1px}
+#app .rfl2{margin:8px -16px -16px;padding:0 16px;border-radius:20px;background:var(--card);box-shadow:0 1px 3px rgba(10,31,61,.07)}
+#app .rfl2>.rlempty{margin:0;padding:14px 0}
+#app .rfr{display:flex;align-items:flex-start;gap:12px;padding:12px 0}
+#app .rftx{flex:1;min-width:0;display:block}
+#app .rft{display:block;font-size:15px;line-height:1.5;color:var(--ink);overflow-wrap:anywhere;user-select:text}
+#app .rfin{display:inline-block;margin-top:2px;font-size:13px;line-height:1.45}
+#app .rfmany{display:flex;flex-direction:column;gap:2px;margin-top:4px;padding-left:12px;border-left:2px solid var(--line)}
+#app .rfmany .rllk{font-size:13px;line-height:1.6}
+#app .rfc{flex:none;width:44px;height:44px;margin:-4px -8px 0 0;padding:0;border:0;border-radius:999px;background:none;color:var(--mute);display:grid;place-items:center;cursor:pointer}
+#app .rfg{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:16px 0 0!important;padding:0 0 6px;border-bottom:1px solid var(--line);font-size:15px!important;line-height:1.4!important;font-weight:600!important;letter-spacing:0!important}
+#app .rfg:first-child{margin-top:12px}
+#app .rfg .rllk{color:var(--ink);font-weight:600;font-size:15px!important;line-height:1.4}
+#app .rfg>span{font-size:13px;font-weight:400;color:var(--mute);white-space:nowrap}
+#app .rffl{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0 4px;font-size:15px;color:var(--mute)}
+#app .rffl b{color:var(--ink)}
+#app .rffl .rllk{display:inline-flex;align-items:center;gap:4px;min-height:44px;color:var(--blue2,#1458d6);font-weight:600}
+#app .rfside{display:none}
+#app .rfn{flex:none;font-size:15px;color:var(--mute)}
+#app .rfe.on{background:var(--tint,#eaf1ff);margin:0 -12px;padding:10px 12px;width:calc(100% + 24px);border-radius:12px}
+html.clin #app .pzst{display:none}
+
+/* ---------- computer: the CPD log's frame, two columns ---------- */
+@media (min-width:1024px){
+ html.pzls.pzo:not(.s2dsk):not(.s2obk) body:has(#nav.show) #app>*:not(.pzx){max-width:none!important;margin-right:0!important}
+ html.pzls.pzo body #app>.nvband.nvband{display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:40px;align-items:end;padding:0 0 110px!important;overflow:visible!important}
+ html.pzls #app>.nvband>h1{grid-column:1;grid-row:1;margin:0!important;font-size:40px!important;line-height:1.1!important;letter-spacing:-.02em}
+ html.pzls #app>.nvband>.tag{display:none}
+ html.pzls #app>.nvband>.bkl.pzbk0{position:absolute!important;visibility:hidden!important;pointer-events:none}
+ html.clin.pzls #app>.nvband>.pzst{grid-column:2;grid-row:1;align-self:end;display:flex;gap:36px;color:#fff}
+ html.pzls #app>.nvband>.pzst b{display:block;font-size:24px;line-height:1.2;font-weight:700;color:#fff}
+ html.pzls #app>.nvband>.pzst span{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:#b8c4d6}
+ html.pzls #app .top>.pzbk{position:static!important;order:-1;margin:0 0 0 -2px!important;display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#b8c4d6;opacity:1!important;transform:none!important;pointer-events:auto}
+ html.pzls.nvlt #app .top>.pzbk{color:var(--blue2,#1458d6)}
+ html.pzls #app>.rlw{flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:24px;margin-top:-78px!important;position:relative}
+ html.pzls #app .rlm{flex:2 1 520px;min-width:0}
+ html.pzls #app .rls,html.pzls #app .rfside{display:block;flex:1 1 320px;min-width:0}
+ html.pzls #app .rlm.rlcard{padding:24px 28px 12px}
+ html.pzls #app .rlh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:16px}
+ html.pzls #app .rlh span{margin:0}
+ html.pzls #app .rlr{min-height:72px;padding:12px 0;align-items:center}
+ html.pzls #app .rllog{display:inline-flex;align-items:center}
+ html.pzls #app .rlh3{display:none}
+ html.pzls #app .rlside{padding:22px 24px 6px;box-shadow:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06)}
+ html.pzls #app .rlside .rlsh{display:block;margin-bottom:6px}
+ html.pzls #app .rld{min-height:68px}
+ html.pzls #app .rfe{min-height:56px}
+ html.pzls #app .rlnote{display:block}
+ html.pzls #app .rfcc{padding:24px 28px 12px;background:var(--card);box-shadow:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06);border-radius:20px}
+ html.pzls #app .rfctl{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:0;margin:0;background:none;box-shadow:none;border-radius:0}
+ html.pzls #app .rfq{flex:1 1 180px}
+ html.pzls #app .rfrow{display:contents}
+ html.pzls #app .rfl2{margin:0;padding:0;background:none;box-shadow:none}
+ html.pzls #app .rft{font-size:17px;line-height:1.45}
+ html.pzls #app .rfin,html.pzls #app .rfmany .rllk{font-size:15px}
+ html.pzls #app .rfr{min-height:68px}
+}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) #app :is(.rlcard,.rfctl,.rfl2){box-shadow:none}}
+html[data-theme="dark"] #app :is(.rlcard,.rfctl,.rfl2){box-shadow:none}
+@media (prefers-reduced-motion:reduce){#app .rlc i,#app .rlc i svg{transition:none}}
+`;document.head.appendChild(st);
+}catch(e){console.error("pz lists",e)}})();
 
