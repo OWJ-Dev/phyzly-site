@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v564";let rpCtx=null,rpCat=null;
+ const RP_VER="v565";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -17208,7 +17208,11 @@ try{(function(){
     then the description, then the first three cards rise out of a blur, one after another. Soft pace (700ms) on everyday
     pages (owner). Finished text keeps no blur or filter. Reduced motion: none of it. */
  const PACE=700,EZ="cubic-bezier(.5,0,.1,1)";
- function snap(){try{if(RM()||window.__pzNoAnim)return null;const r=A.getBoundingClientRect();return {c:A.cloneNode(true),l:r.left,t:r.top,w:r.width,p:getComputedStyle(A).padding}}catch(e){return null}}
+ function snap(){try{if(RM()||window.__pzNoAnim)return null;const r=A.getBoundingClientRect(),R=document.documentElement;
+  /* v565: the page's classes and settings as they were when it was tapped, so the copy that leaves keeps its own layout
+     (before, the copy took the new page's classes: leaving Profile for Portfolio home, it took home's full-width rules
+     and stretched across the screen for a moment) */
+  return {c:A.cloneNode(true),l:r.left,t:r.top,w:r.width,p:getComputedStyle(A).padding,hc:R.className,hs:R.style.cssText,ht:R.dataset.theme||"",bc:document.body.className}}catch(e){return null}}
  /* the copy sits in a closed shadow root, so nothing that looks for the page (scripts, tests, assistive tech) finds it twice;
     the page's own style sheets are adopted there once and reused until the page adds more */
  let lvSh=null,lvN=-1;
@@ -17216,8 +17220,8 @@ try{(function(){
  function leave(sn,pace){try{document.querySelectorAll(".pzlv").forEach(x=>x.remove());const w=document.createElement("div");w.className="pzlv";w.setAttribute("aria-hidden","true");w.inert=true;
   w.style.cssText=`position:fixed;left:${sn.l}px;top:${sn.t}px;width:${sn.w}px;z-index:60;pointer-events:none`;
   const sr=w.attachShadow({mode:"closed"});sr.adoptedStyleSheets=lvSheets();
-  const R=document.documentElement,H=document.createElement("html"),B=document.createElement("body");H.className=R.className;if(R.dataset.theme)H.dataset.theme=R.dataset.theme;H.style.cssText=R.style.cssText;H.style.background="transparent";H.style.minHeight="0";
-  B.className=document.body.className;B.style.cssText="margin:0;padding:0;background:transparent;min-height:0";const fn=document.createElement("div");fn.id="nav";fn.className="show";fn.style.cssText="display:none!important";B.appendChild(fn);
+  const H=document.createElement("html"),B=document.createElement("body");H.className=sn.hc;if(sn.ht)H.dataset.theme=sn.ht;H.style.cssText=sn.hs;H.style.background="transparent";H.style.minHeight="0";
+  B.className=sn.bc;B.style.cssText="margin:0;padding:0;background:transparent;min-height:0";const fn=document.createElement("div");fn.id="nav";fn.className="show";fn.style.cssText="display:none!important";B.appendChild(fn);
   sn.c.querySelectorAll(".top").forEach(x=>x.remove());/* v560: the computer layout pushes #app beside the sidebar with !important rules; the copy already sits there, so these win */const cs=sn.c.style;cs.setProperty("margin","0","important");cs.setProperty("padding",sn.p,"important");cs.setProperty("width",sn.w+"px","important");cs.setProperty("max-width","none","important");cs.setProperty("box-sizing","border-box","important");cs.setProperty("transform","none","important");
   B.appendChild(sn.c);H.appendChild(B);sr.appendChild(H);const pc=pace||PACE;setTimeout(()=>w.remove(),pc);document.body.appendChild(w);
   const a=w.animate([{opacity:1,filter:"blur(0px)"},{opacity:0,filter:"blur(12px)"}],{duration:pc*.6,easing:"ease",fill:"forwards"});a.onfinish=()=>w.remove()}catch(e){document.querySelectorAll(".pzlv").forEach(x=>x.remove())}}
@@ -17820,7 +17824,10 @@ try{(function(){
    (S.s2rn?`<div class="s2note" role="status"><p>${E2(S.s2rn)}</p></div>`:"")+
    (r.on?`<p class="s2fine2 s2l">Reminders are on on this device.</p><button class="s2btn s2lt" onclick="s2RemOffP()">Turn off on this device</button>`:
     `<p class="s2fine2 s2l">Reminders are off on this device.</p><button class="s2btn s2dk" id="s2rob" onclick="s2RemOnP()">Turn on reminders</button>`)}
- const me9=meScreen;meScreen=function(){if(CLon()&&window.meSub==="Reminders"){const a=A();if(a){window.meSub=null;let r;try{r=me9.apply(this,arguments)}finally{window.meSub="Reminders"}a.innerHTML=remPage();s2Page();return r}}
+ const me9=meScreen;meScreen=function(){if(CLon()&&window.meSub==="Reminders"){const a=A();if(a){window.meSub=null;let r;try{r=me9.apply(this,arguments)}finally{window.meSub="Reminders"}
+   /* v565: keep Profile's top row (wordmark and glass circles). Without it the app hid the sidebar on a computer (and the
+      tab bar on a phone) on this page, since it shows them only on pages that have a top row. */
+   const tp=a.querySelector(".top"),th=tp?tp.outerHTML:"";a.innerHTML=remPage();if(th){const b=a.querySelector(".nvband");if(b)b.insertAdjacentHTML("afterbegin",th);else a.insertAdjacentHTML("afterbegin",th)}s2Page();return r}}
   const r=me9.apply(this,arguments);try{remRow()}catch(e){}return r};
  function remRow(){const a=A();if(!a||!CLon()||a.querySelector(".s2remrow"))return;const H=[...a.querySelectorAll(".mgh")].find(h=>/sound/i.test(h.textContent));if(!H)return;const r=rem();
   H.insertAdjacentHTML("beforebegin",`<div class="mgh" role="heading" aria-level="2">Reminders</div><div class="mgrp"><button class="mrow s2remrow" onclick="s2RemGo()"><span class="msq" style="background:#1A6BFF;color:#fff">${ICO.bell}</span><span class="mtx"><span class="mlb">Reminders</span></span><span class="mval">${r.on?(r.fri?dN(r).slice(0,3)+", "+tLbl(r.time):"On"):"Off"}</span><span class="mchv"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></div>`)}
@@ -18335,10 +18342,22 @@ html.pzbuild #app #pftools>*:nth-child(2){animation-delay:1.87s}html.pzbuild #ap
  try{if(typeof cpdScreen==="function"){const c9=cpdScreen;cpdScreen=function(){const r=c9.apply(this,arguments);try{if(DK())logFix()}catch(e){}return r}}}catch(e){}
  try{DKQ.addEventListener("change",()=>{try{if(S&&S.acct)home()}catch(e){}})}catch(e){}
  const st=document.createElement("style");st.id="v562dk";st.textContent=`
+@media (min-width:1024px){html.pzo{--pzsb:88px;--blkp:clamp(16px,3vw,40px)}}
+@media (min-width:1280px){html.pzo{--pzsb:248px}}
 @media (min-width:1024px){
-/* the frame: content centred in the space beside the sidebar, 1200px at most */
-html.pzhm.pzo body #app>*:not(.pzx),html.pzhm.pzo body:has(#nav.show) #app>*:not(.pzx),html.pzlg.pzo body #app>*:not(.pzx),html.pzlg.pzo body:has(#nav.show) #app>*:not(.pzx){max-width:none!important;margin-left:0!important;margin-right:0!important}
-html.pzhm #app,html.pzlg #app{max-width:1280px!important;padding-left:clamp(16px,3vw,40px)!important;padding-right:clamp(16px,3vw,40px)!important;box-sizing:border-box}
+/* the frame (v565, owner 1 Dec 2026, boards Main.dc.html and Log.dc.html): every computer page sits in one block, 1200px
+   at most including its side padding (clamp(16px, 3vw, 40px)), centred in the space beside the sidebar, with equal space
+   either side. Before, #app was capped at 1280px but kept its fixed left margin, so on a wide screen it was pinned to the
+   sidebar and the right of the screen was empty. Percentages here are of the page's width without its scroll bar. */
+html.pzo:not(.s2dsk):not(.s2obk) body:has(#nav.show) #app{box-sizing:border-box!important;width:auto!important;max-width:1200px!important;margin:0 0 0 calc(var(--pzsb) + max(0px,(100% - var(--pzsb) - 1200px)/2))!important;padding-left:var(--blkp)!important;padding-right:var(--blkp)!important}
+/* the parts of a page start at the block's left edge, under the title; reading pages keep their 760px column */
+html.pzo:not(.s2dsk):not(.s2obk) body:has(#nav.show) #app>*:not(.pzx){margin-left:0!important;margin-right:auto!important}
+html.pzo:not(.s2dsk):not(.s2obk) body:has(#nav.show) #app>:is(.nvband,.nvhd),html.pzo:not(.s2dsk):not(.s2obk) body:has(#nav.show) #app>.dk2{max-width:none!important}
+html.pzo:not(.s2dsk):not(.s2obk) body:has(#nav.show) #app>:is(.nvband,.nvhd){padding-left:0!important;padding-right:0!important}
+html.pzhm.pzo:not(.s2dsk):not(.s2obk) body:has(#nav.show) #app>*:not(.pzx),html.pzlg.pzo:not(.s2dsk):not(.s2obk) body:has(#nav.show) #app>*:not(.pzx){max-width:none!important;margin-right:0!important}
+/* the top row: the glass circles at the block's top-right edge (and the back link at its left), fixed while the page scrolls */
+html.pzo.clin:not(.s2dsk):not(.s2obk) body:has(#nav.show) #app .top:not(.dkr .top){position:fixed!important;display:flex!important;align-items:center!important;justify-content:space-between!important;box-sizing:border-box!important;left:calc(var(--pzsb) + max(0px,(100% - var(--pzsb) - 1200px)/2))!important;right:auto!important;width:min(1200px,calc(100% - var(--pzsb)))!important;top:28px!important;height:44px!important;padding:0 var(--blkp)!important;margin:0!important}
+html.pzo.clin:not(.s2dsk):not(.s2obk) body:has(#nav.show) #app .top:not(.dkr .top)>.tr{margin-left:auto}
 /* ---------- Portfolio home ---------- */
 html.pzhm #app>.nvband{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:40px;align-items:end;padding:80px 0 0!important}
 html.pzhm #app>.nvband>.top{grid-column:1/-1}
@@ -18391,7 +18410,7 @@ html.pzlg #app .dk2.pzlog{display:grid;grid-template-columns:clamp(340px,30vw,42
 html.pzlg #app .dk2.pzlog>.pzlh{grid-column:1/-1}
 html.pzlg #app .pzlh>.nvband{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:40px;align-items:end;padding:0!important;margin:0;width:auto;max-width:none;min-height:0!important;background:none;position:relative}
 html.pzlg.pzo body #app .dk2.pzlog>.pzlh>.nvband.nvband{padding-bottom:110px!important;overflow:visible!important}
-html.pzlg #app .top>.pzbk{position:absolute;left:max(calc(clamp(16px,3vw,40px) - 4px),calc((100% - 1200px)/2 - 4px));top:8px;margin:0;display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#b8c4d6;opacity:1!important;transform:none!important;pointer-events:auto}
+html.pzlg #app .top>.pzbk{position:static!important;order:-1;margin:0 0 0 -2px!important;display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#b8c4d6;opacity:1!important;transform:none!important;pointer-events:auto}
 html.pzlg.nvlt #app .top>.pzbk{color:var(--blue2,#1458d6)}
 html.pzlg #app .pzlh .nvband>.bkl.pzbk0{position:absolute!important;visibility:hidden!important;pointer-events:none}
 html.pzlg #app .pzlh>.nvband>.cphd{grid-column:1;grid-row:1;margin:0}
