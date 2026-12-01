@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v567";let rpCtx=null,rpCat=null;
+ const RP_VER="v568";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -15000,9 +15000,10 @@ let cfOpenM={o:null,s:{}},cfTyH="";
 function rfFix(r){if(!r||typeof r!=="object"||Array.isArray(r))return null;const s=(x,n)=>typeof x==="string"||typeof x==="number"?String(x).replace(/[\u0000-\u001f\u007f]/g," ").replace(/\s+/g," ").trim().slice(0,n):"";
  const o={id:/^[A-Za-z0-9_-]{1,24}$/.test(String(r.id||""))?String(r.id):"r"+Math.random().toString(36).slice(2,10)};
  if(typeof r.tx==="string"){const t=s(r.tx,600);if(!t)return null;o.tx=t}
- else{o.ty=["web","article","book","guide","report"].includes(r.ty)?r.ty:"web";
-  o.au=(Array.isArray(r.au)?r.au:[]).slice(0,100).map(a=>{if(!a||typeof a!=="object")return null;if(a.l!=null){const l=s(a.l,200);return l?{l}:null}const f=s(a.f,80),g=s(a.g,80);return f||g?{f,g}:null}).filter(Boolean);
-  [["ti",600],["ct",300],["cs",120],["vol",20],["iss",30],["pg",30],["pub",200],["pl",100],["ed",10],["no",40]].forEach(([k,n])=>{const v=s(r[k],n);if(v)o[k]=v});
+ else{o.ty=["web","article","book","chapter","guide","report"].includes(r.ty)?r.ty:"web";
+  const nm=L=>(Array.isArray(L)?L:[]).slice(0,100).map(a=>{if(!a||typeof a!=="object")return null;if(a.l!=null){const l=s(a.l,200);return l?{l}:null}const f=s(a.f,80),g=s(a.g,80);return f||g?{f,g}:null}).filter(Boolean);
+  o.au=nm(r.au);{const e=nm(r.eds);if(e.length)o.eds=e}
+  [["ti",600],["ct",600],["cs",120],["vol",20],["iss",30],["pg",30],["pub",200],["pl",100],["ed",10],["no",40]].forEach(([k,n])=>{const v=s(r[k],n);if(v)o[k]=v});
   if(/^\d{4}$/.test(String(r.yr||"")))o.yr=String(r.yr);
   const u=s(r.url,2000);if(/^https?:\/\/[^\s<>"]+$/i.test(u))o.url=u;
   const d=s(r.doi,300);if(/^10\.\d{4,9}\/[^\s<>"]+$/.test(d))o.doi=d;
@@ -18833,13 +18834,14 @@ html[data-theme="dark"] #app :is(.rlcard,.rfctl,.rfl2){box-shadow:none}
 
  /* ---------- a stored reference -> a CSL item ---------- */
  /* the CSL item type for each kind of source; a guideline is a report in CSL (it has no guideline type) */
- const TY={web:"webpage",article:"article-journal",book:"book",guide:"report",report:"report"};
+ const TY={web:"webpage",article:"article-journal",book:"book",chapter:"chapter",guide:"report",report:"report"};
  /* only these few tags may sit inside a title (Crossref uses them for species names and chemical formulas) */
  const tags=s=>{const keep=[];return String(s==null?"":s).replace(/<\/?(i|b|sup|sub)>/gi,t=>{keep.push(t.toLowerCase());return "\u0000"+(keep.length-1)+"\u0001"}).replace(/<[^>]*>?/g,"").replace(/[<>]/g,"").replace(/\u0000(\d+)\u0001/g,(m,i)=>keep[+i]||"")};
  const txt=s=>tags(s).replace(/\s+/g," ").trim();
  function item(r,id,k){const o={id:String(id),type:TY[r.ty]||"webpage"};
-  const au=(Array.isArray(r.au)?r.au:[]).map(a=>a&&a.l?{literal:txt(a.l)}:a&&(a.f||a.g)?{family:txt(a.f),given:txt(a.g)}:null).filter(Boolean);
-  if(au.length)o.author=au;
+  const nm=L=>(Array.isArray(L)?L:[]).map(a=>a&&a.l?{literal:txt(a.l)}:a&&(a.f||a.g)?{family:txt(a.f),given:txt(a.g)}:null).filter(Boolean);
+  const au=nm(r.au),eds=nm(r.eds);
+  if(au.length)o.author=au;if(eds.length)o.editor=eds;
   if(/^\d{4}$/.test(String(r.yr||"")))o.issued={"date-parts":[[+r.yr]]};
   if(r.ti)o.title=txt(r.ti);
   if(r.ct)o["container-title"]=txt(r.ct);
@@ -18919,11 +18921,11 @@ html[data-theme="dark"] #app :is(.rlcard,.rfctl,.rfl2){box-shadow:none}
  const usual=()=>CS.ST[S.refStyle]?S.refStyle:"apa";
  let pgS=null;const sty=()=>CS.ST[pgS]?pgS:usual();
  const SN=k=>CS.ST[k].n;
- const TYL={web:"Web page",article:"Journal article",book:"Book",guide:"Guideline",report:"Report"},TYO=["web","article","book","guide","report"];
+ const TYL={web:"Web page",article:"Journal article",book:"Book",chapter:"Book chapter",guide:"Guideline",report:"Report"},TYO=["web","article","book","chapter","guide","report"];
  const COPIED="Copied. Check these against your course's referencing guide before you submit.";
  const fold=(id,open,inner,cls)=>`<div class="arfo${cls?" "+cls:""}${open?" open":""}" id="${id}"${open?"":" inert"}><div class="arfi"><div class="arfb">${inner}</div></div></div>`;
  /* open or close a fold in place (700ms, as the About you fold); the content stays until it has closed */
- function foldTo(el,open,done){if(!el){if(done)done();return}if(open){el.removeAttribute("inert");requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add("open")));if(done)setTimeout(done,RM()?0:700);return}
+ function foldTo(el,open,done,shown){if(!el){if(done)done();return}if(open){el.removeAttribute("inert");requestAnimationFrame(()=>requestAnimationFrame(()=>{el.classList.add("open");if(shown)try{shown()}catch(e){}}));if(done)setTimeout(done,RM()?0:700);return}
   el.classList.remove("open");el.setAttribute("inert","");setTimeout(()=>{if(done)done()},RM()?0:700)}
 
  /* ---------- the data ---------- */
@@ -18967,7 +18969,7 @@ html[data-theme="dark"] #app :is(.rlcard,.rfctl,.rfl2){box-shadow:none}
  /* ---------- the add component (one at a time: on the entry form, or on the Reference list page) ---------- */
  const ctxSty=()=>AR.ctx==="page"?sty():usual();
  const AR={ctx:null,q:"",ph:"start",d:null,f0:null,how:{},src:"",dom:"",sty:null,ed:null,msg:"",err:"",busy:0,fresh:null};
- const arReset=ctx=>{Object.assign(AR,{ctx,q:"",ph:"start",d:null,f0:null,how:{},src:"",dom:"",sty:null,ed:null,msg:"",err:"",busy:0})};
+ const arReset=ctx=>{Object.assign(AR,{ctx,q:"",ph:"start",d:null,f0:null,how:{},src:"",lab:"",dom:"",sty:null,ed:null,msg:"",err:"",busy:0})};
  const auStr=au=>(au||[]).map(a=>a.l!=null?a.l:[a.f,a.g].filter(Boolean).join(", ")).join("; ");
  /* "Surname, Given; Surname, Given" -> people; a name with no comma is an organisation (or "Surname AB" for initials) */
  function auParse(s,was){const parts=String(s||"").split(";").map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean);const keep={};(was||[]).forEach(a=>{keep[auStr([a])]=a});
@@ -18975,24 +18977,27 @@ html[data-theme="dark"] #app :is(.rlcard,.rfctl,.rfl2){box-shadow:none}
  const isLink=q=>/^(doi:\s*)?10\.\d{4,9}\/\S+$/i.test(q)||/^https?:\/\/\S+$/i.test(q)||/^www\.\S+\.\S+$/i.test(q)||/^[a-z0-9-]+(\.[a-z0-9-]+)+\/\S*$/i.test(q);
  const doiOf=s=>{const m=/(?:^|[^\w.-])(10\.\d{4,9}\/[^\s"'<>]+)/i.exec(" "+String(s||""));return m?m[1].replace(/[.,;:]+$/,""):""};
  /* fields shown for each type, and the ones a lookup should have found (marked when it didn't) */
- const FLD={web:["ct"],article:["ct","vol","iss","pg"],book:["ed","pub","pl"],guide:["no","pub","pl"],report:["no","pub","pl"]};
- const NEED={web:["au","ti","yr"],article:["au","ti","yr","ct","vol","pg"],book:["au","ti","yr","pub"],guide:["au","ti","yr"],report:["au","ti","yr"]};
- const LAB={au:"Author or organisation",ti:"Title",yr:"Year",ct:"",vol:"Volume",iss:"Issue",pg:"Pages",ed:"Edition",pub:"Publisher",pl:"Place",no:"Number",url:"Link"};
- const ctLab=ty=>ty==="article"?"Journal":"Website";
- function draftFrom(r){const d=Object.assign({},r);d.aus=auStr(r.au);d.au0=JSON.parse(JSON.stringify(r.au||[]));if(r.doi)d.link="https://doi.org/"+r.doi;else d.link=r.url||"";return d}
+ const FLD={web:["ct"],article:["ct","vol","iss","pg"],book:["eds","ed","pub","pl"],chapter:["ct","eds","pg","ed","pub","pl"],guide:["no","pub","pl"],report:["no","pub","pl"]};
+ const NEED={web:["au","ti","yr"],article:["au","ti","yr","ct","vol","pg"],book:["au","ti","yr","pub"],chapter:["au","ti","yr","ct","pub"],guide:["au","ti","yr"],report:["au","ti","yr"]};
+ const LAB={au:"Author or organisation",ti:"Title",yr:"Year",ct:"",vol:"Volume",iss:"Issue",pg:"Pages",ed:"Edition",pub:"Publisher",pl:"Place",no:"Number",url:"Link",eds:"Editors"};
+ const ctLab=ty=>ty==="article"?"Journal":ty==="chapter"?"Book title":"Website";
+ /* where details came from, when it wasn't the page or Crossref */
+ const SRCN={books:"NCBI Bookshelf",pubmed:"PubMed",pmc:"PubMed Central"};
+ function draftFrom(r){const d=Object.assign({},r);d.aus=auStr(r.au);d.au0=JSON.parse(JSON.stringify(r.au||[]));d.edss=auStr(r.eds);d.eds0=JSON.parse(JSON.stringify(r.eds||[]));if(r.doi)d.link="https://doi.org/"+r.doi;else d.link=r.url||"";return d}
  function draftItem(){const d=AR.d||{};const o={id:d.id||rid(),ty:TYO.includes(d.ty)?d.ty:"web",au:auParse(d.aus,d.au0)};
   /* only the fields this type shows are kept, so nothing hidden is saved */
-  ["ti","yr"].concat(FLD[o.ty]).forEach(k=>{const v=String(d[k]==null?"":d[k]).replace(/\s+/g," ").trim();if(v)o[k]=v});
+  if(FLD[o.ty].includes("eds")){const e=auParse(d.edss,d.eds0);if(e.length)o.eds=e}
+  ["ti","yr"].concat(FLD[o.ty].filter(k=>k!=="eds")).forEach(k=>{const v=String(d[k]==null?"":d[k]).replace(/\s+/g," ").trim();if(v)o[k]=v});
   if(o.ct&&d.cs&&AR.f0&&o.ct===AR.f0.ct)o.cs=d.cs;
   const l=String(d.link||"").trim(),di=doiOf(l);if(di&&/doi\.org\/|^doi:|^10\./i.test(l))o.doi=di;else if(l){o.url=/^https?:\/\//i.test(l)?l:"https://"+l}
   if(o.url&&!o.doi)o.acc=d.acc||today();
   if(o.ed){const m=/^(\d+)\s*(st|nd|rd|th)?\.?\s*(edn\.?|ed\.?|edition)?$/i.exec(o.ed);if(m)o.ed=m[1]}
   return o}
- const miss=k=>{if(!AR.src||!AR.f0||!AR.d||!(NEED[AR.d.ty]||[]).includes(k))return false;const was=k==="au"?(AR.f0.au||[]).length:String(AR.f0[k]||"").trim();const now=k==="au"?String(AR.d.aus||"").trim():String(AR.d[k]||"").trim();return !was&&!now};
- const notFound=()=>AR.src==="crossref"?"Not found on Crossref":"Not found on the page";
+ const miss=k=>{if(!AR.src||!AR.f0||!AR.d||!(NEED[AR.d.ty]||[]).includes(k))return false;const was=k==="au"?(AR.f0.au||[]).length:k==="eds"?(AR.f0.eds||[]).length:String(AR.f0[k]||"").trim();const now=k==="au"?String(AR.d.aus||"").trim():k==="eds"?String(AR.d.edss||"").trim():String(AR.d[k]||"").trim();return !was&&!now};
+ const notFound=()=>AR.src==="crossref"?"Not found on Crossref":AR.src==="ncbi"?"Not found on "+(SRCN[AR.lab]||"NCBI"):"Not found on the page";
  function hint(k){const h=AR.how||{};
   if(k==="au"&&h.au==="site"&&AR.d&&AR.f0&&AR.d.aus===auStr(AR.f0.au))return "Taken from the site’s name. Change it if a person wrote the page.";
-  if(k==="au")return "For people, write Surname, First name, with a semicolon between people.";
+  if(k==="au"||k==="eds")return "For people, write Surname, First name, with a semicolon between people.";
   if(k==="ti"&&h.ti==="tab"&&AR.d&&AR.f0&&AR.d.ti===AR.f0.ti)return "Taken from the page’s tab title. Check it matches the heading on the page.";
   if(k==="yr"&&h.yr==="updated"&&AR.d&&AR.f0&&AR.d.yr===AR.f0.yr)return "The year the page was last updated.";
   if(k==="ty"&&h.ty==="guess"&&AR.d&&AR.f0&&AR.d.ty===AR.f0.ty)return "A guess from the site. Change it if it’s wrong.";
@@ -19000,16 +19005,16 @@ html[data-theme="dark"] #app :is(.rlcard,.rfctl,.rfl2){box-shadow:none}
   if(k==="no")return "For example NG59, if it has one.";
   if(k==="ed")return "Leave empty for a first edition.";
   return ""}
- function field(k,wide){const d=AR.d,id="ar-"+k,lab=k==="ct"?ctLab(d.ty):LAB[k],v=k==="au"?d.aus:d[k],h=hint(k),ms=miss(k);
+ function field(k,wide){const d=AR.d,id="ar-"+k,lab=k==="ct"?ctLab(d.ty):LAB[k],v=k==="au"?d.aus:k==="eds"?d.edss:d[k],h=hint(k),ms=miss(k);
   const ds=[ms?"arm-"+k:"",h?"arh-"+k:""].filter(Boolean).join(" ");
   return `<div class="arf${wide?" arw":""}"><label class="fl" for="${id}">${lab}</label><input id="${id}" class="fin" type="text" ${k==="yr"?'inputmode="numeric" maxlength="4"':""} autocomplete="off" value="${E2(v||"")}" oninput="arIn('${k}',this.value)"${ds?` aria-describedby="${ds}"`:""}>`+
    `<p class="fh arms" id="arm-${k}"${ms?"":" hidden"}>${notFound()}</p>${h?`<p class="fh" id="arh-${k}">${h}</p>`:""}${k==="ti"&&AR.err?`<p class="fh arer" id="arer" role="alert">${E2(AR.err)}</p>`:""}</div>`}
  function bodyHtml(){const d=AR.d,ty=d.ty;
-  const head0=AR.src||!AR.ed||AR.msg?(AR.src?`<h3 class="arhd" id="arhd-${AR.ctx}" tabindex="-1">Check the details</h3><p class="arsub">${AR.src==="crossref"?"Found on Crossref":"Found on "+E2(AR.dom)}. Change anything that looks wrong.</p>`
-   :`<h3 class="arhd" id="arhd-${AR.ctx}" tabindex="-1">Check the details</h3><p class="arsub arno">${E2(AR.msg||"We couldn't find the details.")} Fill them in below, or <button type="button" class="linkb" onclick="arTyped()">add it as typed</button>.</p>`)
+  const head0=AR.src||!AR.ed||AR.msg?(AR.src?`<h3 class="arhd" id="arhd-${AR.ctx}" tabindex="-1">Check the details</h3><p class="arsub">${AR.src==="crossref"?"Found on Crossref":AR.src==="ncbi"?"Found on "+E2(SRCN[AR.lab]||"NCBI"):"Found on "+E2(AR.dom)}. Change anything that looks wrong.</p>`
+   :`<h3 class="arhd" id="arhd-${AR.ctx}" tabindex="-1">Check the details</h3><p class="arsub arno">${E2(AR.msg||"We couldn't find the details.")} Fill in the details yourself, or <button type="button" class="linkb" onclick="arTyped()">add it as typed</button>.</p>`)
    :`<h3 class="arhd" id="arhd-${AR.ctx}" tabindex="-1">Edit the details</h3><p class="arsub">Change anything that looks wrong.</p>`;
   const head=`<div class="arhw">${head0}</div>`;
-  const extra=FLD[ty].map(k=>field(k,k==="ct")).join("");
+  const extra=FLD[ty].map(k=>field(k,k==="ct"||k==="eds")).join("");
   const showAcc=!!(String(d.link||"").trim()&&!(/doi\.org\/|^doi:|^10\./i.test(String(d.link).trim())));
   const s=AR.sty||ctxSty();
   return head+`<div class="argr">`+field("au",true)+field("ti",true)+field("yr",false)+
@@ -19027,13 +19032,13 @@ html[data-theme="dark"] #app :is(.rlcard,.rfctl,.rfl2){box-shadow:none}
  function arHtml(ctx){if(AR.ctx!==ctx)arReset(ctx);const open=AR.ph==="check"&&!!AR.d;
   return `<div class="ar" id="ar-${ctx}"><label class="fl arl" for="ar-q">${AR.ed&&AR.ph!=="check"?"Edit the reference":"Add a reference"}</label>`+
    `<div class="arrow"><input id="ar-q" class="fin" type="text" autocomplete="off" enterkeyhint="search" placeholder="Paste a link or DOI, or type the reference" value="${E2(AR.q)}" oninput="arQ(this.value)" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();arFind()}" aria-describedby="ar-hl"><button type="button" class="b44 dk argo" onclick="arFind()"${AR.ph==="finding"?' aria-disabled="true"':""}>Find details</button></div>`+
-   (AR.ph==="finding"?`<div class="ldr" role="status" id="ar-hl"><span class="lsg" aria-hidden="true"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></span>Reading the page</div>`
+   (AR.ph==="finding"?`<div class="ldr" role="status" id="ar-hl"><span class="lsg" aria-hidden="true"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></span>${/^(doi:\s*)?10\.|doi\.org\/|\b10\.\d{4,9}\/|ncbi\.nlm\.nih\.gov|pubmed\.gov/i.test(AR.q)?"Looking it up":"Reading the page"}</div>`
     :`<p class="fh arhl" id="ar-hl">Works with web pages, journal article links and DOIs. <button type="button" class="linkb" onclick="arTyped()">Add it as typed</button></p>`)+
    fold("arpn-"+ctx,open,open?bodyHtml():"","arpn")+`</div>`}
  function arDraw(focus){const w=document.getElementById("ar-"+AR.ctx);if(!w)return;const t=document.createElement("template");t.innerHTML=arHtml(AR.ctx);w.replaceWith(t.content.firstChild);if(focus)setTimeout(()=>{const x=document.getElementById(focus);if(x)try{x.focus({preventScroll:true})}catch(e){}},0)}
  function bodyDraw(){const p=document.querySelector("#arpn-"+AR.ctx+" .arfb");if(p)p.innerHTML=bodyHtml()}
  window.arQ=v=>{AR.q=String(v||"")};
- window.arIn=(k,v)=>{if(!AR.d)return;if(k==="au")AR.d.aus=v;else AR.d[k]=v;if(k==="ti"&&AR.err){AR.err="";const e=document.getElementById("arer");if(e)e.remove()}
+ window.arIn=(k,v)=>{if(!AR.d)return;if(k==="au")AR.d.aus=v;else if(k==="eds")AR.d.edss=v;else AR.d[k]=v;if(k==="ti"&&AR.err){AR.err="";const e=document.getElementById("arer");if(e)e.remove()}
   const m=document.getElementById("arm-"+k);if(m)m.hidden=!miss(k);
   if(k==="link"){const had=!!document.querySelector("#arpn-"+AR.ctx+" .fst");const want=!!(String(v).trim()&&!/doi\.org\/|^doi:|^10\./i.test(String(v).trim()));if(had!==want){bodyDraw();setTimeout(()=>{const x=document.getElementById("ar-link");if(x){try{x.focus({preventScroll:true});x.setSelectionRange(x.value.length,x.value.length)}catch(e){}}},0)}}
   clearTimeout(pvT);pvT=setTimeout(prevDraw,120)};
@@ -19043,8 +19048,8 @@ html[data-theme="dark"] #app :is(.rlcard,.rfctl,.rfl2){box-shadow:none}
  window.arFind=async function(){if(AR.ph==="finding")return;const q=String(AR.q||"").trim();const ctx=AR.ctx;
   if(!q){const x=document.getElementById("ar-q");if(x)x.focus();return}
   const open=d=>{AR.d=d;AR.f0=JSON.parse(JSON.stringify(d));AR.err="";const was=AR.ph==="check";AR.ph="check";arDraw();need();
-   const p=document.getElementById("arpn-"+ctx);if(p&&!was){p.classList.remove("open");p.setAttribute("inert","");foldTo(p,true)}
-   setTimeout(()=>{const h=document.getElementById("arhd-"+ctx);if(h)try{h.focus({preventScroll:true});const r=h.getBoundingClientRect();if(r.top<80||r.top>innerHeight-120)h.scrollIntoView({block:"start",behavior:RM()?"auto":"smooth"})}catch(e){}},80)};
+   const head=()=>{const h=document.getElementById("arhd-"+ctx);if(h)try{h.focus({preventScroll:true});const r=h.getBoundingClientRect();if(r.top<80||r.top>innerHeight-120)h.scrollIntoView({block:"start",behavior:RM()?"auto":"smooth"})}catch(e){}};
+   const p=document.getElementById("arpn-"+ctx);if(p&&!was){p.classList.remove("open");p.setAttribute("inert","");foldTo(p,true,null,()=>setTimeout(head,0))}else setTimeout(head,0)};
   const blank=()=>{const d={ty:"web",aus:"",link:""};if(isLink(q)){const di=doiOf(q);if(di&&!/^https?:\/\/(?!(dx\.)?doi\.org)/i.test(q)){d.link="https://doi.org/"+di;d.ty="article"}else d.link=/^https?:\/\//i.test(q)?q:"https://"+q}return d};
   if(!isLink(q)){AR.src="";AR.how={};AR.msg="That doesn't look like a link or a DOI, so there was nothing to look up.";open(blank());return}
   if(!(window.PZ&&PZ.sb&&PZ.user)){AR.src="";AR.how={};AR.msg="Finding details needs you to be signed in.";open(blank());return}
@@ -19053,10 +19058,10 @@ html[data-theme="dark"] #app :is(.rlcard,.rfctl,.rfl2){box-shadow:none}
   const wait=Math.max(0,(RM()?0:600)-(Date.now()-t0));await new Promise(r=>setTimeout(r,wait));
   if(gen!==AR.busy||AR.ctx!==ctx||!document.getElementById("ar-"+ctx))return;
   if(j&&j.ok===true&&j.item&&typeof j.item==="object"){const it=fix(Object.assign({},j.item,{id:rid()}))||{ty:"web",au:[]};
-   if(it.url&&!it.doi)it.acc=today();AR.src=j.src==="crossref"?"crossref":"page";AR.dom=String(j.dom||"").replace(/[^a-z0-9.-]/gi,"").slice(0,80);
+   if(it.url&&!it.doi)it.acc=today();AR.src=j.src==="crossref"?"crossref":j.src==="ncbi"?"ncbi":"page";AR.lab=SRCN[j.lab]?j.lab:"";AR.dom=String(j.dom||"").replace(/[^a-z0-9.-]/gi,"").slice(0,80);
    AR.how=j.how&&typeof j.how==="object"?{pub:j.how.pub==="site"?"site":"",au:j.how.au==="site"?"site":"",ti:j.how.ti==="tab"?"tab":"",yr:j.how.yr==="updated"?"updated":"",ty:j.how.ty==="guess"?"guess":""}:{};
    const d=draftFrom(it);if(!d.link&&isLink(q)&&!doiOf(q))d.link=q;AR.ed=AR.ed&&AR.ed.k?AR.ed:null;open(d);return}
-  const why=j&&j.why,M={notfound:"We couldn't find that page or DOI.",nothing:"The page doesn't say what it is.",blocked:"Phyzly only reads public web pages, and that link isn't one.",unreachable:"We couldn't reach that page.",slow:"That page took too long to answer.",
+  const why=j&&j.why,M={notfound:/^(doi:\s*)?10\./i.test(q)||/doi\.org\//i.test(q)?"We couldn't find that DOI.":"We couldn't find that page.",nothing:"The page doesn't say what it is.",blocked:"Phyzly only reads public web pages, and that link isn't one.",unreachable:"We couldn't read that page.",unreadable:"We couldn't read that page.",slow:"That page took too long to answer.",
    notpage:j&&j.pdf?"That link is a PDF, which Phyzly can't read.":"That link isn't a web page Phyzly can read.",limit:"You've looked up a lot of references in a short time. Try again in a few minutes.",notlink:"That doesn't look like a link or a DOI, so there was nothing to look up."};
   AR.src="";AR.how={};AR.msg=M[why]||"Finding details isn't working right now.";open(blank())};
  /* Add it as typed: one unformatted line, as before */
@@ -19135,7 +19140,7 @@ html[data-theme="dark"] #app :is(.rlcard,.rfctl,.rfl2){box-shadow:none}
   b.setAttribute("onclick","arRowT()");b.classList.toggle("aropen",op);formRow()}
  window.arRowT=function(){if(typeof cfOpenM==="undefined"||!cf)return;if(cfOpenM.o!==cf)cfOpenM={o:cf,s:{}};const op=cfOpenM.s.ref=!cfOpenM.s.ref;
   const b=document.getElementById("cfr-ref"),f=document.getElementById("arfr");if(b){b.setAttribute("aria-expanded",op);b.classList.toggle("aropen",op)}
-  foldTo(f,op);if(op){need();setTimeout(()=>{const q=document.getElementById("ar-q");if(q)try{q.focus({preventScroll:true})}catch(e){}},120)}};
+  foldTo(f,op);if(op){need();if(DK())setTimeout(()=>{const q=document.getElementById("ar-q");if(q)try{q.focus({preventScroll:true})}catch(e){}},120)}};
 
  /* ---------- the Reference list page ---------- */
  let rfQ="",rfM="az",rfF=null,lv=null,sel=null,mode=null,rfX={},menu=null,arm=null,okMsg="",okT=0,ren=false,lsArm=false,soft=false;
@@ -19392,6 +19397,9 @@ html[data-theme="dark"] #app :is(.rlcard,.rfctl,.rfl2){box-shadow:none}
 #app .rsgb{display:inline-flex;align-items:center;justify-content:center;flex:1 1 auto;width:auto;height:36px;min-height:36px;margin:0;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--mute);font:600 15px/1 Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer;transition:background .35s ease,color .35s ease,box-shadow .35s ease}
 #app .rsgb.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(10,31,61,.12)}
 #app .rsgb:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:1px}
+/* the switch never runs past its box: on a narrow phone it takes less room, and on the narrowest it wraps (v568) */
+#app .rsgm{flex-wrap:wrap;min-width:0;max-width:100%;border-radius:22px}
+@media (max-width:430px){#app .rsgb{padding:0 10px;font-size:14px}#app .rfbadd{padding:12px}#app .arpn>.arfi>.arfb{padding:16px 14px}}
 #app .rnum{flex:none;width:26px;font-size:15px;line-height:1.6;font-weight:600;color:var(--mute)}
 #app .tagt{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--soft,#f4f7fb);color:var(--mute);font-size:12px;line-height:1.4;font-weight:600;vertical-align:1px;white-space:nowrap}
 @keyframes arNw{0%{background:var(--tint,#eaf1ff)}70%{background:var(--tint,#eaf1ff)}100%{background:transparent}}
@@ -19507,6 +19515,10 @@ html[data-theme="dark"] #app :is(.rlcard,.rfctl,.rfl2){box-shadow:none}
 }
 @media (prefers-color-scheme:dark){html:not([data-theme="light"]) #app :is(.rfbadd,.rfblist){box-shadow:none}html:not([data-theme="light"]) #app .rsgb.on{box-shadow:none}}
 html[data-theme="dark"] #app :is(.rfbadd,.rfblist){box-shadow:none}html[data-theme="dark"] #app .rsgb.on{box-shadow:none}
+/* phones and tablets: field text at least 16px, so Safari never zooms in when a field is tapped (v568) */
+@media (max-width:1023px),(pointer:coarse){#app :is(.fin,.rfq input,.rladd input,.oth input){font-size:16px}}
+#app :is(.ar,.arfo,.arfi,.arfb,.argr,.arf,.prev,.arsub,.arhw){min-width:0;max-width:100%}
+#app :is(.prev,.arsub,.fst){overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){#app :is(.arfo,.arfb,.rsgb,.ckb i,.ckb svg,.vw,.vch,#cfr-ref .chv){transition:none!important}#app :is(.rin,.nw,.lsg i){animation:none!important}}
 `;document.head.appendChild(st);
 }catch(e){console.error("pz cite",e)}})();
