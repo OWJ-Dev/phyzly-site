@@ -1,10 +1,10 @@
-/* Phyzly Portfolio offline support (v508). Release 96eaf72cbb.
+/* Phyzly Portfolio offline support (v508). Release 4cbf2b2794.
    Pages: network first, so a new release always shows when online; the last copy opens when offline.
    The app's code (named by its contents), fonts, libraries and icons: from the cache, fetched once.
    Only this site's own files are touched. Account data never goes through here: it lives on the device and in the
    database, which is another address. */
-const V = 'pz-96eaf72cbb';
-const CORE = ['./', 'main.96eaf72cbb.js', 'manifest.webmanifest', 'favicon.svg', 'icon-192.png', 'apple-touch-icon.png',
+const V = 'pz-4cbf2b2794';
+const CORE = ['./', 'main.4cbf2b2794.js', 'manifest.webmanifest', 'favicon.svg', 'icon-192.png', 'apple-touch-icon.png',
   '/vendor/supabase-js-2.118.0.js', '/vendor/fonts/inter-latin-wght-normal.woff2'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => Promise.all(CORE.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
@@ -33,7 +33,8 @@ self.addEventListener('fetch', e => {
   }
 });
 
-/* v560: reminders (web push). Each message is a small JSON object: title, body, tag and the page to open. */
+/* v560: reminders (web push). Each message is a small JSON object: title, body, tag and the page to open.
+   v569: a reminder that opens a screen ("./#sunday") tells an open Phyzly window to show it; otherwise it opens one there. */
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : '' }; }
@@ -45,7 +46,7 @@ self.addEventListener('notificationclick', e => {
   e.notification.close();
   const home = new URL('./', self.registration.scope).href, u = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
-    for (const c of cs) if (c.url.startsWith(home) && 'focus' in c) return c.focus();
+    for (const c of cs) if (c.url.startsWith(home) && 'focus' in c) { const h = new URL(u).hash; if (h) try { c.postMessage({ pz: 'open', hash: h }); } catch (x) {} return c.focus(); }
     return self.clients.openWindow(u);
   }));
 });

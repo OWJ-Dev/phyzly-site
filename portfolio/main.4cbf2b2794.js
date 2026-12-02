@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v568";let rpCtx=null,rpCat=null;
+ const RP_VER="v569";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -13057,7 +13057,7 @@ async function grFbViewDel(){const f=grV().find(x=>x.id===gv.id);if(!f)return gr
 
 
 /* ---------- v485: Privacy policy and Terms (the real text), Make a complaint, Report on feedback sent by link ---------- */
-const PZL_DATE=window.PZ_CITE?"1 December 2026":window.PZ_PUSH?"30 November 2026":"24 November 2026",PZL_ADDR="13 Naseby House, Rothwell Road, Kettering, NN16 8WB",PZL_MAIL="hello@phyzly.app",PZL_VER="v485";
+const PZL_DATE=window.PZ_LEAVE?"2 December 2026":window.PZ_CITE?"1 December 2026":window.PZ_PUSH?"30 November 2026":"24 November 2026",PZL_ADDR="13 Naseby House, Rothwell Road, Kettering, NN16 8WB",PZL_MAIL="hello@phyzly.app",PZL_VER="v485";
 const pzcNew=()=>({ab:"",tx:"",err:"",busy:false,sent:null,list:null,ref:"",who:"",foc:false,at:0,uid:null});
 let pzlPg=null,pzc=pzcNew();
 /* nothing typed or loaded for one account is ever shown to another */
@@ -13082,7 +13082,7 @@ function pzlPrivacy(inApp){const HE=window.PZ_ONLY==="portfolio",PU=!!window.PZ_
  pzlH("The short version")+pzlU([PK&&RC?"Your portfolio is yours. Only you can see it, unless you choose to share your appraisal pack, or one reflection for comments, by link.":PK?"Your portfolio is yours. Only you can see it, unless you choose to share your appraisal pack by link.":"Your portfolio is yours. Only you can see it.","We keep what you add so you can use it on any device. We don't sell it, share it for advertising or use it to train AI.",...(AI?["If you use AI drafting, what you choose to send for a draft goes to an AI service that works for us, to write that draft. It isn't used to train AI."]:[]),...(PY?["If you pay for Phyzly Plus, Stripe takes the payment on its own page. We never see your full card number or security code."]:[]),"Phyzly has no advertising, no tracking and no analytics.",PY?"You can download a copy of everything, or delete it, at any time, whatever your plan.":"You can export or delete everything at any time.","Please don't put patient details in Phyzly."])+
  pzlH("What we collect")+
  pzlS("When you create an account")+pzlU(["Your email address and first name.","How you sign in: a code sent by email, or Sign in with Apple. If you use Apple, Apple gives us your name and an email address, which may be a private relay address.","Your role, for example student, apprentice or registered physiotherapist, your band or year of study, whether you're newly qualified, and whether you're in a static or rotational post.","The area you work in or your current rotation, and your career history (your rotations, placements and posts, and when you moved band or role, with their dates, where you worked or studied, and any notes you add on what you learnt), if you add them in Your details.","That you confirmed you're 18 or over, and whether you asked to receive news by email.","The invite code you used, while Phyzly is invitation only."].concat(HE?["How you heard about Phyzly, if you tell us when you set up. It isn\'t shown in Profile. Ask us and we\'ll remove it."]:[]))+
- (PU?pzlS("If you turn on reminders")+pzlU(["Your device's notification address: a web address from your browser's or phone's notification service, and two keys that let us send reminders to it.","Which reminders you chose, the day and time you chose and your time zone, and when each was last sent."]):"")+pzlS("What you add to your portfolio")+pzlU(["CPD entries: dates, titles, types, time spent, reflections, tags and supervision details.","Photos and PDFs you attach as evidence.","Your HCPC audit pack: your summary of recent work and your personal statement. Your HCPC registration number, in Your details, if you choose to add it.","Preceptorship records: dates, goals, meetings, actions and your preceptor's name and role.","Placement records and apprenticeship records, if you use those tools.",...(SO?["Links you make to ask for a sign-off: your first name, the review or appraisal, the date it was held and your note, which the person you send the link to will see, and the name of the person you're asking, which only you see."]:[]),...(RC?["Links you make to ask for comments on a reflection: your first name, your note and a copy of that one reflection (its title, date, type, time and what you wrote, but not photos or files), which the person you send the link to will see. The copy is deleted when they comment, when you cancel the link or delete the entry, or within a day of the link ending. Your first name, note, the entry it was for and the dates stay with any comment. The name of the person you're asking stays on your device."]:[]),...(PK?["A link you make to share your appraisal pack: a copy of the pack as it stands, which anyone with the link can read, your first name, when the link ends, and how many times and when it was last opened."]:[]),"Development plan: feedback you type in, your SWOC, goals and snapshots"+(L?", and links you make to ask for feedback.":".")])+
+ (window.PZ_LEAVE?pzlS("Your week streak and leave tokens")+pzlU(["The weeks you pause with a leave token, and when you used each one. We never ask why.","Whether you have seen or closed the notices about leave tokens, and how you answered an offer to keep a streak after missed weeks."]):"")+(PU?pzlS("If you turn on reminders")+pzlU(["Your device's notification address: a web address from your browser's or phone's notification service, and two keys that let us send reminders to it.","Which reminders you chose, the day and time you chose and your time zone, and when each was last sent."]):"")+pzlS("What you add to your portfolio")+pzlU(["CPD entries: dates, titles, types, time spent, reflections, tags and supervision details.","Photos and PDFs you attach as evidence.","Your HCPC audit pack: your summary of recent work and your personal statement. Your HCPC registration number, in Your details, if you choose to add it.","Preceptorship records: dates, goals, meetings, actions and your preceptor's name and role.","Placement records and apprenticeship records, if you use those tools.",...(SO?["Links you make to ask for a sign-off: your first name, the review or appraisal, the date it was held and your note, which the person you send the link to will see, and the name of the person you're asking, which only you see."]:[]),...(RC?["Links you make to ask for comments on a reflection: your first name, your note and a copy of that one reflection (its title, date, type, time and what you wrote, but not photos or files), which the person you send the link to will see. The copy is deleted when they comment, when you cancel the link or delete the entry, or within a day of the link ending. Your first name, note, the entry it was for and the dates stay with any comment. The name of the person you're asking stays on your device."]:[]),...(PK?["A link you make to share your appraisal pack: a copy of the pack as it stands, which anyone with the link can read, your first name, when the link ends, and how many times and when it was last opened."]:[]),"Development plan: feedback you type in, your SWOC, goals and snapshots"+(L?", and links you make to ask for feedback.":".")])+
  (AI?pzlS("If you use AI drafting")+pzlP("AI drafting is offered on some accounts. It writes a draft only when you ask for one.")+pzlU(["What that draft needs is sent to the AI service: your notes and your profession, for a summary of your work; the CPD entries you chose (their titles, dates, types, time spent and reflections), your profession and your summary of work, for a personal statement; up to three photos attached to an entry, for a draft of that entry; an entry's title, type and reflection, for questions to reflect on; or the feedback you've typed in (what was said and the role of the person who said it, not their name) and your SWOC points, for SWOC suggestions. Nothing else in your portfolio is sent, and your name, email address and account details aren't sent unless they're in what you wrote.","We don't keep a separate copy of what is sent or of what comes back. A draft for your summary or statement is added to your audit pack straight away; a draft entry from photos is added only if you choose Use this draft.","We keep a count of the requests you've used each month, and the time and kind of each request for up to two days.","We keep the date you agreed to anything sensitive about yourself being sent for AI drafts, and the date you withdrew if you do."]):"")+
  (window.PZ_CITE?pzlS("If you use Find details on a reference")+pzlU(["When you paste a link or a DOI and choose Find details, it is sent to our server. For a DOI, or a journal article page that names one, our server looks up the details in Crossref, a public database of published works. For any other link, our server visits that page once and reads only its title, author, site name and dates. Nothing else on the page is kept.","Crossref and the website see a request from our server, not from you. They get the DOI or the link, and nothing else: not your name, your email address or your IP address.","We keep the references you add (type, authors, year, title, journal or website, publisher, link, DOI and the date you accessed it) and your named lists with your portfolio.","We count how often each account uses Find details, to stop it being overused, and keep the time of each request (not what was looked up) for up to two days."]):"")+
  (L?pzlS("What other people send you")+pzlU(["If you ask a colleague for feedback by link, we store what they write, their role and their name if they give it, so that you can read it."].concat(SO?["If you ask your preceptor, supervisor or appraiser to confirm a review or your appraisal by link, we store their name, their role, their answer, any comment and the date they answered, so that it shows in your record."]:[]).concat(RC?["If you ask someone to comment on a reflection by link, we store their name, their role, their comment and the date, so that it shows with that entry."]:[])):"")+
@@ -13107,7 +13107,7 @@ function pzlPrivacy(inApp){const HE=window.PZ_ONLY==="portfolio",PU=!!window.PZ_
   PY?["Taking payment for Phyzly Plus, and knowing whether you have it","Your email address and account reference (sent to Stripe), your plan, its status and dates, and whether you chose to give up your refund","Contract: we need it to provide the plan you chose"]:null,
   PY?["Keeping a record of what we confirmed to you about your plan (that you have it, that you cancelled, that it was refunded and by how much, that it ended), and of your choice to make a pack within your 14 days","When each was sent or chosen, the wording shown, and the amount of any refund","Legitimate interests: showing what was agreed if there's a question later"]:null,
   PY?["Keeping records of payments for tax","What you paid and when, held by Stripe","Legal obligation"]:null,
-  PU?["Sending the reminders you turn on","Your device's notification address and keys, your reminder choices, day, time and time zone, and whether you have CPD entries waiting for a reflection","Contract: reminders are part of the service, and are sent only after you turn them on"]:null,["Keeping accounts and the service secure","Sign-in records","Legitimate interests: preventing misuse"],
+  PU?["Sending the reminders you turn on","Your device's notification address and keys, your reminder choices, day, time and time zone, and whether you have CPD entries waiting for a reflection"+(window.PZ_LEAVE?", which weeks have a CPD entry or a leave token, and how many leave tokens you have left":""),"Contract: reminders are part of the service, and are sent only after you turn them on"]:null,["Keeping accounts and the service secure","Sign-in records","Legitimate interests: preventing misuse"],
   ["Fixing problems and improving Phyzly","Messages you send us; counts of accounts and entries, never their content","Legitimate interests: running a working service"],
   ["Dealing with complaints","What you tell us in the complaint, and your email address so we can reply","Legal obligation"],
   HE?["Knowing how people find Phyzly","How you heard about Phyzly, if you told us. We look at it only as counts","Legitimate interests: knowing which ways of finding Phyzly work, so we can reach other physiotherapists. The question is optional"]:null,
@@ -13131,7 +13131,7 @@ function pzlPrivacy(inApp){const HE=window.PZ_ONLY==="portfolio",PU=!!window.PZ_
   PK?"<b>An appraisal pack shared by link:</b> the shared copy is deleted when you stop sharing, and otherwise within a day of the link ending (1, 7 or 14 days after you make it, as you choose).":null,
   window.PZ_CITE?"<b>References and lists:</b> until you delete them or your account. <b>Find details:</b> the time of each request for up to two days; we don't keep what was looked up.":null,
   AI?"<b>AI drafting:</b> we don't keep a separate copy of what you send or what comes back. The AI service says it deletes both within 30 days. If its safety checks flag a request as breaking its usage rules, it may keep the request for up to two years and a record of the safety check for up to seven. It may also keep something longer if the law requires it. We keep the count of requests you've used for 12 months, and the time and kind of each request for up to two days. We keep the dates you agreed or withdrew until you delete your account. Withdrawing doesn't recall what has already been sent; the AI service deletes that as described here.":null,
-  PU?"<b>Reminders:</b> your device's notification address and reminder choices are kept until you turn reminders off on that device, sign out on it or delete your account, or until the notification service tells us the address no longer works.":null,"<b>Messages you send with Message Phyzly:</b> two years.","<b>Complaints:</b> three years after we close them.","<b>Sign-in emails:</b> 30 days, with our email provider.",PY?"<b>Payments:</b> your plan's details, and the record of what we confirmed to you, are kept until you delete your account. Records of what you paid, held in our Stripe account, are kept for at least five years after the 31 January deadline for the tax year they fall in, as tax law requires. Stripe keeps its own records for as long as payment and anti-fraud laws require.":null,"<b>When you delete your account:</b> everything in it is deleted straight away"+(L?", including feedback you received.":".")])+
+  window.PZ_LEAVE?"<b>Leave tokens:</b> the weeks you paused and your choices on the notices are kept until you delete your account.":null,PU?"<b>Reminders:</b> your device's notification address and reminder choices are kept until you turn reminders off on that device, sign out on it or delete your account, or until the notification service tells us the address no longer works.":null,"<b>Messages you send with Message Phyzly:</b> two years.","<b>Complaints:</b> three years after we close them.","<b>Sign-in emails:</b> 30 days, with our email provider.",PY?"<b>Payments:</b> your plan's details, and the record of what we confirmed to you, are kept until you delete your account. Records of what you paid, held in our Stripe account, are kept for at least five years after the 31 January deadline for the tax year they fall in, as tax law requires. Stripe keeps its own records for as long as payment and anti-fraud laws require.":null,"<b>When you delete your account:</b> everything in it is deleted straight away"+(L?", including feedback you received.":".")])+
  pzlH("What's stored on your device")+pzlP("Phyzly keeps your sign-in and a copy of your portfolio in your browser's storage, so it opens quickly and works when your connection drops."+(PY?" It also keeps whether you have Phyzly Plus, so it knows when you're offline.":"")+" This is needed for Phyzly to work, so we don't ask permission for it. We don't use cookies or similar tools for advertising, tracking or analytics. Signing out removes your portfolio from the device."+(PU?" If you turn on reminders, your browser also keeps this device's reminder subscription, until you turn them off or sign out.":""))+
  pzlH("Your rights")+pzlP("You can:")+pzlU([PY?"see what we hold about you, and get a copy. You can also download a copy of everything you've added yourself, at any time and whatever your plan, from Profile, Your plan;":"see what we hold about you, and get a copy. You can also export your portfolio yourself at any time;","correct anything that's wrong, in the app or by asking us;","delete your account and everything in it, from your Profile;","ask us to stop or limit how we use your information;","object to anything we do on the basis of legitimate interests;","withdraw consent to news emails at any time, with the tick box in Profile, Account, or by emailing us"+(AI?";":"."),...(AI?["withdraw your agreement to sending anything sensitive about yourself, such as your health, for AI drafts, from How AI drafting works, next to any AI button."]:[])])+
  pzlP(`Email ${pzlM}. We'll reply within one month, and it's free.`)+
@@ -16728,7 +16728,7 @@ async function pzPayCopy(){if(XP.busy)return;
    exported:new Date().toISOString(),app:"Phyzly Portfolio",account:{first_name:a.name||"",email:a.email||""},
    profile:{role:S.role||null,band:S.band==null?null:S.band,newly_qualified:!!S.nq,other_role:S.oth||null,course:S.crs||null,course_year:S.yr==null?null:S.yr},
    cpd_entries:S.cpd||[],hcpc_audit_pack:S.hc||null,preceptorship:S.pre||null,feedback_swoc_and_plan:S.gr||null,feedback_by_link:S.grV||null,sign_offs:S.soV||null,comments_on_reflections:(()=>{try{return rcV().l.map(a=>{const q=rcV().rq.find(r=>r.id===a.rq);return {entry:q?q.e:null,name:a.nm,role:a.ro,comment:a.c,date:a.d,note:"Comment received by link. Phyzly doesn't check who comments."}})}catch(e){return null}})(),
-   appraisal:S.ap||null,finished_appraisals:S.apPast||[],appraisal_templates:S.apTpl||[],career_history:S.about||null,placements:S.plc||[],competencies:S.cm||null,interview_prep:S.iv||null,apprenticeship:{otj:S.otj||[],otj_targets:S.otjT||{},ksb:S.ksb||{}},reading_list_added_on_the_page:S.rdOwn||[],reference_list:{note:"References added on the Reference list page (references added on an entry are with the entry, in rf, or in ref when typed), and your named lists. A list holds keys that match its references.",usual_style:S.refStyle||"apa",added_on_the_page:(S.refs&&S.refs.it)||[],lists:(S.refs&&S.refs.ls)||[]}};
+   appraisal:S.ap||null,finished_appraisals:S.apPast||[],appraisal_templates:S.apTpl||[],career_history:S.about||null,placements:S.plc||[],competencies:S.cm||null,interview_prep:S.iv||null,apprenticeship:{otj:S.otj||[],otj_targets:S.otjT||{},ksb:S.ksb||{}},reading_list_added_on_the_page:S.rdOwn||[],leave_tokens:(()=>{try{const v=window.pzLeave&&pzLeave.state;return v?{allowance_this_leave_year:v.allowance,left:v.left,paused_weeks:(v.weeks||[]).map(x=>({week_starting:x.w,token_used_on:x.at}))}:null}catch(e){return null}})(),reference_list:{note:"References added on the Reference list page (references added on an entry are with the entry, in rf, or in ref when typed), and your named lists. A list holds keys that match its references.",usual_style:S.refStyle||"apa",added_on_the_page:(S.refs&&S.refs.it)||[],lists:(S.refs&&S.refs.ls)||[]}};
   const ids=[...new Set((JSON.stringify(data).match(/"(?:ph|pd)[a-z0-9]{8,40}"/g)||[]).map(x=>x.slice(1,-1)))].filter(id=>/^(ph|pd)[a-z0-9]{8,40}$/.test(id));
   const out=[{name:"phyzly-data.json",data:JSON.stringify(data,null,2)},{name:"README.txt",data:"Phyzly Portfolio: a copy of your data, made "+xpLong(isoD(new Date()))+".\r\n\r\nphyzly-data.json holds everything you've added, in JSON, a standard format other apps and spreadsheets can read.\r\nThe files folder holds your photos and PDFs. Each is named by the reference used for it in phyzly-data.json.\r\n\r\nCheck it for patient details before you share it with anyone.\r\n"}];
   /* a reference with a digit is surely a file; one without might be a word, so it's looked for on this device only */
@@ -17227,13 +17227,29 @@ try{(function(){
   const t=(el.textContent||"").trim();if(el.matches(".lnk,.bkl")&&/^‹/.test(t))return "pop";
   if(el.matches("button,a,[onclick]"))return "push";return null};
  document.addEventListener("click",e=>{const el=e.target&&e.target.closest&&e.target.closest("button,a,[onclick]");const k=kindOf(el);if(!k)return;
-  pend={k,h:title(),y:window.scrollY,tab:tabNow(),sn:snap()};setTimeout(after,0)},true);
+  if(sw)swapEnd();pend={k,h:title(),y:window.scrollY,tab:tabNow(),sn:snap()};setTimeout(after,0)},true);
+ /* v569 (owner, 1 Dec 2026 21:39): the new page never paints before the old one has gone. Pages are drawn synchronously
+    inside the tap's own handler, and before, the leaving copy was only put up in a timer after it, so for one frame the new
+    page showed complete, then the old page came back over it to fade out. Now, straight after the tap's handlers have
+    run and before anything is painted, if the page changed: the new page is hidden (the top row, sidebar, tab bar and
+    navy stay as they are), the copy of the old page is put up and fades out, and only then is the new page shown and
+    its entrance played. */
+ let sw=null,held=null;
+ /* while the new page is hidden it can't take focus, so a heading the page asks to focus (or already has) gets it as soon as
+    the page shows (v569: found by the sign-in test, focus was left on the page body after a page change) */
+ const fo0=HTMLElement.prototype.focus;
+ HTMLElement.prototype.focus=function(o){try{if(sw&&R.classList.contains("pzswap")){const a=document.getElementById("app");if(a&&a.contains(this)&&!this.closest(".top")){held={el:this,o};return}}}catch(e){}return fo0.call(this,o)};
+ function swapEnd(){if(!sw)return;clearTimeout(sw.t);const p=sw;sw=null;held=null;R.classList.remove("pzswap");document.querySelectorAll(".pzlv").forEach(x=>x.remove());return p}
+ window.addEventListener("click",()=>{const p=pend;if(!p||!p.sn||p.out)return;if(title()===p.h&&tabNow()===p.tab)return;
+  const a=document.getElementById("app"),ae=document.activeElement;held=a&&ae&&ae!==a&&a.contains(ae)&&!ae.closest(".top")?{el:ae,o:{preventScroll:true}}:null;
+  p.out=true;sw=p;R.classList.add("pzswap");leave(p.sn);
+  p.t=setTimeout(()=>{if(sw!==p)return;sw=null;R.classList.remove("pzswap");const h=held;held=null;if(h&&h.el.isConnected)try{fo0.call(h.el,h.o||{preventScroll:true})}catch(e){}LAG=PACE*.3;try{anim(p.k2||p.k,null)}finally{LAG=0}},PACE*.6)},false);
  window.addEventListener("popstate",()=>{pend={k:"pop",h:title(),y:window.scrollY,tab:tabNow(),sn:null};setTimeout(after,0)});
  /* v558 (direction C): leaving comes first, then the new page arrives. The page is drawn at once, so what you were looking
     at is copied when you tap and fades out of a soft blur over it (0.6 of the pace) while the new title arrives word by word,
     then the description, then the first three cards rise out of a blur, one after another. Soft pace (700ms) on everyday
     pages (owner). Finished text keeps no blur or filter. Reduced motion: none of it. */
- const PACE=700,EZ="cubic-bezier(.5,0,.1,1)";
+ const PACE=700,EZ="cubic-bezier(.5,0,.1,1)";let LAG=0;const R=document.documentElement;
  function snap(){try{if(RM()||window.__pzNoAnim)return null;const r=A.getBoundingClientRect(),R=document.documentElement;
   /* v565: the page's classes and settings as they were when it was tapped, so the copy that leaves keeps its own layout
      (before, the copy took the new page's classes: leaving Profile for Portfolio home, it took home's full-width rules
@@ -17242,7 +17258,13 @@ try{(function(){
  /* the copy sits in a closed shadow root, so nothing that looks for the page (scripts, tests, assistive tech) finds it twice;
     the page's own style sheets are adopted there once and reused until the page adds more */
  let lvSh=null,lvN=-1;
- function lvSheets(){const L=[...document.styleSheets];if(lvSh&&lvN===L.length)return lvSh;const out=[];L.forEach(x=>{try{const c=new CSSStyleSheet();c.replaceSync([...x.cssRules].map(r=>r.cssText).join("\n"));out.push(c)}catch(e){}});lvSh=out;lvN=L.length;return out}
+ /* v569: each sheet is copied from its own text. Copying it back from its rules lost a shorthand that uses a variable
+    next to one of its longhands ("background: var(--cta); background-image: none" came back as background-image only),
+    so the copy's dark buttons fell back to bright blue as the page left. Rebuilt when any sheet changes, not only when
+    the number of sheets does. */
+ function lvSheets(){const L=[...document.styleSheets],sig=L.map(x=>{const o=x.ownerNode;return o&&o.tagName==="STYLE"?"s"+o.textContent.length:"h"+(x.href||"")}).join(",");if(lvSh&&lvN===sig)return lvSh;
+  const out=[];L.forEach(x=>{const c=new CSSStyleSheet(),o=x.ownerNode;let ok=false;if(o&&o.tagName==="STYLE"){try{c.replaceSync(o.textContent);ok=true}catch(e){}}
+   if(!ok){try{c.replaceSync([...x.cssRules].map(r=>r.cssText).join("\n"));ok=true}catch(e){}}if(ok)out.push(c)});lvSh=out;lvN=sig;return out}
  function leave(sn,pace){try{document.querySelectorAll(".pzlv").forEach(x=>x.remove());const w=document.createElement("div");w.className="pzlv";w.setAttribute("aria-hidden","true");w.inert=true;
   w.style.cssText=`position:fixed;left:${sn.l}px;top:${sn.t}px;width:${sn.w}px;z-index:60;pointer-events:none`;
   const sr=w.attachShadow({mode:"closed"});sr.adoptedStyleSheets=lvSheets();
@@ -17255,12 +17277,12 @@ try{(function(){
  window.pzLeave=function(keep,pace){const sn=snap();if(!sn)return;if(keep)sn.c.querySelectorAll(keep).forEach(x=>x.style.visibility="hidden");leave(sn,pace)};
  function words(h){if(!h||h.children.length||h.dataset.nvw)return 0;const t=h.textContent,ws=t.split(/(\s+)/);if(ws.length>40)return 0;h.dataset.nvw="1";h.setAttribute("aria-label",t.replace(/\s+/g," ").trim());
   h.innerHTML=ws.map(x=>/^\s+$/.test(x)?x:`<span class="pzw" aria-hidden="true" style="display:inline-block">${x.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c])}</span>`).join("");
-  const sp=[...h.querySelectorAll(".pzw")];let end=0;sp.forEach((x,i)=>{const d=PACE*(.3+i*.17);end=Math.max(end,d+PACE*.9);x.animate([{opacity:0,filter:"blur(14px)"},{opacity:1,filter:"blur(0px)"}],{duration:PACE*.9,delay:d,easing:"ease-out",fill:"backwards"})});
+  const sp=[...h.querySelectorAll(".pzw")];let end=0;sp.forEach((x,i)=>{const d=Math.max(0,PACE*(.3+i*.17)-LAG);end=Math.max(end,d+PACE*.9);x.animate([{opacity:0,filter:"blur(14px)"},{opacity:1,filter:"blur(0px)"}],{duration:PACE*.9,delay:d,easing:"ease-out",fill:"backwards"})});
   setTimeout(()=>{if(h.isConnected&&h.dataset.nvw&&h.querySelector(".pzw")){h.textContent=t;h.removeAttribute("aria-label")}delete h.dataset.nvw},end+60);return sp.length}
  function anim(k,sn){try{if(RM()||window.__pzNoAnim)return;if(sn)leave(sn);
-  const band=A.querySelector(".nvband"),h=band&&band.querySelector("h1")||A.querySelector("h1"),n=words(h),dd=PACE*(.3+n*.17+.2);
+  const band=A.querySelector(".nvband"),h=band&&band.querySelector("h1")||A.querySelector("h1"),n=words(h),dd=Math.max(0,PACE*(.3+n*.17+.2)-LAG);
   const fade=(el,d,blur)=>el.animate([{opacity:0,filter:`blur(${blur}px)`},{opacity:1,filter:"blur(0px)"}],{duration:PACE*.9,delay:d,easing:"ease-out",fill:"backwards"});
-  if(band)[...band.children].forEach(c=>{if(c.matches(".top"))return;if(c.contains(h)){if(c!==h)[...c.children].forEach(x=>{if(!x.contains(h))fade(x,dd,8)});return}fade(c,dd,8)});else if(h&&!n)fade(h,PACE*.3,14);
+  if(band)[...band.children].forEach(c=>{if(c.matches(".top"))return;if(c.contains(h)){if(c!==h)[...c.children].forEach(x=>{if(!x.contains(h))fade(x,dd,8)});return}fade(c,dd,8)});else if(h&&!n)fade(h,Math.max(0,PACE*.3-LAG),14);
   const root=A.querySelector(".dk2>.dkl")||A,after=[...root.children].filter(c=>c!==band&&!c.contains(band)&&!c.matches(".top,.pzfoot,script,style")&&c.offsetParent!==null);
   /* v564 (owner, 1 Dec 2026): the page arrives as one group. The first three cards rise one after another; every card after
      the third rises together with the third, so nothing is on screen before it. A section heading travels with the card
@@ -17271,18 +17293,21 @@ try{(function(){
   after.forEach((c,i)=>{if(i&&c.matches(FOOT)){ix.push(ix[i-1]);return}ix.push(n0);if(!c.matches(HEAD))n0++});
   const vh=window.innerHeight||800;
   after.forEach((c,i)=>{try{c.getAnimations().forEach(a=>{if(!(window.CSSAnimation&&a instanceof CSSAnimation)&&!(window.CSSTransition&&a instanceof CSSTransition))a.cancel()})}catch(e){}
-   const d=PACE*.45+Math.min(ix[i],2)*PACE*.15,off=c.getBoundingClientRect().top>vh;
+   const d=Math.max(0,PACE*.45+Math.min(ix[i],2)*PACE*.15-LAG),off=c.getBoundingClientRect().top>vh;
    c.animate(off?[{opacity:0},{opacity:1}]:[{opacity:0,transform:"translateY(20px)",filter:"blur(12px)"},{opacity:1,transform:"none",filter:"blur(0px)"}],{duration:PACE,delay:d,easing:EZ,fill:"backwards"})})}catch(e){}}
+ function go(k,p){if(p.out){p.k2=k;return}anim(k,p.sn)}
  function after(){const p=pend;pend=null;if(!p)return;const h=title();if(h===p.h&&tabNow()===p.tab)return;   /* nothing moved */
   try{window.navReveal&&navReveal()}catch(e){}
-  if(p.k==="tab"){tabMem[p.tab]={h:p.h,y:p.y};const m=tabMem[tabNow()];if(m&&m.h===h)window.scrollTo(0,m.y);stack.length=0;anim("tab",p.sn);return}
-  if(p.k==="pop"){let i=stack.length-1;while(i>=0&&stack[i].h!==h)i--;if(i>=0){const y=stack[i].y;stack.length=i;requestAnimationFrame(()=>window.scrollTo(0,y))}anim("pop",p.sn);return}
-  if(stack.some(x=>x.h===h)){let i=stack.length-1;while(i>=0&&stack[i].h!==h)i--;const y=stack[i].y;stack.length=i;requestAnimationFrame(()=>window.scrollTo(0,y));anim("pop",p.sn);return}
-  stack.push({h:p.h,y:p.y});if(stack.length>20)stack.shift();anim("push",p.sn)}
+  if(p.k==="tab"){tabMem[p.tab]={h:p.h,y:p.y};const m=tabMem[tabNow()];if(m&&m.h===h)window.scrollTo(0,m.y);stack.length=0;go("tab",p);return}
+  if(p.k==="pop"){let i=stack.length-1;while(i>=0&&stack[i].h!==h)i--;if(i>=0){const y=stack[i].y;stack.length=i;requestAnimationFrame(()=>window.scrollTo(0,y))}go("pop",p);return}
+  if(stack.some(x=>x.h===h)){let i=stack.length-1;while(i>=0&&stack[i].h!==h)i--;const y=stack[i].y;stack.length=i;requestAnimationFrame(()=>window.scrollTo(0,y));go("pop",p);return}
+  stack.push({h:p.h,y:p.y});if(stack.length>20)stack.shift();go("push",p)}
 
  /* ---------- 5. press states (CSS) and 7, 9 styles ---------- */
  const st=document.createElement("style");st.textContent=`
   html.pzo #app button,html.pzo #app .opt,html.pzo #app .mrow,html.pzo #nav button{-webkit-tap-highlight-color:transparent}
+  html.pzo{scrollbar-gutter:stable}
+  html.pzswap #app{visibility:hidden!important}html.pzswap #app .top{visibility:visible!important}
   @media (prefers-reduced-motion:no-preference){
    html.pzo #app .go,html.pzo #app .opt,html.pzo #app .mrow,html.pzo #app .chipb{transition:transform .24s cubic-bezier(.3,1.25,.5,1),background-color .15s,border-color .15s}
    html.pzo #app .go:active:not(:disabled),html.pzo #app .opt:active:not(:disabled),html.pzo #app .mrow:active,html.pzo #app .chipb:active{transform:scale(.97);transition-duration:.09s}
@@ -17688,13 +17713,15 @@ try{(function(){
  window.s2DayKey=function(e){const m={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!m&&e.key!=="Home"&&e.key!=="End")return;e.preventDefault();
   const r=rem(),i=WK.indexOf(r.day==null?5:+r.day),n=e.key==="Home"?0:e.key==="End"?6:(i+m+7)%7;s2Day(WK[n])};
  const remRows=(r,cl)=>sw("s2r1",`${dN(r)} wrap-up`,`${dN(r)}s at ${tLbl(r.time)}`,r.fri,cl+"('fri')")+sw("s2r2","Month-end review",`Last ${dN(r)} of each month`,r.month,cl+"('month')")+sw("s2r3","Reflection reminders","When an entry is waiting for one",r.refl,cl+"('refl')");
+ /* v569 (owner, 2 Dec 2026): say what else comes with the wrap-up, where reminders are chosen */
+ const SUNLINE="With the wrap-up on, you'll also get a nudge at 6pm on Sunday if nothing's logged that week and you have a streak going.";
  window.s2RemTg=function(k){const r=rem();r[k]=r[k]?0:1;S.rem=r;save();s2Keep()};
  function rhythm(){const r=rem(),ok=pushOk(),ios=isIos()&&!(navigator.standalone||matchMedia("(display-mode: standalone)").matches);
   delete S.obPhoto;
   const note=S.s2rn?`<div class="s2note" role="status"><p>${E2(S.s2rn)}</p></div>`:ok?`<p class="s2fine2 s2l">Your phone asks for permission next. Change these any time in Profile.</p>`:
    `<div class="s2note"><p>${ios?"To get reminders on an iPhone, add Phyzly to your Home Screen first: tap Share, then Add to Home Screen. Then turn them on in Profile.":"This browser can't show reminders. Your choices are saved, and you can turn reminders on in Profile on another device."}</p></div>`;
   return ohead(4,"s2Go('s2e')","","Set your rhythm","CPD sticks when it has a slot.")+
-   `<div class="s2card">${weekStrip(r)}</div><div class="s2card s2list">${remRows(r,"s2RemTg")}</div>${note}`+
+   `<div class="s2card">${weekStrip(r)}</div><div class="s2card s2list">${remRows(r,"s2RemTg")}</div><p class="s2fine2 s2l s2sun">${SUNLINE}</p>${note}`+
    `<div class="s2bar">${S.s2rn||!ok?`<button class="s2btn s2dk" onclick="s2RemDone(0)">Continue</button>`:`<button class="s2btn s2dk" onclick="s2RemOn()">Turn on reminders</button><button class="s2btn s2tx" onclick="s2RemDone(0)">Not now</button>`}</div>`}
  window.s2RemDone=function(on){delete S.s2rn;const r=rem();r.on=on?1:0;S.rem=r;save();go("s2d")};
  window.s2RemOn=async function(){const b=document.querySelector("#app .s2bar .s2dk");if(b){b.disabled=true;b.textContent="Turning on…"}
@@ -17847,6 +17874,7 @@ try{(function(){
   return `<div class="nvband nvme nvtab s2hd"><button class="lnk" onclick="meSub=null;delete S.s2rn;save();meScreen();window.scrollTo(0,0)">‹ Profile</button><h1>Reminders</h1><p class="tag">Nudges that keep your CPD up to date.</p></div>`+
    `<div class="s2card">${weekStrip(r)}</div><div class="s2card s2list">${remRows(r,"s2RemP")}`+
    `<label class="s2rw s2sel" for="s2tm"><span>Time</span><span class="s2rv">${tLbl(r.time)}</span>${ICO.chev}<select id="s2tm" onchange="s2RemT(this.value)">${TIMES.map(t=>`<option value="${t}"${t===r.time?" selected":""}>${tLbl(t)}</option>`).join("")}</select></label></div>`+
+   `<p class="s2fine2 s2l s2sun">${SUNLINE} You'll also hear when your leave tokens refresh on 1 April.</p>`+
    (S.s2rn?`<div class="s2note" role="status"><p>${E2(S.s2rn)}</p></div>`:"")+
    (r.on?`<p class="s2fine2 s2l">Reminders are on on this device.</p><button class="s2btn s2lt" onclick="s2RemOffP()">Turn off on this device</button>`:
     `<p class="s2fine2 s2l">Reminders are off on this device.</p><button class="s2btn s2dk" id="s2rob" onclick="s2RemOnP()">Turn on reminders</button>`)}
@@ -18912,7 +18940,7 @@ html[data-theme="dark"] #app :is(.rlcard,.rfctl,.rfl2){box-shadow:none}
  const SV=(p,w=20,c="currentColor",sw=1.75)=>`<svg aria-hidden="true" width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg>`;
  const IC={copy:"M9 9h10a1 1 0 011 1v10a1 1 0 01-1 1H9a1 1 0 01-1-1V10a1 1 0 011-1zM5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1",
   dl:"M12 4v11M7 10l5 5 5-5M5 20h14",more:"M5 12h.01M12 12h.01M19 12h.01",tick:"M5 12.5l4.5 4.5L19 7.5",chev:"M9 5l7 7-7 7",search:"M10.5 17a6.5 6.5 0 110-13 6.5 6.5 0 010 13zM20 20l-4.8-4.8",
-  x:"M6 6l12 12M18 6L6 18",ok:"M5 12.5l4.5 4.5L19 7.5",quote:"M9 7H6a1 1 0 00-1 1v4h4V8a1 1 0 00-1-1zM9 12c0 3-1.5 4.5-4 5M19 7h-3a1 1 0 00-1 1v4h4V8a1 1 0 00-1-1zM19 12c0 3-1.5 4.5-4 5"};
+  x:"M6 6l12 12M18 6L6 18",bin:"M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10 11v5M14 11v5",ok:"M5 12.5l4.5 4.5L19 7.5",quote:"M9 7H6a1 1 0 00-1 1v4h4V8a1 1 0 00-1-1zM9 12c0 3-1.5 4.5-4 5M19 7h-3a1 1 0 00-1 1v4h4V8a1 1 0 00-1-1zM19 12c0 3-1.5 4.5-4 5"};
  const today=()=>isoD(new Date());
  const longD=d=>{try{return new Date(d+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}catch(e){return String(d||"")}};
  const shD=d=>{try{return pfShortD(d).replace(/ /g," ")}catch(e){return String(d||"")}};
@@ -18940,7 +18968,9 @@ html[data-theme="dark"] #app :is(.rlcard,.rfctl,.rfl2){box-shadow:none}
  const own=()=>S.refs&&Array.isArray(S.refs.it)?S.refs.it:[];
  const lists=()=>S.refs&&Array.isArray(S.refs.ls)?S.refs.ls:[];
  const refsW=()=>{if(!S.refs||typeof S.refs!=="object")S.refs={};if(!Array.isArray(S.refs.it))S.refs.it=[];if(!Array.isArray(S.refs.ls))S.refs.ls=[];return S.refs};
- const tidy=()=>{if(S.refs&&!own().length&&!lists().length)delete S.refs};
+ /* v569 (Fable check): an empty set stays as {it:[],ls:[]} rather than being removed, so a backup of "nothing" merges
+    item by item with another device's new references instead of replacing them */
+ const tidy=()=>{if(S.refs&&typeof S.refs==="object"){if(!Array.isArray(S.refs.it))S.refs.it=[];if(!Array.isArray(S.refs.ls))S.refs.ls=[]}};
  const OWNMAX=300,LISTMAX=50,ENTBYTES=18000,OWNBYTES=150000;
  const bytes=o=>{try{return new TextEncoder().encode(JSON.stringify(o)).length}catch(e){return 1e9}};
  /* what the entry keeps beyond its main columns (the database allows 20,000 bytes for it; this keeps clear of that) */
@@ -19191,9 +19221,9 @@ html[data-theme="dark"] #app :is(.rlcard,.rfctl,.rfl2){box-shadow:none}
    `</ul></div><p class="rlnote">Your usual style is set in Profile.</p></section>`}
  const lsCount=l=>{const ks=new Set(all().map(x=>x.k));return l.k.filter(k=>ks.has(k)).length};
  function chipsHtml(){const LS=lists();if(!LS.length)return "";return `<div class="vchips" role="group" aria-label="Your lists"><button type="button" class="vch${!lv?" on":""}" aria-pressed="${!lv}" onclick="rfList(null)">All references</button>${LS.map(l=>`<button type="button" class="vch${lv===l.id?" on":""}" aria-pressed="${lv===l.id}" onclick="rfList(${J(l.id)})">${E2(l.n)}</button>`).join("")}</div>`}
- function ctlHtml(){const k=sty(),A2=all();if(!A2.length)return "";const L0=lv?lists().find(l=>l.id===lv):null;
+ function ctlHtml(){const k=sty(),A2=all();if(!A2.length)return `<p class="rfok" id="rfok" role="status">${okMsg?SV(IC.ok,18,"currentColor",2.4)+E2(okMsg):""}</p>`;const L0=lv?lists().find(l=>l.id===lv):null;
   const copyLab=(L0?"Copy list":"Copy all"),desk=DK();
-  const acts=sel?`<div class="selbar" role="group" aria-label="Selected references"><b class="seln" id="rfseln" aria-live="polite">${sel.size} selected</b><span class="selbt"><button type="button" class="b44 dk" onclick="rfMode2('list')" aria-expanded="${mode==="list"}">Add to a list</button><button type="button" class="b44 lt" onclick="rfCopySel()">${SV(IC.copy,18)}Copy</button><button type="button" class="b44 lt" onclick="rfMode2('exp')" aria-expanded="${mode==="exp"}">${SV(IC.dl,18)}Export</button><button type="button" class="b44 tx" onclick="rfSel(false)">Done</button></span></div>`
+  const acts=sel?`<div class="selbar" role="group" aria-label="Selected references"><b class="seln" id="rfseln" aria-live="polite">${(prune(),sel.size)} selected</b><button type="button" class="b44 tx rfsall" onclick="rfSelAll()"${allOn()?' aria-label="Clear selection"':""}>${allOn()?"Clear":"Select all"}</button><span class="selbt"><button type="button" class="b44 dk" onclick="rfMode2('list')" aria-expanded="${mode==="list"}">Add to a list</button><button type="button" class="b44 lt" onclick="rfCopySel()">${SV(IC.copy,18)}Copy</button><button type="button" class="b44 lt" onclick="rfMode2('exp')" aria-expanded="${mode==="exp"}">${SV(IC.dl,18)}Export</button>${L0?`<button type="button" class="b44 lt rfouts" onclick="rfOutSel()">Remove from list</button>`:""}<button type="button" class="b44 lt rfdels" onclick="rfMode2('del')" aria-expanded="${mode==="del"}" aria-controls="rfpd">${SV(IC.bin,18)}Delete</button><button type="button" class="b44 tx" onclick="rfSel(false)">Done</button></span></div>`
    :`<button type="button" class="b44 lt rfselb" onclick="rfSel(true)">Select</button><button type="button" class="b44 lt rfexp" onclick="rfMode2('exp')" aria-expanded="${mode==="exp"}">${SV(IC.dl,18)}Export</button><button type="button" class="b44 dk rfcall" onclick="rfCopyAll()">${SV(IC.copy,18)}<span class="rfcl">${copyLab} in ${SN(k)}</span><span class="rfcs">${copyLab}</span></button>`;
   const LSH=lists().length?`<div class="arlo"><p class="fl">Add to one of your lists</p><div class="arlc">${lists().map(l=>`<button type="button" class="vch" onclick="rfAddTo(${J(l.id)})">${E2(l.n)}</button>`).join("")}</div></div>`:"";
   const listP=`<div class="arlist">${LSH}<div class="arlo"><label class="fl" for="rf-nl">${lists().length?"Or start a new list":"Start a new list"}</label><div class="arrow"><input id="rf-nl" class="fin" type="text" maxlength="60" autocomplete="off" placeholder="For example, the assignment’s name" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();rfNewList()}"><button type="button" class="b44 dk" onclick="rfNewList()">Create list</button></div></div></div>`;
@@ -19201,7 +19231,7 @@ html[data-theme="dark"] #app :is(.rlcard,.rfctl,.rfl2){box-shadow:none}
   return `<div class="rfctl${sel?" rfsel":""}">${desk?"":chipsHtml()}<label class="rfq">${SV(IC.search,18)}<input type="search" id="rf-q" aria-label="Search references" placeholder="Search references" value="${E2(rfQ)}" oninput="rfSearch(this.value)"></label>`+
    `<div class="rsgm rfseg" role="group" aria-label="Order"><button type="button" class="rsgb${rfM==="az"?" on":""}" data-m="az" aria-pressed="${rfM==="az"}" onclick="rfMode('az')">A to Z</button><button type="button" class="rsgb${rfM==="ent"?" on":""}" data-m="ent" aria-pressed="${rfM==="ent"}" onclick="rfMode('ent')">By entry</button></div>`+
    `<div class="rfstyle"><span class="fl rfstl" id="rfstl">Style</span>${seg("rfStyle",k,"rfstl")}<span class="rfed" id="rfed">${E2(CS.ST[k].g)}</span></div>`+acts+
-   fold("rfpl",mode==="list"&&!!sel,listP,"rfpf")+fold("rfpx",mode==="exp",expP,"rfpf")+`<p class="rfok" id="rfok" role="status">${okMsg?SV(IC.ok,18,"currentColor",2.4)+E2(okMsg):""}</p></div>`}
+   fold("rfpd",mode==="del"&&!!sel&&sel.size>0,delHtml(),"rfpf")+fold("rfpl",mode==="list"&&!!sel,listP,"rfpf")+fold("rfpx",mode==="exp",expP,"rfpf")+`<p class="rfok" id="rfok" role="status">${okMsg?SV(IC.ok,18,"currentColor",2.4)+E2(okMsg):""}</p></div>`}
  function lvHead(){const L0=lv?lists().find(l=>l.id===lv):null;if(!L0)return "";const n=lsCount(L0);
   if(ren)return `<div class="rflh"><div class="arrow"><input id="rf-ren" class="fin" type="text" maxlength="60" value="${E2(L0.n)}" aria-label="List name" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();rfRename(true)}if(event.key==='Escape'){rfRename(false)}"><button type="button" class="b44 dk" onclick="rfRename(true)">Save</button><button type="button" class="b44 tx" onclick="rfRename(false)">Cancel</button></div></div>`;
   return `<div class="rflh"><div><h2 class="rflt">${E2(L0.n)}</h2><p class="rfls">${n} ${n===1?"reference":"references"} in this list</p></div><span class="rflb"><button type="button" class="linkb" onclick="rfDraw2('rf-ren')">Rename</button><button type="button" class="linkb rfdl${lsArm?" on":""}" onclick="rfDelList()">${lsArm?"Yes, delete list":"Delete list"}</button></span></div>`}
@@ -19228,7 +19258,7 @@ html[data-theme="dark"] #app :is(.rlcard,.rfctl,.rfl2){box-shadow:none}
   if(focusId)setTimeout(()=>{const x=document.getElementById(focusId)||document.querySelector(focusId);if(x)try{x.focus({preventScroll:true})}catch(e){}},0)}
  const focusSel=s=>setTimeout(()=>{const x=document.querySelector(s);if(x)try{x.focus({preventScroll:true})}catch(e){}},0);
  let sT=0;window.rfSearch=function(v){rfQ=String(v||"");rfX={};menu=null;const w=document.getElementById("rfwrap");if(w)w.innerHTML=lvHead()+`<div class="rfl2" id="rflist">${listHtml()}</div>`;
-  clearTimeout(sT);sT=setTimeout(()=>{const s=document.getElementById("rfsr");if(s){const n=uniq(shown().L).length;s.textContent=n?n+(n===1?" reference":" references"):"No references match"}},500)};
+  selSync();clearTimeout(sT);sT=setTimeout(()=>{const s=document.getElementById("rfsr");if(s){const n=uniq(shown().L).length;s.textContent=n?n+(n===1?" reference":" references"):"No references match"}},500)};
  window.rfMode=function(m){rfM=m==="ent"?"ent":"az";rfX={};menu=null;soft=true;pageDraw(false,`#rfpg .rfseg [data-m="${rfM}"]`)};
  window.rfStyle=function(k){if(!CS.ST[k])return;pgS=k;menu=null;soft=true;pageDraw(false,null);const b=[...document.querySelectorAll("#rfpg .rfstyle .rsgb")].find(x=>x.getAttribute("onclick").includes("'"+k+"'"));if(b)try{b.focus({preventScroll:true})}catch(e){}};
  window.rfTogX=function(i){const v=(window.__rfL2||[])[i];if(!v)return;rfX[v.x.k]=!rfX[v.x.k];pageDraw(false);focusSel(`#rflist .rfr[data-k="${v.x.k}"] .rfin`)};
@@ -19251,16 +19281,46 @@ html[data-theme="dark"] #app :is(.rlcard,.rfctl,.rfl2){box-shadow:none}
   const ch=d.querySelector(".rpch");if(ch)ch.innerHTML=["Wrong details","Wrong format for the style","Something else"].map(x=>`<button type="button" aria-pressed="false" onclick="rpPick(this)">${x}</button>`).join("");
   const l=d.querySelector('label[for="rptx"]');if(l)l.textContent="What's wrong with it?";const t=d.querySelector("#rptx");if(t)t.placeholder="For example: the year should be 2019"};
  /* select */
- window.rfSel=function(on){sel=on?new Set():null;mode=null;menu=null;pageDraw(false,on?"#rflist .ckb":"#rfpg .rfselb")};
+ window.rfSel=function(on){sel=on?new Set():null;mode=null;menu=null;if(on){okMsg="";const o=document.getElementById("rfok");if(o)o.textContent=""}pageDraw(false,on?"#rflist .ckb":"#rfpg .rfselb")};
  window.rfTick=function(i){const v=vAt(i);if(!v||!sel)return;const k=v.x.k;if(sel.has(k))sel.delete(k);else sel.add(k);
   document.querySelectorAll(`#rflist .rfr[data-k="${k}"]`).forEach(li=>{const b=li.querySelector(".ckb"),on=sel.has(k);li.classList.toggle("rfon",on);if(b){b.classList.toggle("on",on);b.setAttribute("aria-checked",on)}});
-  const n=document.getElementById("rfseln");if(n)n.textContent=sel.size+" selected"};
+  const n=document.getElementById("rfseln");if(n)n.textContent=sel.size+" selected";selSync()};
+ /* v569 (owner, 1 Dec 2026 19:58): delete several at once, Select all, and Remove from list */
+ const showK=()=>uniq(shown().L).map(v=>v.x.k);
+ function allOn(){if(!sel)return false;const K=showK();return K.length>0&&K.every(k=>sel.has(k))}
+ /* what deleting the ticked references would do: how many there are, and how many of them (and which entries) are on CPD entries */
+ function prune(){if(!sel)return;const K=new Set(all().map(x=>x.k));[...sel].forEach(k=>{if(!K.has(k))sel.delete(k)})}
+ function delInfo(){prune();const ks=sel||new Set(),A2=all().filter(x=>ks.has(x.k)),on=A2.filter(x=>x.E.length),E=new Set(),V=new Set(showK());on.forEach(x=>x.E.forEach(e=>E.add(e.id)));return {n:A2.length,a:on.length,b:E.size,h:A2.filter(x=>!V.has(x.k)).length}}
+ function delHtml(){if(!sel||!sel.size)return "";const {n,a,b,h}=delInfo(),N=n||sel.size;
+  const who=N===1?"It's":a===N?(N===2?"Both are":"All "+N+" are"):a===1?"1 of them is":a+" of them are";
+  const note=(h?`${h===N?(N===1?"It isn't":"They aren't"):h===1?"1 of them isn't":h+" of them aren't"} showing now. `:"")+(a?`${who} on ${b===1?"a CPD entry":b+" CPD entries"} and will be removed from ${b===1?"that entry":"those entries"} too. `:"")+"This can't be undone.";
+  return `<div class="rfdc" role="group" aria-labelledby="rfdh"><div><h3 class="rfdh" id="rfdh" tabindex="-1">Delete ${N} ${N===1?"reference":"references"}?</h3><p class="rfdn">${E2(note)}</p></div><div class="rfdb"><button type="button" class="b44 lt" onclick="rfMode2('del')">${N===1?"Keep it":"Keep them"}</button><button type="button" class="b44 dk" onclick="rfDelSel()">Delete ${N}</button></div></div>`}
+ /* after a tick: the Select all label, and the open confirmation's numbers (it closes when nothing is ticked) */
+ function selSync(){const b=document.querySelector("#rfpg .rfsall");if(b){const c=allOn();b.textContent=c?"Clear":"Select all";if(c)b.setAttribute("aria-label","Clear selection");else b.removeAttribute("aria-label")}
+  if(mode==="del"){const f=document.getElementById("rfpd");if(!sel||!sel.size){mode=null;if(f)foldTo(f,false);const d=document.querySelector("#rfpg .rfdels");if(d)d.setAttribute("aria-expanded","false")}else if(f){const x=f.querySelector(".arfb");if(x)x.innerHTML=delHtml()}}}
+ window.rfSelAll=function(){if(!sel)return;if(allOn())sel.clear();else showK().forEach(k=>sel.add(k));
+  document.querySelectorAll("#rflist .rfr").forEach(li=>{const k=li.getAttribute("data-k"),on=sel.has(k),c=li.querySelector(".ckb");li.classList.toggle("rfon",on);if(c){c.classList.toggle("on",on);c.setAttribute("aria-checked",on)}});
+  const n=document.getElementById("rfseln");if(n)n.textContent=sel.size+" selected";selSync()};
+ /* deleting: the reference goes from this page, from every CPD entry it's on (its typed line or its details) and from every list */
+ window.rfDelSel=function(){if(!sel||!sel.size)return;prune();const ks=new Set(sel),n=all().filter(x=>ks.has(x.k)).length;if(!n)return;
+  const R=refsW(),gone=new Set(R.it.filter(o=>ks.has(rkey(o))).map(o=>o.id));R.it=R.it.filter(o=>!ks.has(rkey(o)));
+  if(AR.ctx==="page"&&AR.ed&&AR.ed.k==="own"&&gone.has(AR.ed.id)){arReset("page");try{arDraw()}catch(e){}}
+  (S.cpd||[]).forEach(e=>{if(!e||!e.id)return;
+   if(e.ref!=null){const L=tLines(e.ref),L2=L.filter(t=>!ks.has("t"+h32(norm(t))));if(L2.length!==L.length){if(L2.length)e.ref=L2.join("\n");else delete e.ref}}
+   if(Array.isArray(e.rf)){const r2=e.rf.filter(r=>!(r&&typeof r==="object"&&ks.has(rkey(r))));if(r2.length!==e.rf.length){if(r2.length)e.rf=r2;else delete e.rf}}});
+  R.ls.forEach(l=>{l.k=l.k.filter(k=>!ks.has(k))});
+  tidy();save();sel=null;mode=null;menu=null;arm=null;rfX={};soft=true;pageDraw(false,all().length?"#rfpg .rfselb":"#ar-q");ok(`Deleted ${n} ${n===1?"reference":"references"}`)};
+ window.rfOutSel=function(){const L0=lv&&lists().find(l=>l.id===lv);if(!L0||!sel||!sel.size)return;const ks=new Set(sel),b4=L0.k.length;L0.k=L0.k.filter(k=>!ks.has(k));const n=b4-L0.k.length;
+  if(n)save();sel=null;mode=null;menu=null;soft=true;pageDraw(false,"#rfpg .rfselb");ok(n?`Removed ${n} from ${L0.n}`:"None of those are in this list.")};
  window.rfMode2=function(m){const was=mode;mode=mode===m?null:m;if(mode==="list"&&!sel)mode=null;if(mode==="list"&&!sel.size){mode=null;ok("Tick at least one reference first.");return}
   if(mode==="exp"&&sel&&!sel.size){mode=null;ok("Tick at least one reference first.");return}
-  ["rfpl","rfpx"].forEach(id=>{const f=document.getElementById(id),o=(id==="rfpl"&&mode==="list")||(id==="rfpx"&&mode==="exp");if(f&&o!==f.classList.contains("open"))foldTo(f,o)});
-  document.querySelectorAll('#rfpg .rfctl [onclick^="rfMode2"]').forEach(b=>{const m2=b.getAttribute("onclick").includes("'list'")?"list":"exp";b.setAttribute("aria-expanded",mode===m2)});
-  if(mode)setTimeout(()=>{const f=document.querySelector(mode==="list"?"#rfpl .vch, #rf-nl":"#rfpx .b44");if(f)try{f.focus({preventScroll:true})}catch(e){}},120)};
- function ok(m){okMsg=m;const e=document.getElementById("rfok");if(e)e.innerHTML=SV(IC.ok,18,"currentColor",2.4)+E2(m);clearTimeout(okT);okT=setTimeout(()=>{okMsg="";const x=document.getElementById("rfok");if(x)x.textContent=""},7000)}
+  if(mode==="del"&&(!sel||!sel.size)){mode=null;ok("Tick at least one reference first.");return}
+  if(mode==="del"){const f=document.getElementById("rfpd"),x=f&&f.querySelector(".arfb");if(x)x.innerHTML=delHtml()}
+  const P={rfpl:"list",rfpx:"exp",rfpd:"del"};Object.keys(P).forEach(id=>{const f=document.getElementById(id),o=mode===P[id];if(f&&o!==f.classList.contains("open"))foldTo(f,o,null,o&&id==="rfpd"?()=>setTimeout(()=>{const h=document.getElementById("rfdh");if(h)try{h.focus({preventScroll:true})}catch(e){}},0):null)});
+  document.querySelectorAll('#rfpg .rfctl [onclick^="rfMode2"]').forEach(b=>{const m2=(/'(\w+)'/.exec(b.getAttribute("onclick"))||[])[1];if(b.hasAttribute("aria-expanded"))b.setAttribute("aria-expanded",mode===m2)});
+  if(mode&&mode!=="del")setTimeout(()=>{const f=document.querySelector(mode==="list"?"#rfpl .vch, #rf-nl":"#rfpx .b44");if(f)try{f.focus({preventScroll:true})}catch(e){}},120);
+  if(!mode&&was==="del"){const d=document.querySelector("#rfpg .rfdels");if(d)try{d.focus({preventScroll:true})}catch(e){}}};
+ function ok(m){okMsg=m;setTimeout(()=>{if(okMsg!==m)return;const e=document.getElementById("rfok");if(e)e.innerHTML=SV(IC.ok,18,"currentColor",2.4)+E2(m)},60);clearTimeout(okT);okT=setTimeout(()=>{okMsg="";const x=document.getElementById("rfok");if(x)x.textContent=""},7000)}
  /* lists */
  function addToOpen(k){if(!lv)return;const L0=lists().find(l=>l.id===lv);if(L0&&!L0.k.includes(k))L0.k.push(k)}
  function moveKey(a,b){if(!a||!b||a===b)return;lists().forEach(l=>{const i=l.k.indexOf(a);if(i>=0){if(l.k.includes(b))l.k.splice(i,1);else l.k[i]=b}})}
@@ -19274,7 +19334,7 @@ html[data-theme="dark"] #app :is(.rlcard,.rfctl,.rfl2){box-shadow:none}
   ren=false;pageDraw(false,"#rfwrap .rflb .linkb");if(saveIt&&L0)ok("Renamed.")};
  window.rfDelList=function(){const L0=lists().find(l=>l.id===lv);if(!L0)return;if(!lsArm){lsArm=true;const b=document.querySelector("#rfwrap .rfdl");if(b){b.textContent="Yes, delete list";b.classList.add("on")}return}
   lsArm=false;const R=refsW();R.ls=R.ls.filter(l=>l!==L0);tidy();save();lv=null;soft=true;pageDraw(false,DK()?"#rfpg .rfvl .vw":"#rf-q");ok("List deleted. Its references are still here.")};
- document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(lsArm||arm){lsArm=false;arm=null;if(onPage())pageDraw(false)}else if(menu!=null&&onPage()){const i=menu;menu=null;menus();const b=document.querySelectorAll("#rflist .rfr")[i];const c=b&&b.querySelectorAll(".rfrb .rfc")[1];if(c)try{c.focus({preventScroll:true})}catch(x){}}});
+ document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(mode==="del"&&onPage()&&(document.activeElement===document.body||!!(document.activeElement&&document.activeElement.closest("#rfpg")))){rfMode2("del");return}if(lsArm||arm){lsArm=false;arm=null;if(onPage())pageDraw(false)}else if(menu!=null&&onPage()){const i=menu;menu=null;menus();const b=document.querySelectorAll("#rflist .rfr")[i];const c=b&&b.querySelectorAll(".rfrb .rfc")[1];if(c)try{c.focus({preventScroll:true})}catch(x){}}});
  /* copy: the chosen style, one per line, in order (Vancouver numbered); italics kept where the app pasted into takes them */
  function pack(L){const V=sty()==="vancouver";const U=uniq(L);const m=fmtMap(U.map(v=>v.x),sty());const f=U.map(v=>F(v.x,m));return {wait:!m||f.some(x=>x.wait),t:f.map((x,i)=>(V?(i+1)+". ":"")+x.t).join("\n"),h:f.map((x,i)=>`<p>${V?(i+1)+". ":""}${x.h}</p>`).join(""),n:f.length,f}}
  async function copyOut(p){if(!p.n)return;if(p.wait){need();ok("The references are still being formatted. Try again in a moment.");return}const done=()=>{ok(COPIED)};
@@ -19442,7 +19502,12 @@ html[data-theme="dark"] #app :is(.rlcard,.rfctl,.rfl2){box-shadow:none}
 #app .rfstyle .rsgb{flex:1 1 0}
 #app .rfcl{display:none}
 #app .selbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px 10px 16px;border-radius:16px;background:var(--tint,#eaf1ff)}
-#app .seln{flex:1 1 auto;font-size:15px;font-weight:600;color:var(--ink)}
+#app .seln{flex:none;font-size:15px;font-weight:600;color:var(--ink)}
+#app .selbar>.rfsall{margin-right:auto}
+#app .rfdc{display:flex;flex-direction:column;gap:12px}
+#app .rfdh{margin:0;font-size:17px;line-height:1.35;font-weight:600;color:var(--ink)}#app .rfdh:focus{outline:none}#app .rfdh:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:3px;border-radius:4px}
+#app .rfdn{margin:4px 0 0;font-size:15px;line-height:1.45;color:var(--mute)}
+#app .rfdb{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
 #app .selbt{display:flex;flex-wrap:wrap;gap:8px}
 #app .rfpf>.arfi>.arfb{padding:16px;border-radius:16px;background:var(--bg)}
 #app .arlist{display:flex;flex-direction:column;gap:14px}
@@ -19522,4 +19587,663 @@ html[data-theme="dark"] #app :is(.rfbadd,.rfblist){box-shadow:none}html[data-the
 @media (prefers-reduced-motion:reduce){#app :is(.arfo,.arfb,.rsgb,.ckb i,.ckb svg,.vw,.vch,#cfr-ref .chv){transition:none!important}#app :is(.rin,.nw,.lsg i){animation:none!important}}
 `;document.head.appendChild(st);
 }catch(e){console.error("pz cite",e)}})();
+
+/* ---------- v569: the Development plan on a computer (owner, 1 Dec 2026 21:39; board DevPlan.dc.html on the computer
+   canvas). Portfolio only; phones don't change.
+   The standard sub-page header (pz_head.js) with the plan's figures (Feedback, In your SWOC, Goals) and the four tabs
+   as a compact control on the navy under the line; More options becomes a glass circle left of Quick ref. Under it, the
+   tab's content in the full block, in the CPD log's two columns:
+   - Feedback: Your feedback on the left; Get feedback (ask someone, add it yourself) and Waiting for an answer on the right.
+   - SWOC: the four cards two by two across the width; the four pillars, snapshots and the privacy note under them.
+   - Goals: your goals (or the empty state) with Add a goal on the left; Start from your SWOC on the right.
+   - Action plan: the steps (or the empty state, with Go to Goals as a light button) on the left.
+   The page's own parts are moved into place after it is drawn, so everything still does what it did. Switching tabs
+   changes the content in place (the title doesn't change, so no page change plays). An item opened beside its list
+   keeps the existing side-by-side layout. ---------- */
+(function(){try{
+ if(window.PZ_ONLY!=="portfolio"||typeof grScreen!=="function")return;
+ const DK=()=>!!(window.matchMedia&&matchMedia("(min-width:1024px)").matches);
+ const E2=s=>esc(String(s==null?"":s));
+ const IC={plus:"M12 5v14M5 12h14",send:"M4 12l16-8-6 16-2.5-6.5z"};
+ const SV=(d,s)=>`<svg aria-hidden="true" width="${s||18}" height="${s||18}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+ const el=(h)=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstElementChild};
+ const txt=x=>(x&&x.textContent||"").replace(/\s+/g," ").trim();
+ const card=(cls,head,extra)=>el(`<section class="grc${cls?" "+cls:""}"${head?` aria-label="${E2(head)}"`:""}>${head?`<div class="grch"><h2>${E2(head)}</h2>${extra||""}</div>`:""}</section>`);
+ const btn=(b,label,light,icon)=>{if(!b)return null;b.classList.remove("go","opt");b.classList.add("grb",light?"grbl":"grbd");b.removeAttribute("style");if(label)b.innerHTML=(icon?SV(icon):"")+E2(label);return b};
+ function figures(band){const G=grS(),fb=grFbAll().length,sw=G.sw.length,gl=(G.gl||[]).length;
+  const html=`<div><b>${fb}</b><span>Feedback</span></div><div><b>${sw}</b><span>In your SWOC</span></div><div><b>${gl}</b><span>Goals</span></div>`,old=band.querySelector(":scope>.pzgrf");
+  const seg0=band.querySelector(":scope>.seg");if(seg0&&!seg0.classList.contains("pztb"))seg0.classList.add("pztb");
+  if(old&&old.innerHTML===html)return;if(old)old.remove();
+  const f=el(`<div class="nvst pzgrf" role="group" aria-label="Your development plan in numbers"><div><b>${fb}</b><span>Feedback</span></div><div><b>${sw}</b><span>In your SWOC</span></div><div><b>${gl}</b><span>Goals</span></div></div>`);
+  const seg=band.querySelector(":scope>.seg");(seg||band.lastElementChild).before(f);if(seg)seg.classList.add("pztb")}
+ function layout(){const a=document.getElementById("app");if(!a||!DK()||typeof pf==="undefined"||pf!=="gr"||grf||!gv||gv.v!=="home")return;
+  const band=a.querySelector(":scope>.nvband");if(!band||a.querySelector(":scope>.dk2"))return;
+  /* the tabs belong in the header; a card the melt rule made before this ran is undone first */
+  const seg=a.querySelector(":scope>.seg");if(seg)band.appendChild(seg);
+  a.querySelectorAll(":scope>.pzwc").forEach(w=>{[...w.children].forEach(c=>{c.classList.remove("pzct","pzcl","pzcc","pzcp","pzcg");w.before(c)});w.remove()});
+  figures(band);const W0=a.querySelector(":scope>.grdk");
+  /* parts the page adds after it is drawn (the four pillars row, a hint) join the layout */
+  if(W0){[...a.children].filter(c=>c!==band&&c!==W0&&!c.matches(".pzfoot,script,style,.top,.seg")).forEach(c=>{const rest=W0.querySelector(".grrest"),notes=W0.querySelector(".grnotes"),l=W0.querySelector(":scope>.grl");
+    if(c.matches(".note")&&notes)notes.appendChild(c);else if(rest){rest.appendChild(c);rest.hidden=false}else if(l)l.lastElementChild&&l.lastElementChild.matches(".grc")?l.lastElementChild.appendChild(c):l.appendChild(c)});return}
+  const T=gv.tab==="fb"?"fb":gv.tab==="pl"?"pl":gv.tab==="ap"?"ap":"sw";
+  const N=[...a.children].filter(c=>c!==band&&!c.matches(".pzfoot,script,style,.top")&&!c.classList.contains("grdk"));
+  if(!N.length)return;const W=el(`<div class="grdk grdk-${T}"></div>`);N[0].before(W);
+  const L=el(`<div class="grl"></div>`),R=el(`<div class="grr"></div>`);
+  const pick=f=>N.filter(f),one=f=>N.find(f)||null,isTxt=(x,re)=>re.test(txt(x));
+  if(T==="fb"){
+   const add=one(x=>x.matches('button.go[onclick^="grFb()"]')),ask=one(x=>x.matches('button[onclick*="grGo(\'ask\'"]')),sug=one(x=>x.id==="grsug");
+   const nw=one(x=>x.matches(".note")&&isTxt(x,/^New feedback\./)),sv=one(x=>x.matches(".note")&&isTxt(x,/^Saved\./)),em=one(x=>x.matches(".note")&&isTxt(x,/^Nothing here yet/));
+   const rq=pick(x=>x.matches('button[onclick*="grGo(\'lnk\'"]')),rows=pick(x=>x.matches('button[onclick^="grFb(\'"]'));
+   const C=card("grcf","Your feedback",rows.length?`<span>Newest first</span>`:"");[sv,nw].forEach(x=>x&&C.appendChild(x));if(em){em.classList.add("grempty");C.appendChild(em)}
+   const list=el(`<div class="grrows"></div>`);rows.forEach(r=>list.appendChild(r));if(rows.length)C.appendChild(list);L.appendChild(C);
+   const G=card("grcg","Get feedback");G.appendChild(el(`<p class="grp">${ask?"Ask a colleague with a link, or note down feedback you were given.":"Note down feedback you were given."}</p>`));
+   if(ask)G.appendChild(btn(ask,"Ask someone for feedback",false,IC.send));if(add)G.appendChild(btn(add,"Add feedback yourself",!!ask,IC.plus));if(sug)G.appendChild(sug);R.appendChild(G);
+   if(rq.length){const Q=card("grcw","Waiting for an answer"),l2=el(`<div class="grrows"></div>`);rq.forEach(r=>l2.appendChild(r));Q.appendChild(l2);R.appendChild(Q)}
+   N.filter(x=>x.matches(".sec")).forEach(x=>x.remove())}
+  else if(T==="sw"){W.classList.add("grfull");
+   const intro=one(x=>x.matches(".note")&&isTxt(x,/^A SWOC is/)),grid=one(x=>x.matches(".grm")),pil=[],snap=[];let mode=null;
+   N.forEach(x=>{if(x===intro||x===grid)return;if(x.matches(".sec")&&/^Across the four pillars/.test(txt(x))){mode="p";return}if(x.matches(".sec")&&/^Snapshots/.test(txt(x))){mode="s";return}if(x.matches(".note")&&/^Your own view of your practice/.test(txt(x))){mode="n"}
+    if(mode==="p")pil.push(x);else if(mode==="s")snap.push(x);else if(mode==="n")snap.push(x)});
+   if(intro)W.appendChild(intro);if(grid){grid.classList.add("grq4");[...grid.children].forEach(q=>q.classList.add("grc"));W.appendChild(grid)}
+   /* under the four: everything else in one card (the four pillars, snapshots, export), notes beside it */
+   const row=el(`<div class="grrow"></div>`),rest=el(`<section class="grc grrest" aria-label="More about your SWOC"></section>`),notes=el(`<div class="grnotes"></div>`),bt=el(`<div class="grbs"></div>`);
+   if(pil.length){rest.appendChild(el(`<h3 class="grsub">Across the four pillars</h3>`));pil.forEach(x=>rest.appendChild(x))}
+   const sn=snap.filter(x=>!x.matches(".note"));if(sn.length)rest.appendChild(el(`<h3 class="grsub">Snapshots</h3>`));
+   snap.forEach(x=>{if(x.matches("button.opt")&&/^(Save a snapshot|Export)$/.test(txt(x)))bt.appendChild(btn(x,null,true));else if(x.matches(".note"))notes.appendChild(x);else rest.appendChild(x)});
+   if(bt.children.length)rest.appendChild(bt);if(!rest.children.length)rest.hidden=true;row.appendChild(rest);row.appendChild(notes);W.appendChild(row);
+   N.filter(x=>x.matches(".sec")&&x.isConnected&&x.parentElement===a).forEach(x=>x.remove())}
+  else if(T==="pl"){
+   const add=one(x=>x.matches('button.go[onclick^="grGlNew("]')),od=one(x=>x.matches(".grod")),em=one(x=>x.matches(".note")&&isTxt(x,/^Turn what you've learned/));
+   const fin=one(x=>x.matches(".note")&&isTxt(x,/^Your goals, for supervision/)),rows=N.filter(x=>x.matches(".grgl"));const G0=grS();
+   const C=em?card("grcl grcempty","No goals yet"):card("grcl","Your goals");if(od)C.appendChild(od);if(em){em.classList.add("grempty");C.appendChild(em)}
+   let doneSec=false;const list=el(`<div class="grrows"></div>`);N.forEach(x=>{if(x.matches(".sec")&&/^Done/.test(txt(x))){doneSec=true;list.appendChild(el(`<h3 class="grsub">Done</h3>`));x.remove();return}if(rows.includes(x))list.appendChild(x)});
+   if(rows.length)C.appendChild(list);if(add){const w=el(`<div class="grbs"></div>`);w.appendChild(btn(add,"Add a goal",false,IC.plus));C.appendChild(w)}L.appendChild(C);if(fin)L.appendChild(fin);
+   /* Start from your SWOC: points without an open goal yet */
+   const open=new Set();(G0.gl||[]).filter(g=>!g.done).forEach(g=>(g.sw||[]).forEach(id=>open.add(id)));const QN={s:"Strength",w:"Weakness",o:"Opportunity",c:"Challenge"};
+   const pts=G0.sw.filter(x=>!open.has(x.id)).sort((x,y)=>"wocs".indexOf(x.q)-"wocs".indexOf(y.q)).slice(0,8);
+   if(pts.length){const P=card("grcfrom","Start from your SWOC");P.appendChild(el(`<div class="grrows">${pts.map(x=>`<div class="grpt"><span><b>${E2(x.t)}</b><small>${QN[x.q]||""}</small></span><button type="button" class="grlk" onclick="grGlNew({sw:['${E2(x.id)}'],back:'pl'})" aria-label="Make a goal from: ${E2(x.t)}">Make a goal</button></div>`).join("")}</div>`));R.appendChild(P)}}
+  else{
+   const go=one(x=>x.matches('button[onclick="grTab(\'pl\')"]')),em=one(x=>x.matches(".note")&&isTxt(x,/^Your action plan is the steps/));
+   const C=em?card("grca grcempty","Your action plan is empty"):card("grca","Action plan");
+   N.forEach(x=>{if(x===go)return;if(x.matches(".sec")){C.appendChild(el(`<h3 class="grsub">${E2(txt(x))}</h3>`));x.remove();return}if(x===em)x.classList.add("grempty");C.appendChild(x)});
+   if(go){const w=el(`<div class="grbs"></div>`);w.appendChild(btn(go,"Go to Goals",true));C.appendChild(w)}L.appendChild(C)}
+  if(L.childNodes.length||R.childNodes.length){W.appendChild(L);W.appendChild(R)}}
+ /* run by the header layer after each draw, once the page's header band has been put together */
+ window.pzGrLayout=function(){try{layout()}catch(e){console.error("pz gr",e)}};
+ const st=document.createElement("style");st.id="v569gr";st.textContent=`
+@media (min-width:1024px){
+html.pzhd.clin body #app .nvband.pzhb.pzhb>.pztb{grid-column:1/-1;grid-row:4;justify-self:start;align-self:start;display:inline-flex!important;gap:4px;width:auto!important;margin:24px 0 0!important;padding:4px!important;border-radius:999px;background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:none!important}
+html.pzhd.clin body #app .nvband.pzhb.pzhb>.pztb>button{flex:none!important;width:auto!important;height:36px!important;min-height:36px!important;margin:0!important;padding:0 18px!important;border:0!important;border-radius:999px!important;background:none!important;color:#b8c4d6!important;font:600 15px/1 Inter,-apple-system,system-ui,sans-serif!important;box-shadow:none!important;cursor:pointer;transition:background .35s ease,color .35s ease}
+html.pzhd.clin body #app .nvband.pzhb.pzhb>.pztb>button:hover{color:#fff!important}
+html.pzhd.clin body #app .nvband.pzhb.pzhb>.pztb>button.on{background:#fff!important;color:#0a1f3d!important}
+html.pzhd.clin body #app .nvband.pzhb.pzhb>.pztb>button:focus-visible{outline:2px solid #8fb4ff;outline-offset:2px}
+#app .grdk{display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px;width:100%;max-width:none!important}
+#app .grdk>.grl{flex:2 1 520px;min-width:0;display:flex;flex-direction:column;gap:20px}
+#app .grdk>.grr{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:20px}
+#app .grdk>.grr:empty{display:block}
+#app .grdk.grfull{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:20px}
+#app .grc{box-sizing:border-box;margin:0!important;padding:22px 24px;border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06);border:0;display:flex;flex-direction:column;gap:12px;min-width:0}
+#app .grcf,#app .grcl,#app .grca{padding:24px 28px}
+#app .grch{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+#app .grch h2{margin:0;font-size:19px;line-height:1.3;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+#app .grch span{font-size:13px;color:var(--mute)}
+#app .grc .grp,#app .grc .grempty{margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font-size:17px;line-height:1.55;color:var(--ink);max-width:640px}
+#app .grc .grp{font-size:15px;line-height:1.5;color:var(--mute)}
+#app .grc>.note:not(.grempty){margin:0!important}
+#app .grrows{display:flex;flex-direction:column}
+#app .grrows>button,#app .grrows>.grpt{display:block;width:100%;margin:0!important;padding:14px 0!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:none!important;box-shadow:none!important;text-align:left;color:var(--ink)}
+#app .grrows>:last-child{border-bottom:0!important}
+#app .grrows>.grpt{display:flex;align-items:center;gap:12px}
+#app .grpt>span{flex:1;min-width:0}#app .grpt b{display:block;font-size:17px;line-height:1.35;font-weight:600}#app .grpt small{display:block;font-size:15px;line-height:1.45;color:var(--mute)}
+#app .grlk{flex:none;min-height:44px;padding:0;border:0;background:none;color:var(--blue2,#1458d6);font:600 15px/1 Inter,system-ui,sans-serif;cursor:pointer}
+#app .grlk:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:2px;border-radius:4px}
+#app .grsub{margin:16px 0 0;font-size:13px;line-height:1.45;font-weight:600;color:var(--mute)}
+#app .grbs{display:flex;flex-wrap:wrap;gap:8px}
+#app .grb{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;width:auto!important;min-width:140px;height:44px!important;min-height:44px;margin:0!important;padding:0 20px!important;border-radius:999px!important;font:600 15px/1 Inter,-apple-system,system-ui,sans-serif!important;text-align:center;box-shadow:none!important;align-self:flex-start;cursor:pointer}
+#app .grb.grbd{border:0!important;background:var(--cta,#0a1f3d)!important;color:var(--cta-ink,#fff)!important}
+#app .grb.grbl{border:1px solid var(--line)!important;background:var(--card)!important;color:var(--ink)!important}
+#app .grb:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:3px}
+#app .grcg>.aibtn{margin:4px 0 0!important}
+#app .grq4{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:0!important}
+#app .grq4>.grc{padding:22px 24px 12px}
+#app .grrow{display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px}
+#app .grrow>.grc{flex:2 1 520px}#app .grrow>.grnotes{flex:1 1 320px;display:flex;flex-direction:column;gap:12px}#app .grnotes>.note{margin:0!important}
+#app .grrest>button.opt{margin:0!important;width:100%}#app .grrest>.tag{margin:0!important}#app .grrest>.grsub:first-child{margin-top:0}
+}`;document.head.appendChild(st);
+}catch(e){console.error("pz gr",e)}})();
+
+/* ---------- v569: one header for every computer page (owner, 1 Dec 2026 19:58; boards Main, Log, ReadingList and
+   ReferenceList on the computer canvas). Portfolio only; phones and tablets don't change.
+   Every page: the back link (if it has one) and the glass circles in the top row; the title; one line under it; the
+   page's figures on the right, lined up with the bottom of that line, in one style (the number white, 24px, 700; the
+   label 13px in on-navy-mute; "Need a reflection" keeps its attention colour). Navy stays solid to 176px and has melted
+   into the page by 326px, and the first card starts at the same height on every page.
+   Before, each page drew its own copy of the figures: Portfolio home's lost its sizes to an older header rule (25.6px),
+   the Reference list's sat 4px under the circles with no line under the title, inside the band where header content
+   fades as it slides under the top row, so it showed at 80%. ---------- */
+(function(){try{
+ if(window.PZ_ONLY!=="portfolio")return;
+ const A=()=>document.getElementById("app"),R=document.documentElement;
+ const DK=()=>!!(window.matchMedia&&matchMedia("(min-width:1024px)").matches);
+ /* the line under each title, by title; a page not named here keeps its own line */
+ const LINE={
+  "Portfolio":"Your CPD, evidence and portfolio tools in one place.",
+  "CPD log":"Your learning, entry by entry.",
+  "Reading list":"Things to read, and what you’ve logged from them.",
+  "Reference list":"Every reference from your entries and assignments.",
+  "Your progress":"Points for keeping your portfolio up to date.",
+  "Development plan":"Feedback, your own view of your practice, and your goals. Private to you.",
+  "Appraisals":"Prepare for each appraisal and keep a record of them.",
+  "HCPC audit pack":"Build your CPD profile from your log, in case you’re picked for an audit.",
+  "Export everything":"Choose what to include, then a format. Check the file before you share it.",
+  "Off-the-job log":"Your off-the-job training, month by month.",
+  "Placements":"Prepare, track your hours and get the most from each placement.",
+  "Competencies":"What you can do, area by area, from first steps to independent.",
+  "Interview prep":"Questions, tasks and mock interviews for physiotherapy posts.",
+  "Finished plans":"What you planned and covered, for supervision and appraisal.",
+  "About Phyzly":"Made by physiotherapists, for physiotherapists."};
+ /* where things sit (px from the top of the page) */
+ const TITLE=80,CARD=190;
+ /* a light card (not a dark button or plain text): the melt can run behind it */
+ const lum=c=>{const m=/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(c||"");if(!m)return {a:0,l:0};return {a:m[4]==null?1:+m[4],l:(.2126*m[1]+.7152*m[2]+.0722*m[3])/255}};
+ /* (the page's own card classes count even mid-animation, when their background may not have arrived yet) */
+ const pageBg=()=>getComputedStyle(document.body).backgroundColor;
+ const isCard=x=>{if(x.matches(".opt,.note,.card,.rlcard,.mcard,.prnext,.cfopt,.pzwc,.cfl2"))return true;if(x.matches("button,a,input,select,textarea,label,summary"))return false;const k=getComputedStyle(x),b=lum(k.backgroundColor);return b.a>.5&&k.backgroundColor!==pageBg()&&(parseFloat(k.borderTopLeftRadius)>=8||k.boxShadow!=="none")};
+ const surf=(x,d)=>{d=d||0;if(!x||d>4)return false;if(isCard(x))return true;const f=[...x.children].find(c=>vis(c)&&getComputedStyle(c).position!=="absolute"&&getComputedStyle(c).position!=="fixed");return f?surf(f,d+1):false};
+ const vis=e=>!!(e&&e.getClientRects().length&&getComputedStyle(e).visibility!=="hidden");
+ const docTop=e=>{let t=0;while(e){t+=e.offsetTop;e=e.offsetParent}return t};
+ function bandOf(a){return [...a.querySelectorAll(".nvband,.nvhd")].find(b=>!b.closest(".dkr")&&!b.hidden&&!b.closest("[hidden]")&&b.querySelector("h1"))||null}
+ function off(){if(R.classList.contains("pzhd"))R.classList.remove("pzhd");R.style.removeProperty("--pzx");const a=A();if(!a)return;
+  a.querySelectorAll(".pzhb").forEach(b=>{b.classList.remove("pzhb");b.style.removeProperty("padding-top")});
+  a.querySelectorAll("[data-pzhm]").forEach(x=>{x.style.removeProperty("margin-top");x.removeAttribute("data-pzhm")});
+  a.querySelectorAll(".top>.pzbk.pzhk").forEach(x=>x.remove());a.querySelectorAll(".pzln").forEach(x=>x.remove())}
+ let busy=false,seen=null,ro=null;
+ function fix(){if(busy)return;busy=true;try{
+  const a=A();if(!a||typeof S==="undefined"||!S||!S.acct){off();return}
+  if(!DK()){off();const b0=bandOf(a);if(b0)lead(a,b0);return}
+  try{window.pzGrLayout&&pzGrLayout()}catch(e){}
+  const band=bandOf(a);if(!band||!band.classList.contains("nvband")){off();if(band)lead(a,band);return}
+  if(!R.classList.contains("pzhd"))R.classList.add("pzhd");
+  a.querySelectorAll(".pzhb").forEach(b=>{if(b!==band){b.classList.remove("pzhb");b.style.removeProperty("padding-top")}});
+  if(!band.classList.contains("pzhb"))band.classList.add("pzhb");
+  if(ro&&seen!==band){try{ro.disconnect();ro.observe(band)}catch(e){}seen=band}
+  const h1=band.querySelector("h1"),hrow=h1.closest(".cphd")&&h1.closest(".cphd").parentElement===band?h1.closest(".cphd"):h1;
+  if(hrow.parentElement!==band)return;
+  /* the back link sits in the top row, as on the CPD log */
+  const top=[...a.querySelectorAll(".top")].find(t=>!t.closest(".dkr"));const bk=band.querySelector(":scope>.bkl");
+  if(top&&bk&&!top.querySelector(":scope>.pzbk")){const c=bk.cloneNode(true);c.classList.add("pzbk","pzhk");c.removeAttribute("id");top.prepend(c)}
+  if(bk&&!bk.classList.contains("pzbk0"))bk.classList.add("pzbk0");
+  /* a button that sat beside the title (Development plan's More options) joins the circles */
+  const mo=hrow!==h1?hrow.querySelector(":scope>button"):null,tr=top&&top.querySelector(".tr");
+  if(mo&&tr&&mo.parentElement!==tr){tr.querySelectorAll(":scope>.pzhmo").forEach(x=>x.remove());mo.classList.add("icb","pzhmo");tr.prepend(mo)}
+  /* the line */
+  const t=h1.textContent.replace(/\s+/g," ").trim(),want=LINE[t];let ln=band.querySelector(":scope>.pzln");
+  const own=[...band.querySelectorAll(":scope>.tag")].filter(x=>!x.classList.contains("pzln"));
+  if(want){if(!ln){ln=document.createElement("p");ln.className="pzln";hrow.after(ln)}if(ln.textContent!==want)ln.textContent=want;if(ln.previousElementSibling!==hrow)hrow.after(ln);own.forEach(x=>x.classList.add("pzhide"))}
+  else{if(ln)ln.remove();const keep=own.find(x=>x.textContent.trim());own.forEach(x=>{x.classList.toggle("pzhide",x!==keep);x.classList.toggle("pzown",x===keep)})}
+  /* the figures, in one style; on Development plan the tabs take their place */
+  band.querySelectorAll(":scope>:is(.cstrip,.nvst,.pzst)").forEach(x=>x.classList.add("pzfg"));
+  band.querySelectorAll(":scope>.seg:not(.pztb)").forEach(x=>x.classList.add("pzfs"));
+  /* the title at 80px from the top of the page */
+  const bt=docTop(band),pt=Math.max(0,TITLE-bt)+"px";if(band.style.getPropertyValue("padding-top")!==pt)band.style.setProperty("padding-top",pt,"important");
+  /* a line that has to wrap on a narrow screen moves the navy and the cards down with it */
+  const low=[...band.children].filter(c=>flow(c)&&!c.matches(".top,.pzhide,.bkl")).reduce((m,c)=>Math.max(m,docTop(c)+c.offsetHeight),0),ext=Math.max(0,Math.round(low-158)),xv=ext+"px";if(R.style.getPropertyValue("--pzx")!==xv)R.style.setProperty("--pzx",xv);
+  lead(a,band);place(a,band,ext)}catch(e){console.error("pz head",e)}finally{busy=false;try{mo&&mo.takeRecords()}catch(e){}}}
+ /* ---------- v569 (owner, 1 Dec 2026 21:07): no text on the melt, on a computer or a phone ----------
+    Anything above the first card sits on solid navy (the header) or inside a card, and the first card starts inside the
+    melt. So, from the top of the page down to where the melt ends: a section label (and its line) just above a card
+    goes inside that card, as a small label over its first line; anything else (a label with no card under it, a line of
+    text, a dark button, a row of controls) goes into a card of its own. Below the melt nothing moves. */
+ const plain=x=>!x.matches("button,a,input,select,textarea")&&!x.querySelector("button,a,input,select,textarea,svg");
+ const isFoot=x=>x.matches(".nf,.nfc,.pzfoot,footer")||!!x.querySelector(".nfc")||/^\u00a9/.test((x.textContent||"").trim());
+ const isSec=x=>x.classList.contains("sec")||x.classList.contains("mgh")||/^H[23]$/.test(x.tagName);
+ const hasDark=x=>{const L=[x,...x.querySelectorAll("button,a")];return L.some(e=>{const b=lum(getComputedStyle(e).backgroundColor);return b.a>.5&&b.l<.35})};
+ const flow=x=>vis(x)&&!/^(absolute|fixed)$/.test(getComputedStyle(x).position);
+ function lead(a,band){const f=document.activeElement;try{lead0(a,band)}finally{if(f&&f!==document.activeElement&&f.isConnected&&f!==document.body)try{f.focus({preventScroll:true})}catch(e){}}}
+ function lead0(a,band){const pb=parseFloat(getComputedStyle(band).paddingBottom)||0,end=DK()?326+(parseFloat(getComputedStyle(R).getPropertyValue("--pzx"))||0):docTop(band)+band.offsetHeight-pb+10+150;
+  /* the first thing after the header, and its columns when it's a row of them (Preceptorship on a computer) */
+  let c=band,n=null;while(c&&c!==a){n=c.nextElementSibling;while(n&&!flow(n))n=n.nextElementSibling;if(n)break;c=c.parentElement}if(!n)return;
+  const k2=getComputedStyle(n),row=!isCard(n)&&(k2.display==="grid"||(k2.display==="flex"&&k2.flexDirection!=="column"))&&[...n.children].filter(flow).length>1;
+  if(row)[...n.children].filter(flow).forEach(col=>{if(!isCard(col))run(col.firstElementChild,end)});else run(n,end)}
+ /* a card, or a group made only of cards (a row of figure tiles) */
+ const cards=(x,d)=>{d=d||0;if(isCard(x))return true;if(d>3)return false;const K=[...x.children].filter(flow);return K.length>0&&K.every(c=>cards(c,d+1))};
+ function run(el,end){let card=false,guard=0;
+  while(el&&guard++<40){if(!flow(el)){el=el.nextElementSibling;continue}
+   if(isFoot(el)){/* a short page: the small print moves down off the melt rather than into a card */
+    if(el.hasAttribute("data-pzft")){el.style.removeProperty("margin-top");el.removeAttribute("data-pzft")}const t=docTop(el);
+    if(t<end){const cur=parseFloat(getComputedStyle(el).marginTop)||0;el.style.setProperty("margin-top",Math.round(cur+end+16-t)+"px","important");el.setAttribute("data-pzft","1")}return}
+   if(docTop(el)>=end)return;
+   /* below the first card: on a phone the melt is short and nothing moves; on a computer dark buttons stay (their text is on the button) */
+   if(card&&!DK())return;
+   if(cards(el)){card=true;el=el.nextElementSibling;continue}
+   /* a wrapper that holds cards (a page's column, a group): look inside it instead of moving it whole */
+   if(!isSec(el)&&[...el.children].some(c=>flow(c)&&(isCard(c)||[...c.children].some(isCard)))){run(el.firstElementChild,end);card=true;el=el.nextElementSibling;continue}
+   if(card&&hasDark(el)){el=el.nextElementSibling;continue}
+   const seg=[el];let j=el.nextElementSibling;while(j&&!isFoot(j)&&(!flow(j)||(!cards(j)&&!isSec(j)))){if(flow(j))seg.push(j);j=j.nextElementSibling}
+   const kind=x=>x.tagName+"."+[...x.classList].filter(c=>!/^pz/.test(c)).sort().join("."),nx=j&&j.nextElementSibling;
+   const box=j&&isCard(j)&&!j.matches("button,a,label,details,summary,input,select,textarea,ul,ol,table")&&!(nx&&flow(nx)&&kind(nx)===kind(j));
+   const tag=x=>x.classList.add(isSec(x)?"pzcl":plain(x)?"pzct":"pzcc");
+   if(box&&!seg.some(hasDark)){const first=j.firstChild,pad=parseFloat(getComputedStyle(j).paddingLeft)<8;
+    seg.forEach(x=>{tag(x);if(pad)x.classList.add("pzcp");j.insertBefore(x,first)});if(card)j.classList.add("pzc2");card=true;el=j.nextElementSibling;continue}
+   const w=document.createElement("div");w.className="pzwc";el.before(w);seg.forEach(x=>{tag(x);w.appendChild(x)});
+   /* a label over a set of option cards: the set comes into the new card with it */
+   if(j&&seg.every(isSec)&&isCard(j)){const k0=kind(j);let c=j;while(c&&flow(c)&&kind(c)===k0){const nn=c.nextElementSibling;c.classList.add("pzcg");w.appendChild(c);c=nn}j=c}
+   if(card)w.classList.add("pzc2");card=true;el=j}}
+ /* the first card at 190px on every page: the first thing after the header, and anything beside it in the same row */
+ function place(a,band,ext){ext=ext||0;let c=band,n=null;while(c&&c!==a){n=c.nextElementSibling;while(n&&(!vis(n)||getComputedStyle(n).position==="absolute"||getComputedStyle(n).position==="fixed"))n=n.nextElementSibling;if(n)break;c=c.parentElement}
+  a.querySelectorAll("[data-pzhm]").forEach(x=>{if(!n||(x!==n&&x.parentElement!==n.parentElement)){x.style.removeProperty("margin-top");x.removeAttribute("data-pzhm")}});
+  if(!n)return;const row=[n];let s=n.nextElementSibling;const t0=docTop(n);while(s){if(vis(s)&&Math.abs(docTop(s)-t0)<3)row.push(s);s=s.nextElementSibling}
+  const Y=CARD+ext;
+  row.forEach(x=>{const cur=parseFloat(getComputedStyle(x).marginTop)||0,d=Y-docTop(x);if(Math.abs(d)<1)return;const m=Math.round(cur+d)+"px";x.style.setProperty("margin-top",m,"important");x.setAttribute("data-pzhm","1")})}
+ let raf=0;const soon=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;fix()})};
+ const h9=home;home=function(){const r=h9.apply(this,arguments);try{fix()}catch(e){}return r};
+ let mo=null;try{mo=new MutationObserver(m=>{if(m.some(x=>x.type==="childList"&&!(x.target.closest&&x.target.closest("#rflist,.pzwc"))))soon()});mo.observe(document.getElementById("app")||document.body,{childList:true,subtree:true})}catch(e){}
+ try{matchMedia("(min-width:1024px)").addEventListener("change",soon)}catch(e){}
+ window.addEventListener("resize",soon);
+ /* the header changes height when fonts arrive or the line wraps: place things again */
+ try{ro=new ResizeObserver(()=>soon())}catch(e){}
+ try{document.fonts&&document.fonts.ready.then(soon)}catch(e){}
+ window.pzHeadFix=fix;
+ const st=document.createElement("style");st.id="v569hd";st.textContent=`
+@media (min-width:1024px){
+html.pzhd{--nvs:calc(176px + var(--pzx,0px))!important;--nvm:150px!important;--nvh:calc(326px + var(--pzx,0px))!important}
+html.pzhd.clin body #app .nvband.pzhb.pzhb{display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:40px;row-gap:0;align-items:end;margin-top:0!important;padding-bottom:0!important;min-height:0!important;overflow:visible!important}
+html.pzhd.clin body #app .nvband.pzhb.pzhb>*{grid-column:1/-1}
+html.pzhd.clin body #app .nvband.pzhb.pzhb>.top{grid-row:1}
+html.pzhd.clin body #app .nvband.pzhb.pzhb>:is(h1,.cphd){grid-column:1;grid-row:2;margin:0!important;min-width:0}
+html.pzhd.pzhd.clin body #app .nvband.pzhb.pzhb.pzhb>h1,html.pzhd.pzhd.clin body #app .nvband.pzhb.pzhb.pzhb>.cphd h1{margin:0 0 0 2px!important}
+html.pzhd.clin body #app .nvband.pzhb.pzhb h1{margin:0!important;font-size:40px!important;line-height:1.1!important;font-weight:800!important;letter-spacing:-.02em!important;color:#fff}
+html.pzhd.clin body #app .nvband.pzhb.pzhb>:is(.pzln,.pzown){grid-column:1;grid-row:3;display:block!important;margin:8px 0 0!important;padding:0!important;font-size:17px!important;line-height:1.5!important;font-weight:400;color:#b8c4d6!important;white-space:normal;overflow:visible;min-width:0;max-width:none!important;opacity:1}
+html.pzhd.clin body #app .nvband.pzhb.pzhb>.pzown .lnk{color:#b8c4d6!important;font-size:inherit!important;min-height:0}
+html.pzhd.clin body #app .nvband.pzhb.pzhb>.pzown .prgb{display:none!important}
+html.pzhd.clin body #app .nvband.pzhb.pzhb>:is(.pzhide,.bkl.pzbk0){display:none!important}
+html.pzhd.clin body #app .nvband.pzhb.pzhb>:is(.pzfg,.pzfs){grid-column:2;grid-row:2/4;align-self:end}
+html.pzhd.clin body #app .nvband.pzhb.pzhb>.pzfg{display:flex!important;gap:36px;width:auto!important;margin:0!important;padding:0!important;min-height:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0;text-align:left;color:#fff;cursor:default;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.pzhd.clin body #app .nvband.pzhb.pzhb>button.pzfg{cursor:pointer}
+html.pzhd.clin body #app .nvband.pzhb.pzhb>.pzfg>*{display:flex!important;flex-direction:column;align-items:flex-start;flex:none!important;width:auto!important;min-width:0;margin:0!important;padding:0!important;background:none!important;border:0!important;text-align:left;color:#fff;font:inherit}
+html.pzhd.clin body #app .nvband.pzhb.pzhb>.pzfg b{display:flex!important;align-items:center;gap:6px;margin:0!important;padding:0!important;font-size:24px!important;line-height:1.2!important;font-weight:700!important;letter-spacing:normal!important;color:#fff!important}
+html.pzhd.clin body #app .nvband.pzhb.pzhb>.pzfg b.a{color:#f2b35b!important}
+html.pzhd.clin body #app .nvband.pzhb.pzhb>.pzfg :is(span,small){display:block!important;margin:2px 0 0!important;padding:0!important;font-size:13px!important;line-height:1.45!important;font-weight:400!important;color:#b8c4d6!important;opacity:1!important;text-transform:none}
+html.pzhd.clin body #app .nvband.pzhb.pzhb>.pzfg b svg{width:20px;height:20px;flex:none}
+html.pzhd.clin body #app .nvband.pzhb.pzhb>.pzfg>.pzst{cursor:pointer;border-radius:12px;min-height:44px;justify-content:flex-end}
+html.pzhd.clin body #app .nvband.pzhb.pzhb>.pzfg>.pzst:hover span{color:#fff!important;text-decoration:underline}
+html.pzhd.clin body #app .nvband.pzhb.pzhb>button.pzfg:hover :is(span,small){color:#fff!important}
+html.pzhd.clin body #app .nvband.pzhb.pzhb>:is(.pzfg,.pzfs):focus-visible,html.pzhd.clin body #app .nvband.pzhb.pzhb>.pzfg>.pzst:focus-visible{outline:2px solid #8fb4ff;outline-offset:4px}
+html.pzhd.clin body #app .nvband.pzhb.pzhb>.pzfs{margin:0!important;width:auto!important;min-width:0}
+html.pzhd.clin body #app .top>.pzbk.pzhk{position:static!important;order:-1;margin:0 0 0 -2px!important;display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#b8c4d6;opacity:1!important;transform:none!important;pointer-events:auto}
+html.pzhd.nvlt body #app .top>.pzbk.pzhk{color:var(--blue2,#1458d6)}
+html.pzhd.clin body #app .top .tr>.pzhmo{width:44px;height:44px;border-radius:999px;display:grid;place-items:center;margin:0}
+}
+/* no text on the melt (both sizes) */
+html.clin body #app .pzcl{display:flex!important;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 4px!important;padding:0!important;font:600 13px/1.45 Inter,-apple-system,system-ui,sans-serif!important;letter-spacing:normal!important;text-transform:none!important;color:var(--mute,#4a6285)!important;background:none!important;border:0!important;min-height:0!important}
+html.clin body #app .pzcl :is(span,b,em,i,small){font:inherit!important;color:inherit!important;margin:0!important;padding:0!important}
+html.clin body #app .pzct{max-width:none!important;margin:0 0 8px!important;padding:0!important;font-size:15px!important;line-height:1.45!important;color:var(--mute,#4a6285)!important;background:none!important}
+html.clin body #app .pzcp{padding:12px 16px 0!important}html.clin body #app .pzct.pzcp{padding-top:0!important}
+html.clin body #app .pzwc{display:flex;flex-direction:column;gap:8px;box-sizing:border-box;margin:0 0 12px;padding:16px;border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06)}
+html.clin body #app .pzwc>*{margin-top:0!important;margin-bottom:0!important}
+html.clin body #app .pzwc>.pzct:last-child{margin-bottom:0!important}
+html.clin body #app .pzc2{margin-top:12px!important}
+html.clin body #app .pzwc>.pzcg{box-shadow:none!important;border:1px solid var(--line)!important}`;document.head.appendChild(st);
+}catch(e){console.error("pz head",e)}})();
+
+/* ---------- v569: leave tokens (owner's build brief v2 and the design response, 1 Dec 2026). Portfolio only.
+   Weeks run Monday to Sunday in UK time. A week counts when it holds at least one CPD entry dated in it (not one the
+   app added, and not dated ahead of today). A leave token pauses a week with no counting entry: the streak holds, it
+   doesn't go up, and the week earns no XP. An entry saved into a paused week wins and the token comes back.
+   The server (backend/029_leave.sql) keeps the token uses and the notes (introduction seen, the new-user line seen,
+   the refresh notice closed, the streak-ended notice closed, the return offer) and checks every rule; the app works the
+   streak out from the log, so it's the same on every device. Nothing here stores a streak.
+   - Your progress: the level card ("Level 3" inside it), the Week streak card (the last 12 weeks, longest streak,
+     leave tokens left, "Use a leave token for this week" with a confirmation that folds open, Undo, "How leave tokens
+     work"), and How you earn XP. On a computer: level and streak on the left, How you earn XP on the right.
+   - Portfolio home: one notice at a time (missed weeks or streak ended, then the introduction, then the 1 April
+     refresh): at the top of the right column on a computer, above the CPD log on a phone. While this week is paused the
+     streak figure reads "Streak paused" with the token mark in place of the flame.
+   - The Sunday screen (from the Sunday reminder, ./#sunday): a sheet on a phone, a dialog on a computer.
+   With Reduce Motion on, everything changes at once. ---------- */
+(function(){try{
+ if(window.PZ_ONLY!=="portfolio")return;
+ const R=document.documentElement,DKQ=window.matchMedia?matchMedia("(min-width:1024px)"):{matches:false},DK=()=>!!DKQ.matches;
+ const RMQ=window.matchMedia?matchMedia("(prefers-reduced-motion: reduce)"):{matches:false},RM=()=>!!RMQ.matches||!!window.__pzNoAnim;
+ const A=()=>document.getElementById("app");
+ const E2=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const LAUNCH="2026-12-01";
+ /* ---------- dates in UK time ---------- */
+ const UKD=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"});
+ const ukDay=t=>{try{return UKD.format(t)}catch(e){return new Date(t).toISOString().slice(0,10)}};
+ const today=()=>ukDay(new Date());
+ const addD=(d,n)=>new Date(Date.parse(d+"T12:00:00Z")+n*864e5).toISOString().slice(0,10);
+ const mon=d=>addD(d,-((new Date(d+"T12:00:00Z").getUTCDay()+6)%7));
+ const lyOf=d=>+d.slice(5,7)>=4?+d.slice(0,4):+d.slice(0,4)-1;   /* the year the day's leave year starts */
+ const DAYRX2=/^\d{4}-\d{2}-\d{2}$/,okD=d=>DAYRX2.test(d)&&!isNaN(Date.parse(d+"T12:00:00Z"))&&new Date(d+"T12:00:00Z").toISOString().slice(0,10)===d;
+ const hs=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return String(h)};
+ const wk=n=>n===1?"1 week":n+" weeks",wkS=n=>n+"-week streak";
+ const tokN=n=>n===1?"1 leave token":n+" leave tokens";
+
+ /* ---------- the server's side: token uses and notes ---------- */
+ let LV=null,lvAt=0,lvBusy=null,lvUid=null,lvNo=false;
+ const on=()=>{try{return !!(window.PZ&&PZ.on&&PZ.sb&&PZ.user&&PZ.user.id)}catch(e){return false}};
+ const ckey=()=>"pz-leave-"+((window.PZ&&PZ.user&&PZ.user.id)||"");
+ const uidNow=()=>(window.PZ&&PZ.user&&PZ.user.id)||null;
+ /* someone else signed in without a reload: forget the last person's answers and state (Fable check) */
+ let uidSeen=null;function who(){const u=uidNow();if(u!==uidSeen){uidSeen=u;try{forget()}catch(e){}}}
+ function keep(s,u){if(u&&u!==uidNow())return false;LV=s;lvAt=Date.now();lvUid=uidNow();try{localStorage.setItem(ckey(),JSON.stringify(s))}catch(e){}return true}
+ function cached(){if(lvNo)return null;if(LV&&lvUid===(PZ.user&&PZ.user.id))return LV;try{const s=JSON.parse(localStorage.getItem(ckey())||"null");if(s&&s.notes){LV=s;lvUid=PZ.user.id;return s}}catch(e){}return null}
+ async function rpc(fn,args){const r=await PZ.sb.rpc(fn,args||{});if(r.error){const e=new Error(r.error.message||"rpc");e.code=r.error.code;throw e}return r.data}
+ function pull(force){if(!on()||lvNo)return Promise.resolve(null);who();if(lvBusy)return lvBusy;if(!force&&LV&&lvUid===PZ.user.id&&Date.now()-lvAt<120000)return Promise.resolve(LV);
+  const u=uidNow();lvBusy=rpc("leave_state").then(s=>{lvBusy=null;if(s&&s.notes){const was=JSON.stringify(LV);if(!keep(s,u))return null;flushFresh();if(was!==JSON.stringify(s))redraw();else sunTry()}return s},e=>{lvBusy=null;
+   /* not set up on the server yet (029 not run): no tokens, nothing else changes */
+   if(/PGRST202|42883/.test(String(e.code||""))||/Could not find the function|does not exist/.test(String(e.message||""))){lvNo=true;LV=null;redraw()}return null});return lvBusy}
+ async function act(fn,args){const u=uidNow(),s=await rpc(fn,args);if(s&&s.notes)keep(s,u);return s}
+ /* a Start fresh that couldn't reach the server is sent again on the next fetch, while its week lasts */
+ const fkey=()=>"pz-leave-fresh-"+(uidNow()||"");
+ function flushFresh(){let f=null;try{f=JSON.parse(localStorage.getItem(fkey())||"null")}catch(e){}if(!f)return;try{localStorage.removeItem(fkey())}catch(e){}
+  if(f.cur!==mon(today()))return;(async()=>{try{if(f.rec)await act("leave_note",{p_key:"offer",p_val:{gap:f.gap}});await act("leave_note",{p_key:"fresh"})}catch(e){}})()}
+ /* one persistent live region for what changes after a tap (Fable check: new nodes with role=status aren't reliably read) */
+ function say(t){let r=document.getElementById("lvlive");if(!r){r=document.createElement("div");r.id="lvlive";r.className="lvsr";r.setAttribute("role","status");r.setAttribute("aria-live","polite");document.body.appendChild(r)}r.textContent="";setTimeout(()=>{r.textContent=t},60)}
+ /* one call at a time: a double tap, or a second tap while the first is on its way, does nothing */
+ let busy=false;async function once(box,f){if(busy)return;busy=true;const bs=box?[...box.querySelectorAll("button")]:[];bs.forEach(b=>b.disabled=true);try{return await f()}finally{busy=false;bs.forEach(b=>{if(b.isConnected)b.disabled=false})}}
+ function note(k,v){if(!on())return;act("leave_note",{p_key:k,p_val:v||{}}).then(()=>{},()=>{})}
+
+ /* ---------- the model: weeks, streak, longest, tokens left, what to offer ---------- */
+ function model(){who();const td=today(),cur=mon(td),S0=(typeof S!=="undefined"&&S)||{},L=new Set();
+  (S0.cpd||[]).forEach(e=>{if(e&&!e.auto&&okD(String(e.d||""))&&e.d<=td)L.add(mon(e.d))});
+  const lv=on()?cached():null,ws=(lv&&lv.weeks)||[],P=new Set(ws.map(x=>x.w).filter(w=>!L.has(w)));
+  const ly=lyOf(td);let left=lv?lv.left:0;
+  /* a use whose week is now logged here, but not yet on the server, already counts as given back */
+  if(lv){ws.forEach(x=>{if(L.has(x.w)&&x.at&&lyOf(x.at)===ly)left++});left=Math.min(left,lv.allowance)}
+  const join=(()=>{try{return PZ.user&&PZ.user.created_at?ukDay(new Date(PZ.user.created_at)):""}catch(e){return ""}})(),jw=join?mon(join):"";
+  /* a week before the one they joined in can't be missed (owner, 2 Dec 2026): it shows as a plain ring, "before you joined" */
+  const st=w=>L.has(w)?"lg":P.has(w)?"ps":w===cur?"nw":w>cur?"fu":jw&&w<jw?"bj":"ms";
+  const runBefore=w=>{let n=0;for(let i=0;i<600;i++,w=addD(w,-7)){if(L.has(w))n++;else if(!P.has(w))break}return n};
+  const streak=(L.has(cur)?1:0)+runBefore(addD(cur,-7));
+  /* longest: runs of logged weeks through paused ones, broken by a missed week (worked through the weeks that have something) */
+  let best=0;{const all=[...new Set([...L,...P])].filter(w=>w<=cur).sort();let run=0,prev=null;all.forEach(w=>{if(prev&&addD(prev,7)!==w)run=0;if(L.has(w)){run++;if(run>best)best=run}prev=w})}
+  const notes=(lv&&lv.notes)||{},O=notes.offer&&Array.isArray(notes.offer.gap)?notes.offer:null;
+  /* missed weeks just before this one */
+  const gap=[];for(let w=addD(cur,-7),i=0;i<60&&st(w)==="ms";i++,w=addD(w,-7))gap.unshift(w);
+  const M={td,cur,L,P,st,streak,best,left,allowance:lv?lv.allowance:0,lv,notes,gap,join,existing:!!join&&join<LAUNCH,ly,ret:null};
+  if(lv){
+   const open=O&&O.shown===cur&&!O.end;
+   if(open){const need=O.gap.filter(w=>st(w)==="ms");if(need.length){const before=runBefore(addD(O.gap[0],-7));M.ret={gap:O.gap,need,before,can:left>=need.length,first:O.gap[0]}}}
+   else if(gap.length){const before=runBefore(addD(gap[0],-7)),dealt=O&&O.gap.some(w=>gap.includes(w));
+    /* weeks missed before leave tokens began get no notice: existing users meet the introduction first (owner, 2 Dec 2026) */
+    if(gap[0]<mon(LAUNCH)){}
+    else if(before>=2&&!dealt)M.ret={gap,need:gap,before,can:left>=gap.length,first:gap[0],fresh:true};
+    /* too few tokens when it was first seen: the streak-ended notice stays the answer for that gap, even after 1 April */
+    else if(dealt&&O.end==="short"){const b2=runBefore(addD(O.gap[0],-7));if(b2>=2)M.ret={gap,need:gap,before:b2,can:false,first:O.gap[0],short:true}}}
+  }
+  return M}
+
+ /* ---------- pieces ---------- */
+ const IC={tick:'<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  pause:(s)=>`<svg aria-hidden="true" width="${s||14}" height="${s||14}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6.5v11M15 6.5v11"/></svg>`,
+  x:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  plus:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  down:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg>'};
+ const tok=(c)=>`<span class="lvtok${c?" "+c.split(" ").map(x=>"lvt-"+x).join(" "):""}" aria-hidden="true">${IC.pause(c&&/lg/.test(c)?16:14)}</span>`;
+ const NAMES={lg:"logged",ps:"paused",ms:"missed",nw:"this week, nothing yet",bj:"before you joined"};
+ function row(M,n,just){const ws=[];for(let i=n-1;i>=0;i--)ws.push(addD(M.cur,-7*i));
+  const S=ws.map(M.st),lab="Last "+n+" weeks: "+S.map((s,i)=>i===n-1&&s!=="nw"?NAMES[s]+" (this week)":NAMES[s]).join(", ")+".";
+  return `<div class="lvwk"><div class="lvrow" role="img" aria-label="${E2(lab)}" style="--n:${n}">`+S.map((s,i)=>`<span class="lvwd lv-${s}${just&&i===n-1?" lvjust":""}">${s==="lg"?IC.tick:s==="ps"?IC.pause(14):""}</span>`).join("")+
+   `</div><div class="lvwl" aria-hidden="true"><span>${n-1} weeks ago</span><span>This week</span></div></div>`}
+ const legend=()=>`<div class="lvlg" aria-hidden="true"><span><span class="lvwd lv-lg lvsm">${IC.tick}</span>Logged</span><span><span class="lvwd lv-ps lvsm">${IC.pause(12)}</span>Paused</span><span><span class="lvwd lv-ms lvsm"></span>Missed</span><span><span class="lvwd lv-nw lvsm"></span>This week</span></div>`;
+ const btn=(cls,label,on2,extra)=>`<button type="button" class="lvb ${cls}" onclick="${on2}"${extra||""}>${label}</button>`;
+ const HOW="A week counts when it has at least one CPD entry dated in it. Away for a week? A leave token pauses it: your streak doesn't break, it just doesn't go up, and that week earns no XP. If you later log something dated in a paused week, it counts and you get the token back. You get 12 a year, refreshed on 1 April.";
+ const EXTRA="Leave tokens pause your streak for weeks off. You get 12 a year.";
+
+ /* ---------- Your progress ---------- */
+ let ask=false,how=false,just=0,msg="";
+ function streakCard(M){const tw=M.st(M.cur),lv=M.lv,paused=tw==="ps";
+  let h=`<section class="lvk lvsk" aria-labelledby="lvskh"><div class="lvh"><h2 id="lvskh">Week streak</h2><span class="lvlong">Longest: ${wk(Math.max(M.best,M.streak))}</span></div>`+
+   `<p class="lvnum"><b>${M.streak}</b><span>${M.streak===1?"week":"weeks"}</span></p>`+row(M,12,just&&Date.now()-just<1500&&!RM())+legend();
+  if(lv){const none=M.left<=0;
+   h+=`<div class="lvhr"></div><div class="lvtl">${tok(just&&Date.now()-just<1500&&!RM()?"lift":"")}<b>Leave tokens</b><span class="lvtn">${none?"None left":`${M.left|0} of ${M.allowance|0} left`}</span><span class="lvtr">${none?"12 more on 1 April":"More on 1 April"}</span></div>`;
+   if(none&&!paused)h+=`<p class="lvp">You've used all your leave tokens for this year. They come back on 1 April.</p>`;
+   const can=tw==="nw"&&!none;
+   if(can&&!ask)h+=btn("lt lvuse",tok()+"Use a leave token for this week","pzLvAsk(true)",' aria-expanded="false" aria-controls="lvcf"');
+   h+=`<div class="lvfd${can&&ask?" open":""}" id="lvcf"><div class="lvfi"><div class="lvfb"><div class="lvcfm" role="group" aria-labelledby="lvcfh"><div><h3 id="lvcfh" tabindex="-1">Pause this week?</h3><p>Uses 1 leave token (${M.left|0} left).${M.streak?` Your streak stays at ${wk(M.streak)}.`:""} If you log something this week, you'll get the token back.</p></div><div class="lvbs">${btn("dk","Pause this week","pzLvUse()")}${btn("lt","Not now","pzLvAsk(false)")}</div></div></div></div></div>`;
+   if(paused)h+=`<div class="lvpz${just&&!RM()?" lvin":""}"><p>This week is paused. Enjoy your time off.</p>${btn("tx lvundo","Undo","pzLvUndo()")}</div>`;
+   h+=`<p class="lvmsg" id="lvmsg" tabindex="-1">${E2(msg)}</p>`;
+   h+=`<div class="lvhow">${`<button type="button" class="lvdsc${how?" open":""}" aria-expanded="${how}" aria-controls="lvhw" onclick="pzLvHow()">How leave tokens work${IC.down}</button>`}<div class="lvfd${how?" open":""}" id="lvhw"><div class="lvfi"><div class="lvfb"><p class="lvp">${HOW}</p></div></div></div></div>`}
+  else h+=`<p class="lvp lvp0">Weeks (Monday to Sunday) with at least one CPD entry. ${tw==="lg"?"This week already counts.":"Log something before Sunday to keep it going."} A week only breaks the streak once it has ended.</p>`;
+  return h+`</section>`}
+ function progress(){const X=pfXp(),M=model();pull();
+  const bar=window.segBar?segBar(Array.from({length:10},(_,j)=>Math.max(0,Math.min(1,X.f*10-j)))):"";
+  const xr=(t,p)=>`<div class="lvxr"><span>${t}</span><b>+${p} XP</b></div>`;
+  const lvl=`<section class="lvk lvlv" aria-labelledby="lvlvh"><span class="lvlab">Level ${X.lv}</span><h2 id="lvlvh">${E2(X.name)}</h2>${bar}<p class="lvp">${X.nx?`${X.tot.toLocaleString("en-GB")} XP · ${(X.nx-X.tot).toLocaleString("en-GB")} XP to level ${X.lv+1}`:`${X.tot.toLocaleString("en-GB")} XP · top level`}</p></section>`;
+  const xp=`<section class="lvk lvxp" aria-labelledby="lvxph"><h2 id="lvxph">How you earn XP</h2>`+xr("Log a CPD entry",PFX.entry)+xr("Write a reflection on it",PFX.refl)+xr("Add a photo or file as evidence",PFX.ev)+(showPre()?xr("Log a preceptorship meeting",PFX.meet):"")+`<p class="lvp">Up to ${PFX.dayCap} entries a day count, so a few good entries beat lots of small ones. XP comes from what's in your log, so it's the same on every device.</p></section>`;
+  A().innerHTML=head()+tabs()+bk("pf='home';home()","Portfolio")+`<h1 style="font-size:1.6rem;margin:6px 0 2px">Your progress</h1><p class="tag" style="margin:0 0 12px">Points for keeping your portfolio up to date.</p>`+
+   `<div class="lvcols"><div class="lvc1">${lvl}${streakCard(M)}</div><div class="lvc2">${xp}</div></div>`}
+ function redrawCard(focus){const c=A()&&A().querySelector(".lvsk");if(!c)return false;const ae=document.activeElement;if(!focus&&ae&&c.contains(ae)&&ae!==c){focus=ae.id?"#"+ae.id:ae.classList.length?"."+[...ae.classList].join("."):null}const M=model(),t=document.createElement("div");t.innerHTML=streakCard(M);const n=t.firstElementChild;
+  /* keep the folds' open/closed state so they can animate */
+  const old={cf:c.querySelector("#lvcf"),hw:c.querySelector("#lvhw")};c.replaceWith(n);
+  if(!RM()){[["#lvcf",old.cf],["#lvhw",old.hw]].forEach(([s,o])=>{const x=n.querySelector(s);if(x&&o&&x.classList.contains("open")!==o.classList.contains("open")){const want=x.classList.contains("open");x.classList.toggle("open",!want);void x.offsetHeight;x.classList.toggle("open",want)}})}
+  if(focus){const f=n.querySelector(focus);if(f)try{f.focus({preventScroll:true})}catch(e){}}return true}
+ window.pzLvAsk=function(v){ask=!!v;msg="";redrawCard(v?"#lvcfh":".lvuse")};
+ window.pzLvHow=function(){how=!how;redrawCard(".lvdsc")};
+ window.pzLvUse=function(){return once(A()&&A().querySelector(".lvsk"),async()=>{const M=model();msg="";try{await act("leave_use",{p_weeks:[M.cur]});ask=false;just=Date.now();redrawCard(".lvundo");say("This week is paused. Enjoy your time off.");refresh()}
+  catch(e){await pull(true);ask=false;
+   /* already paused (another device, or a second tap): that's the result that was wanted */
+   if(String(e.code)==="23505"||model().st(model().cur)==="ps"){just=0;redrawCard(".lvundo");say("This week is paused. Enjoy your time off.");return}
+   msg=/enough/.test(String(e.message))?"You don't have a leave token left for this week.":/counts/.test(String(e.message))?"This week already counts, so it doesn't need a token.":"Couldn't pause this week. Check your connection and try again.";redrawCard("#lvmsg");say(msg)}})};
+ window.pzLvUndo=function(){return once(A()&&A().querySelector(".lvsk"),async()=>{const M=model();msg="";try{await act("leave_undo",{p_week:M.cur});just=0;redrawCard(".lvuse");say("This week isn't paused any more. The token is back.");refresh()}
+  catch(e){await pull(true);msg="Couldn't undo that. Check your connection and try again.";redrawCard("#lvmsg");say(msg)}})};
+ {const psX=portScreen;portScreen=function(){if(pf==="xp"&&window.pfStripOn&&pfStripOn())return progress();return psX.apply(this,arguments)}}
+ if(typeof pfXpScreen==="function")pfXpScreen=progress;
+
+ /* the streak in UK time, held by paused weeks (XP is unchanged: a paused week has no entries, so it earns none) */
+ {const xp0=pfXp;pfXp=function(){const X=xp0.apply(this,arguments);try{const M=model();X.streak=M.streak;X.thisWk=M.L.has(M.cur);X.paused=M.st(M.cur)==="ps";X.longest=Math.max(M.best,M.streak)}catch(e){}return X}}
+
+ /* ---------- Portfolio home: the paused figure and the notice slot ---------- */
+ let closed={},res=null;   /* closed this visit; the answer to a return card, shown in its place */
+ function noticeOf(M){if(!M.lv)return null;
+  if(res&&res.cur===M.cur)return res;
+  const r=M.ret;
+  if(r&&!closed.ret){
+   if(r.can){if(r.fresh&&!closed.rec){closed.rec=1;note("offer",{gap:r.gap})}return {k:"ret",r}}
+   if(!r.short&&!closed.short&&on()){closed.short=1;const g=r.gap,f=r.fresh;(async()=>{try{if(f)await act("leave_note",{p_key:"offer",p_val:{gap:g}});await act("leave_note",{p_key:"short",p_val:{}})}catch(e){}})()}
+   if(M.notes.ended!==r.first)return {k:"end",r}}
+  if(M.existing&&!M.notes.intro)return {k:"intro"};
+  if(M.td.slice(5,7)==="04"&&M.notes.refresh!==M.ly&&M.join&&M.join<M.ly+"-04-01")return {k:"refresh"};
+  return null}
+ const bestTxt=(n,M)=>n>=Math.max(M.best,n)?null:Math.max(M.best,n);
+ function noticeHtml(N,M){const last=addD(M.cur,-7);let b="",lab="Your week streak";
+  const x=`<button type="button" class="lvx" aria-label="Close" onclick="pzLvClose()">${IC.x}</button>`;
+  const extra=()=>{if(M.existing||!M.join||(M.notes.extra&&!closed.extraOnce))return "";if(!closed.extraOnce){closed.extraOnce=1;note("extra")}return `<p class="lvex">${EXTRA}</p>`};
+  if(N.k==="ret"){const r=N.r,k=r.need.length,lastK=r.need.join()===Array.from({length:k},(_,i)=>addD(M.cur,-7*(k-i))).join();
+   const t=k===1?(r.need[0]===last?"You missed last week":"You missed a week"):(lastK?`You missed the last ${k} weeks`:`You missed ${k} weeks`);
+   b=`<div class="lvnt"><h2>${t}</h2><p>${k===1?"Use a leave token":`Use ${k} leave tokens`} to keep your ${wkS(r.before)}? You have ${M.left}.</p>${extra()}</div>`+row(M,Math.min(6,Math.max(4,r.gap.length+4)))+
+    `<div class="lvbs">${btn("dk",tok("nv")+(k===1?"Use token":`Use ${k} tokens`),"pzLvRet()")}${btn("lt","Start fresh","pzLvFresh()")}</div>`+
+    `<button type="button" class="lvlnk" onclick="pzLvLog()">${k===1?(r.need[0]===last?"Did some CPD last week? Log it":"Did some CPD that week? Log it"):"Did some CPD in those weeks? Log it"}</button><p class="lvmsg" id="lvrm" tabindex="-1"></p>`}
+  else if(N.k==="kept"){b=`<div class="lvnt${RM()?"":" lvin"}"><h2>Streak kept</h2><p>${N.k1===1?(N.wasLast?"Last week is":"That week is"):`Those ${N.k1} weeks are`} paused, and your streak stays at ${wk(M.streak)}. ${M.left===0?"No leave tokens left.":tokN(M.left)+" left."}</p></div>`+row(M,N.n)}
+  else if(N.k==="fresh"){const bb=bestTxt(N.before,M);
+   b=`<div class="lvnt${RM()?"":" lvin"}"><h2>A fresh start</h2><p>${bb?`Your best so far, ${wk(bb)}, stays in your progress.`:`Your ${wkS(N.before)} stays in your progress as your best so far.`} ${M.L.has(M.cur)?"Your new streak has started with this week's entry.":"Log something this week and a new one begins."}</p></div>`+row(M,N.n)+
+    `<div class="lvbs${RM()?"":" lvin lvin2"}">${btn("dk",IC.plus+"Add entry","cpdNew()")}</div>`}
+  else if(N.k==="end"){const r=N.r,bb=bestTxt(r.before,M);
+   b=`<div class="lvnt"><h2>Welcome back</h2><p>Your ${wkS(r.before)} has ended. ${bb?`Your best so far, ${wk(bb)}, stays in your progress, and a new one starts with your next entry.`:"It stays in your progress as your best so far, and a new one starts with your next entry."}</p></div>`+row(M,Math.min(6,Math.max(4,r.gap.length+4)))+
+    `<div class="lvbs">${btn("dk",IC.plus+"Add entry","cpdNew()")}</div>`}
+  else if(N.k==="intro"){lab="Leave tokens";b=`<div class="lvnt lvni">${tok("lg")}<div><h2>New: leave tokens</h2><p>Taking a week off? A leave token pauses your week streak, so time off doesn't break it. You have ${M.left} until 1 April.</p></div></div>`+
+    `<div class="lvbs">${btn("dk","Got it","pzLvClose()")}${btn("tx","How they work","pzLvHowGo()")}</div>`}
+  else if(N.k==="refresh"){lab="Leave tokens";b=`<div class="lvnt"><h2>Your leave tokens have refreshed</h2><p>You have 12 for the year ahead.</p></div><div class="lvr12${N.anim&&!RM()?" pop":""}" role="img" aria-label="12 leave tokens">`+Array.from({length:12},(_,i)=>`<span class="lvtok" aria-hidden="true" style="animation-delay:${(.3+i*.07).toFixed(2)}s">${IC.pause(12)}</span>`).join("")+`</div>`}
+  return `<div class="lvnfd open" id="lvslot" data-k="${N.k}"><div class="lvfi"><div class="lvfb"><div class="lvnote" role="region" aria-label="${lab}">${x}${b}</div></div></div></div>`}
+ function slot(){const a=A();if(!a||!(typeof tab!=="undefined"&&tab==="cpd"&&typeof pf!=="undefined"&&pf==="home"))return;
+  const old=a.querySelector("#lvslot"),M=model(),N=noticeOf(M);
+  if(N&&N.k==="refresh"&&!closed.popped){closed.popped=1;N.anim=1}
+  if(!N){if(old)old.remove();return}
+  const host=DK()?a.querySelector("#pftools"):a.querySelector(":scope>.pfhero");if(!host)return;
+  const html=noticeHtml(N,M);
+  if(old&&old.dataset.k===N.k&&old.dataset.h===hs(html))return;
+  if(old)old.remove();host.insertAdjacentHTML("beforebegin",html);const s=a.querySelector("#lvslot");if(s)s.dataset.h=hs(html)}
+ function figure(){const a=A();if(!a)return;const st=a.querySelector(".pfst");if(!st)return;const M=model(),p=M.st(M.cur)==="ps",c=st.querySelector(".cs");if(!c)return;
+  const b=c.querySelector("b"),sm=c.querySelector("small");if(!b||!sm)return;
+  const isP=b.classList.contains("lvpzd");if(p===isP)return;
+  const fl=b.querySelector("svg,.lvtok");
+  if(p){b.classList.add("lvpzd");if(fl)fl.outerHTML=tok("nv");sm.dataset.lvw=sm.textContent;sm.textContent=/^[A-Z]/.test(sm.textContent)?"Streak paused":"streak paused"}
+  else{b.classList.remove("lvpzd");if(fl)fl.outerHTML=PFFLAME;if(sm.dataset.lvw)sm.textContent=sm.dataset.lvw}
+  try{const al=st.getAttribute("aria-label")||"";st.setAttribute("aria-label",p?al.replace(/(\d+) week streak/,"$1 week streak, paused this week"):al.replace(", paused this week",""))}catch(e){}}
+ function closeSlot(after){const s=A()&&A().querySelector("#lvslot");if(!s){after&&after();return}
+  const done=()=>{s.remove();after&&after();try{const n=A().querySelector(DK()?"#pftools":".pfhero");const f=n&&n.querySelector("button,a");if(f)f.focus({preventScroll:true})}catch(e){}};
+  if(RM())return done();s.classList.remove("open");setTimeout(done,720)}
+ window.pzLvClose=function(){const s=A()&&A().querySelector("#lvslot"),k=s&&s.dataset.k,M=model();
+  if(k==="ret")closed.ret=1;else if(k==="end"){closed.ret=1;note("ended",{w:M.ret?M.ret.first:""})}else if(k==="intro")note("intro");else if(k==="refresh")note("refresh");
+  else{res=null;closed.ret=1}
+  /* closing leaves the notes on the server; until they come back, don't show it again */
+  if(k==="intro"&&LV)LV.notes.intro=true;if(k==="refresh"&&LV)LV.notes.refresh=M.ly;if(k==="end"&&LV&&M.ret)LV.notes.ended=M.ret.first;
+  closeSlot(()=>slot())};
+ window.pzLvHowGo=function(){note("intro");if(LV)LV.notes.intro=true;pf="xp";how=true;home();window.scrollTo(0,0)};
+ function swap(N){const M=model(),s=A()&&A().querySelector("#lvslot");res=Object.assign({cur:M.cur},N);if(!s){slot();return}
+  const html=noticeHtml(res,M),t=document.createElement("div");t.innerHTML=html;const n=t.firstElementChild;s.replaceWith(n);n.dataset.h=hs(html);
+  const f=n.querySelector("h2");if(f){f.tabIndex=-1;try{f.focus({preventScroll:true})}catch(e){}}try{say(n.querySelector(".lvnt").innerText.replace(/\s+/g," ").trim())}catch(e){}}
+ window.pzLvRet=function(){return once(A()&&A().querySelector("#lvslot"),async()=>{const M=model(),r=M.ret;if(!r)return;const n=Math.min(6,Math.max(4,r.gap.length+4));
+  const go=async r=>{if(r.fresh)await act("leave_note",{p_key:"offer",p_val:{gap:r.gap}});await act("leave_use",{p_weeks:r.need});const k=r.need.length;swap({k:"kept",k1:k,wasLast:r.need[k-1]===addD(M.cur,-7),n});refresh()};
+  try{await go(r)}catch(e){
+   /* the server may not have an entry just logged here yet (Log it, then Use token): sync, fetch and try once more */
+   try{if(/missed weeks, or none|isn't missed/.test(String(e.message))){try{PZ.sync&&PZ.sync("quiet")}catch(x){}await new Promise(z=>setTimeout(z,2500));await pull(true);const r2=model().ret;if(r2&&r2.can){await go(r2);return}}}catch(e2){}
+   await pull(true);const s=A()&&A().querySelector("#lvslot");if(s&&s.dataset.k==="ret"){const m=s.querySelector("#lvrm");const t="Couldn't use the tokens. Check your connection and try again.";if(m){m.textContent=t;try{m.focus({preventScroll:true})}catch(x){}}say(t)}}})};
+ window.pzLvFresh=function(){const M=model(),r=M.ret;if(!r)return;const n=Math.min(6,Math.max(4,r.gap.length+4));
+  (async()=>{try{if(r.fresh)await act("leave_note",{p_key:"offer",p_val:{gap:r.gap}});await act("leave_note",{p_key:"fresh"})}catch(e){try{localStorage.setItem(fkey(),JSON.stringify({gap:r.gap,rec:!!r.fresh,cur:M.cur}))}catch(x){}}})();
+  if(LV&&LV.notes){LV.notes.offer=Object.assign({},LV.notes.offer&&LV.notes.offer.gap&&LV.notes.offer.gap.some(w=>r.gap.includes(w))?LV.notes.offer:{gap:r.gap,shown:M.cur},{end:"fresh"})}
+  swap({k:"fresh",before:r.before,n})};
+ window.pzLvLog=function(){const M=model(),r=M.ret;if(!r)return cpdNew();const w=r.need[r.need.length-1],d=addD(w,4)<=M.td?addD(w,4):M.td;
+  cpdNew();try{if(cf&&typeof cf==="object"){cf.d=d;home()}}catch(e){}};
+
+ /* ---------- the Sunday screen ---------- */
+ let sun=null,sunWhy=null;
+ function sunOk(M){return M.lv&&new Date(M.td+"T12:00:00Z").getUTCDay()===0&&M.st(M.cur)==="nw"&&M.streak>=2}
+ function sunHtml(M,phase){const ext=(!M.existing&&M.join&&(!M.notes.extra||closed.extraOnce==="sun"))?`<p class="lvex">${EXTRA}</p>`:"";
+  if(ext&&!closed.extraOnce){closed.extraOnce="sun";note("extra")}
+  if(phase==="paused")return `<div class="lvsg${RM()?"":" lvin"}" role="status"><h2 id="lvsgh" tabindex="-1">This week is paused</h2><p>Your streak stays at ${wk(M.streak)}. Enjoy your time off. If you log something this week, you'll get the token back.</p>${row(M,4,!RM())}<button type="button" class="lvbig dk" onclick="pzLvSun(0)">Done</button></div>`;
+  return `<div class="lvsg"><h2 id="lvsgh" tabindex="-1">Keep your ${wkS(M.streak)}</h2><p>Nothing's logged for this week yet, and the week ends tonight. A short entry counts, like something you read or learned on shift.</p>${ext}${row(M,4)}`+
+   `<div class="lvsgb"><button type="button" class="lvbig dk" onclick="pzLvSun(0);cpdNew()">${IC.plus}Log something quick</button>${M.left>0?`<button type="button" class="lvbig lt" onclick="pzLvSunUse()">${tok()}Use a leave token (${M.left} left)</button>`:""}<button type="button" class="lvb tx" onclick="pzLvSun(0)">Not now</button></div><p class="lvmsg" role="status" id="lvsgm"></p></div>`}
+ function sunOpen(){const M=model();if(!sunOk(M)||document.getElementById("lvsun")){sunWhy={lv:!!M.lv,td:M.td,st:M.st(M.cur),k:M.streak,open:!!document.getElementById("lvsun")};return}
+  sun={f:document.activeElement};const ph=!DK(),w=document.createElement("div");w.id="lvsun";w.className="lvsun"+(ph?" ph":" dk");
+  w.innerHTML=`<div class="lvscrim" onclick="pzLvSun(0)"></div><div class="${ph?"lvsheet":"lvdlg"}" role="dialog" aria-modal="true" aria-labelledby="lvsgh">${ph?'<div class="lvgrab" aria-hidden="true"></div>':""}<div id="lvsgc">${sunHtml(M)}</div></div>`;
+  document.body.appendChild(w);try{const a=A();if(a)a.setAttribute("aria-hidden","true")}catch(e){}
+  const h=document.getElementById("lvsgh");if(h)try{h.focus({preventScroll:true})}catch(e){}}
+ window.pzLvSun=function(v){const w=document.getElementById("lvsun");if(!v&&w){w.remove();try{A().removeAttribute("aria-hidden")}catch(e){}if(sun&&sun.f&&sun.f.isConnected)try{sun.f.focus({preventScroll:true})}catch(e){}sun=null;home()}};
+ window.pzLvSunUse=function(){return once(document.getElementById("lvsun"),async()=>{const M=model();try{await act("leave_use",{p_weeks:[M.cur]});const c=document.getElementById("lvsgc");if(c){c.innerHTML=sunHtml(model(),"paused");const h=document.getElementById("lvsgh");if(h)h.focus({preventScroll:true})}}
+  catch(e){await pull(true);const m=document.getElementById("lvsgm");if(m)m.textContent="Couldn't pause this week. Check your connection and try again."}})};
+ document.addEventListener("keydown",e=>{const w=document.getElementById("lvsun");if(!w)return;if(e.key==="Escape"){e.preventDefault();pzLvSun(0)}
+  else if(e.key==="Tab"){const f=[...w.querySelectorAll("button")].filter(b=>b.offsetParent);if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&(i<=0)){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}},true);
+ let sunWant=false;
+ function sunHash(){if(location.hash!=="#sunday")return;sunWant=true;try{history.replaceState(history.state,"",location.pathname+location.search)}catch(e){}}
+ function sunTry(){if(!sunWant||!on())return;if(!cached()){pull(true);return}
+  /* an entry form is open: don't throw the draft away; the screen waits until the person is back on Portfolio home */
+  try{if(typeof cf!=="undefined"&&cf&&!(typeof pf!=="undefined"&&pf==="home"))return}catch(e){}
+  sunWant=false;try{if(!(tab==="cpd"&&pf==="home")){tab="cpd";pf="home";home()}}catch(e){}sunOpen()}
+ /* the event's own address, not location.hash: other code may already have changed the hash again by the time the event runs */
+ sunHash();window.addEventListener("hashchange",e=>{if(/#sunday$/.test(String(e.newURL||"")))sunWant=true;sunHash();sunTry()});
+ try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener("message",e=>{const d=e.data||{};if(d.pz==="open"&&d.hash==="#sunday"){sunWant=true;pull(true).then(sunTry)}})}catch(e){}
+
+ /* ---------- keeping in step ---------- */
+ let rt=0;function refresh(){clearTimeout(rt);rt=setTimeout(()=>{try{if(typeof pf!=="undefined"&&pf==="home"){slot();figure();stripNum()}}catch(e){}},30)}
+ function redraw(){try{if(typeof tab!=="undefined"&&tab==="cpd"){if(pf==="xp")redrawCard();else if(pf==="home"){slot();figure();stripNum()}}}catch(e){}sunTry()}
+ function stripNum(){try{const b=A().querySelector(".pfst");if(b){const X=pfXp(),n=b.querySelector(".cs b");if(n&&n.lastChild&&n.lastChild.nodeType===3&&n.lastChild.textContent!==String(X.streak))n.lastChild.textContent=X.streak}}catch(e){}}
+ const hm=home;home=function(){const r=hm.apply(this,arguments);try{if(typeof tab!=="undefined"&&tab==="cpd"&&pf==="home"){figure();slot();pull();
+   /* a paused week that now has an entry here: the server gives the token back once the entry has synced */
+   const M=model();if(M.lv&&(M.lv.weeks||[]).some(x=>M.L.has(x.w)))setTimeout(()=>pull(true),5000);if(sunWant)setTimeout(sunTry,0)}}catch(e){console.error("leave",e)}return r};
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pull()});
+ /* once signed in: fetch, then the Sunday screen if a reminder asked for it */
+ {let n=0;const t=setInterval(()=>{if(on()){clearInterval(t);pull(true).then(()=>sunTry())}else if(++n>120)clearInterval(t)},500)}
+ window.pzLeave={model,pull:()=>pull(true),get state(){return LV},sunOpen,get dbg(){return {sunWant,busy,lvNo,lv:!!LV,uid:lvUid,hash:location.hash,why:sunWhy}},
+  /* for tests: forget this visit's answers and the cached state */
+  reset(){forget();lvNo=false;try{localStorage.removeItem(ckey())}catch(e){}}};
+ function forget(){closed={};res=null;ask=false;how=false;just=0;msg="";LV=null;lvAt=0;lvUid=null;sunWant=false;busy=false;const w=document.getElementById("lvsun");if(w)w.remove();try{A().removeAttribute("aria-hidden")}catch(e){}}
+ /* signing out leaves nothing of this behind on the device */
+ try{if(window.PZ&&PZ.signOut){const so=PZ.signOut;PZ.signOut=async function(){try{Object.keys(localStorage).filter(k=>/^pz-leave-/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}forget();return so.apply(this,arguments)}}}catch(e){}
+
+ const st=document.createElement("style");st.id="v569lv";st.textContent=`
+html.clin{--lv-sl:#e6ebf3;--lv-sli:#4a6285;--lv-ring:#6e88ad;--lv-on:#0a1f3d;--lv-oni:#ffffff;--lv-cfm:#f5f6f8}
+@media (prefers-color-scheme:dark){html.clin:not([data-theme="light"]){--lv-sl:#1a3354;--lv-sli:#b8c4d6;--lv-ring:#6e88ad;--lv-on:#e8f1ff;--lv-oni:#0a1f3d;--lv-cfm:#0b1f3a}}
+html.clin[data-theme="dark"]{--lv-sl:#1a3354;--lv-sli:#b8c4d6;--lv-ring:#6e88ad;--lv-on:#e8f1ff;--lv-oni:#0a1f3d;--lv-cfm:#0b1f3a}
+.lvtok{flex-shrink:0;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--lv-sl);color:var(--lv-sli)}
+.lvtok.lvt-lg{width:32px;height:32px;border-radius:10px}.lvtok.lvt-nv{background:rgba(255,255,255,.16);color:#fff}
+.lvwk{min-width:0}
+.lvrow{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;justify-items:center;align-items:center}
+.lvwd{box-sizing:border-box;width:28px;height:28px;border-radius:999px;display:grid;place-items:center;transition:background .95s cubic-bezier(.5,0,.1,1),border-color .95s cubic-bezier(.5,0,.1,1)}
+.lvwd.lvsm{width:20px;height:20px}.lvwd.lvsm svg{width:12px;height:12px}
+.lvwd.lv-lg{background:var(--lv-on);color:var(--lv-oni)}
+.lvwd.lv-ps{background:var(--lv-sl);border:1.5px solid var(--lv-ring);color:var(--lv-sli)}
+.lvwd.lv-ms{border:1.5px dashed var(--lv-ring)}.lvwd.lv-bj{border:1.5px solid var(--line)}
+.lvwd.lv-nw{border:2px solid var(--lv-on)}.lvwd.lv-nw::after{content:'';width:6px;height:6px;border-radius:999px;background:var(--lv-on)}
+.lvwd.lvjust svg{animation:lvdrop .95s cubic-bezier(.5,0,.1,1) backwards}
+@keyframes lvdrop{from{opacity:0;transform:translateY(-12px) scale(.6)}to{opacity:1;transform:none}}
+.lvtok.lvt-lift{animation:lvlift .95s cubic-bezier(.5,0,.1,1)}
+@keyframes lvlift{0%{transform:none}45%{transform:translateY(-10px) scale(1.18);opacity:.35}100%{transform:none;opacity:1}}
+.lvwl{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;line-height:1.3;font-weight:600;color:var(--mute)}
+.lvlg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;line-height:1.45;color:var(--mute)}.lvlg>span{display:inline-flex;align-items:center;gap:6px}
+.lvfd,.lvnfd{display:grid;grid-template-rows:0fr;transition:grid-template-rows .7s cubic-bezier(.5,0,.1,1)}.lvfd.open,.lvnfd.open{grid-template-rows:1fr}
+.lvfi{overflow:hidden;min-height:0}
+.lvfb{opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s linear .35s}.open>.lvfi>.lvfb{opacity:1;visibility:visible;transition:opacity .6s ease .25s,visibility 0s}
+.lvnfd>.lvfi{margin:0 -16px;padding:0 16px}
+@keyframes lvin{from{opacity:0;transform:translateY(8px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+.lvin{animation:lvin .8s cubic-bezier(.22,.7,.12,1) backwards}.lvin2{animation-delay:.15s}
+#app .lvb,.lvsun .lvb{flex-shrink:0;height:44px;padding:0 18px;border-radius:999px;font:600 15px/1 Inter,-apple-system,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:0;width:auto;min-width:0;box-shadow:none}
+#app .lvb.dk{border:0;background:var(--cta);color:var(--cta-ink)}#app .lvb.lt{border:1px solid var(--line);background:var(--card,#fff);color:var(--ink)}
+#app .lvb.tx,.lvsun .lvb.tx{border:0;background:none;color:var(--blue,#1a6bff);padding:0 6px}
+#app .lvb.dk .lvtok.lvt-nv{width:24px;height:24px}
+.lvbs{display:flex;flex-wrap:wrap;gap:8px}
+/* Your progress */
+#app .lvcols{display:flex;flex-direction:column;gap:16px;margin-top:4px;width:100%;box-sizing:border-box;text-align:left;align-self:stretch}
+#app .lvc1{display:flex;flex-direction:column;gap:16px;min-width:0}.lvc2{min-width:0}
+#app .lvk{align-items:stretch!important;text-align:left;background:var(--card,#fff);border-radius:20px;box-shadow:var(--sh1,0 1px 3px rgba(10,31,61,.07));padding:20px;display:flex;flex-direction:column;gap:14px;color:var(--ink)}
+#app .lvk h2{margin:0;font-size:19px;line-height:1.3;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+#app .lvk .lvp{margin:0;font-size:15px;line-height:1.5;color:var(--mute)}
+#app .lvlv{gap:10px}#app .lvlab{display:block;font-size:13px;line-height:1.45;font-weight:600;color:var(--mute);margin-bottom:-6px}
+#app .lvlv .sgb{margin:2px 0}
+#app .lvh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.lvlong{font-size:13px;line-height:1.45;color:var(--mute);white-space:nowrap}
+#app .lvnum{display:flex;align-items:baseline;gap:8px;margin:-6px 0 0}.lvnum b{font-size:40px;line-height:1;font-weight:800;letter-spacing:-.03em;color:var(--ink)}.lvnum span{font-size:17px;color:var(--mute)}
+.lvhr{height:1px;background:var(--line)}
+.lvtl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:15px}.lvtl b{font-weight:600;color:var(--ink)}.lvtn{color:var(--mute)}.lvtr{margin-left:auto;font-size:13px;color:var(--mute)}
+#app .lvuse{align-self:flex-start}
+.lvcfm{margin-top:4px;padding:16px;border-radius:16px;background:var(--lv-cfm);display:flex;flex-direction:column;gap:12px}
+.lvcfm h3{margin:0;font-size:17px;line-height:1.35;font-weight:600;color:var(--ink);outline-offset:3px}.lvcfm p{margin:4px 0 0;font-size:15px;line-height:1.5;color:var(--mute)}
+.lvpz{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin:-6px 0}.lvpz p{margin:0;font-size:15px;line-height:1.5;font-weight:600;color:var(--ink)}#app .lvpz .lvb.tx{height:44px}
+.lvsr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.lvmsg{margin:0;font-size:15px;color:var(--bad,#c2413b);outline:none}.lvmsg:empty{display:none}
+#app .lvdsc{display:flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font:600 15px/1 Inter,-apple-system,system-ui,sans-serif;cursor:pointer;width:auto;margin:0}
+.lvdsc svg{transition:transform .5s cubic-bezier(.5,0,.1,1)}.lvdsc.open svg{transform:rotate(180deg)}
+#app .lvhow .lvp{margin:0 0 4px;line-height:1.55}
+#app .lvsk{padding-bottom:12px}
+#app .lvxr{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink)}#app .lvxr b{font-weight:700}
+#app .lvxp{gap:0}#app .lvxp h2{margin-bottom:6px}#app .lvxp .lvp{margin-top:12px;font-size:13px;line-height:1.5}
+@media (min-width:1024px){html.pzo body #app>.lvcols{max-width:1200px!important}#app .lvcols{flex-direction:row;align-items:flex-start;gap:24px}#app .lvc1{flex:2 1 520px;gap:24px}#app .lvc2{flex:1 1 320px}
+ #app .lvk{padding:22px 24px}}
+@media (max-width:1023px){.lvrow{gap:4px}.lvwd{width:22px;height:22px}.lvwd svg{width:13px;height:13px}.lvwd.lvsm{width:18px;height:18px}}
+/* the notice slot */
+#app #lvslot{width:100%;align-self:stretch;text-align:left}#app .lvnote{position:relative;background:var(--card,#fff);border-radius:20px;box-shadow:var(--sh2,0 10px 30px rgba(10,31,61,.1),0 1px 3px rgba(10,31,61,.06));padding:18px 20px;display:flex;flex-direction:column;gap:12px;color:var(--ink);text-align:left}
+#app .lvnote h2{margin:0;font-size:17px;line-height:1.35;font-weight:600;color:var(--ink)}#app .lvnote p{margin:0;font-size:15px;line-height:1.5;color:var(--mute)}
+#app .lvnt{display:flex;flex-direction:column;gap:6px;padding-right:32px}#app .lvnt.lvni{flex-direction:row;gap:12px}#app .lvnt.lvni>div{display:flex;flex-direction:column;gap:6px}
+#app .lvnote .lvex,.lvsun .lvex{color:var(--ink);font-size:15px;line-height:1.5;margin:0}
+#app .lvx{position:absolute;right:8px;top:8px;width:44px;height:44px;border:0;border-radius:999px;background:none;color:var(--mute);display:grid;place-items:center;cursor:pointer;padding:0;margin:0;min-width:0}
+#app .lvlnk{align-self:flex-start;padding:0;border:0;background:none;color:var(--blue,#1a6bff);font:600 15px/1.45 Inter,-apple-system,system-ui,sans-serif;text-decoration:underline;cursor:pointer;width:auto;margin:0;min-height:24px;text-align:left}
+#app #lvslot{margin:0}#app #lvslot>.lvfi>.lvfb{padding-bottom:16px}
+@media (min-width:1024px){#app #lvslot>.lvfi>.lvfb{padding-bottom:20px}}
+.lvr12{display:flex;gap:4px;flex-wrap:wrap}.lvr12 .lvtok{width:20px;height:20px;border-radius:7px}.lvr12 .lvtok svg{width:12px;height:12px}
+.lvr12.pop .lvtok{animation:lvpop .5s cubic-bezier(.22,.7,.12,1) backwards}
+@keyframes lvpop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+#app .pfst .lvtok.lvt-nv,#app .pfst .lvtok.lvt-nv svg{color:#fff!important;stroke:currentColor}#app .pfst .lvtok.lvt-nv{width:22px;height:22px;border-radius:7px}#app .pfst .lvtok.lvt-nv svg{width:12px;height:12px}
+/* the Sunday screen */
+.lvsun{position:fixed;inset:0;z-index:1000}
+.lvscrim{position:absolute;inset:0;background:rgba(10,31,61,.42);animation:lvfade .5s ease backwards}
+@keyframes lvfade{from{opacity:0}to{opacity:1}}
+.lvsheet{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:10px 20px 24px;border-radius:34px;background:var(--card,#fff);color:var(--ink);box-shadow:0 10px 30px rgba(10,31,61,.18);animation:lvsup .95s cubic-bezier(.22,.7,.12,1) backwards;max-height:calc(100% - 40px);overflow:auto}
+@keyframes lvsup{from{transform:translateY(110%)}to{transform:none}}
+.lvgrab{width:36px;height:5px;margin:0 auto 10px;border-radius:999px;background:var(--line)}
+.lvdlg{position:absolute;left:50%;top:150px;width:min(520px,calc(100% - 48px));transform:translateX(-50%);padding:28px;border-radius:24px;background:var(--card,#fff);color:var(--ink);box-shadow:0 24px 60px rgba(10,31,61,.25);max-height:calc(100% - 180px);overflow:auto;animation:lvdlg .95s cubic-bezier(.22,.7,.12,1) backwards}
+@keyframes lvdlg{from{opacity:0;transform:translateX(-50%) translateY(24px) scale(.97);filter:blur(6px)}to{opacity:1;transform:translateX(-50%);filter:none}}
+.lvsg{display:flex;flex-direction:column;gap:14px;font-family:Inter,-apple-system,system-ui,sans-serif}
+.lvsg h2{margin:0;font-size:22px;line-height:1.25;font-weight:700;letter-spacing:-.01em;color:var(--ink);outline:none}.lvsg>p{margin:-6px 0 0;font-size:15px;line-height:1.5;color:var(--mute)}.lvsg>p.lvex{margin-top:-6px;color:var(--ink)}
+.lvsgb{display:flex;flex-direction:column;gap:10px}
+.lvbig{display:flex;align-items:center;justify-content:center;gap:8px;height:44px;width:100%;padding:0 20px;border-radius:999px;font:600 15px/1 Inter,-apple-system,system-ui,sans-serif;cursor:pointer;margin:0}
+.lvbig.dk{border:0;background:var(--cta,#0a1f3d);color:var(--cta-ink,#fff)}.lvbig.lt{border:1px solid var(--line,#dce4f0);background:var(--card,#fff);color:var(--ink,#0a1f3d)}
+.lvsun.ph .lvbig{height:52px;font-size:17px}
+.lvsgb .lvb.tx{align-self:center;height:44px;border:0;background:none;color:var(--blue,#1a6bff);font:600 15px/1 Inter,-apple-system,system-ui,sans-serif;cursor:pointer}
+.lvsun .lvmsg{color:var(--bad,#c2413b)}
+:is(#app,.lvsun) :is(.lvsk,.lvnote,.lvsg) [tabindex="-1"]:focus{outline:none}
+:is(#app,.lvsun) :is(.lvb,.lvbig,.lvx,.lvlnk,.lvdsc):focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.lvwd,.lvfd,.lvnfd,.lvfb,.lvdsc svg{transition:none!important}.lvwd.lvjust svg,.lvtok.lvt-lift,.lvin,.lvr12 .lvtok,.lvscrim,.lvsheet,.lvdlg{animation:none!important}}
+`;document.head.appendChild(st);
+}catch(e){console.error("v569 leave",e)}})();
 
