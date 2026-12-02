@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v572";let rpCtx=null,rpCat=null;
+ const RP_VER="v573";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -11162,13 +11162,24 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    const me0=auMe;auMe=function(){const a=S.acct;if(a&&!a.guest&&!PZ.user)return `<div class="sec">Account</div><div class="note"><b>Not connected.</b> Your Portfolio is on this device and will back up when you're connected again.</div>`+
      `${pzOutWarn()}<button class="opt" style="text-align:center;margin-top:8px;${(au.oc||pzOutOn())?"border-color:var(--bad);color:var(--bad)":""}" onclick="auOut()"${au.ob?" disabled":""}>${au.ob?"Signing out…":pzOutOn()?"Sign out anyway":au.oc?"Yes, sign out":"Sign out"}</button><p class="tag">Signing out removes your Portfolio from this device.</p>`;if(!a||a.guest)return me0.apply(this,arguments);
     const how=a.method==="apple"?"Signed in with Apple":a.method==="google"?"Signed in with Google":"Signed in with email";
-    const st=PZ.err==="offline"?"Offline. Changes will back up when you're connected.":PZ.err?(/too large/.test(PZ.err)?esc(PZ.err):"Not backed up yet. We'll keep trying. If this keeps happening, sign out and back in, or use Message Phyzly."):PZ.last?"Backed up "+new Date(PZ.last).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}):"Backing up…";
+    const st=PZ.err==="offline"?"Offline. Changes will back up when you're connected.":PZ.err?(/too large/.test(PZ.err)?esc(PZ.err):"Not backed up yet. We'll keep trying. If this keeps happening, sign out and back in, or use Message Phyzly."):PZ.last?(Date.now()-PZ.last<60000?"Backed up just now":"Backed up "+new Date(PZ.last).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})):"Backing up…";
     return `<div class="sec">Account</div><div class="lr me"><span class="av">${esc((a.name||"🙂").slice(0,1).toUpperCase())}</span><div class="nm">${esc(a.name||"Your account")}<small>${esc(a.email||how)}${a.email?" · "+how:""}</small></div></div>`+
-     `<p class="tag pzst">${st}</p><button class="opt" style="text-align:center;margin-top:8px" onclick="PZ.sync().then(()=>meScreen())">Back up now</button>`+
+     `<p class="tag pzsy">${st}</p><button class="opt" id="pzbk" style="text-align:center;margin-top:8px" onclick="pzBackNow()">Back up now</button>`+
      `${pzOutWarn()}<button class="opt" style="text-align:center;margin-top:8px;${(au.oc||pzOutOn())?"border-color:var(--bad);color:var(--bad)":""}" onclick="auOut()"${au.ob?" disabled":""}>${au.ob?"Signing out…":pzOutOn()?"Sign out anyway":au.oc?"Yes, sign out":"Sign out"}</button>`+
      `<p class="tag">Signing out removes your Portfolio from this device. It stays safe in your account.</p>`+
      `<div class="cfl" style="margin-top:16px">Emails from Phyzly</div><button class="ock pznews${a.news?" on":""}" role="checkbox" aria-checked="${!!a.news}" onclick="pzNews()"><i>${a.news?"✓":""}</i><span>Email me occasional Phyzly news<br><small style="color:var(--mute)">Change this whenever you like. Sign-in codes are always sent.</small></span></button>`+
      `<button class="opt" style="text-align:center;margin-top:8px;border-color:var(--bad);color:var(--bad)" onclick="pzDel()">${au.del?"Yes, delete your account and everything in it":"Delete my account"}</button>`};
+   /* v573: Back up now shows that it is working and how it went */
+   window.pzBackNow=async function(){const b=document.getElementById("pzbk");if(b){if(b.getAttribute("aria-disabled")==="true")return;b.setAttribute("aria-disabled","true");b.textContent="Backing up…"}
+    const t0=Date.now();let ok=false;
+    /* a back-up already running may have started before the latest change: let it finish, then back up again */
+    try{if(PZ.busy&&PZ.cur){try{await PZ.cur}catch(e){}}await PZ.sync();ok=!!PZ.user&&!PZ.err&&!!PZ.last&&PZ.last>=t0-1000}catch(e){ok=false}
+    const w=Math.max(0,600-(Date.now()-t0));if(w)await new Promise(r=>setTimeout(r,w));
+    /* only redraw if the person is still on the Account page; anywhere else, just the message */
+    if(typeof tab!=="undefined"&&tab==="me"&&document.getElementById("pzbk")){try{meScreen()}catch(e){}setTimeout(()=>{const n=document.getElementById("pzbk");if(n)try{n.focus({preventScroll:true})}catch(e){}},0)}
+    toast(ok?"Backed up":PZ.err==="offline"||navigator.onLine===false?"You're offline. Your changes will back up when you're connected.":PZ.err&&/too large/.test(PZ.err)?PZ.err:"Couldn't back up just now. We'll keep trying.")};
+   /* "Backed up just now" becomes the time once the minute is up, without waiting for a redraw */
+   setInterval(()=>{try{const e=document.querySelector("#app .pzsy");if(e&&/just now/.test(e.textContent)&&PZ.last&&Date.now()-PZ.last>=60000)e.textContent="Backed up "+new Date(PZ.last).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}catch(e){}},15000);
    window.pzSignInAgain=function(){au.v='form';au.mode='in';au.email=(S.acct&&S.acct.email)||'';delete S.acct;save();welcome()};
    window.pzNews=function(){const a=S.acct;if(!a||a.guest)return;a.news=!a.news;a.newsAt=a.news?new Date().toISOString():null;a.newsCh=1;save();try{PZ.sync("quiet")}catch(e){}meScreen()};
    window.pzDel=async function(){if(!au.del){au.del=1;meScreen();return}au.del=0;try{toast("Deleting…");await PZ.deleteAccount();delete S.acct;S.signedOut=1;save();au.v="land";tab="found";welcome();window.scrollTo(0,0);toast("Your account and everything in it have been deleted")}catch(e){toast(/nothing was deleted/.test(String(e&&e.message))?e.message:"Couldn't delete: "+nice(e));meScreen()}};
@@ -14027,7 +14038,7 @@ function pzA11y(){try{const A=document.getElementById("app");if(!A)return;
   g.querySelectorAll("button.chipb").forEach(b=>{if(!b.hasAttribute("role")&&!b.hasAttribute("aria-checked")&&(!b.hasAttribute("aria-pressed")||b.dataset.pzp))b.setAttribute("aria-pressed",b.classList.contains("on")?"true":"false"),b.dataset.pzp=1})});
  A.querySelectorAll('button[onclick^="swAsk("]').forEach(b=>{b.setAttribute("tabindex","-1");b.setAttribute("aria-hidden","true")});
  A.querySelectorAll("button.lnk").forEach(b=>{if(/^\s*‹/.test(b.textContent||""))b.classList.add("bkl")});
- A.querySelectorAll(".mcard>button.opt").forEach(b=>{const o=b.getAttribute("onclick")||"";if(/PZ\.sync|auOut|pzDel/.test(o)){b.classList.add("pzab");if(/pzDel/.test(o))b.classList.add("pzdel")}});
+ A.querySelectorAll(".mcard>button.opt").forEach(b=>{const o=b.getAttribute("onclick")||"";if(/PZ\.sync|pzBackNow|auOut|pzDel/.test(o)){b.classList.add("pzab");if(/pzDel/.test(o))b.classList.add("pzdel")}});
  const h=H[H.length-1]||H[0],T=(H[0]?H[0].textContent.trim():"")||"",P=window.PZ_ONLY==="portfolio"?"Phyzly Portfolio":"Phyzly";
  const tt=(typeof cp!=="undefined"&&cp.v==="form"&&H.length>1?H[H.length-1].textContent.trim():T);document.title=tt&&!/^Phyzly/i.test(tt)?tt.slice(0,60)+" · "+P:P;
  /* a CPD entry just opened: focus its heading so the editor is where keyboard and screen reader users are */
@@ -18331,7 +18342,7 @@ html.pzbuild #app #pftools>*:nth-child(2){animation-delay:1.87s}html.pzbuild #ap
  function view(e){const id=J(e.id),ph=(e.ph||[]).length,tg=(e.tg||[]);let ty="";try{ty=cpTy(e)}catch(x){ty=""}let tile="";try{tile=nvTile(e)}catch(x){}
   return `<article class="pzev" aria-labelledby="pzevt"><div class="pzevh">${tile}<span class="pzevk">${E2(ty)}</span>`+
    `<button type="button" class="pzbtn" onclick="pzEdit(${id})">${IC.edit}Edit</button>`+
-   `<div class="pzmw"><button type="button" class="pzmo" aria-label="More options" aria-expanded="false" aria-controls="pzmenu" onclick="pzMore(this)">${IC.more}</button><div class="pzmenu" id="pzmenu" hidden><button type="button" onclick="pzEdit(${id})">Edit entry</button><button type="button" class="pzdel" onclick="pzDel(${id})">Delete entry</button></div></div></div>`+
+   `<div class="pzmw"><button type="button" class="pzmo" aria-label="More options" aria-expanded="false" aria-controls="pzmenu" onclick="pzMore(this)">${IC.more}</button><div class="pzmenu" id="pzmenu" hidden><button type="button" onclick="pzEdit(${id})">Edit entry</button><button type="button" class="pzdel" onclick="pzDelEntry(${id})">Delete entry</button></div></div></div>`+
    `<div class="pzevb"><h2 id="pzevt" tabindex="-1">${E2(e.t||"Untitled entry")}</h2><p class="pzevd">${E2(longD(e.d))} · ${E2((()=>{try{return fmtH(+e.m||0)}catch(x){return (e.m||0)+" min"}})())}</p>`+
    `<h3>Reflection</h3>${refHtml(e)}`+
    `<div class="pzevr"><button type="button" class="pzrw" onclick="pzEdit(${id})"><span class="pzri">${IC.clip}</span><span class="pzrt">Evidence</span><span class="pzrv">${ph?ph+(ph===1?" photo":" photos"):"None"}</span>${IC.chev}</button>`+
@@ -18347,7 +18358,8 @@ html.pzbuild #app #pftools>*:nth-child(2){animation-delay:1.87s}html.pzbuild #ap
   if(o&&o.focus){const t=document.getElementById("pzevt");if(t)t.focus({preventScroll:true})}return true}
  window.pzOpen=function(id,np){if(!inList()&&pf==="cpd")return;if(!show(id,{push:!np,focus:true})){openId=id;tab="cpd";pf="cpd";cp.v="list";home();window.scrollTo(0,0)}};
  window.pzEdit=function(id){editing=true;try{cpdEdit0(id)}finally{editing=false}};
- window.pzDel=function(id){editing=true;try{cpdEdit0(id)}finally{editing=false}setTimeout(()=>{try{cpdDel()}catch(e){}setTimeout(()=>{const y=[...document.querySelectorAll("#app .dkr button")].find(b=>/Yes, delete/.test(b.textContent));if(y){y.scrollIntoView({block:"center"});y.focus({preventScroll:true})}},0)},0)};
+ /* v573: was window.pzDel, which replaced the account's Delete my account (owner, 2 Dec 2026 12:40) */
+ window.pzDelEntry=function(id){editing=true;try{cpdEdit0(id)}finally{editing=false}setTimeout(()=>{try{cpdDel()}catch(e){}setTimeout(()=>{const y=[...document.querySelectorAll("#app .dkr button")].find(b=>/Yes, delete/.test(b.textContent));if(y){y.scrollIntoView({block:"center"});y.focus({preventScroll:true})}},0)},0)};
  window.pzMore=function(b){const m=document.getElementById("pzmenu");if(!m)return;const open=m.hidden;m.hidden=!open;b.setAttribute("aria-expanded",String(open));if(open){const f=m.querySelector("button");if(f)f.focus()}};
  document.addEventListener("focusin",ev=>{const m=document.getElementById("pzmenu");if(m&&!m.hidden&&!ev.target.closest(".pzmw")){m.hidden=true;const b=document.querySelector(".pzmo");if(b)b.setAttribute("aria-expanded","false")}},true);
  document.addEventListener("click",ev=>{const m=document.getElementById("pzmenu");if(m&&!m.hidden&&!ev.target.closest(".pzmw")){m.hidden=true;const b=document.querySelector(".pzmo");if(b)b.setAttribute("aria-expanded","false")}},true);
@@ -18785,7 +18797,7 @@ html[data-theme="dark"] #app .pzlt{box-shadow:none}
 #app .rfside{display:none}
 #app .rfn{flex:none;font-size:15px;color:var(--mute)}
 #app .rfe.on{background:var(--tint,#eaf1ff);margin:0 -12px;padding:10px 12px;width:calc(100% + 24px);border-radius:12px}
-html.clin #app .pzst{display:none}
+html.clin #app .nvband>.pzst{display:none}   /* v573: scoped to the lists' own header figures (it also hid the Account page's "Backed up" line and could catch the CPD log's figures) */
 
 /* ---------- computer: the CPD log's frame, two columns ---------- */
 @media (min-width:1024px){
