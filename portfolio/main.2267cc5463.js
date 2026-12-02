@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v573";let rpCtx=null,rpCat=null;
+ const RP_VER="v575";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -11039,7 +11039,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    /* true = good, false = not valid or used up, null = could not check */
    PZ.invCheck=async function(code){try{const r=await PZ.sb.rpc("invite_check",{p_code:code});if(!r||r.error)return null;return r.data===true}catch(e){return null}};
   PZ.verify=async function(email,code){unfence();const {data,error}=await PZ.sb.auth.verifyOtp({email,token:code,type:"email"});if(error)throw error;return data.user};
-  PZ.oauth=async function(p){const {error}=await PZ.sb.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+location.pathname}});if(error)throw error};
+  PZ.oauth=async function(p){PZ._oaUrl=PZ._oaUrl||{};if(!PZ._oaUrl[p]){const {data,error}=await PZ.sb.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+location.pathname,skipBrowserRedirect:true}});if(error)throw error;if(!data||!data.url)throw new Error("Sign-in didn't start. Please try again.");PZ._oaUrl[p]=data.url}PZ._go(PZ._oaUrl[p])};PZ._go=u=>location.assign(u);
   const method=u=>{const p=(u.app_metadata&&u.app_metadata.provider)||"email";return p==="apple"||p==="google"?p:"email"};
   /* is anything on this device not yet in the account? */
   const unsynced=()=>{const sy=S.sy;if(!sy||!sy.uid)return (S.cpd||[]).length>0;
@@ -11148,8 +11148,22 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
     try{const u=await PZ.verify(au.email.trim().toLowerCase(),au.code);const wasUp=au.mode==="up";await PZ.adopt(u,{name:wasUp?au.name.trim():"",news:wasUp?!!au.news:null});au.busy=false;au.v="land";au.code="";
      if(S.role){toast(wasUp?"Account created":"Welcome back"+(S.acct.name?", "+S.acct.name:""));home()}else welcome();window.scrollTo(0,0)}
     catch(e){au.busy=false;au.err=nice(e);au.code="";welcome();setTimeout(()=>{const i=document.getElementById("au-c");if(i)i.focus()},60)}};
-   auSso=async function(m){if(au.v==="form"&&au.mode==="up"&&!au.agree){au.err="Please confirm you're 18 or over and agree to the Terms first.";welcome();return}unfence();const P=(CFG.providers||{});if(!P[m]){au.err=(m==="apple"?"Sign in with Apple":"Google sign-in")+" is coming soon. Use your email for now.";welcome();return}
-    try{await PZ.oauth(m)}catch(e){au.err=nice(e);welcome()}};
+   auSso=async function(m){if(window.__pzSso)return;if(au.v==="form"&&au.mode==="up"&&!au.agree){au.err="Please confirm you're 18 or over and agree to the Terms first.";welcome();return}unfence();const P=(CFG.providers||{});if(!P[m]){au.err=(m==="apple"?"Sign in with Apple":"Google sign-in")+" is coming soon. Use your email for now.";welcome();return}
+    window.__pzSso=m;window.__pzSsoV=au.v;pzSsoBusy(m,true);clearTimeout(window.__pzSsoT);window.__pzSsoT=setTimeout(pzSsoReset,30000);
+    try{await PZ.oauth(m)}catch(e){pzSsoReset();au.err=nice(e);welcome()}};
+   /* v575: one tap is enough, and the button says so */
+   window.pzSsoBusy=function(m,on){try{document.documentElement.classList.toggle("pzsso",!!on);
+    {let L=document.getElementById("pzssolive");if(!L){L=document.createElement("div");L.id="pzssolive";L.setAttribute("role","status");L.className="pzvh";document.body.appendChild(L)}const t=on?"Opening "+(m==="apple"?"Apple":"Google")+"…":"";if(L.textContent!==t){L.textContent="";if(t)setTimeout(()=>{L.textContent=t},50)}}
+    document.querySelectorAll('button[onclick*="auSso(\''+m+'\')"]').forEach(b=>{if(on){if(b.classList.contains("pzssob"))return;b.dataset.pzh=b.innerHTML;b.innerHTML='<span class="pzspin" aria-hidden="true"></span>Opening '+(m==="apple"?"Apple":"Google")+'…';b.setAttribute("aria-busy","true");b.classList.add("pzssob")}
+     else if(b.classList.contains("pzssob")){if(b.dataset.pzh!=null)b.innerHTML=b.dataset.pzh;delete b.dataset.pzh;b.removeAttribute("aria-busy");b.classList.remove("pzssob")}})}catch(e){}};
+   window.pzSsoReset=function(){const m=window.__pzSso;window.__pzSso=null;clearTimeout(window.__pzSsoT);if(m)pzSsoBusy(m,false)};
+   window.addEventListener("pageshow",e=>{if(e.persisted&&window.__pzSso)pzSsoReset()});
+   {const w0=welcome;welcome=function(){if(window.__pzSso&&au.v!==window.__pzSsoV)pzSsoReset();const r=w0.apply(this,arguments);if(window.__pzSso)pzSsoBusy(window.__pzSso,true);return r}}
+   {const h0=home;home=function(){if(window.__pzSso)pzSsoReset();return h0.apply(this,arguments)}}
+   {let hid=false;document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){hid=!!window.__pzSso;return}if(hid&&window.__pzSso)setTimeout(pzSsoReset,300);hid=false})}
+   {const st=document.createElement("style");st.textContent=`html.pzsso #app button[onclick*="auSso("]{pointer-events:none}.pzvh{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+    .pzspin{display:inline-block;width:16px;height:16px;margin-right:10px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-3px;animation:pzspin .8s linear infinite;flex-shrink:0}
+    @keyframes pzspin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.pzspin{animation:none;border-right-color:currentColor;opacity:.6}}`;document.head.appendChild(st)}
    const resendClick=()=>{au.t=Date.now();const up=au.mode==="up";PZ.sendCode(au.email.trim().toLowerCase(),up?au.name.trim():"",up&&pzInv()?pzInvN(au.inv):"",up).then(()=>toast("Code sent again")).catch(e=>toast(nice(e)));welcome()};window.pzResend=resendClick;
    auOut=async function(){if(au.ob)return;const fp=()=>hsh([S.cpd,localOnlyN(),S.sy&&S.sy.ent,S.plc,S.iv]);const anyway=au.oc2&&au.oc2.fp===fp()&&Date.now()-au.oc2.at<120000;
     if(!anyway&&!au.oc){au.oc2=0;au.oc=1;meScreen();return}au.oc=0;au.ob=1;meScreen();let r;
@@ -15026,7 +15040,7 @@ function rfFixAll(a,max){const o=[],ids={};(Array.isArray(a)?a:[]).forEach(x=>{i
 function rfAllTx(e){const t=String(e&&e.ref||"").replace(/\r/g,"").trim(),L=t?[t]:[];(Array.isArray(e&&e.rf)?e.rf:[]).forEach(r=>{if(!r||typeof r!=="object")return;let x="";try{x=typeof window.pzRfLine==="function"?window.pzRfLine(r):""}catch(er){}
  L.push(x||[(Array.isArray(r.au)?r.au:[]).map(a=>a&&(a.l||[a.f,a.g].filter(Boolean).join(", "))).filter(Boolean).join("; "),r.yr,r.ti,r.ct||r.pub,r.doi?"https://doi.org/"+r.doi:r.url].filter(Boolean).join(". "))});return L.join("\n")}
 function cfOpenK(k){return cfOpenM.o===cf&&!!cfOpenM.s[k]}
-function cfRowT(k){if(cfOpenM.o!==cf)cfOpenM={o:cf,s:{}};cfOpenM.s[k]=!cfOpenM.s[k];const op=cfOpenM.s[k];cfRe();
+function cfRowT(k){if(cfOpenM.o!==cf)cfOpenM={o:cf,s:{}};{const r=document.getElementById("cfr-"+k);cfOpenM.s[k]=!(r?r.getAttribute("aria-expanded")==="true":!!cfOpenM.s[k])}const op=cfOpenM.s[k];cfRe();
  if(op)setTimeout(()=>{const g=document.getElementById("cfg-"+k);if(!g)return;try{g.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}catch(e){}if(k==="ref"||k==="rd"){const t=document.getElementById("cf-"+k);if(t)try{t.focus({preventScroll:true})}catch(e){}}},30)}
 function cfTySheet(){if(!cf||!cfTyH)return;infoSheet(`<h2 style="margin:6px 0 4px;font-size:1.25rem">Type</h2><p class="tag" style="margin:0 0 6px">It sorts your log and fills in your HCPC audit pack.</p><div class="cftyl" role="group" aria-label="Type">${cfTyH}</div>`,"Type")}
 function cfTyBack(){setTimeout(()=>{const r=document.getElementById("cfr-ty");if(r)try{r.focus({preventScroll:true})}catch(e){}},260)}
@@ -15050,7 +15064,7 @@ function cfCalm2(R){const t=R.querySelector("#cf-t");if(!t||!cf)return;const C=t
   const head=x=>x.matches("div.cfl,label.cfl,.aphr,.cr,button.ock,.svb,.cfgrp,.ksbw,.crlk");
   const grab=st=>{const g=[st];let x=st.nextElementSibling;while(x&&after.includes(x)&&!head(x)){g.push(x);x=x.nextElementSibling}return g};
   const box=document.createElement("div");box.className="cfopt";box.id="cfopt";box.setAttribute("role","group");box.setAttribute("aria-label","More about this entry");
-  const add=(k,lab,val,nodes,auto)=>{const op=cfOpenK(k)||!!auto;const w=document.createElement("template");w.innerHTML=pzRowH("cfr-"+k,lab,esc(val),`cfRowT('${k}')`,`aria-expanded="${op}" aria-controls="cfg-${k}"`);box.appendChild(w.content.firstChild);
+  const add=(k,lab,val,nodes,auto)=>{const op=(cfOpenM.o===cf&&(k in cfOpenM.s))?!!cfOpenM.s[k]:(cfOpenK(k)||!!auto);const w=document.createElement("template");w.innerHTML=pzRowH("cfr-"+k,lab,esc(val),`cfRowT('${k}')`,`aria-expanded="${op}" aria-controls="cfg-${k}"`);box.appendChild(w.content.firstChild);
    const g=document.createElement("div");g.className="cfgrp";g.id="cfg-"+k;g.hidden=!op;nodes.forEach(x=>g.appendChild(x));box.appendChild(g)};
   /* Part of your preceptorship programme: a switch */
   const pq=after.find(e=>e.matches("div.cfl")&&/^Part of your preceptorship programme/.test(pzTx(e)));
@@ -15059,7 +15073,7 @@ function cfCalm2(R){const t=R.querySelector("#cf-t");if(!t||!cf)return;const C=t
   const tmEl=C.querySelector("#cf-tm"),tmR=tmEl&&tmEl.closest(".cr");
   if(tmR&&after.includes(tmR)&&tmR.children.length===1)add("tm",(cf.ss||[]).length?"First start time":"Start time",cf.tm||"Not set",[tmR]);
   const ph=after.find(e=>e.matches("div.cfl")&&/^Photos and evidence/.test(pzTx(e)));
-  if(ph){const L=cf.ph||[],P=L.filter(i=>typeof isPdf==="function"&&isPdf(i)).length,I=L.length-P;add("ph","Photos and evidence",[I?I+(I===1?" photo":" photos"):"",P?P+(P===1?" PDF":" PDFs"):""].filter(Boolean).join(", ")||"None",grab(ph),!!(cf.ai||cf.phMsg||(!cf.id&&(cf.ph||[]).length)))}
+  if(ph){if(cfOpenM.o!==cf)cfOpenM={o:cf,s:{}};{let sg="";try{sg=(cf.ai?JSON.stringify(cf.ai):"")+"|"+(cf.phMsg||"")}catch(e){}if((cf.ai||cf.phMsg)&&cfOpenM.sg!==sg)cfOpenM.s.ph=true;cfOpenM.sg=sg}const L=cf.ph||[],P=L.filter(i=>typeof isPdf==="function"&&isPdf(i)).length,I=L.length-P;add("ph","Photos and evidence",[I?I+(I===1?" photo":" photos"):"",P?P+(P===1?" PDF":" PDFs"):""].filter(Boolean).join(", ")||"None",grab(ph),!!(cf.ai||cf.phMsg||(!cf.id&&(cf.ph||[]).length)))}
   const pp=after.find(e=>e.matches(".aphr"));
   if(pp){const g=grab(pp),on=g.flatMap(x=>[...x.querySelectorAll(".chipb.on")]).map(pzTx);add("pp","Pillars of practice",on.join(", ")||"None",g)}
   const tg=after.find(e=>e.matches("div.cfl")&&/^Tags/.test(pzTx(e)));
@@ -17275,12 +17289,16 @@ try{(function(){
     so the copy's dark buttons fell back to bright blue as the page left. Rebuilt when any sheet changes, not only when
     the number of sheets does. */
  function lvSheets(){const L=[...document.styleSheets],sig=L.map(x=>{const o=x.ownerNode;return o&&o.tagName==="STYLE"?"s"+o.textContent.length:"h"+(x.href||"")}).join(",");if(lvSh&&lvN===sig)return lvSh;
-  const out=[];L.forEach(x=>{const c=new CSSStyleSheet(),o=x.ownerNode;let ok=false;if(o&&o.tagName==="STYLE"){try{c.replaceSync(o.textContent);ok=true}catch(e){}}
-   if(!ok){try{c.replaceSync([...x.cssRules].map(r=>r.cssText).join("\n"));ok=true}catch(e){}}if(ok)out.push(c)});lvSh=out;lvN=sig;return out}
+  /* v575 (owner, 2 Dec 2026 16:39: "in dark mode when you click some buttons a white background appears surrounding the
+     button momentarily"): the dark colours are set on :root, which doesn't match the copy's own html in the shadow root, so the
+     copy took the light card colour for the first frames of every page change. :root now also matches the copy's html (class pzlvh; no :host, same specificity). */
+  const rt=t=>t.replace(/:root\b/g,":is(:root,.pzlvh)");
+  const out=[];L.forEach(x=>{const c=new CSSStyleSheet(),o=x.ownerNode;let ok=false;if(o&&o.tagName==="STYLE"){try{c.replaceSync(rt(o.textContent));ok=true}catch(e){}}
+   if(!ok){try{c.replaceSync(rt([...x.cssRules].map(r=>r.cssText).join("\n")));ok=true}catch(e){}}if(ok)out.push(c)});lvSh=out;lvN=sig;return out}
  function leave(sn,pace){try{document.querySelectorAll(".pzlv").forEach(x=>x.remove());const w=document.createElement("div");w.className="pzlv";w.setAttribute("aria-hidden","true");w.inert=true;
   w.style.cssText=`position:fixed;left:${sn.l}px;top:${sn.t}px;width:${sn.w}px;z-index:60;pointer-events:none`;
   const sr=w.attachShadow({mode:"closed"});sr.adoptedStyleSheets=lvSheets();
-  const H=document.createElement("html"),B=document.createElement("body");H.className=sn.hc;if(sn.ht)H.dataset.theme=sn.ht;H.style.cssText=sn.hs;H.style.background="transparent";H.style.minHeight="0";
+  const H=document.createElement("html"),B=document.createElement("body");H.className=sn.hc;H.classList.add("pzlvh");if(sn.ht)H.dataset.theme=sn.ht;H.style.cssText=sn.hs;H.style.background="transparent";H.style.minHeight="0";H.style.padding="0";
   B.className=sn.bc;B.style.cssText="margin:0;padding:0;background:transparent;min-height:0";const fn=document.createElement("div");fn.id="nav";fn.className="show";fn.style.cssText="display:none!important";B.appendChild(fn);
   sn.c.querySelectorAll(".top").forEach(x=>x.remove());/* v560: the computer layout pushes #app beside the sidebar with !important rules; the copy already sits there, so these win */const cs=sn.c.style;cs.setProperty("margin","0","important");cs.setProperty("padding",sn.p,"important");cs.setProperty("width",sn.w+"px","important");cs.setProperty("max-width","none","important");cs.setProperty("box-sizing","border-box","important");cs.setProperty("transform","none","important");
   B.appendChild(sn.c);H.appendChild(B);sr.appendChild(H);const pc=pace||PACE;setTimeout(()=>w.remove(),pc);document.body.appendChild(w);
@@ -19634,7 +19652,7 @@ html[data-theme="dark"] #app :is(.rfbadd,.rfblist){box-shadow:none}html[data-the
   const band=a.querySelector(":scope>.nvband");if(!band||a.querySelector(":scope>.dk2"))return;
   /* the tabs belong in the header; a card the melt rule made before this ran is undone first */
   const seg=a.querySelector(":scope>.seg");if(seg)band.appendChild(seg);
-  a.querySelectorAll(":scope>.pzwc").forEach(w=>{[...w.children].forEach(c=>{c.classList.remove("pzct","pzcl","pzcc","pzcp","pzcg");w.before(c)});w.remove()});
+  a.querySelectorAll(":scope>.pzwc").forEach(w=>{[...w.children].forEach(c=>{c.classList.remove("pzct","pzcl","pzcc","pzcp","pzcm","pzcg");w.before(c)});w.remove()});
   figures(band);const W0=a.querySelector(":scope>.grdk");
   /* parts the page adds after it is drawn (the four pillars row, a hint) join the layout */
   if(W0){[...a.children].filter(c=>c!==band&&c!==W0&&!c.matches(".pzfoot,script,style,.top,.seg")).forEach(c=>{const rest=W0.querySelector(".grrest"),notes=W0.querySelector(".grnotes"),l=W0.querySelector(":scope>.grl");
@@ -19837,9 +19855,11 @@ html.pzhd.clin body #app .nvband.pzhb.pzhb>.pztb>button:focus-visible{outline:2p
    const seg=[el];let j=el.nextElementSibling;while(j&&!isFoot(j)&&(!flow(j)||(!cards(j)&&!isSec(j)))){if(flow(j))seg.push(j);j=j.nextElementSibling}
    const kind=x=>x.tagName+"."+[...x.classList].filter(c=>!/^pz/.test(c)).sort().join("."),nx=j&&j.nextElementSibling;
    const box=j&&isCard(j)&&!j.matches("button,a,label,details,summary,input,select,textarea,ul,ol,table")&&!(nx&&flow(nx)&&kind(nx)===kind(j));
-   const tag=x=>x.classList.add(isSec(x)?"pzcl":plain(x)?"pzct":"pzcc");
+   /* v574 (owner, 2 Dec 2026 15:37, the New entry form "looks a bit skewed"): a form label keeps its own look, and a text box
+      moved into a card gets the card's inset as margin, not as padding inside the box */
+   const tag=x=>x.classList.add(isSec(x)?"pzcl":x.matches("label,.cfl")?"pzcc":plain(x)?"pzct":"pzcc");
    if(box&&!seg.some(hasDark)){const first=j.firstChild,pad=parseFloat(getComputedStyle(j).paddingLeft)<8;
-    seg.forEach(x=>{tag(x);if(pad)x.classList.add("pzcp");j.insertBefore(x,first)});if(card)j.classList.add("pzc2");card=true;el=j.nextElementSibling;continue}
+    seg.forEach(x=>{tag(x);if(pad)x.classList.add(x.matches("input,select,textarea")?"pzcm":"pzcp");j.insertBefore(x,first)});if(card)j.classList.add("pzc2");card=true;el=j.nextElementSibling;continue}
    const w=document.createElement("div");w.className="pzwc";el.before(w);seg.forEach(x=>{tag(x);w.appendChild(x)});
    /* a label over a set of option cards: the set comes into the new card with it */
    if(j&&seg.every(isSec)&&isCard(j)){const k0=kind(j);let c=j;while(c&&flow(c)&&kind(c)===k0){const nn=c.nextElementSibling;c.classList.add("pzcg");w.appendChild(c);c=nn}j=c}
@@ -19894,6 +19914,9 @@ html.clin body #app .pzcl{display:flex!important;align-items:baseline;justify-co
 html.clin body #app .pzcl :is(span,b,em,i,small){font:inherit!important;color:inherit!important;margin:0!important;padding:0!important}
 html.clin body #app .pzct{max-width:none!important;margin:0 0 8px!important;padding:0!important;font-size:15px!important;line-height:1.45!important;color:var(--mute,#4a6285)!important;background:none!important}
 html.clin body #app .pzcp{padding:12px 16px 0!important}html.clin body #app .pzct.pzcp{padding-top:0!important}
+html.clin body #app .pzcm{display:block;margin:12px 16px 0!important;width:calc(100% - 32px)!important;max-width:calc(100% - 32px)!important;box-sizing:border-box!important}html.clin body #app label.pzcp+.pzcm{margin-top:0!important}
+/* v574: a form label in a card made by this rule keeps the form's own spacing: room above it, 5px to its box */
+html.clin body #app .pzwc>:is(label,.cfl).pzcc:not(:first-child){margin-top:6px!important}html.clin body #app .pzwc>:is(label,.cfl).pzcc+*{margin-top:-3px!important}
 html.clin body #app .pzwc{display:flex;flex-direction:column;gap:8px;box-sizing:border-box;margin:0 0 12px;padding:16px;border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06)}
 html.clin body #app .pzwc>*{margin-top:0!important;margin-bottom:0!important}
 html.clin body #app .pzwc>.pzct:last-child{margin-bottom:0!important}
