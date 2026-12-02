@@ -2341,14 +2341,14 @@ function cpdScreen(){
  if(todo)h+=`<div class="note">${todo} ${todo===1?"entry needs":"entries need"} a reflection. The HCPC asks how your CPD helped your practice and the people you treat. A couple of lines is enough. <button class="lnk" style="padding:0;text-decoration:underline" onclick="cp.nf=!cp.nf;home()">${cp.nf?"Show all entries":"Show only these"}</button></div>`;
  {const n=rdAll().length;if(n)h+=`<button class="opt cprm" id="cprd" aria-label="Reading list, ${rdN(n)}" onclick="rdOpen('cpd')"><span>Reading list · ${rdN(n)}</span><span aria-hidden="true">›</span></button>`}
  if(!all.length)h+=`<div class="note">${window.PZ_ONLY==="portfolio"?"Nothing logged yet. Add a course, an in-service, some reading, supervision or anything else you've learned from.":"Nothing here yet. Finish a quiz or a bleep guide and an entry appears. Add courses, reading and shadowing yourself."}<br><br>Already keep a CPD log in a spreadsheet? <button class="lnk" style="padding:0;text-decoration:underline" onclick="imOpen()">Import it</button></div>`;
- if(all.length)h+=cpSearch(all.length)+tgFilter();if(all.some(e=>!e.pm))h+=`<p class="tag" style="margin:8px 0 0">Swipe left on an entry to delete it.</p>`;
- const lst=(cp.nf?all.filter(e=>!cpHas(e)):all).filter(e=>!cp.tf||(e.tg||[]).includes(cp.tf)).filter(cpQm),ad={};if(cp.q&&String(cp.q).trim())h+=cpQCount(lst.length);lst.forEach(e=>{if(e.auto)ad[e.d]=(ad[e.d]||[]).concat([e])});cp.og=cp.og||{};
+ if(all.length)h+=cpSearch(all.length)+tgFilter()+(window.pzInsNote?pzInsNote():"");if(all.some(e=>!e.pm))h+=`<p class="tag" style="margin:8px 0 0">Swipe left on an entry to delete it.</p>`;
+ const lst=(cp.nf?all.filter(e=>!cpHas(e)):all).filter(e=>!cp.tf||(e.tg||[]).includes(cp.tf)).filter(cpQm).filter(e=>!window.pzInsKeep||pzInsKeep(e)),ad={};if(cp.q&&String(cp.q).trim())h+=cpQCount(lst.length);else if(cp.ins&&!lst.length)h+=`<p class="tag" role="status" style="margin:12px 0 0">No entries match.</p>`;lst.forEach(e=>{if(e.auto)ad[e.d]=(ad[e.d]||[]).concat([e])});cp.og=cp.og||{};
  const rowH=e=>`<div class="swp" data-id="${esc(e.id)}">${e.pm?"":`<button class="swd" onclick="swAsk('${esc(e.id)}')" aria-label="Delete entry"><span class="swdc" aria-hidden="true"></span></button>`}<button class="opt ${e.pm?"pmr":"swr"}${window.CL&&CL()?" nvty ty2-"+nvCat(e):""}" onclick="${e.pm?`cpdEdit('${esc(e.id)}')`:`swTap(event,'${esc(e.id)}','')`}"><div class="row"><b>${esc(e.t)}</b>${window.CL&&CL()?`<span class="nvsr">, ${NVTN[nvCat(e)]}</span>`:""}${e.pm?`<span class="bd t">Preceptorship</span>`:cpHas(e)?`<span class="bd t">Reflected</span>`:`<span class="bd s">Add reflection</span>`}</div><small style="color:var(--mute)">${esc(new Date(e.d+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"}))}${(e.ss||[]).length>1?" · "+e.ss.length+" sessions from "+esc(ssSort(e.ss)[0].tm):e.tm?" "+esc(e.tm):""}${e.pm?(e.m?" · "+fmtH(e.m):""):" · "+esc(cpTy(e))+" · "+fmtH(e.m||0)}${e.otj?" · Off-the-job":""}${e.pre?" · Preceptorship":""}${e.auto?" · auto-logged":""}${(e.ph||[]).length?" · "+e.ph.length+" attached":""}</small>${tgPills(e)}</button></div>`;
  const cpMonths=L=>{let mo="",gd={};L.forEach(e=>{const m=new Date(e.d+"T12:00:00").toLocaleDateString("en-GB",{month:"long",year:"numeric"});if(m!==mo){mo=m;h+=`<div class="sec">${esc(m)}</div>`}
   const g=e.auto?ad[e.d]:null;if(!g||g.length<2){h+=rowH(e);return}if(gd[e.d])return;gd[e.d]=1;const op=!!cp.og[e.d],mn=g.reduce((a,x)=>a+(x.m||0),0),nr=g.filter(x=>!cpHas(x)).length;
   h+=`<button class="opt cpg" aria-expanded="${op}" onclick="cp.og['${e.d}']=!cp.og['${e.d}'];cfRe()"><div class="row"><b>🎓 Phyzly learning</b><span>${op?"Hide ▴":"Show ▾"}</span></div><small style="color:var(--mute)">${esc(dFmt(e.d,{day:"numeric",month:"short"}))} · ${g.length} activities · ${fmtH(mn)}${nr?" · "+nr+" to reflect on":""}</small></button>`+(op?`<div class="cpgi">${g.map(rowH).join("")}</div>`:"")})};
  /* v476: this calendar year by month; earlier years collapse into one row each (v509: one flat list while searching or oldest first) */
- if((cp.q&&String(cp.q).trim())||cp.so==="old")cpMonths(cp.so==="old"?lst.slice().reverse():lst);else{const cy=String(new Date().getFullYear()),flt=!!(cp.nf||cp.tf);cp.oy=cp.oy||{};
+ if((cp.q&&String(cp.q).trim())||cp.so==="old")cpMonths(cp.so==="old"?lst.slice().reverse():lst);else{const cy=String(new Date().getFullYear()),flt=!!(cp.nf||cp.tf||cp.ins);cp.oy=cp.oy||{};
   const yk=e=>/^\d{4}-/.test(String(e.d))?String(e.d).slice(0,4):cy;/* a malformed date stays in this year's list */
   const cur=lst.filter(e=>yk(e)>=cy),old=lst.filter(e=>yk(e)<cy),yrs=[...new Set(old.map(yk))];
   cpMonths(cur);
@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v570";let rpCtx=null,rpCat=null;
+ const RP_VER="v571";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -18373,7 +18373,7 @@ html.pzbuild #app #pftools>*:nth-child(2){animation-delay:1.87s}html.pzbuild #ap
   if(cp.v==="list"&&n){if(!openId||!byId(openId)){const h=hashId();openId=h&&byId(h)?h:rows()[0].id}
    /* with a search or filter on, the open entry is one of those shown */
    const vis=[...L.querySelectorAll(".swp[data-id]")].map(x=>x.dataset.id).filter(x=>byId(x));if(vis.length&&!vis.includes(openId))openId=vis[0];
-   if(!vis.length&&L.querySelector(".swp")===null&&(cp.q||cp.nf||cp.tf)){R0.innerHTML=`<div class="dkempty"><b>No entries match</b><p style="margin:0">Try a different search, or clear the filter.</p></div>`;sel(dk,"");setHash("")}else show(openId)}
+   if(!vis.length&&L.querySelector(".swp")===null&&(cp.q||cp.nf||cp.tf||cp.ins)){R0.innerHTML=`<div class="dkempty"><b>No entries match</b><p style="margin:0">Try a different search, or clear the filter.</p></div>`;sel(dk,"");setHash("")}else show(openId)}
   else if(cp.v==="form"&&typeof cf!=="undefined"&&cf){if(!formIds)formIds=new Set((S.cpd||[]).map(e=>e&&e.id));setHash(cf.id&&byId(cf.id)?cf.id:"");sel(dk,cf.id||"")}}
  window.pzDeskState=()=>({openId,stack:stack.slice(),log:isLog(),dk:DK(),tab:typeof tab!=="undefined"?tab:"?",pf:typeof pf!=="undefined"?pf:"?",v:typeof cp!=="undefined"?cp.v:"?"});
  /* the back link lives in the pinned top row, like the circles */
@@ -19731,6 +19731,7 @@ html.pzhd.clin body #app .nvband.pzhb.pzhb>.pztb>button:focus-visible{outline:2p
   "CPD log":"Your learning, entry by entry.",
   "Reading list":"Things to read, and what you’ve logged from them.",
   "Reference list":"Every reference from your entries and assignments.",
+  "Insights":"What your CPD looks like, ready for audits and appraisals.",
   "Your progress":"Points for keeping your portfolio up to date.",
   "Development plan":"Feedback, your own view of your practice, and your goals. Private to you.",
   "Appraisals":"Prepare for each appraisal and keep a record of them.",
@@ -20187,7 +20188,7 @@ html.clin[data-theme="dark"]{--lv-sl:#1a3354;--lv-sli:#b8c4d6;--lv-ring:#6e88ad;
 /* Your progress */
 #app .lvcols{display:flex;flex-direction:column;gap:16px;margin-top:4px;width:100%;box-sizing:border-box;text-align:left;align-self:stretch}
 #app .lvc1{display:flex;flex-direction:column;gap:16px;min-width:0}.lvc2{min-width:0}
-#app .lvk{align-items:stretch!important;text-align:left;background:var(--card,#fff);border-radius:20px;box-shadow:var(--sh1,0 1px 3px rgba(10,31,61,.07));padding:20px;display:flex;flex-direction:column;gap:14px;color:var(--ink)}
+#app .lvk{align-items:stretch!important;text-align:left;background:var(--card,#fff);border:0;border-radius:20px;box-shadow:var(--sh1,0 1px 3px rgba(10,31,61,.07));padding:20px;display:flex;flex-direction:column;gap:14px;color:var(--ink)}
 #app .lvk h2{margin:0;font-size:19px;line-height:1.3;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
 #app .lvk .lvp{margin:0;font-size:15px;line-height:1.5;color:var(--mute)}
 #app .lvlv{gap:10px}#app .lvlab{display:block;font-size:13px;line-height:1.45;font-weight:600;color:var(--mute);margin-bottom:-6px}
@@ -20246,4 +20247,237 @@ html.clin[data-theme="dark"]{--lv-sl:#1a3354;--lv-sli:#b8c4d6;--lv-ring:#6e88ad;
 @media (prefers-reduced-motion:reduce){.lvwd,.lvfd,.lvnfd,.lvfb,.lvdsc svg{transition:none!important}.lvwd.lvjust svg,.lvtok.lvt-lift,.lvin,.lvr12 .lvtok,.lvscrim,.lvsheet,.lvdlg{animation:none!important}}
 `;document.head.appendChild(st);
 }catch(e){console.error("v569 leave",e)}})();
+
+/* ---------- v571: Insights (owner's brief, 2 Dec 2026 08:40; boards Insights, InsightsHome and InsightsEmpty on both
+   canvases). Portfolio only. What the CPD log already holds, summed up for audits and appraisals: the mix of learning
+   (the four HCPC kinds), pillars of practice, hours by rotation, reflections and evidence, and the most used tags, for the
+   last 12 months, the last 2 years or this rotation. Nothing new is stored and nothing is sent anywhere: every figure is
+   worked out from the entries on the device each time the page or the home card is drawn, so it is always up to date.
+   - The page: /portfolio/insights (the address is kept while it shows; insights.html is a copy of the app's page).
+   - Portfolio home: a small card (5 entries or more), under the lists on a computer, under the CPD log on a phone.
+   - Links into the CPD log carry the period (and "no pillar") as a filter the log shows, with Show all entries. ---------- */
+(function(){try{
+ if(window.PZ_ONLY!=="portfolio")return;
+ const R=document.documentElement,DKQ=window.matchMedia?matchMedia("(min-width:1024px)"):{matches:false},DK=()=>!!DKQ.matches;
+ const RMQ=window.matchMedia?matchMedia("(prefers-reduced-motion: reduce)"):{matches:false},RM=()=>!!RMQ.matches||!!window.__pzNoAnim;
+ const A=()=>document.getElementById("app");
+ const E2=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const J=x=>E2(JSON.stringify(String(x)));
+ const DAY=/^\d{4}-\d{2}-\d{2}$/;
+ const today=()=>{try{return isoD(new Date())}catch(e){return new Date().toISOString().slice(0,10)}};
+ /* the start of a period: the same as the CPD log's own "last 12 months" (365 days back, so the two figures always
+    agree on Portfolio home), and 730 days for the last 2 years */
+ const back=n=>{try{return isoD(new Date(Date.now()-n*864e5))}catch(e){return new Date(Date.now()-n*864e5).toISOString().slice(0,10)}};
+ const hrs=m=>Math.round((+m||0)/6)/10;
+ const hTxt=m=>{const h=hrs(m);return (h%1?h.toFixed(1):String(h))};
+ const hWord=m=>{const h=hrs(m);return hTxt(m)+(h===1?" hour":" hours")};
+
+ /* ---------- kinds of learning: the existing mapping from entry types (NVTY, as the type tiles use) ---------- */
+ const KINDS=[["w","Work-based learning","work-based learning"],["p","Professional activity","professional activity"],["f","Formal and educational","formal or educational learning"],["s","Self-directed learning","self-directed learning"]];
+ const kindOf=e=>{try{return nvCat(e)}catch(x){return "o"}};
+ /* pillars, in the order the boards show them */
+ const PILL=[["c","Clinical practice"],["e","Education"],["l","Leadership"],["r","Research"]];
+ const pillOf=e=>{try{return ppOf(e)}catch(x){return []}};
+ const refl=e=>{try{return cpHas(e)}catch(x){return false}};
+
+ /* ---------- periods ---------- */
+ function curRot(){try{if(typeof crWord!=="function"||crWord()!=="rotation")return null;const R=crRotGet("cur");if(!R||!/^\d{4}-(0[1-9]|1[0-2])$/.test(String(R.f||"")))return null;return R}catch(e){return null}}
+ function periods(){const t=today(),P=[{k:"12",lab:"Last 12 months",from:back(365),to:t},{k:"24",lab:"Last 2 years",from:back(730),to:t}];
+  const R=curRot();if(R)P.push({k:"rot",lab:"This rotation",from:R.f+"-01",to:t,R});return P}
+ let per="12";
+ const perOf=()=>{const P=periods();return P.find(p=>p.k===per)||P[0]};
+
+ /* ---------- the figures ---------- */
+ const all=()=>{try{return cpdAll().filter(e=>e&&DAY.test(String(e.d||"")))}catch(x){return []}};
+ function stats(p){const L=all().filter(e=>e.d>=p.from&&e.d<=p.to),K={w:0,p:0,f:0,s:0,o:0},Pm={c:0,e:0,l:0,r:0,none:0},rot={},tags={};let mins=0,nr=0,ne=0,untag=0;
+  L.forEach(e=>{const m=+e.m||0;mins+=m;K[kindOf(e)in K?kindOf(e):"o"]+=m;
+   if(refl(e))nr++;if((e.ph||[]).length)ne++;
+   if(!e.pm){const pp=pillOf(e);if(pp.length)pp.forEach(k=>{if(k in Pm)Pm[k]+=m});else{Pm.none+=m;untag++}}
+   try{const R=crWhere(crLkGet("c",e.id),e.d);if(R){const o=rot[R.id]=rot[R.id]||{R,m:0};o.m+=m}}catch(x){}
+   (Array.isArray(e.tg)?e.tg:[]).forEach(t=>{t=String(t);if(t)tags[t]=(tags[t]||0)+1})});
+  const mixT=K.w+K.p+K.f+K.s;
+  return {L,n:L.length,mins,K,mixT,kinds:KINDS.filter(k=>K[k[0]]>0).length,Pm,untag,nr,ne,
+   rot:Object.values(rot).sort((a,b)=>(b.R.cur?1:0)-(a.R.cur?1:0)||b.m-a.m),
+   tags:Object.entries(tags).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,5)}}
+ const pct=(m,T)=>T?Math.round(m*100/T):0;
+
+ /* ---------- pieces ---------- */
+ const COL={w:"var(--ins-w)",p:"var(--ins-p)",f:"var(--ins-f)",s:"var(--ins-s)"};
+ function mixBar(S,id,quiet){const vis=KINDS.filter(k=>S.K[k[0]]>0),T=S.mixT;
+  const sum=vis.map(k=>`${k[1]} ${pct(S.K[k[0]],T)}%`).join(", ");
+  return `<div class="insmix" role="${quiet?"img":"group"}" aria-label="${E2(T?"Mix of learning by hours: "+sum+".":"Mix of learning: nothing logged.")}" data-ins="${id}">`+
+   KINDS.map(k=>{const m=S.K[k[0]],on=m>0,i=vis.indexOf(k),cls=(on?"":" off")+(i===0?" first":"")+(on&&i===vis.length-1?" last":"");
+    const lab=`${k[1]}: ${hWord(m)}, ${pct(m,T)}%`;
+    return `<span class="insseg${cls}" data-k="${k[0]}" data-w="${T?(m*100/T).toFixed(3):0}" style="background:${COL[k[0]]}"${on&&!quiet?` tabindex="0" role="img" aria-label="${E2(lab)}"`:` aria-hidden="true"`}><span class="instip" aria-hidden="true">${E2(lab)}</span></span>`}).join("")+`</div>`}
+ const card=(cls,title,line,body,lab)=>`<section class="inscard ${cls}" aria-labelledby="${cls}h"><div><h2 id="${cls}h">${title}</h2>${line?`<p class="inssub">${line}</p>`:""}</div>${body}</section>`;
+ const ICK='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+ const INF='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg>';
+ const join=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" or "+a[a.length-1];
+ function mixCard(S){const T=S.mixT,miss=KINDS.filter(k=>!S.K[k[0]]);
+  let h=mixBar(S,"mix")+`<div class="inslg">`+KINDS.map(k=>`<div class="inslgr"><span class="inssw" style="background:${COL[k[0]]}" aria-hidden="true"></span><span>${k[1]}</span><b>${hTxt(S.K[k[0]])} h</b><span class="inspct">${pct(S.K[k[0]],T)}%</span></div>`).join("")+`</div>`;
+  if(S.K.o)h+=`<p class="insnote">${hTxt(S.K.o)} h logged as Other is left out of the mix.</p>`;
+  h+=miss.length?`<p class="insok insinf">${INF}<span>No ${join(miss.map(k=>k[2]))} logged in this period. A mix is what the HCPC looks for.</span></p>`:`<p class="insok">${ICK}<span>All four kinds of learning in this period.</span></p>`;
+  return card("insmixc","Mix of learning","The HCPC asks for a mix of different types of learning.",h)}
+ function bars(rows,id,lab){const mx=Math.max(1,...rows.map(r=>r.m));
+  return `<div class="insbars" role="img" aria-label="${E2(lab+": "+rows.map(r=>r.n+" "+hWord(r.m)).join(", ")+".")}" data-ins="${id}">`+rows.map(r=>`<div class="insbr${r.mute?" mute":""}"><span class="insbl">${E2(r.n)}</span> <span class="instr"><i data-w="${(r.m*100/mx).toFixed(3)}" data-key="${E2(id+":"+r.key)}" style="background:${r.c}"></i></span><b>${hTxt(r.m)} h</b></div>`).join("")+`</div>`}
+ function pillCard(S){const rows=PILL.map(p=>({key:p[0],n:p[1],m:S.Pm[p[0]],c:"var(--ins-pp)"})).concat([{key:"none",n:"Not tagged",m:S.Pm.none,c:"var(--ins-ppn)",mute:true}]);
+  return card("insppc","Pillars of practice","Hours by pillar. Most early-career CPD is clinical, and that’s expected.",bars(rows,"pp","Hours by pillar")+(S.untag?`<button type="button" class="inslnk" onclick="pzInsLog('pp')">Add pillars to untagged entries</button>`:""))}
+ function rotCard(S){if(!S.rot.length)return "";const rows=S.rot.map(o=>({key:o.R.id,n:(()=>{try{return crRotName(o.R)}catch(x){return ""}})(),m:o.m,c:o.R.cur?"var(--ins-now)":"var(--ins-rot)"}));
+  return card("insrotc","By rotation","Hours logged on each rotation or area.",bars(rows,"rot","Hours by rotation or area"))}
+ const meter=(id,v,n,w)=>`<div class="insmt" role="img" aria-label="${E2(w||"")}${v} of ${n} ${n===1?"entry":"entries"}"><i data-w="${n?(v*100/n).toFixed(3):0}" data-key="${id}"></i></div>`;
+ function reflCard(S){const need=S.n-S.nr;
+  return card("insrec","Reflections and evidence","Reflection is what turns an activity into learning.",
+   `<div class="insmr"><div class="insmh"><b>Reflections</b><span>${S.nr} of ${S.n}</span></div>${meter("refl",S.nr,S.n,"Reflections: ")}`+(need?`<button type="button" class="insatt" onclick="pzInsLog('refl')">${need} ${need===1?"entry needs":"entries need"} a reflection</button>`:"")+`</div>`+
+   `<div class="insmr"><div class="insmh"><b>Evidence attached</b><span>${S.ne} of ${S.n}</span></div>${meter("ev",S.ne,S.n,"Evidence attached: ")}</div>`)}
+ function tagCard(S){if(!S.tags.length)return "";
+  return card("instgc","Top tags","Tap one to see those entries in your CPD log.",`<div class="instags">`+S.tags.map(([t,n])=>`<button type="button" class="instag" data-t="${E2(t)}" onclick="pzInsLog('tag',this.dataset.t)" aria-label="${E2(t)}, ${n} ${n===1?"entry":"entries"}">${E2(t)}<span aria-hidden="true">${n}</span></button>`).join("")+`</div>`)}
+ const FINE=`<p class="insfine">Insights use the entries dated in the period you choose. Nothing here is shared.</p>`;
+ /* the columns' contents (the page swaps these in place when the period changes) */
+ /* (a computer has the two columns; on a phone the cards sit straight on the page, so they arrive one after another as
+    other pages' cards do) */
+ function cols(S){if(!S.n)return DK()?`<div class="insc1">${card("insnone","Nothing logged in this period.","","")}${FINE}</div><div class="insc2"></div>`:card("insnone","Nothing logged in this period.","","");
+  if(DK())return `<div class="insc1">${mixCard(S)}${pillCard(S)}${rotCard(S)}</div><div class="insc2">${reflCard(S)}${tagCard(S)}${FINE}</div>`;
+  return mixCard(S)+reflCard(S)+pillCard(S)+rotCard(S)+tagCard(S)}
+ const body=S=>DK()?`<div class="inscols" id="insbody">${cols(S)}</div>`:cols(S);
+ const figIn=S=>`<div><b>${hTxt(S.mins)}</b><span>Hours</span></div><div><b>${S.n}</b><span>${S.n===1?"Entry":"Entries"}</span></div><div><b>${S.kinds} of 4</b><span>Kinds of learning</span></div>`;
+ const figs=S=>`<div class="nvst insfg" role="group" aria-label="This period in numbers">${figIn(S)}</div>`;
+ function perSw(){const P=periods();return `<div class="seg pztb insper" role="group" aria-label="Period">`+P.map(p=>`<button type="button" class="${p.k===per?"on":""}" aria-pressed="${p.k===per}" data-k="${p.k}" onclick="pzInsPer('${p.k}')">${p.lab}</button>`).join("")+`</div>`}
+
+ /* ---------- the page ---------- */
+ const total=()=>all().length;
+ function page(){if(periods().every(p=>p.k!==per))per="12";
+  const n=total(),early=n<5,S=early?null:stats(perOf());
+  /* the header band is drawn here (rather than gathered up afterwards, as most pages' are) so the figures and the
+     period switch are on the navy before the header and melt rules run */
+  let h=`<div class="nvband nvtab insband">`+head()+tabs()+`<button class="lnk" onclick="pzInsBack()">‹ Portfolio</button><h1 style="font-size:1.6rem;margin:6px 0 2px">Insights</h1><p class="tag" style="margin:0 0 12px">Your CPD at a glance, for audits and appraisals.</p>`+(early?"":(DK()?figs(S):"")+perSw())+`</div>`;
+  const ec=`<section class="inscard insearly" aria-labelledby="insearlyh"><h2 id="insearlyh">Your insights start after 5 entries</h2><p class="insbig">Once there’s enough in your log, this page shows your mix of learning, your pillars of practice and where your reflections are. You’ve logged ${n} so far.</p>${meter("early",n,5)}<button type="button" class="lvb dk insadd" onclick="cpdNew()"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add entry</button></section>`;
+  if(early)h+=DK()?`<div class="inscols"><div class="insc1">${ec}</div><div class="insc2"></div></div>`:ec;
+  else h+=body(S);
+  const a=A();a.innerHTML=h;a.classList.add("nvpg");grow(null,true);addr(true)}
+ /* bars and meters: drawn at their widths when the page opens (the cards rise with them); when the period changes they ease from where they were to the new widths */
+ let lastW={};
+ function grow(prev,first){const a=A();if(!a)return;const els=[...a.querySelectorAll(".insseg[data-w],.instr>i[data-w],.insmt>i[data-w]")],key=x=>x.dataset.key||("mix:"+x.dataset.k);
+  const set=(x,w)=>{if(x.classList.contains("insseg"))x.style.flexBasis=w+"%";else x.style.width=w+"%"};
+  if(RM()||first&&!prev){els.forEach(x=>set(x,+x.dataset.w));lastW={};els.forEach(x=>lastW[key(x)]=+x.dataset.w);return}
+  els.forEach(x=>{x.style.transition="none";set(x,(prev&&key(x) in prev)?prev[key(x)]:0)});void a.offsetHeight;
+  requestAnimationFrame(()=>{els.forEach(x=>{x.style.transition="";set(x,+x.dataset.w)});lastW={};els.forEach(x=>lastW[key(x)]=+x.dataset.w)})}
+ window.pzInsPer=function(k){if(!periods().some(p=>p.k===k)||k===per)return;per=k;const a=A();const band=a&&a.querySelector(":scope>.insband");if(!band){home();return}
+  const S=stats(perOf()),prev=Object.assign({},lastW);{const b=a.querySelector(":scope>#insbody");if(b&&DK())b.innerHTML=cols(S);else{a.querySelectorAll(":scope>#insbody,:scope>.inscard").forEach(x=>x.remove());band.insertAdjacentHTML("afterend",body(S))}}const f=a.querySelector(".insfg");if(f)f.innerHTML=figIn(S);
+  a.querySelectorAll(".insper>button").forEach(x=>{const on=x.dataset.k===k;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});
+  grow(prev,false);try{window.pzHeadFix&&pzHeadFix()}catch(e){}
+  say(`${perOf().lab}: ${hTxt(S.mins)} hours, ${S.n} ${S.n===1?"entry":"entries"}.`)};
+ function say(t){let r=document.getElementById("inslive");if(!r){r=document.createElement("div");r.id="inslive";r.className="lvsr";r.setAttribute("role","status");document.body.appendChild(r)}r.textContent="";setTimeout(()=>{r.textContent=t},60)}
+ window.pzInsOpen=function(){per="12";tab="cpd";pf="ins";home();window.scrollTo(0,0)};
+ window.pzInsBack=function(){pf="home";home()};
+ {const psX=portScreen;portScreen=function(){if(pf==="ins")return page();return psX.apply(this,arguments)}}
+ /* on a computer the header carries the figures and the period switch (laid out with the Development plan's, in pz_head) */
+ /* the address: /portfolio/insights while it shows */
+ const isIns=()=>typeof tab!=="undefined"&&tab==="cpd"&&typeof pf!=="undefined"&&pf==="ins";
+ let orig=null;
+ function addr(on){try{const p=location.pathname,at=/\/insights(\.html)?\/?$/.test(p);
+  if(on){if(at)return;orig=p;history.replaceState(history.state,"",p.replace(/[^/]*$/,"")+"insights"+location.search)}
+  else{if(!at)return;const b=orig||p.replace(/insights(\.html)?\/?$/,"");orig=null;history.replaceState(history.state,"",b+location.search+location.hash)}}catch(e){}}
+
+ /* ---------- into the CPD log, filtered ---------- */
+ window.pzInsLog=function(kind,t){const p=perOf();try{cp.v="list";cp.q="";cp.nf=kind==="refl";cp.tf=kind==="tag"?String(t):null;cp.ins={from:p.from,to:p.to,pu:kind==="pp",lab:p.lab,kind,t:kind==="tag"?String(t):""}}catch(e){}
+  tab="cpd";pf="cpd";home();window.scrollTo(0,0)};
+ /* the log's own controls win: tapping another tag, All, or its own Show all entries ends the Insights filter */
+ function live(){try{const f=cp&&cp.ins;if(!f)return null;const okk=f.kind==="refl"?!!cp.nf&&!cp.tf:f.kind==="tag"?cp.tf===f.t&&!cp.nf:!cp.nf&&!cp.tf;if(!okk){cp.ins=null;return null}return f}catch(e){return null}}
+ window.pzInsKeep=e=>{try{const f=live();if(!f)return true;return String(e.d)>=f.from&&String(e.d)<=f.to&&(!f.pu||(!e.pm&&!pillOf(e).length))}catch(x){return true}};
+ window.pzInsNote=function(){try{const f=live();if(!f)return "";const what=f.kind==="pp"?"entries with no pillar":f.kind==="refl"?"entries that need a reflection":f.kind==="tag"?"entries tagged "+f.t:"entries";
+  return `<div class="note insflt" role="status"><span>From Insights: ${E2(what)}, ${E2(f.lab.toLowerCase())}.</span> ${f.kind==="refl"?"":`<button type="button" class="lnk" onclick="pzInsClear()">Show all entries</button>`}</div>`}catch(e){return ""}};
+ window.pzInsClear=function(){try{const k=cp.ins&&cp.ins.kind;cp.ins=null;if(k==="refl")cp.nf=false;if(k==="tag")cp.tf=null}catch(e){}home()};
+
+ /* ---------- Portfolio home: the card ---------- */
+ function homeCard(){const p=periods()[0],S=stats(p),T=S.mixT;let q=null;
+  PILL.forEach(x=>{const m=S.Pm[x[0]];if(q===null||m<q.m)q={n:x[1],m}});
+  const anyP=PILL.some(x=>S.Pm[x[0]]>0);
+  return `<section class="inscard inshome" aria-labelledby="inshomeh"><div class="inshh"><h2 id="inshomeh">Insights</h2><button type="button" class="inslnk" onclick="pzInsOpen()" aria-label="See all insights">See all</button></div>`+
+   `<p class="inslab">Mix of learning, last 12 months</p>`+(T?mixBar(S,"hmix",true)+`<div class="inskey">`+KINDS.map(k=>`<div><span class="inssw" style="background:${COL[k[0]]}" aria-hidden="true"></span><span>${k[1]}</span><b>${pct(S.K[k[0]],T)}%</b></div>`).join("")+`</div>`:`<p class="insnote">Nothing logged in the last 12 months.</p>`)+
+   `<div class="inshr"></div><p class="insq">${anyP?`Your quietest pillar: ${q.n} (${hWord(q.m)})`:"No pillars chosen on your entries in the last 12 months."}</p></section>`}
+ /* computer: the last thing in the right column (under the Reading list and Reference list tiles); phone: right under
+    the CPD log card */
+ function homeFix(){const a=A();if(!a||!(typeof tab!=="undefined"&&tab==="cpd"&&pf==="home"))return;const old=a.querySelector(".inshome");
+  if(total()<5){if(old)old.remove();return}
+  const col=DK()?a.querySelector(":scope>.pzcol2"):null,hero=a.querySelector(":scope>.pfhero");if(DK()?!col:!hero)return;
+  const html=homeCard(),sig=html.length+html.slice(-60),placed=old&&(col?old.parentElement===col&&!old.nextElementSibling:old.previousElementSibling===hero);
+  if(old&&placed&&old.dataset.h===sig)return;if(old)old.remove();
+  if(col)col.insertAdjacentHTML("beforeend",html);else hero.insertAdjacentHTML("afterend",html);
+  const n=a.querySelector(".inshome");n.dataset.h=sig;n.querySelectorAll(".insseg[data-w]").forEach(x=>x.style.flexBasis=x.dataset.w+"%")}
+
+ /* ---------- keeping in step ---------- */
+ const hm=home;home=function(){
+  /* the CPD log's Insights filter lasts while the log shows */
+  try{if(cp&&cp.ins&&!(tab==="cpd"&&pf==="cpd")){const k=cp.ins.kind;cp.ins=null;if(k==="refl")cp.nf=false;if(k==="tag")cp.tf=null}}catch(e){}
+  const r=hm.apply(this,arguments);try{addr(isIns());if(tab==="cpd"&&pf==="home")homeFix()}catch(e){console.error("insights",e)}return r};
+ try{DKQ.addEventListener("change",()=>{if(isIns())home();else setTimeout(()=>{try{homeFix()}catch(e){}},0)})}catch(e){}
+ /* arriving at /portfolio/insights (or #insights): open the page once the Portfolio is on screen */
+ let want=/\/insights(\.html)?\/?$/.test(location.pathname)||location.hash==="#insights";
+ /* the address goes back to the Portfolio's own straight away, so signing in (and its return link) uses that */
+ if(want){try{history.replaceState(history.state,"",location.pathname.replace(/insights(\.html)?\/?$/,"")+location.search+(location.hash==="#insights"?"":location.hash))}catch(e){}
+  let n=0;const t=setInterval(()=>{try{if(typeof tab!=="undefined"&&tab==="cpd"&&pf==="home"&&A()&&A().querySelector(".pfhero")){clearInterval(t);want=false;pzInsOpen()}else if(++n>120){clearInterval(t);addr(false)}}catch(e){}},250)}
+ window.pzIns={stats:p=>stats(p||perOf()),periods,set per(k){per=k},get per(){return per}};
+
+ const st=document.createElement("style");st.id="v571ins";st.textContent=`
+html.clin{--ins-w:#00806a;--ins-p:#5a43c2;--ins-f:#9b2f73;--ins-s:#4b6a12;--ins-pp:#4a7cbf;--ins-ppn:#c3d2e6;--ins-now:#0a1f3d;--ins-rot:#7a93b8;--ins-tr:#dce4f0}
+@media (prefers-color-scheme:dark){html.clin:not([data-theme="light"]){--ins-w:#00a88a;--ins-p:#b8a9ff;--ins-f:#f29bd2;--ins-s:#b9d97e;--ins-pp:#4a7cbf;--ins-ppn:#3d6296;--ins-now:#e8f1ff;--ins-rot:#4a7cbf;--ins-tr:#3d6296}}
+html.clin[data-theme="dark"]{--ins-w:#00a88a;--ins-p:#b8a9ff;--ins-f:#f29bd2;--ins-s:#b9d97e;--ins-pp:#4a7cbf;--ins-ppn:#3d6296;--ins-now:#e8f1ff;--ins-rot:#4a7cbf;--ins-tr:#3d6296}
+#app .inscols{display:flex;flex-direction:column;gap:16px;margin-top:4px;width:100%;box-sizing:border-box;text-align:left;align-self:stretch}
+#app .insc1,#app .insc2{display:flex;flex-direction:column;gap:16px;min-width:0}
+#app>.inscard{margin:0;width:100%}#app>.inscard~.inscard{margin-top:16px}
+#app .inscard{box-sizing:border-box;display:flex;flex-direction:column;gap:14px;margin:0;padding:22px 24px;border:0;border-radius:20px;background:var(--card,#fff);color:var(--ink);text-align:left;box-shadow:var(--sh1,0 1px 3px rgba(10,31,61,.07));min-width:0}
+html.clin body #app .inscard h2{margin:0!important;font-size:19px!important;line-height:1.3!important;font-weight:600!important;letter-spacing:-.01em!important;color:var(--ink)}
+#app .inssub{margin:2px 0 0;font-size:15px;line-height:1.45;color:var(--mute)}
+#app .insbig{margin:0;max-width:560px;font-size:17px;line-height:1.55;color:var(--ink)}
+.insmix{display:flex;height:24px;align-items:stretch}
+.insseg{position:relative;height:100%;min-width:6px;margin-left:2px;outline:none;flex:0 1 0;transition:flex-basis .95s cubic-bezier(.5,0,.1,1)}
+.insseg.first{margin-left:0;border-radius:6px 0 0 6px}.insseg.last{border-radius:0 6px 6px 0}.insseg.first.last{border-radius:6px}
+.insseg.off{min-width:0;margin-left:0}
+.instip{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);z-index:5;white-space:nowrap;padding:6px 10px;border-radius:10px;background:#0a1f3d;color:#fff;font:600 13px/1.4 Inter,-apple-system,system-ui,sans-serif;display:none;pointer-events:none}
+.insseg.first .instip{left:0;transform:none}.insseg.last .instip{left:auto;right:0;transform:none}.insseg.first.last .instip{left:50%;right:auto;transform:translateX(-50%)}
+.insseg:hover .instip,.insseg:focus-visible .instip{display:block}.insseg:focus-visible{box-shadow:0 0 0 2px var(--card,#fff),0 0 0 4px var(--focus,#1a6bff)}
+.inslg{display:flex;flex-direction:column}
+.inslgr{display:grid;grid-template-columns:14px minmax(0,1fr) auto 44px;align-items:center;gap:10px;min-height:40px;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink)}.inslgr:last-child{border-bottom:0}
+.inslgr b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.inspct{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.inssw{width:14px;height:14px;border-radius:4px;flex-shrink:0}
+#app .insok{display:flex;align-items:center;gap:8px;margin:0;font-size:15px;line-height:1.45;color:var(--ink)}#app .insok svg{flex-shrink:0;color:var(--ok,#16813f)}#app .insok.insinf svg{color:var(--mute)}
+#app .insnote{margin:0;font-size:13px;line-height:1.45;color:var(--mute)}
+
+/* one grid per chart, so every row's bar starts in the same place; on a phone the label column grows to the longest word rather than breaking it */
+.insbars{display:grid;grid-template-columns:minmax(112px,32%) minmax(0,1fr) 52px;column-gap:12px;align-items:center;font-size:15px;line-height:1.3}
+@media (max-width:719px){.insbars{grid-template-columns:fit-content(45%) minmax(0,1fr) 52px}.insbl{min-width:112px}}
+.insbr{display:contents;color:var(--ink)}.insbr.mute{color:var(--mute)}.insbr>*{min-height:36px;padding:3px 0;box-sizing:border-box;display:flex;align-items:center}.insbr>b{justify-content:flex-end}.insbl{min-width:0}
+.insbr b{text-align:right;color:inherit;font-weight:600;font-variant-numeric:tabular-nums}
+.instr{position:relative;height:12px;min-height:12px!important;padding:0!important;align-self:center}.instr>i{position:absolute;left:0;top:0;height:100%;width:0;min-width:3px;border-radius:0 4px 4px 0;transition:width .95s cubic-bezier(.5,0,.1,1)}
+#app .inslnk{align-self:flex-start;padding:0;border:0;background:none;color:var(--blue,#1a6bff);font:600 15px/1.45 Inter,-apple-system,system-ui,sans-serif;text-decoration:underline;cursor:pointer;width:auto;margin:0;min-height:44px;display:inline-flex;align-items:center;text-align:left;box-shadow:none}
+.insmr{display:flex;flex-direction:column;gap:6px}.insmh{display:flex;justify-content:space-between;gap:12px;font-size:15px;color:var(--ink)}.insmh b{font-weight:600}.insmh span{font-weight:600;font-variant-numeric:tabular-nums}
+.insmt{height:8px;border-radius:999px;background:var(--ins-tr);overflow:hidden}.insmt>i{display:block;height:100%;width:0;border-radius:999px;background:var(--ins-now);transition:width .95s cubic-bezier(.5,0,.1,1)}
+#app .insatt{align-self:flex-start;padding:0;border:0;background:none;color:var(--attn,#9a5b00);font:600 15px/1.45 Inter,-apple-system,system-ui,sans-serif;cursor:pointer;width:auto;margin:0;min-height:44px;display:inline-flex;align-items:center;box-shadow:none}
+.instags{display:flex;flex-wrap:wrap;gap:8px}
+#app .instag{display:inline-flex;align-items:center;gap:8px;min-height:36px;width:auto;margin:0;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card,#fff);color:var(--ink);font:600 15px/1 Inter,-apple-system,system-ui,sans-serif;cursor:pointer;box-shadow:none}
+#app .instag span{color:var(--mute);font-weight:400;font-variant-numeric:tabular-nums}
+#app .insfine{margin:0 4px;font-size:13px;line-height:1.45;color:var(--mute)}
+#app .insearly{align-items:flex-start!important}#app .insearly .insmt{width:100%;max-width:360px}#app .insadd{margin-top:2px}
+#app .insnone h2{font-size:17px}
+/* the period switch, on navy */
+#app .insper{display:inline-flex;gap:4px;padding:4px;margin:16px 0 0;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);width:auto;max-width:100%;box-sizing:border-box}
+#app .insper>button{flex:1 1 auto;height:36px;min-height:36px;margin:0;padding:0 14px;border:0;border-radius:999px;background:none;color:#b8c4d6;font:600 15px/1 Inter,-apple-system,system-ui,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:none;transition:background .35s ease,color .35s ease}
+#app .insper>button.on{background:#fff;color:#0a1f3d}#app .insper>button:focus-visible{outline:2px solid #8fb4ff;outline-offset:2px}
+@media (max-width:1023px){#app .insper{display:flex;width:100%}#app .insper>button{padding:0 8px}}
+/* the CPD log, filtered from Insights */
+#app .insflt{margin:12px 0 0;font-size:15px}
+/* Portfolio home */
+#app .inshome{gap:10px;margin-top:16px;padding:18px 20px}
+#app .inshh{display:flex;align-items:baseline;justify-content:space-between;gap:12px}#app .inshh h2{margin:0;font-size:19px}
+#app .inslab{margin:0;font-size:13px;line-height:1.45;font-weight:600;color:var(--mute)}
+#app .inshome .insseg{transition:none}
+.inskey{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
+.inskey>div{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:6px;align-items:center;font-size:13px;line-height:1.35;color:var(--mute)}.inskey .inssw{width:10px;height:10px;border-radius:3px}.inskey b{font-weight:400;font-variant-numeric:tabular-nums}
+.inshr{height:1px;background:var(--line);margin:4px 0}
+#app .insq{margin:0;font-size:15px;line-height:1.45;color:var(--ink)}
+@media (min-width:1024px){html.pzo body #app>.inscols{max-width:1200px!important}#app .inscols{flex-direction:row;align-items:flex-start;gap:24px}#app .insc1{flex:2 1 520px;gap:24px}#app .insc2{flex:1 1 320px;gap:24px}
+ #app .inscard{padding:22px 24px}#app .insearly{padding:28px}#app .inshome{margin-top:24px}}
+@media (prefers-reduced-motion:reduce){.insseg,.instr>i,.insmt>i,#app .insper>button{transition:none!important}}
+`;document.head.appendChild(st);
+}catch(e){console.error("v571 insights",e)}})();
 
