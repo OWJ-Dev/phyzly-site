@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v575";let rpCtx=null,rpCat=null;
+ const RP_VER="v577";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -13516,12 +13516,13 @@ function grAskOwa(){const r=grAskRq(),url=r&&grAskUrl(r);if(!url)return;
  let hold=0,txt="Signing you in…",since=0,running=0,cap=null;
  window.pzHoldOn=()=>!!hold;
  const html=()=>`<div class="auh pzhold"><div class="hero"><div class="wm">Phy<i>z</i>ly</div><p class="strap">Makes being a physiotherapist <b>easier.</b></p></div><div class="pzhw" role="status" aria-live="polite"><span class="pzspin" aria-hidden="true"></span><span>${txt}</span></div></div>`;
- const show=()=>{const a=A();if(a){a.innerHTML=html();try{window.scrollTo(0,0)}catch(e){}}};
+ const PO=window.PZ_ONLY==="portfolio";
+ const show=()=>{if(PO){window.__pzHoldWant=1;if(window.pzHoldUI)pzHoldUI.show();return}const a=A();if(a){a.innerHTML=html();try{window.scrollTo(0,0)}catch(e){}}};
  const start=t=>{hold=1;since=Date.now();if(t)txt=t;arm(30000);show()};
  const arm=ms=>{clearTimeout(cap);cap=setTimeout(()=>{if(running)arm(15000);else stop("That sign-in didn't finish. Please try again.")},ms)};
- const stop=err=>{if(!hold)return;hold=0;clearTimeout(cap);if(err&&outNow()){au.v="form";au.mode="in";au.err=err;au.busy=false}
+ const stop=err=>{if(!hold)return;hold=0;clearTimeout(cap);if(err&&outNow()){au.v="form";au.mode="in";au.err=err;au.busy=false;if(PO&&window.pzHoldUI)pzHoldUI.fail(err)}
   if(onAuth()){if(S.role&&!outNow())home();else welcome()}};
- const w0=welcome;welcome=function(step){if(hold&&!step){show();return}return w0.apply(this,arguments)};
+ const w0=welcome;welcome=function(step){if(hold&&!step&&!PO){show();return}return w0.apply(this,arguments)};
  const a0=P.adopt;P.adopt=async function(u,extra){const mine=onAuth();
   if(mine&&!hold)start(au.busy&&au.v==="code"&&au.mode==="up"?"Setting up your account…":"Signing you in…");
   running++;try{return await a0.apply(this,arguments)}finally{running--;if(hold&&!running){hold=0;clearTimeout(cap)}}};
@@ -16659,7 +16660,7 @@ const PZ_PAY_ADDS=[["<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=
 /* the Phyzly Plus mark, as on the learning app's Plus screen: Phyzly, then Plus in the orange-to-gold gradient */
 const pzPlusMark=k=>`<span class="pzwm${k?" pzwm-"+k:""}">Phyzly <span class="pzwmp">Plus</span></span>`;
 function pzPayWall(kind){if(!pzPayOn())return;const st=pzPaySt,F=st.free;
- const ended=st.had&&!st.plus,why=(ended?"Your Phyzly Plus has ended. ":"")+({entry:ended?"Adding new entries needs Plus again.":`You've added your ${F} free CPD entries.`,export:"Packs and formatted exports come with Phyzly Plus.",link:"Links for feedback, sign-off and sharing come with Phyzly Plus.",import:"Importing entries comes with Phyzly Plus."}[kind]||"");
+ const ended=st.had&&!st.plus,why=(ended?"Your Phyzly Plus has ended. ":"")+({entry:ended?"Adding new entries needs Plus again.":`You've added your ${F} free CPD entries.`,export:"Packs and formatted exports come with Phyzly Plus.",link:"Links for feedback, sign-off and sharing come with Phyzly Plus.",import:"Importing entries comes with Phyzly Plus.",ai:"AI helpers come with Phyzly Plus: tidy your notes into a summary, draft your personal statement, turn photos into an entry and get questions to help you reflect."}[kind]||"");
  const mo=Math.floor(st.py/12);
  const card=(k,t,sub,tag)=>{const on=pzPayPick===k;return `<button class="opt xpf pzpwc${on?" on":""}" role="radio" aria-checked="${on}" onclick="pzPayChoose('${k}')"><span class="xpt"><b>${t}${tag?` <span class="pzpwb">${tag}</span>`:""}</b><small>${sub}</small></span><i class="xpk" aria-hidden="true">${on?"✓":""}</i></button>`};
  infoSheet(`<div class="pzpw"><div class="pzpwhw"><h2 id="pzpw-h" class="pzpwhd">${pzPlusMark("l")}</h2><p class="pzpwtag">Your CPD and portfolio, with you wherever you work.</p></div><p class="pzpwy">${esc(why)} Everything you've added is safe: you can still open, read and edit it, and download a copy.</p>`+
@@ -17630,7 +17631,8 @@ try{(function(){
   if(au.v==="code"){setTimeout(tick,0);return dk?dCode():code()}
   return as9.apply(this,arguments)};
  /* the code: the loading screen shows while the account opens */
- const av9=auVerify;auVerify=async function(){if(au.v!=="code"||au.code.length!==6||au.busy)return;au.ld=1;const a=A();if(a&&CLon()){a.innerHTML=loading();s2Page()}
+ /* v576: with the sign-in loading layer (pz_launch.js) the code screen stays underneath and the layer shows over it */
+ const av9=auVerify;auVerify=async function(){if(au.v!=="code"||au.code.length!==6||au.busy)return;if(window.pzLaunch)return av9.apply(this,arguments);au.ld=1;const a=A();if(a&&CLon()){a.innerHTML=loading();s2Page()}
   try{return await av9.apply(this,arguments)}finally{au.ld=0;if(au.v==="code"&&a&&a.querySelector(".s2ld"))welcome()}};
  /* Google is no longer offered */
  const ss9=auSso;auSso=function(m){if(m==="google")return;return ss9.apply(this,arguments)};
@@ -20121,7 +20123,7 @@ html.clin body #app .pzwc>.pzcg{box-shadow:none!important;border:1px solid var(-
     page that has settled it rises in on its own at the Soft pace. Nothing moves with Reduce Motion. */
  const own=x=>{try{return x.getAnimations().filter(a=>!(window.CSSAnimation&&a instanceof CSSAnimation)&&!(window.CSSTransition&&a instanceof CSSTransition)&&a.playState!=="finished")}catch(e){return []}};
  const running=x=>own(x).length>0;
- function enter(s){try{if(RM()||window.__pzNoAnim||document.documentElement.classList.contains("pzswap"))return;
+ function enter(s){try{if(RM()||(window.__pzNoAnim&&!document.documentElement.classList.contains("pzlasm"))||document.documentElement.classList.contains("pzswap"))return;
   const p=s.parentElement;if(!p||(p!==A()&&running(p)))return;
   let d=0;for(const c of p.children){if(c===s)continue;const x=own(c)[0];if(x){const t=x.effect.getTiming();d=Math.max(0,(+t.delay||0)-(+x.currentTime||0));break}}
   s.animate([{opacity:0,transform:"translateY(20px)",filter:"blur(12px)"},{opacity:1,transform:"none",filter:"blur(0px)"}],{duration:700,delay:d,easing:"cubic-bezier(.5,0,.1,1)",fill:"backwards"})}catch(e){}}
@@ -20530,4 +20532,436 @@ html.clin body #app .inscard h2{margin:0!important;font-size:19px!important;line
 @media (prefers-reduced-motion:reduce){.insseg,.instr>i,.insmt>i,#app .insper>button{transition:none!important}}
 `;document.head.appendChild(st);
 }catch(e){console.error("v571 insights",e)}})();
+
+/* ---------- v576: the sign-in loading layer (owner's brief, 2 Dec 2026 19:11; boards "Signing in: the Portfolio builds
+   itself" and "Signing in: taking longer than usual" on both canvases). Replaces the "Signing you in…" navy card with a
+   spinner and the navy "Opening your portfolio" screen after an email code. Portfolio only.
+   - Used after an email code, after coming back from Apple or an email link, and when bringing an account onto the device
+     at app open needs loading time. The onboarding finish ("Opening your portfolio") keeps its own transition.
+   - Shown only if signing in takes longer than 300ms, then kept for at least 800ms. Coming back from Apple or a link it
+     shows at once (the page has only just loaded, so there is nothing to flash).
+   - "Signing you in" fades in after 1.5s; after 8s the slow state ("This is taking longer than usual"); a failure shows in
+     the same spot with a button back to the sign-in screen.
+   - The handoff: the Portfolio is drawn underneath, the wordmark glides to the header's (or sidebar's) wordmark, the layer
+     draws back (phone: up into the navy; computer: onto the sidebar) and fades, and the Portfolio assembles underneath.
+     Focus then goes to the Portfolio's title. Reduce Motion: a 300ms cross-fade, nothing else moves. ---------- */
+(function(){try{
+ if(window.PZ_ONLY!=="portfolio")return;
+ const R=document.documentElement,A=()=>document.getElementById("app");
+ const DKQ=window.matchMedia?matchMedia("(min-width:1024px)"):{matches:false},DK=()=>!!DKQ.matches;
+ const RMQ=window.matchMedia?matchMedia("(prefers-reduced-motion: reduce)"):{matches:false};
+ const SLOW="cubic-bezier(.5,0,.1,1)",SOFT="cubic-bezier(.22,.7,.12,1)";
+ const outNow=()=>{try{return !S.acct||!!S.signedOut||!!S.acct.guest}catch(e){return true}};
+ const E2=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ let L=null;   /* the layer while it exists: {el,t0,shown,shownAt,why,timers,state,quiet} */
+ const RM=()=>!!RMQ.matches||!!(L&&L.quiet);
+ const T=(f,ms)=>{const id=setTimeout(f,ms);if(L)L.timers.push(id);return id};
+ const live=t=>{const s=L&&L.el.querySelector(".lzst");if(!s)return;s.textContent="";if(t)setTimeout(()=>{if(L&&L.el.contains(s))s.textContent=t},60)};
+
+ function make(msg){const el=document.createElement("div");el.id="pzlaunch";el.className="pzl"+(DK()?" dk":"")+(RM()?" rm":"");el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label",msg);
+  el.innerHTML=`<div class="lzglow" aria-hidden="true"></div><p class="lzwm" aria-hidden="true">Phy<span>z</span>ly</p>`+
+   `<div class="lzbar" role="progressbar" aria-label="${E2(msg)}"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div>`+
+   `<div class="lzmsg"><p class="lzt" aria-hidden="true">${E2(msg)}</p></div><div class="lzst pzvh" role="status"></div>`;
+  return el}
+ /* the page underneath is out of reach while the layer is up (focus, Tab and the phone's keyboard): the layer is a modal,
+    so the core's modal handling (v519) makes #app and #nav inert and keeps Tab inside it */
+ const unmodal=el=>{if(!el||!el.hasAttribute("aria-modal"))return;el.removeAttribute("aria-modal");el.removeAttribute("role");try{pzModalSync()}catch(e){}};
+ window.addEventListener("keydown",e=>{if(L&&L.shown&&e.key==="Escape")e.stopImmediatePropagation()},true);
+ function show(){if(!L||L.shown)return;L.shown=true;L.shownAt=Date.now();document.body.appendChild(L.el);R.classList.add("pzlon");
+  try{const f=document.activeElement;if(f&&f!==document.body&&!L.el.contains(f))f.blur()}catch(e){}
+  /* the page underneath doesn't move while the layer is up (its own entrance would run unseen) */
+  L.na=window.__pzNoAnim;window.__pzNoAnim=true;
+  T(()=>live(L.msg),1500);T(slow,8000)}
+ /* begin: something has started signing in. now: show at once (coming back from Apple or a link at page load) */
+ function begin(why,opt){opt=opt||{};if(L){if(opt.now)show();return}
+  const msg=why==="up"?"Setting up your account":"Signing you in";
+  L={why,msg,t0:Date.now(),shown:false,timers:[],quiet:!!window.__pzNoAnim&&!window.__pzAnimOn,el:null};L.el=make(msg);
+  if(opt.now)show();else T(show,300)}
+ function clear(){if(!L)return;L.timers.forEach(clearTimeout);const el=L.el,na=L.na,sh=L.shown;L=null;R.classList.remove("pzlon","pzlasm");if(el)unmodal(el);if(sh)window.__pzNoAnim=na;return el}
+ /* the slow state: after 8s */
+ function slow(){if(!L||L.state)return;L.state="slow";L.el.classList.add("slow");
+  const m=L.el.querySelector(".lzmsg");m.setAttribute("role","alert");
+  m.innerHTML=`<p class="lzh">This is taking longer than usual</p><p class="lzs">Check your connection, then try again.</p><button type="button" class="lzbtn" onclick="pzLaunch.again()">Try again</button>`;
+  live("")}
+ /* a failure: the message in the same spot, and a way back to the sign-in screen */
+ function fail(msg,kind){if(!L)return;if(!L.shown){clear();return}L.timers.forEach(clearTimeout);L.timers=[];L.state="err";L.el.classList.add("slow","err");const bar=L.el.querySelector(".lzbar");if(bar)bar.setAttribute("aria-hidden","true");
+  const m=L.el.querySelector(".lzmsg");m.setAttribute("role","alert");
+  m.innerHTML=kind==="load"?`<p class="lzh">${E2(msg)}</p><p class="lzs">Check your connection, then try again.</p><button type="button" class="lzbtn" onclick="location.reload()">Try again</button>`
+   :`<p class="lzh">${E2(msg||"That sign-in didn't finish.")}</p><button type="button" class="lzbtn" onclick="pzLaunch.back()">Back to sign in</button>`;
+  live("");setTimeout(()=>{const b=L&&L.el.querySelector(".lzbtn");if(b)try{b.focus({preventScroll:true})}catch(e){}},120)}
+ /* leave without the handoff (back to a sign-in screen, onboarding, or Reduce Motion): a 300ms cross-fade */
+ function fade(focusSel){if(!L)return;const el=L.el,sh=L.shown;clear();setTimeout(()=>flushToasts(),350);if(!sh){el.remove();return}
+  unmodal(el);el.style.pointerEvents="none";el.setAttribute("aria-hidden","true");el.animate([{opacity:1},{opacity:0}],{duration:300,easing:"ease",fill:"forwards"}).onfinish=()=>el.remove();
+  if(focusSel)setTimeout(()=>{const f=document.querySelector(focusSel);if(f){if(!f.matches("input,button,a,[tabindex]"))f.setAttribute("tabindex","-1");try{f.focus({preventScroll:true})}catch(e){}}},60)}
+
+ /* ---------- the handoff ---------- */
+ const onHome=()=>{try{return tab==="cpd"&&pf==="home"&&!!(A()&&A().querySelector(".pfhero"))}catch(e){return false}};
+ function target(){return DK()?document.querySelector("#nav .wm, #sbwm .wm"):document.querySelector("#app .top .brand>span")}
+ function rise(el,delay,kind){if(!el)return;const K=kind==="pop"?[{opacity:0,transform:"scale(.6)"},{opacity:1,transform:"none"}]:kind==="word"?[{opacity:0,filter:"blur(14px)"},{opacity:1,filter:"none"}]:[{opacity:0,transform:"translateY(28px)",filter:"blur(10px)"},{opacity:1,transform:"none",filter:"none"}];
+  try{el.getAnimations().forEach(a=>{if(!(window.CSSTransition&&a instanceof CSSTransition))a.cancel()})}catch(e){}
+  el.animate(K,{duration:kind==="pop"?700:kind==="word"?900:1100,delay,easing:kind==="word"?"ease":SOFT,fill:"backwards"})}
+ function assemble(){const a=A();if(!a)return;const q=s=>a.querySelector(s),qa=s=>[...a.querySelectorAll(s)];
+  const band=q(":scope>.nvband"),head=band?[...band.querySelectorAll(":scope>h1,:scope>.nvst,:scope>.pzfg,:scope>.cstrip,:scope>.pzst,:scope>.tag,:scope>.pzln")]:[];
+  if(DK()){head.forEach(e=>rise(e,900,"word"));qa(".top .icb").forEach(e=>rise(e,1000,"pop"));
+   [...document.querySelectorAll("#nav button, #nav a")].filter(e=>e.offsetParent).forEach((e,i)=>rise(e,1200+80*i));
+   const hero=q(":scope>.pfhero");rise(hero,1200);
+   const kids=[...a.children],hi=kids.indexOf(hero);kids.forEach((e,i)=>{if(e!==hero&&e!==band&&e.offsetHeight&&!e.matches(".top"))rise(e,hi>=0&&i<hi?1200:1350)})}
+  else{head.forEach(e=>rise(e,1000,"word"));qa(".top .icb").forEach(e=>rise(e,1150,"pop"));
+   /* the first card at 1.35s, everything after it (the next section) at 1.55s */
+   const hero=q(":scope>.pfhero");rise(hero,1350);
+   const kids=[...a.children],hi=kids.indexOf(hero);kids.forEach((e,i)=>{if(e!==hero&&e!==band&&e.offsetHeight&&!e.matches(".top"))rise(e,hi>=0&&i<hi?1350:1550)});
+   rise(document.getElementById("nav"),1600)}}
+ function handoff(){if(!L)return;const el=L.el;
+  if(RM()){fade("#app h1");return}
+  L.timers.forEach(clearTimeout);L.timers=[];L.state="out";
+  try{window.scrollTo(0,0)}catch(e){}
+  const wm=el.querySelector(".lzwm"),tg=target();
+  /* 0ms: the bar, the text and the glow fade out */
+  el.classList.add("out");unmodal(el);el.setAttribute("aria-hidden","true");
+  const gl=el.querySelector(".lzglow");if(gl)gl.animate([{opacity:getComputedStyle(gl).opacity},{opacity:0}],{duration:350,easing:"ease",fill:"forwards"});
+  /* the wordmark glides (FLIP) from the centre to the header's wordmark */
+  if(tg&&tg.getClientRects().length){const a=wm.getBoundingClientRect(),b=tg.getBoundingClientRect(),fs=parseFloat(getComputedStyle(tg).fontSize)||22,s=fs/parseFloat(getComputedStyle(wm).fontSize);
+   tg.style.visibility="hidden";
+   /* pin it where it is (no centring transform), then glide with the top-left corner as the origin */
+   const lr=el.getBoundingClientRect();wm.style.left=(a.left-lr.left)+"px";wm.style.top=(a.top-lr.top)+"px";wm.style.transform="none";wm.style.transformOrigin="0 0";
+   /* the header's wordmark sits in a taller line box: land on its letters, not on the top of its box */
+   const bt=b.top+Math.max(0,(b.height-fs)/2);
+   wm.animate([{transform:"translate(0,0) scale(1)"},{transform:`translate(${b.left-a.left}px,${bt-a.top}px) scale(${s})`}],{duration:1100,easing:SLOW,fill:"forwards"});
+   setTimeout(()=>{tg.style.visibility=""},1300)}
+  /* 100–1200ms: the layer draws back; phone up into the navy, computer onto the sidebar */
+  const sbw=(()=>{const n=document.getElementById("nav");const w=n&&DK()?n.getBoundingClientRect().width:0;return w>100?w:248})();
+  el.animate(DK()?[{width:innerWidth+"px"},{width:sbw+"px"}]:[{height:innerHeight+"px"},{height:"210px"}],{duration:1100,delay:100,easing:SLOW,fill:"forwards"});
+  /* 1250ms: it fades out, and stops taking taps */
+  setTimeout(()=>{el.style.pointerEvents="none"},1250);
+  el.animate([{opacity:1},{opacity:0}],{duration:500,delay:1250,easing:"ease",fill:"forwards"});
+  /* the Portfolio assembles underneath */
+  R.classList.add("pzlasm");assemble();
+  const done=()=>{el.remove();clear();
+   const h=document.querySelector("#app h1");if(h){h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}
+   setTimeout(flushToasts,400)};
+  setTimeout(done,1800)}
+ /* settle: signing in has finished one way or another */
+ function settle(){if(!L)return;
+  if(outNow()){const err=(typeof au!=="undefined"&&au.err)||"";if(L.shown&&err){fail(err);return}fade();return}
+  if(!L.shown){clear();return}
+  if(L.loadFail){let role=false;try{role=!!S.role}catch(e){}if(!role){fail("We couldn't load your account.","load");return}}
+  const go=()=>{if(!L)return;if(onHome())handoff();else fade("#app h1")};
+  const left=800-(Date.now()-L.shownAt);if(left>0)T(go,left);else go()}
+
+ /* a message that arrives while the layer is up ("Welcome back") waits until the Portfolio has arrived, so it doesn't
+    cover the wordmark as it lands */
+ let held=[];const flushToasts=()=>{const h=held;held=[];h.forEach(a=>{try{t0.apply(window,a)}catch(e){}})};
+ const t0=typeof toast==="function"?toast:null;
+ if(t0)toast=function(){if(L&&L.shown){held.push(arguments);return}return t0.apply(this,arguments)};
+ window.pzLaunch={begin,settle,fail,state:()=>L&&{why:L.why,shown:L.shown,state:L.state||"load"},
+  /* Try again: if the account is already confirmed, start loading it afresh; if the code is still being checked, back to the code screen */
+  again(){if(!L)return;let verified=false;try{verified=!!(PZ.user&&PZ.user.id)}catch(e){}
+   if(verified){location.reload();return}
+   fade("#au-c");try{au.err="";welcome()}catch(e){}},
+  back(){if(!L)return;fade(typeof au!=="undefined"&&au.v==="code"?"#au-c":"#app h1");try{welcome()}catch(e){}}};
+
+ /* ---------- where it is used ---------- */
+ /* bringing an account onto the device (after an email code, back from Apple or a link, or at app open) */
+ if(window.PZ&&PZ.adopt){const ad0=PZ.adopt;PZ.adopt=async function(){const was=outNow()&&document.visibilityState!=="hidden";
+   if(was)begin(typeof au!=="undefined"&&au.mode==="up"&&au.v==="code"?"up":"in");const t1=Date.now();
+   try{return await ad0.apply(this,arguments)}finally{if(was){try{if(L&&!(PZ.last>=t1))L.loadFail=1}catch(e){}setTimeout(settle,0)}}}}
+ /* the email code: from the moment it is sent for checking */
+ if(typeof auVerify==="function"){const av0=auVerify;auVerify=async function(){if(au.v!=="code"||String(au.code||"").length!==6||au.busy)return av0.apply(this,arguments);
+   begin(au.mode==="up"?"up":"in");try{return await av0.apply(this,arguments)}finally{setTimeout(()=>{if(L&&outNow())settle()},0)}}}
+ /* coming back from Apple or an email link (the holding step in the core asks for the layer at once) */
+ window.pzHoldUI={show:()=>begin("in",{now:true}),fail:m=>{if(!L)begin("in",{now:true});fail(m)}};
+ if(window.__pzHoldWant&&window.pzHoldOn&&pzHoldOn())begin("in",{now:true});
+
+ const st=document.createElement("style");st.id="v576launch";st.textContent=`
+#pzlaunch{position:fixed;left:0;top:0;width:100vw;height:100%;z-index:9000;overflow:hidden auto;background:#0a1f3d;color:#fff;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;animation:plin .2s ease}
+@keyframes plin{from{opacity:0}to{opacity:1}}
+#pzlaunch .lzglow{position:absolute;left:50%;top:44%;width:620px;height:620px;margin:-310px 0 0 -310px;background:radial-gradient(closest-side,rgba(26,107,255,.34),rgba(26,107,255,0));animation:plbr 6s ease-in-out infinite;transition:opacity .35s ease;pointer-events:none}
+@keyframes plbr{0%,100%{opacity:.75;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+#pzlaunch .lzwm{position:absolute;left:50%;top:44%;margin:0;transform:translate(-50%,-50%);font-size:48px;font-weight:800;line-height:1;letter-spacing:-.04em;white-space:nowrap;color:#fff}
+#pzlaunch.dk .lzwm{font-size:56px}
+#pzlaunch .lzwm span{color:#ff6b57}
+#pzlaunch .lzbar{position:absolute;left:50%;top:calc(44% + 56px);width:min(240px,calc(100% - 48px));transform:translateX(-50%);display:grid;grid-template-columns:3fr 1fr 5fr 2fr 2fr;gap:6px;transition:opacity .35s ease}
+#pzlaunch .lzbar span{height:5px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.18)}
+#pzlaunch .lzbar i{display:block;height:100%;background:#fff;border-radius:999px;transform-origin:left center;animation:2.8s ease-in-out infinite}
+#pzlaunch .lzbar span:nth-child(1) i{animation-name:pls1}#pzlaunch .lzbar span:nth-child(2) i{animation-name:pls2}#pzlaunch .lzbar span:nth-child(3) i{animation-name:pls3}#pzlaunch .lzbar span:nth-child(4) i{animation-name:pls4}#pzlaunch .lzbar span:nth-child(5) i{animation-name:pls5}
+@keyframes pls1{0%{transform:scaleX(0)}20%,100%{transform:scaleX(1)}}
+@keyframes pls2{0%,20%{transform:scaleX(0)}27%,100%{transform:scaleX(1)}}
+@keyframes pls3{0%,27%{transform:scaleX(0)}60%,100%{transform:scaleX(1)}}
+@keyframes pls4{0%,60%{transform:scaleX(0)}73%,100%{transform:scaleX(1)}}
+@keyframes pls5{0%,73%{transform:scaleX(0)}86%,100%{transform:scaleX(1)}}
+#pzlaunch .lzmsg{position:absolute;left:24px;right:24px;top:calc(44% + 84px);display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;transition:opacity .35s ease}
+#pzlaunch .lzt{margin:0;font-size:15px;line-height:1.45;color:#b8c4d6;animation:plmi .8s ease 1.5s backwards}
+@keyframes plmi{from{opacity:0;filter:blur(6px)}to{opacity:1;filter:none}}
+#pzlaunch .lzh{margin:0;font-size:17px;line-height:1.45;font-weight:600;color:#fff}
+#pzlaunch .lzs{margin:-10px 0 0;font-size:15px;line-height:1.5;color:#b8c4d6}
+#pzlaunch .lzbtn{height:50px;min-width:44px;padding:0 28px;border:0;border-radius:999px;background:#fff;color:#0a1f3d;font:600 17px/1 Inter,-apple-system,system-ui,sans-serif;cursor:pointer;width:auto;margin:0}
+#pzlaunch .lzbtn:focus-visible{outline:2px solid #8fb4ff;outline-offset:3px}
+/* the slow state and a failure: the bar stops and shows its first two segments at 55% */
+#pzlaunch.slow .lzbar span i{animation:none!important;transform:scaleX(0)!important}
+#pzlaunch.slow .lzbar span:nth-child(-n+2){background:rgba(255,255,255,.55)}
+#pzlaunch.err .lzbar{opacity:0}
+#pzlaunch.out .lzbar,#pzlaunch.out .lzmsg,#pzlaunch.out .lzglow{opacity:0}
+#pzlaunch.out{overflow:hidden}
+#pzlaunch .lzmsg{padding-bottom:24px}
+#pzlaunch .pzvh{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* Reduce Motion: nothing moves; the bar shows still */
+#pzlaunch.rm,#pzlaunch.rm *{animation:none!important;transition:none!important}
+#pzlaunch.rm .lzbar span:nth-child(-n+2) i{transform:none}#pzlaunch.rm .lzbar i{transform:scaleX(0)}
+@media (prefers-reduced-motion:reduce){#pzlaunch,#pzlaunch *{animation:none!important;transition:none!important}#pzlaunch .lzbar span:nth-child(-n+2) i{transform:none}#pzlaunch .lzbar span:nth-child(n+3) i{transform:scaleX(0)}#pzlaunch .lzt{opacity:1}}
+`;document.head.appendChild(st);
+}catch(e){console.error("v576 launch",e)}})();
+
+/* ---------- v577: one look for every AI helper (owner, 2 Dec 2026 19:51) ----------
+   Every button that calls the AI server function, and only those, gets the sparkle and a slowly turning ring:
+   Draft this entry from the photos (the entry form's Photos and evidence), Ask me questions to reflect on, Tidy my notes
+   into a summary and Draft with AI (HCPC audit pack), and Suggest SWOC points (Development plan). Add a photo and Start
+   from a photo don't call the AI, so they stay plain (owner's answer, 19:58), as does Find details (a lookup).
+   Working: faster ring and glow, twinkling stars, a label that says what's happening, the field being filled ringed too.
+   Done: "Try again", the text arriving word by word, and a line under it with Undo. Free plan: still ring and PLUS.
+   Portfolio only (the Claude version's helpers run through the Claude app). */
+(function(){
+ const RMQ=()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}};
+ const QUIET=()=>RMQ()||(window.__pzNoAnim===true&&!window.__pzAnimOn);
+ const P1="M10 4c.7 4.6 2.9 6.8 7.5 7.5-4.6.7-6.8 2.9-7.5 7.5-.7-4.6-2.9-6.8-7.5-7.5C7.1 10.8 9.3 8.6 10 4z",
+       P2="M18.5 2c.3 1.9 1.1 2.7 3 3-1.9.3-2.7 1.1-3 3-.3-1.9-1.1-2.7-3-3 1.9-.3 2.7-1.1 3-3z";
+ /* the shared sparkle: gradient-filled on buttons, slate (currentColor) on the done line */
+ const SPK=(sz,slate)=>`<svg class="pzaisp" aria-hidden="true" focusable="false" width="${sz}" height="${sz}" viewBox="0 0 24 24"><path class="s1" d="${P1}" fill="${slate?"currentColor":"url(#pzaig)"}"/><path class="s2" d="${P2}" fill="${slate?"currentColor":"url(#pzaig)"}"/></svg>`;
+ window.pzSparkle=SPK;
+ const defs=()=>{if(document.getElementById("pzaigd"))return;const d=document.createElement("div");d.id="pzaigd";d.setAttribute("aria-hidden","true");
+  d.innerHTML='<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" focusable="false"><defs><linearGradient id="pzaig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b57"/><stop offset=".5" stop-color="#b07cf0"/><stop offset="1" stop-color="#1a6bff"/></linearGradient></defs></svg>';
+  (document.body||document.documentElement).appendChild(d)};
+ const RING="#ff6b57,#ff8a65 10%,#b07cf0 32%,#1a6bff 56%,#22b0e6 76%,#ff6b57";
+ (function(){const st=document.createElement("style");st.id="pzaicss";st.textContent=`
+@property --pzai{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes pzaiturn{to{--pzai:360deg}}
+@keyframes pzaitw{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.55);opacity:.55}}
+@keyframes pzaiwi{from{opacity:0;filter:blur(6px)}to{opacity:1;filter:none}}
+#app .pzai,.pzaiw{position:relative;isolation:isolate;--pzfill:var(--card,#fff)}
+#app .pzai{background:transparent!important;border-color:transparent!important;overflow:visible!important}
+#app .pzai::after,#app .pzai::before,.pzaiw::after,.pzaiw::before{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;animation:pzaiturn 9s linear infinite}
+#app .pzai::after,.pzaiw::after{z-index:-1;border:1.5px solid transparent;background:linear-gradient(var(--pzfill),var(--pzfill)) padding-box,conic-gradient(from var(--pzai),${RING}) border-box}
+#app .pzai::before,.pzaiw::before{z-index:-2;background:conic-gradient(from var(--pzai),${RING});filter:blur(12px);opacity:0;transition:opacity .45s ease}
+#app .pzai:hover::before,#app .pzai:focus-visible::before{opacity:.3}
+#app .pzai.pzrun::after,#app .pzai.pzrun::before,.pzaiw.pzrun::after,.pzaiw.pzrun::before{animation-duration:1.8s}
+#app .pzai.pzrun::before,.pzaiw.pzrun::before{opacity:.5}
+#app .pzai.pzrun{cursor:progress}
+#app .pzai.pzlock::after,#app .pzai.pzlock::before{animation:none;--pzai:200deg}
+#app .pzai.pzlock::before,#app .pzai.pzlock:hover::before,#app .pzai.pzlock:focus-visible::before{opacity:0}
+#app .pzai.pzdk{--pzfill:var(--navy,#0a1f3d);color:#fff}
+#app .pzai .row b{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+#app .pzai.pzc{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.pzaisp{flex:none;overflow:visible;vertical-align:-4px}
+.pzaisp path{transform-box:fill-box;transform-origin:center}
+.pzrun .pzaisp .s1{animation:pzaitw 1.1s ease-in-out infinite}
+.pzrun .pzaisp .s2{animation:pzaitw 1.1s ease-in-out .55s infinite}
+#app .pzplus{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:var(--navy,#0a1f3d);color:#fff;font-size:11px;font-weight:700;letter-spacing:.02em;line-height:1}
+:root[data-theme="dark"] #app .pzplus{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #app .pzplus{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}}
+#app .pzaidn{display:flex;gap:8px;align-items:flex-start;margin:8px 0 0;font-size:13px;line-height:1.45;color:var(--mute)}
+#app .pzaidn .pzaisp{margin-top:1px}
+#app .pzaidn .lnk{display:inline;min-height:0;padding:0;margin:0 0 0 2px;font:600 13px/1.45 inherit;color:var(--blue,#1a6bff);background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+#app .pzaiwt{margin:6px 0 0}
+.pzaiw{display:block;border-radius:12px}
+.pzaiw>textarea,.pzaiw>input,html body #app .pzaiw>textarea,html body #app .pzaiw>input,html.clin body #app .pzaiw>.cin{background:transparent!important;border-color:transparent!important;margin:0!important;width:100%!important;max-width:100%!important;position:relative;z-index:0}
+.pzaiov{position:absolute;inset:0;overflow:hidden;pointer-events:none;white-space:pre-wrap;overflow-wrap:break-word;box-sizing:border-box;z-index:1;color:var(--ink)}
+.pzaiov.pzone{white-space:pre}
+.pzaiov .pzw{display:inline;animation:pzaiwi .7s ease backwards}
+.pzaiw.pzanim>textarea,.pzaiw.pzanim>input,html.clin body #app .pzaiw.pzanim>.cin{color:transparent!important;-webkit-text-fill-color:transparent}
+#app .pzaqc{display:flex;flex-direction:column;gap:8px;margin:2px 0 8px}
+#app .pzchip{display:block;width:100%;min-height:44px;text-align:left;border:1px solid var(--line);background:var(--soft,#f4f7fb);border-radius:12px;padding:10px 12px;font:400 14px/1.45 inherit;color:var(--ink);cursor:pointer;margin:0}
+#app .pzchip.pzin{animation:pzaiwi .7s ease backwards}
+#app .pzchip:hover{background:var(--tint)}
+#app .pzchip:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:2px}
+#app .pzchip .pzaisr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#app .aib.pzai{border-radius:14px}
+@media (prefers-reduced-motion:reduce){#app .pzai::after,#app .pzai::before,.pzaiw::after,.pzaiw::before,.pzrun .pzaisp path,#app .pzchip.pzin,.pzaiov .pzw{animation:none!important}
+ #app .pzai.pzrun::before,.pzaiw.pzrun::before{opacity:.35}#app .pzai::before{transition:none}}
+@media (forced-colors:active){#app .pzai,.pzaiw>textarea,.pzaiw>input{border-color:ButtonText!important}#app .pzai::after,#app .pzai::before,.pzaiw::after,.pzaiw::before{display:none}}`;document.head.appendChild(st)})();
+
+ /* ---------- state: what the AI last did on this screen (not saved with the entry) ---------- */
+ const AD={ph:null,aq:null,hist:null,stmt:null};let ANIM=[];
+ const say=m=>{try{let r=document.getElementById("pzailive");if(!r){r=document.createElement("div");r.id="pzailive";r.setAttribute("role","status");r.setAttribute("aria-live","polite");r.style.cssText="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap";document.body.appendChild(r)}r.textContent="";setTimeout(()=>{r.textContent=m},60)}catch(e){}};
+ /* free plan: payments are on, this account isn't on Plus, and the AI isn't on for it */
+ const lock=()=>{try{return !pzAiOn()&&pzPayOn()&&pzPaySt.plus!==true}catch(e){return false}};
+ window.pzAiLock=lock;
+ window.pzAiPlus=function(){try{pzPayWall("ai")}catch(e){}};
+ /* one AI button. k: which helper; card: the full-width card button (label row and a line under it) */
+ function btn(o){const run=!!o.busy,lk=!!o.lock,lab=lk?o.label:run?o.busyLabel:o.done?"Try again":o.label;
+  const at=`type="button"${o.id?` id="${o.id}"`:""} class="opt ${o.card?"aibtn ":"pzc "}pzai${run?" pzrun aibusy":""}${lk?" pzlock":""}" data-ai="${o.k}" aria-description="${lk?"Uses AI. Comes with Phyzly Plus":"Uses AI"}"${run?' aria-busy="true" aria-disabled="true"':""} onclick="${lk?"pzAiPlus()":run?"void 0":o.go}"${o.style?` style="${o.style}"`:""}`;
+  const head=`${SPK(20)}<span class="pzail">${esc(lab)}</span>${lk?'<span class="pzplus">PLUS</span>':""}`;
+  if(!o.card)return `<button ${at}>${head}</button>`;
+  return `<button ${at}><div class="row"><b>${head}</b><span aria-hidden="true">${run?"":"›"}</span></div>${o.sub&&!run?`<small style="color:var(--mute)">${o.sub}</small>`:""}</button>`}
+ const wait=t=>`<p class="tag pzaiwt" role="status">${esc(t)}</p>`;
+ const done=(k,msg)=>`<p class="pzaidn" data-dn="${k}">${SPK(16,true)}<span>${esc(msg)} <button type="button" class="lnk" onclick="pzAiUndo('${k}')">Undo</button></span></p>`;
+ const MSG={ph:"Filled in from your photo. Check the details before you save.",aq:"Prompts to get you started. The reflection is still yours to write.",hist:"Drafted with AI from your entries. Check it's accurate and in your own words before you use it.",stmt:"Drafted with AI from your entries. Check it's accurate and in your own words before you use it."};
+ const foc=k=>setTimeout(()=>{const b=document.querySelector(`#app [data-ai="${k}"]`);if(b)try{b.focus({preventScroll:true})}catch(e){}},40);
+ /* the start of what's new: words after it arrive one by one */
+ const pre=(a,b)=>{a=String(a||"");b=String(b||"");let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;return i};
+
+ /* ---------- 1. Draft this entry from the photos ---------- */
+ const phOk=()=>{try{return !!(cf&&(cf.ph||[]).some(i=>!isPdf(i)))}catch(e){return false}};
+ {const f0=phBlock;phBlock=function(){const s=SMP;SMP=null;let o;try{o=f0.apply(this,arguments)}finally{SMP=s}
+  if(!phOk()||!(SMP||lock()))return o;const a=cf.ai||{},d=AD.ph&&AD.ph.cf===cf?AD.ph:null,n=(cf.ph||[]).filter(i=>!isPdf(i)).length;
+  if(lock())return o+btn({k:"ph",card:1,lock:1,label:"Draft this entry from the photos",sub:"AI reads your notes or certificate and drafts the title, date, hours, key points and reflection for you to edit."});
+  if(a.res&&a.res.patient&&a.hold)return o+`<div class="aib" role="group" aria-label="Draft from your photos"><div class="fb bad" role="alert" style="margin:0 0 8px"><b>Possible patient details</b> One of these photos may show something that could identify a patient. It has already been sent to the AI service to be read. The service says it deletes what it is sent within 30 days. Delete that photo from this entry, don't copy any patient details into your log, and follow your employer's policy if it needs reporting.</div>${a.res.title?`<p style="margin:0 0 8px"><small class="abh">Title</small> ${esc(a.res.title)}</p>`:""}<p class="tag">Check the draft has no patient details before you use it.</p><div class="tabs"><button class="opt" style="text-align:center" onclick="cf.ai=null;cfRe()">Discard</button><button class="go" data-ai="phuse" onclick="pzAiPhUse()">Use this draft</button></div></div>`+pzAiLeftH();
+  const busy=!!(a.busy||(a.res&&!a.hold));
+  o+=btn({k:"ph",card:1,busy,done:!!d,go:"pzAiAgain('ph')",label:"Draft this entry from the photos",busyLabel:n>1?"Reading your photos…":"Reading your photo…",
+   sub:"AI reads your notes or certificate and drafts the title, date, hours, key points and reflection for you to edit. "+(n>3?"The first three photos":"Up to three photos")+" are sent to the AI service. Check they show no patient details first."});
+  if(busy)o+=wait("This can take up to a minute. Your entry stays as it is until it's ready.");
+  if(d&&d.patient)o+=`<div class="fb bad" role="alert" style="margin:8px 0 0"><b>Possible patient details</b> One of these photos may show something that could identify a patient. It has already been sent to the AI service to be read. The service says it deletes what it is sent within 30 days. Delete that photo from this entry, don't copy any patient details into your log, and follow your employer's policy if it needs reporting.</div>`;
+  if(d&&!busy)o+=done("ph",MSG.ph);
+  if(a.err&&!busy)o+=`<p class="tag" role="alert" style="color:var(--bad)">${esc(a.err)}</p>`;
+  return o+pzAiLeftH()}}
+ const phSnap=()=>({t:cf.t,d:cf.d,m:cf.m,ty:cf.ty,r:Object.assign({},cf.r||{})});
+ {const f0=cfAi;cfAi=async function(){if(lock())return pzAiPlus();if(!cf||(cf.ai&&(cf.ai.busy||cf.ai.res)))return;const me=cf;
+  await f0.apply(this,arguments);
+  if(cf!==me||!cf.ai||!cf.ai.res)return;
+  if(cf.ai.res.patient){cf.ai.hold=1;cfRe();foc("phuse");return}
+  phApply(me)}}
+ /* the draft goes in: onto what was there before the last draft if this is Try again, so the two don't pile up */
+ function phApply(me){const r=cf.ai.res,prev=AD.ph&&AD.ph.cf===cf?AD.ph.snap:null;if(prev){cf.t=prev.t;cf.d=prev.d;cf.m=prev.m;cf.ty=prev.ty;cf.r=Object.assign({},prev.r)}
+  const cur=prev?null:phSnap(),before=prev||cur,F=fwOf(cf),t0=toast;toast=function(){};try{cfAiUse()}catch(e){console.error("ai",e)}finally{toast=t0}
+  cf.ai=null;AD.ph={cf:me,snap:before,patient:!!r.patient};ANIM=[];let i=0;
+  if(String(cf.t||"")!==String(before.t||""))ANIM.push({id:"cf-t",from:pre(before.t,cf.t),at:0});
+  F.f.forEach(x=>{const a=String(before.r[x[0]]||""),b=String((cf.r||{})[x[0]]||"");if(a!==b)ANIM.push({id:"cf-"+x[0],from:pre(a,b),at:(++i)*120})});
+  say(MSG.ph);cfRe();foc("ph")}
+ /* possible patient details: the warning first, and the person chooses whether to use the draft (as before) */
+ window.pzAiPhUse=function(){try{if(cf&&cf.ai&&cf.ai.res)phApply(cf)}catch(e){console.error("ai",e)}};
+
+ /* ---------- 2. Ask me questions to reflect on: up to three prompts, each above the box it fits ---------- */
+ const aqQs=()=>{const a=cf&&cf.aq;if(!a||!a.qs)return [];const F=fwOf(cf),ks=F.f.map(x=>x[0]);return a.qs.slice(0,3).map((q,i)=>({i,q:q.q,k:ks.includes(q.k)?q.k:ks[0],used:!!q.used}))};
+ {const f0=aqBlock;aqBlock=function(){if(!cf)return "";
+  if(!pzAiOn()){if(!lock())return f0.apply(this,arguments);return btn({k:"aq",card:1,lock:1,label:"Ask me questions to reflect on",sub:"AI asks three questions to help you reflect. It doesn't write your reflection."})}
+  const a=cf.aq||{},d=!!(a.qs&&a.qs.length);
+  return btn({k:"aq",card:1,busy:!!a.busy,done:d,go:"pzAiAgain('aq')",label:"Ask me questions to reflect on",busyLabel:"Finding prompts…",sub:"AI asks three questions to help you reflect. It doesn't write your reflection."})+
+   (a.busy?wait("Usually a few seconds."):"")+(d&&!a.busy?done("aq",MSG.aq):"")+(a.err&&!a.busy?`<p class="tag" role="alert" style="color:var(--bad)">${esc(a.err)}</p>`:"")+pzAiLeftH()}}
+ {const f0=aqAsk;aqAsk=async function(){if(lock())return pzAiPlus();if(!cf||(cf.aq&&cf.aq.busy))return;const me=cf;
+  await f0.apply(this,arguments);
+  if(cf!==me||!cf.aq||!cf.aq.qs)return;say(MSG.aq+" "+cf.aq.qs.slice(0,3).length+" prompts are above your reflection boxes.");foc("aq")}}
+ /* tapping a prompt puts it in its box as a starting line */
+ window.pzAiChip=function(i){try{const q=aqQs().find(x=>x.i===i);if(!q||q.used)return;const t=document.getElementById("cf-"+q.k);if(!t)return;
+  const cur=t.value,sep=cur.trim()?(/\n$/.test(cur)?"\n":"\n\n"):"",add=sep+q.q+"\n";t.value=cur+add;t.dispatchEvent(new Event("input",{bubbles:true}));
+  cf.aq.qs[i].used=1;if(AD.aq&&AD.aq.cf===cf)AD.aq.ins.push({k:q.k,s:add,sep,q:q.q+"\n"});
+  const b=document.querySelector(`#app .pzchip[data-q="${i}"]`),g=b&&b.parentElement;if(b)b.remove();if(g&&!g.querySelector(".pzchip"))g.remove();
+  t.focus({preventScroll:false});const L=t.value.length;t.setSelectionRange(L,L);say("Added to "+((fwOf(cf).f.find(x=>x[0]===q.k)||[])[1]||"your reflection")+".")}catch(e){console.error("ai",e)}};
+
+ /* ---------- 3 and 4. The HCPC audit pack: summary of your work, personal statement ---------- */
+ const reBtn=(html,fn,rep)=>{const re=new RegExp('<button[^>]*onclick="'+fn+'\\(\\)"[^>]*>[\\s\\S]*?</button>');return re.test(html)?html.replace(re,()=>rep):null};
+ {const f0=hcHist;hcHist=function(){let h=f0.apply(this,arguments);try{const d=AD.hist&&!hc.busy,lk=lock();
+   if(!pzAiOn()&&!lk)return h;
+   const b=btn({k:"hist",card:1,lock:lk,busy:!!hc.busy,done:!!d,go:"pzAiAgain('hist')",style:"margin-top:10px",label:"Tidy my notes into a summary",busyLabel:"Drafting…",sub:"Jot down bullet points above, then AI turns them into first-person prose under 500 words."})+
+    (hc.busy?wait("This can take up to 30 seconds. Your notes stay as they are until it's ready."):"")+(d?done("hist",MSG.hist):"");
+   const r=reBtn(h,"hcAiHist",b);if(r!=null)return r;
+   if(lk){const i=h.indexOf('<p id="hc-h-w"');if(i>=0){const j=h.indexOf("</p>",i)+4,tl=hcTools("hist");const k=h.startsWith(tl,j)?j+tl.length:j;return h.slice(0,k)+b+h.slice(k)}}}catch(e){console.error("ai",e)}return h}}
+ {const f0=hcStmt;hcStmt=function(){let h=f0.apply(this,arguments);try{const d=AD.stmt&&!hc.busy,lk=lock();
+   if(!pzAiOn()&&!lk)return h;
+   const b=btn({k:"stmt",lock:lk,busy:!!hc.busy,done:!!d,go:"pzAiAgain('stmt')",style:"text-align:center",label:"Draft with AI",busyLabel:"Drafting…"});
+   const r=reBtn(h,"hcAiStmt",b);
+   if(r!=null)h=r;else if(lk)h=h.replace(/(<button class="opt" style="text-align:center" onclick="hcOutline\(\)">Insert outline<\/button>)/,(m)=>m+b);
+   h=h.replace(/<p class="tag aiwait" role="status">[^<]*<\/p>/,()=>wait("Drafting your statement. This can take up to a minute or two."));
+   /* the done line goes straight under the row of buttons */
+   if(d){const q=h.indexOf('data-ai="stmt"'),c=q<0?-1:h.indexOf("</div>",q);if(c>=0)h=h.slice(0,c+6)+done("stmt",MSG.stmt)+h.slice(c+6)}
+   if(lk)h=h.replace("Both add to the end of what you've written.","Insert outline adds to the end of what you've written. Draft with AI comes with Phyzly Plus.")}catch(e){console.error("ai",e)}return h}}
+ {const f0=hcAiHist;hcAiHist=async function(){if(lock())return pzAiPlus();if(hc.busy)return;const H=hcS(),again=AD.hist?AD.hist.before:null,cur=H.hist;
+  const t0=toast;let drafted=false;toast=function(m){if(/^Summary drafted/.test(String(m)))drafted=true;else return t0.apply(this,arguments)};
+  hcWho="hist";let p;
+  /* Try again: the request is made from the notes, then the box shows the draft again while it works */
+  if(again!=null){H.hist=again;try{p=f0.apply(this,arguments)}finally{const was=H.hist;if(was===again&&!drafted){H.hist=cur;cfRe()}}}else p=f0.apply(this,arguments);
+  try{await p}finally{toast=t0;hcWho=""}
+  const before=again!=null?again:cur;
+  if(drafted&&!hc.err){const H2=hcS();if(again!=null)H2.notes=again;AD.hist={before};save();ANIM=[{id:"hc-h",from:pre(cur,H2.hist),at:0}];say(MSG.hist);cfRe();foc("hist")}
+  else if(again!=null&&hcS().hist!==cur&&!drafted){hcS().hist=cur;save();cfRe()}}}
+ {const a0=hcAdd;hcAdd=function(t){addAt=hcS().stmt;return a0.apply(this,arguments)}}
+ let addAt=null,hcWho="";
+ {const f0=hcAiStmt;hcAiStmt=async function(){if(lock())return pzAiPlus();if(hc.busy)return;const again=AD.stmt?AD.stmt.before:null;addAt=null;hcWho="stmt";
+  try{await f0.apply(this,arguments)}finally{hcWho=""}
+  if(hc.err||addAt==null)return;const H=hcS();
+  /* what was there when the draft arrived (anything typed while waiting is kept); on Try again, the last draft is replaced */
+  let base=addAt;if(again!=null){const t=H.stmt.slice(String(addAt).trim()?String(addAt).trim().length+2:0);base=again;H.stmt=(String(again).trim()?String(again).trim()+"\n\n":"")+t;save()}
+  hc.msg="";AD.stmt={before:base};ANIM=[{id:"hc-s",from:pre(again!=null?again:base,H.stmt),at:0}];say(MSG.stmt);cfRe();foc("stmt")}}
+ {const u0=hcUndo;hcUndo=function(key){if(key==="hist")AD.hist=null;if(key==="stmt")AD.stmt=null;return u0.apply(this,arguments)}}
+ {const c0=hcClr;hcClr=function(key){if(hc.clr===key){if(key==="hist")AD.hist=null;if(key==="stmt")AD.stmt=null}return c0.apply(this,arguments)}}
+ {const o0=openHc;openHc=function(){AD.hist=null;AD.stmt=null;return o0.apply(this,arguments)}}
+ /* leaving the summary or statement screen ends its "done" state */
+ {const f0=hcScreen;hcScreen=function(){if(hc.v!=="hist")AD.hist=null;if(hc.v!=="stmt")AD.stmt=null;return f0.apply(this,arguments)}}
+
+ /* ---------- 5. Suggest SWOC points ---------- */
+ {const f0=grSugBtn;grSugBtn=function(){const h=f0.apply(this,arguments);try{
+   if(h)return reBtn(h,"grSugGo",btn({k:"sw",id:"grsug",card:1,go:"grSugGo()",label:"Suggest SWOC points",sub:"AI reads the feedback you've typed in and suggests strengths, weaknesses, opportunities and challenges, with the words each one comes from. Nothing is added until you choose."}))||h;
+   if(lock()&&grSugFb().length)return btn({k:"sw",id:"grsug",card:1,lock:1,label:"Suggest SWOC points",sub:"AI reads the feedback you've typed in and suggests strengths, weaknesses, opportunities and challenges. Nothing is added until you choose."})}catch(e){console.error("ai",e)}return h}}
+ {const f0=grSugGo;grSugGo=function(){if(lock())return pzAiPlus();return f0.apply(this,arguments)}}
+
+ /* ---------- Undo and Try again ---------- */
+ window.pzAiUndo=function(k){try{
+  if(k==="ph"&&AD.ph&&AD.ph.cf===cf){const s=AD.ph.snap;cf.t=s.t;cf.d=s.d;cf.m=s.m;cf.ty=s.ty;cf.r=Object.assign({},s.r);AD.ph=null;ANIM=[];cfRe()}
+  else if(k==="aq"&&cf){aqClear();cfRe()}
+  else if(k==="hist"&&AD.hist){hcSnap("hist");const H=hcS();H.hist=AD.hist.before;AD.hist=null;save();cfRe()}
+  else if(k==="stmt"&&AD.stmt){hcSnap("stmt");const H=hcS();H.stmt=AD.stmt.before;AD.stmt=null;save();cfRe()}
+  else return;say("Undone. What was there before is back.");foc(k)}catch(e){console.error("ai",e)}};
+ /* prompts: take back what tapping added, and the prompts themselves */
+ function aqClear(){if(AD.aq&&AD.aq.cf===cf)AD.aq.ins.forEach(x=>{const v=String(cf.r[x.k]||""),j=v.lastIndexOf(x.s);if(j<0)return;const after=v.slice(j+x.s.length);
+   /* nothing written after it: back exactly as it was; otherwise only the question line goes, so what was written stays on its own line */
+   cf.r[x.k]=after.trim()?v.slice(0,j)+x.sep+after:v.slice(0,j)+after.replace(/^\s+$/,"")});AD.aq=null;cf.aq=null}
+ /* Try again: put back what was there before the last draft, then ask again */
+ window.pzAiAgain=function(k){try{
+  if(lock())return pzAiPlus();
+  if(k==="ph")return cfAi();
+  /* prompts: new ones replace the chips; questions already put in a box stay there */
+  if(k==="aq"){if(cf&&cf.aq&&cf.aq.busy)return;if(cf&&cf.aq&&cf.aq.qs){AD.aq=null;cf.aq=null}return aqAsk()}
+  if(k==="hist")return hcAiHist();
+  if(k==="stmt")return hcAiStmt()}catch(e){console.error("ai",e)}};
+
+ /* ---------- after each draw: rings on the fields being filled, prompts above their boxes, words arriving ---------- */
+ function wrap(el,run){if(!el)return null;let w=el.parentElement;if(w&&w.classList.contains("pzaiw")){w.classList.toggle("pzrun",!!run);return w}
+  const cs=getComputedStyle(el),had=document.activeElement===el,s0=had?[el.selectionStart,el.selectionEnd]:null;w=document.createElement("div");w.className="pzaiw"+(run?" pzrun":"");
+  w.style.borderRadius=cs.borderRadius;w.style.margin=cs.margin;w.style.width=el.offsetWidth+"px";w.style.maxWidth="100%";
+  el.parentNode.insertBefore(w,el);w.appendChild(el);
+  if(had)try{el.focus({preventScroll:true});el.setSelectionRange(s0[0],s0[1])}catch(e){}return w}
+ function unwrap(w){if(!w||!w.parentNode)return;const el=w.querySelector(":scope>textarea,:scope>input");
+  if(el){const had=document.activeElement===el,s0=had?[el.selectionStart,el.selectionEnd]:null;w.parentNode.insertBefore(el,w);
+   if(had)try{el.focus({preventScroll:true});el.setSelectionRange(s0[0],s0[1])}catch(e){}}w.remove()}
+ function busyFields(){const ids=[];try{
+  if(typeof cf!=="undefined"&&cf&&document.getElementById("cf-t")){const F=fwOf(cf);
+   if(cf.ai&&(cf.ai.busy||(cf.ai.res&&!cf.ai.hold))){ids.push("cf-t");F.f.forEach(x=>ids.push("cf-"+x[0]))}
+   else if(cf.aq&&cf.aq.busy)F.f.forEach(x=>ids.push("cf-"+x[0]))}
+  if(typeof hc!=="undefined"&&hc.busy){if(hcWho!=="stmt"&&document.getElementById("hc-h"))ids.push("hc-h");if(hcWho!=="hist"&&document.getElementById("hc-s"))ids.push("hc-s")}}catch(e){}return ids}
+ let qsSeen=null;
+ function chips(){try{if(typeof cf==="undefined"||!cf||!cf.aq||!cf.aq.qs||cf.aq.busy)return;
+  /* new prompts: they rise in once, and what tapping adds is remembered for Undo */
+  const fresh=cf.aq.qs!==qsSeen;if(fresh){qsSeen=cf.aq.qs;AD.aq={cf,ins:[]}}const F=fwOf(cf),by={};
+  aqQs().filter(q=>!q.used).forEach(q=>{(by[q.k]=by[q.k]||[]).push(q)});let n=0;
+  Object.keys(by).forEach(k=>{const t=document.getElementById("cf-"+k);if(!t||document.getElementById("pzaqc-"+k))return;const anchor=t.parentElement&&t.parentElement.classList.contains("pzaiw")?t.parentElement:t;
+   const g=document.createElement("div");g.className="pzaqc";g.id="pzaqc-"+k;g.setAttribute("role","group");g.setAttribute("aria-label","Prompts for "+((F.f.find(x=>x[0]===k)||[])[1]||"your reflection"));
+   g.innerHTML=by[k].map(q=>`<button type="button" class="pzchip${fresh&&!QUIET()?" pzin":""}" data-q="${q.i}" style="animation-delay:${(n++)*140}ms" onclick="pzAiChip(${q.i})">${esc(q.q)}<span class="pzaisr"> Adds this question to the box.</span></button>`).join("");
+   anchor.parentNode.insertBefore(g,anchor)})}catch(e){console.error("ai",e)}}
+ /* words arrive one by one, from a 6px blur, 55ms apart; those out of view are there at once */
+ function words(a){const el=document.getElementById(a.id);if(!el)return;const v=el.value,from=Math.min(a.from,v.length);if(from>=v.length)return;
+  const w=wrap(el,true);if(!w)return;w.classList.add("pzanim");const cs=getComputedStyle(el),ov=document.createElement("div");ov.className="pzaiov"+(el.tagName==="INPUT"?" pzone":"");ov.setAttribute("aria-hidden","true");
+  const bl=parseFloat(cs.borderLeftWidth)||0,br=parseFloat(cs.borderRightWidth)||0,sb=Math.max(0,el.offsetWidth-el.clientWidth-bl-br);
+  ["fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textAlign","tabSize"].forEach(p=>ov.style[p]=cs[p]);
+  ov.style.padding=`calc(${cs.paddingTop} + ${cs.borderTopWidth}) calc(${cs.paddingRight} + ${br+sb}px) calc(${cs.paddingBottom} + ${cs.borderBottomWidth}) calc(${cs.paddingLeft} + ${bl}px)`;
+  ov.appendChild(document.createTextNode(v.slice(0,from)));const parts=v.slice(from).split(/(\s+)/),sp=[];
+  parts.forEach(p=>{if(!p)return;if(/^\s+$/.test(p)){ov.appendChild(document.createTextNode(p));return}const s=document.createElement("span");s.className="pzw";s.textContent=p;ov.appendChild(s);sp.push(s)});
+  w.appendChild(ov);
+  /* show the start of the new words */
+  if(sp.length&&el.tagName==="TEXTAREA"){const top=sp[0].offsetTop-(parseFloat(cs.lineHeight)||20);if(top>el.clientHeight*.5)el.scrollTop=top}ov.scrollTop=el.scrollTop;ov.scrollLeft=el.scrollLeft;
+  const vt=el.scrollTop,vb=vt+el.clientHeight;let i=0;sp.forEach(s=>{const y=s.offsetTop;if(y+4>=vt&&y<vb)s.style.animationDelay=(a.at+(i++)*55)+"ms";else s.style.animation="none"});
+  const sync=()=>{ov.scrollTop=el.scrollTop;ov.scrollLeft=el.scrollLeft};el.addEventListener("scroll",sync);
+  let tm=0;const end=()=>{clearTimeout(tm);el.removeEventListener("scroll",sync);el.removeEventListener("input",end);el.removeEventListener("keydown",end);if(ov.parentNode)ov.remove();if(w.parentNode){w.classList.remove("pzanim","pzrun");unwrap(w)}};
+  el.addEventListener("input",end);el.addEventListener("keydown",end);tm=setTimeout(end,a.at+i*55+760)}
+ function post(){try{defs();
+  const want=new Set(busyFields());document.querySelectorAll(".pzaiw").forEach(w=>{const el=w.querySelector(":scope>textarea,:scope>input");if(!w.classList.contains("pzanim")&&(!el||!want.has(el.id)))unwrap(w)});
+  want.forEach(id=>wrap(document.getElementById(id),true));
+  chips();
+  /* SWOC: the card that waits for suggestions takes the working ring */
+  document.querySelectorAll("#app .aib.aibusy:not(.pzai)").forEach(b=>{b.classList.add("pzai","pzrun");const s=b.querySelector(".aispin");if(s)s.outerHTML=SPK(18)});
+  /* any other way to start the SWOC suggestions (Try again after an error) */
+  document.querySelectorAll('#app button[onclick="grSugGo()"]:not(.pzai)').forEach(b=>{b.classList.add("pzai");b.setAttribute("aria-description","Uses AI");if(!b.classList.contains("aibtn"))b.classList.add("pzc");b.insertAdjacentHTML("afterbegin",SPK(20))});
+  if(ANIM.length){const L=ANIM;ANIM=[];if(!QUIET())L.forEach(words)}}catch(e){console.error("ai",e)}}
+ {const c0=cfRe;cfRe=function(){const r=c0.apply(this,arguments);post();return r}}
+ {const h0=home;home=function(){const r=h0.apply(this,arguments);post();return r}}
+ /* a new entry, or leaving the form, ends the photo and prompt "done" states */
+ {const n0=cpdNew;cpdNew=function(){AD.ph=null;AD.aq=null;ANIM=[];return n0.apply(this,arguments)}}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",defs);else defs();
+})();
 
