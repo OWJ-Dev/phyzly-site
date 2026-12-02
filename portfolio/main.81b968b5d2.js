@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v571";let rpCtx=null,rpCat=null;
+ const RP_VER="v572";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -17240,7 +17240,8 @@ try{(function(){
  const fo0=HTMLElement.prototype.focus;
  HTMLElement.prototype.focus=function(o){try{if(sw&&R.classList.contains("pzswap")){const a=document.getElementById("app");if(a&&a.contains(this)&&!this.closest(".top")){held={el:this,o};return}}}catch(e){}return fo0.call(this,o)};
  function swapEnd(){if(!sw)return;clearTimeout(sw.t);const p=sw;sw=null;held=null;R.classList.remove("pzswap");document.querySelectorAll(".pzlv").forEach(x=>x.remove());return p}
- window.addEventListener("click",()=>{const p=pend;if(!p||!p.sn||p.out)return;if(title()===p.h&&tabNow()===p.tab)return;
+ window.addEventListener("click",()=>{const p=pend;if(!p||!p.sn||p.out)return;if(R.classList.contains("s2gl")){pend=null;return}   /* v572: the sign-in glide runs its own leave and arrival */
+ if(title()===p.h&&tabNow()===p.tab)return;
   const a=document.getElementById("app"),ae=document.activeElement;held=a&&ae&&ae!==a&&a.contains(ae)&&!ae.closest(".top")?{el:ae,o:{preventScroll:true}}:null;
   p.out=true;sw=p;R.classList.add("pzswap");leave(p.sn);
   p.t=setTimeout(()=>{if(sw!==p)return;sw=null;R.classList.remove("pzswap");const h=held;held=null;if(h&&h.el.isConnected)try{fo0.call(h.el,h.o||{preventScroll:true})}catch(e){}LAG=PACE*.3;try{anim(p.k2||p.k,null)}finally{LAG=0}},PACE*.6)},false);
@@ -17274,7 +17275,7 @@ try{(function(){
   B.appendChild(sn.c);H.appendChild(B);sr.appendChild(H);const pc=pace||PACE;setTimeout(()=>w.remove(),pc);document.body.appendChild(w);
   const a=w.animate([{opacity:1,filter:"blur(0px)"},{opacity:0,filter:"blur(12px)"}],{duration:pc*.6,easing:"ease",fill:"forwards"});a.onfinish=()=>w.remove()}catch(e){document.querySelectorAll(".pzlv").forEach(x=>x.remove())}}
  /* v563: the sign-in screens' own change (Slow pace) uses the same leaving, minus the parts that travel to the new page */
- window.pzLeave=function(keep,pace){const sn=snap();if(!sn)return;if(keep)sn.c.querySelectorAll(keep).forEach(x=>x.style.visibility="hidden");leave(sn,pace)};
+ window.pzPageLeave=function(keep,pace){const sn=snap();if(!sn)return;if(keep)sn.c.querySelectorAll(keep).forEach(x=>x.style.visibility="hidden");leave(sn,pace)};   /* v572: renamed from pzLeave, which pz_leave.js has used for leave tokens since v569 */
  function words(h){if(!h||h.children.length||h.dataset.nvw)return 0;const t=h.textContent,ws=t.split(/(\s+)/);if(ws.length>40)return 0;h.dataset.nvw="1";h.setAttribute("aria-label",t.replace(/\s+/g," ").trim());
   h.innerHTML=ws.map(x=>/^\s+$/.test(x)?x:`<span class="pzw" aria-hidden="true" style="display:inline-block">${x.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c])}</span>`).join("");
   const sp=[...h.querySelectorAll(".pzw")];let end=0;sp.forEach((x,i)=>{const d=Math.max(0,PACE*(.3+i*.17)-LAG);end=Math.max(end,d+PACE*.9);x.animate([{opacity:0,filter:"blur(14px)"},{opacity:1,filter:"blur(0px)"}],{duration:PACE*.9,delay:d,easing:"ease-out",fill:"backwards"})});
@@ -17308,6 +17309,7 @@ try{(function(){
   html.pzo #app button,html.pzo #app .opt,html.pzo #app .mrow,html.pzo #nav button{-webkit-tap-highlight-color:transparent}
   html.pzo{scrollbar-gutter:stable}
   html.pzswap #app{visibility:hidden!important}html.pzswap #app .top{visibility:visible!important}
+  html.pzswap #app :not(.top,.top *){visibility:hidden!important}   /* v572: an open fold (leave notice, add-reference, quick-ref answer) sets visibility:visible itself and showed through */
   @media (prefers-reduced-motion:no-preference){
    html.pzo #app .go,html.pzo #app .opt,html.pzo #app .mrow,html.pzo #app .chipb{transition:transform .24s cubic-bezier(.3,1.25,.5,1),background-color .15s,border-color .15s}
    html.pzo #app .go:active:not(:disabled),html.pzo #app .opt:active:not(:disabled),html.pzo #app .mrow:active,html.pzo #app .chipb:active{transform:scale(.97);transition-duration:.09s}
@@ -17494,7 +17496,7 @@ try{(function(){
   const ow=a.querySelector(toIn?".s2lh .s2big":".s2hd .s2wm");if(!ow)return ag9.apply(this,arguments);
   const r0=ow.getBoundingClientRect();
   if(toIn)entDone();   /* so the copy that blurs out shows the finished screen */
-  try{window.pzLeave&&pzLeave(toIn?".s2big":".s2wm",SL)}catch(e){}
+  try{window.pzPageLeave&&pzPageLeave(toIn?".s2big":".s2wm",SL)}catch(e){}
   if(toLand)glBack=true;
   window.__pzNoAnim=true;R.classList.add("s2gl");clearTimeout(glT);let out;
   try{out=ag9.apply(this,arguments)}finally{setTimeout(()=>{window.__pzNoAnim=false},80);glT=setTimeout(()=>R.classList.remove("s2gl"),SL*2.4);glBack=false;s2Head()}
@@ -20068,14 +20070,26 @@ html.clin body #app .pzwc>.pzcg{box-shadow:none!important;border:1px solid var(-
     `<div class="lvbs">${btn("dk","Got it","pzLvClose()")}${btn("tx","How they work","pzLvHowGo()")}</div>`}
   else if(N.k==="refresh"){lab="Leave tokens";b=`<div class="lvnt"><h2>Your leave tokens have refreshed</h2><p>You have 12 for the year ahead.</p></div><div class="lvr12${N.anim&&!RM()?" pop":""}" role="img" aria-label="12 leave tokens">`+Array.from({length:12},(_,i)=>`<span class="lvtok" aria-hidden="true" style="animation-delay:${(.3+i*.07).toFixed(2)}s">${IC.pause(12)}</span>`).join("")+`</div>`}
   return `<div class="lvnfd open" id="lvslot" data-k="${N.k}"><div class="lvfi"><div class="lvfb"><div class="lvnote" role="region" aria-label="${lab}">${x}${b}</div></div></div></div>`}
- function slot(){const a=A();if(!a||!(typeof tab!=="undefined"&&tab==="cpd"&&typeof pf!=="undefined"&&pf==="home"))return;
+ function slot(drawn){const a=A();if(!a||!(typeof tab!=="undefined"&&tab==="cpd"&&typeof pf!=="undefined"&&pf==="home"))return;
   const old=a.querySelector("#lvslot"),M=model(),N=noticeOf(M);
   if(N&&N.k==="refresh"&&!closed.popped){closed.popped=1;N.anim=1}
   if(!N){if(old)old.remove();return}
   const host=DK()?a.querySelector("#pftools"):a.querySelector(":scope>.pfhero");if(!host)return;
   const html=noticeHtml(N,M);
   if(old&&old.dataset.k===N.k&&old.dataset.h===hs(html))return;
-  if(old)old.remove();host.insertAdjacentHTML("beforebegin",html);const s=a.querySelector("#lvslot");if(s)s.dataset.h=hs(html)}
+  const was=!!old&&running(old);if(old)old.remove();host.insertAdjacentHTML("beforebegin",html);const s=a.querySelector("#lvslot");if(s){s.dataset.h=hs(html);if(!drawn&&(!old||was))enter(s)}}
+ /* v572 (owner, 2 Dec 2026 10:33: the notice "loads immediately before everything else... not included in the soft entry"):
+    a notice drawn with the page (inside home()) is part of the page and arrives with it; pz_motion.js now keeps an open
+    fold hidden with the rest of the page while the old page leaves (its own visibility:visible had kept it on screen). Otherwise the notice often arrives with the server's answer, after the page has been drawn and its cards given their entrance.
+    It now rises in with them: the same rise, starting with the card that is next to rise (never before it). While the old
+    page is still leaving, the page's own entrance includes it; inside a column that is rising, the column carries it; on a
+    page that has settled it rises in on its own at the Soft pace. Nothing moves with Reduce Motion. */
+ const own=x=>{try{return x.getAnimations().filter(a=>!(window.CSSAnimation&&a instanceof CSSAnimation)&&!(window.CSSTransition&&a instanceof CSSTransition)&&a.playState!=="finished")}catch(e){return []}};
+ const running=x=>own(x).length>0;
+ function enter(s){try{if(RM()||window.__pzNoAnim||document.documentElement.classList.contains("pzswap"))return;
+  const p=s.parentElement;if(!p||(p!==A()&&running(p)))return;
+  let d=0;for(const c of p.children){if(c===s)continue;const x=own(c)[0];if(x){const t=x.effect.getTiming();d=Math.max(0,(+t.delay||0)-(+x.currentTime||0));break}}
+  s.animate([{opacity:0,transform:"translateY(20px)",filter:"blur(12px)"},{opacity:1,transform:"none",filter:"blur(0px)"}],{duration:700,delay:d,easing:"cubic-bezier(.5,0,.1,1)",fill:"backwards"})}catch(e){}}
  function figure(){const a=A();if(!a)return;const st=a.querySelector(".pfst");if(!st)return;const M=model(),p=M.st(M.cur)==="ps",c=st.querySelector(".cs");if(!c)return;
   const b=c.querySelector("b"),sm=c.querySelector("small");if(!b||!sm)return;
   const isP=b.classList.contains("lvpzd");if(p===isP)return;
@@ -20141,7 +20155,7 @@ html.clin body #app .pzwc>.pzcg{box-shadow:none!important;border:1px solid var(-
  let rt=0;function refresh(){clearTimeout(rt);rt=setTimeout(()=>{try{if(typeof pf!=="undefined"&&pf==="home"){slot();figure();stripNum()}}catch(e){}},30)}
  function redraw(){try{if(typeof tab!=="undefined"&&tab==="cpd"){if(pf==="xp")redrawCard();else if(pf==="home"){slot();figure();stripNum()}}}catch(e){}sunTry()}
  function stripNum(){try{const b=A().querySelector(".pfst");if(b){const X=pfXp(),n=b.querySelector(".cs b");if(n&&n.lastChild&&n.lastChild.nodeType===3&&n.lastChild.textContent!==String(X.streak))n.lastChild.textContent=X.streak}}catch(e){}}
- const hm=home;home=function(){const r=hm.apply(this,arguments);try{if(typeof tab!=="undefined"&&tab==="cpd"&&pf==="home"){figure();slot();pull();
+ const hm=home;home=function(){const r=hm.apply(this,arguments);try{if(typeof tab!=="undefined"&&tab==="cpd"&&pf==="home"){figure();slot(true);pull();
    /* a paused week that now has an entry here: the server gives the token back once the entry has synced */
    const M=model();if(M.lv&&(M.lv.weeks||[]).some(x=>M.L.has(x.w)))setTimeout(()=>pull(true),5000);if(sunWant)setTimeout(sunTry,0)}}catch(e){console.error("leave",e)}return r};
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pull()});
@@ -20289,14 +20303,14 @@ html.clin[data-theme="dark"]{--lv-sl:#1a3354;--lv-sli:#b8c4d6;--lv-ring:#6e88ad;
 
  /* ---------- the figures ---------- */
  const all=()=>{try{return cpdAll().filter(e=>e&&DAY.test(String(e.d||"")))}catch(x){return []}};
- function stats(p){const L=all().filter(e=>e.d>=p.from&&e.d<=p.to),K={w:0,p:0,f:0,s:0,o:0},Pm={c:0,e:0,l:0,r:0,none:0},rot={},tags={};let mins=0,nr=0,ne=0,untag=0;
+ function stats(p){const L=all().filter(e=>e.d>=p.from&&e.d<=p.to),K={w:0,p:0,f:0,s:0,o:0},Pm={c:0,e:0,l:0,r:0,none:0},rot={},tags={};let mins=0,nr=0,ne=0,nev=0,untag=0;
   L.forEach(e=>{const m=+e.m||0;mins+=m;K[kindOf(e)in K?kindOf(e):"o"]+=m;
-   if(refl(e))nr++;if((e.ph||[]).length)ne++;
+   if(refl(e))nr++;if(!e.pm){nev++;if((e.ph||[]).length)ne++}
    if(!e.pm){const pp=pillOf(e);if(pp.length)pp.forEach(k=>{if(k in Pm)Pm[k]+=m});else{Pm.none+=m;untag++}}
    try{const R=crWhere(crLkGet("c",e.id),e.d);if(R){const o=rot[R.id]=rot[R.id]||{R,m:0};o.m+=m}}catch(x){}
    (Array.isArray(e.tg)?e.tg:[]).forEach(t=>{t=String(t);if(t)tags[t]=(tags[t]||0)+1})});
   const mixT=K.w+K.p+K.f+K.s;
-  return {L,n:L.length,mins,K,mixT,kinds:KINDS.filter(k=>K[k[0]]>0).length,Pm,untag,nr,ne,
+  return {L,n:L.length,mins,K,mixT,kinds:KINDS.filter(k=>K[k[0]]>0).length,Pm,untag,nr,ne,nev,
    rot:Object.values(rot).sort((a,b)=>(b.R.cur?1:0)-(a.R.cur?1:0)||b.m-a.m),
    tags:Object.entries(tags).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,5)}}
  const pct=(m,T)=>T?Math.round(m*100/T):0;
@@ -20328,7 +20342,8 @@ html.clin[data-theme="dark"]{--lv-sl:#1a3354;--lv-sli:#b8c4d6;--lv-ring:#6e88ad;
  function reflCard(S){const need=S.n-S.nr;
   return card("insrec","Reflections and evidence","Reflection is what turns an activity into learning.",
    `<div class="insmr"><div class="insmh"><b>Reflections</b><span>${S.nr} of ${S.n}</span></div>${meter("refl",S.nr,S.n,"Reflections: ")}`+(need?`<button type="button" class="insatt" onclick="pzInsLog('refl')">${need} ${need===1?"entry needs":"entries need"} a reflection</button>`:"")+`</div>`+
-   `<div class="insmr"><div class="insmh"><b>Evidence attached</b><span>${S.ne} of ${S.n}</span></div>${meter("ev",S.ne,S.n,"Evidence attached: ")}</div>`)}
+   /* (v572, owner 10:33: preceptorship meetings can't hold evidence, so they aren't counted here) */
+   (S.nev?`<div class="insmr"><div class="insmh"><b>Evidence attached</b><span>${S.ne} of ${S.nev}</span></div>${meter("ev",S.ne,S.nev,"Evidence attached: ")}</div>`:""))}
  function tagCard(S){if(!S.tags.length)return "";
   return card("instgc","Top tags","Tap one to see those entries in your CPD log.",`<div class="instags">`+S.tags.map(([t,n])=>`<button type="button" class="instag" data-t="${E2(t)}" onclick="pzInsLog('tag',this.dataset.t)" aria-label="${E2(t)}, ${n} ${n===1?"entry":"entries"}">${E2(t)}<span aria-hidden="true">${n}</span></button>`).join("")+`</div>`)}
  const FINE=`<p class="insfine">Insights use the entries dated in the period you choose. Nothing here is shared.</p>`;
