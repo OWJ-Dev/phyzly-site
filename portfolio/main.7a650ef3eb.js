@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v580";let rpCtx=null,rpCat=null;
+ const RP_VER="v581";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -17748,7 +17748,7 @@ try{(function(){
   if(window.meSub==="Reminders")meScreen();else s2Keep();window.scrollTo(0,y);const b=document.querySelector("#app .s2dy.on");if(b)b.focus({preventScroll:true})};
  window.s2DayKey=function(e){const m={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!m&&e.key!=="Home"&&e.key!=="End")return;e.preventDefault();
   const r=rem(),i=WK.indexOf(r.day==null?5:+r.day),n=e.key==="Home"?0:e.key==="End"?6:(i+m+7)%7;s2Day(WK[n])};
- const remRows=(r,cl)=>sw("s2r1",`${dN(r)} wrap-up`,`${dN(r)}s at ${tLbl(r.time)}`,r.fri,cl+"('fri')")+sw("s2r2","Month-end review",`Last ${dN(r)} of each month`,r.month,cl+"('month')")+sw("s2r3","Reflection reminders","When an entry is waiting for one",r.refl,cl+"('refl')");
+ const remRows=(r,cl)=>sw("s2r1",`${dN(r)} wrap-up`,`${dN(r)}s at ${tLbl(r.time)}`,r.fri,cl+"('fri')")+sw("s2r2","Month-end review",`Last ${dN(r)} of each month`,r.month,cl+"('month')")+sw("s2r3","Reflection reminders","When an entry is waiting for one",r.refl,cl+"('refl')")+(cl==="s2RemP"&&typeof window.pzCap2Extra==="function"?sw("s2r4","New in your inbox","When something you sent to Phyzly arrives",r.inbox,cl+"('inbox')"):"");
  /* v569 (owner, 2 Dec 2026): say what else comes with the wrap-up, where reminders are chosen */
  const SUNLINE="With the wrap-up on, you'll also get a nudge at 6pm on Sunday if nothing's logged that week and you have a streak going.";
  window.s2RemTg=function(k){const r=rem();r[k]=r[k]?0:1;S.rem=r;save();s2Keep()};
@@ -17767,7 +17767,7 @@ try{(function(){
  /* web push: the public key comes from the push function; the device's subscription and choices go in push_subs */
  const b64u=s=>{const p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...b].map(c=>c.charCodeAt(0)))};
  const tz=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/London"}catch(e){return "Europe/London"}};
- const subRow=(s,r)=>{const j=s.toJSON();return {endpoint:j.endpoint,p256dh:j.keys&&j.keys.p256dh,auth:j.keys&&j.keys.auth,prefs:{fri:!!r.fri,month:!!r.month,refl:!!r.refl,time:r.time||"15:30",day:r.day==null?5:+r.day},tz:tz()}};
+ const subRow=(s,r)=>{const j=s.toJSON();return {endpoint:j.endpoint,p256dh:j.keys&&j.keys.p256dh,auth:j.keys&&j.keys.auth,prefs:Object.assign({fri:!!r.fri,month:!!r.month,refl:!!r.refl,time:r.time||"15:30",day:r.day==null?5:+r.day},r.inbox?{inbox:true,inboxFrom:String(r.inboxFrom||"")}:{}),tz:tz()}};
  window.s2Push=async function(r){try{if(!pushOk())return "unsupported";
    const p=await Notification.requestPermission();if(p!=="granted")return "denied";
    const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();
@@ -17897,17 +17897,19 @@ try{(function(){
  try{if(window.PZ&&PZ.signOut){const so9=PZ.signOut;PZ.signOut=async function(){try{if(pushOk()){const g=await navigator.serviceWorker.getRegistration(),sb=g&&await g.pushManager.getSubscription();if(sb)await PZ.sb.from("push_subs").delete().eq("endpoint",sb.endpoint)}}catch(e){}const r=await so9.apply(this,arguments);if(r===undefined||r==="ok")try{const reg=await navigator.serviceWorker.getRegistration(),sb=reg&&await reg.pushManager.getSubscription();if(sb)await sb.unsubscribe()}catch(e){}return r}}}catch(e){}
 
  /* ---------- Profile: Reminders ---------- */
- window.s2RemGo=function(){meSub="Reminders";meScreen();window.scrollTo(0,0)};
+ window.s2RemGo=function(){meSub="Reminders";meScreen();window.scrollTo(0,0);setTimeout(()=>{const ae=document.activeElement;if(ae&&ae!==document.body&&ae.isConnected)return;const h=document.querySelector("#app .nvband h1");if(h){h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}},60)};
+ /* v581: back to Profile, then to the Reminders row */
+ window.pzRemBack=function(){meSub=null;delete S.s2rn;save();meScreen();window.scrollTo(0,0);setTimeout(()=>{const r=document.querySelector('#app .mrow[onclick="s2RemGo()"]');if(r)try{r.focus({preventScroll:true})}catch(e){}},60)};
  const keepF=f=>{const a=document.activeElement,id=a&&a.id,lb=a&&a.getAttribute&&a.getAttribute("aria-labelledby");f();const e=id?document.getElementById(id):lb?document.querySelector(`#app [aria-labelledby="${lb}"]`):null;if(e)e.focus({preventScroll:true})};
- window.s2RemP=function(k){const r=rem();r[k]=r[k]?0:1;S.rem=r;save();if(r.on)s2PushPrefs(r);keepF(()=>meScreen())};
+ window.s2RemP=function(k){const r=rem();r[k]=r[k]?0:1;if(k==="inbox"&&r.inbox)r.inboxFrom=new Date().toISOString();S.rem=r;save();if(r.on)s2PushPrefs(r);keepF(()=>meScreen())};
  window.s2RemT=function(v){const r=rem();r.time=v;S.rem=r;save();if(r.on)s2PushPrefs(r);keepF(()=>meScreen())};
- let subCk=0;const subCheck=()=>{if(subCk||!rem().on||!pushOk())return;subCk=1;navigator.serviceWorker.ready.then(g=>g.pushManager.getSubscription()).then(sb=>{subCk=0;if(!sb&&rem().on){const r=rem();r.on=0;S.rem=r;save();if(window.meSub==="Reminders")meScreen()}}).catch(()=>{subCk=0})};
+ let subCk=0;const subCheck=()=>{if(subCk||!rem().on||!pushOk())return;subCk=1;navigator.serviceWorker.ready.then(g=>g.pushManager.getSubscription()).then(sb=>{subCk=0;if(!sb&&rem().on){const r=rem();r.on=0;S.rem=r;save();if(window.meSub==="Reminders"&&tab==="me")meScreen()}}).catch(()=>{subCk=0})};
  window.s2RemOnP=async function(){const b=document.getElementById("s2rob");if(b){b.disabled=true;b.textContent="Turning on…"}const res=await s2Push(rem());const r=rem();
-  if(res==="ok"){r.on=1;S.rem=r;delete S.s2rn;save();toast("Reminders are on on this device")}else{r.on=0;S.rem=r;S.s2rn=res==="denied"?"Notifications aren't allowed for Phyzly. Allow them in your phone or browser settings, then try again.":res==="unsupported"?(isIos()?"On an iPhone, add Phyzly to your Home Screen first: tap Share, then Add to Home Screen. Then open it from there and try again.":"This browser can't show reminders."):"We couldn't turn on reminders just now. Try again in a moment.";save()}meScreen()};
- window.s2RemOffP=async function(){await s2PushOff();const r=rem();r.on=0;S.rem=r;save();toast("Reminders are off on this device");meScreen()};
+  if(res==="ok"){r.on=1;S.rem=r;delete S.s2rn;save();toast("Reminders are on on this device")}else{r.on=0;S.rem=r;S.s2rn=res==="denied"?"Notifications aren't allowed for Phyzly. Allow them in your phone or browser settings, then try again.":res==="unsupported"?(isIos()?"On an iPhone, add Phyzly to your Home Screen first: tap Share, then Add to Home Screen. Then open it from there and try again.":"This browser can't show reminders."):"We couldn't turn on reminders just now. Try again in a moment.";save()}if(tab==="me"&&window.meSub==="Reminders")meScreen()};
+ window.s2RemOffP=async function(){await s2PushOff();const r=rem();r.on=0;S.rem=r;save();toast("Reminders are off on this device");if(tab==="me"&&window.meSub==="Reminders")meScreen()};
  const TIMES=[];for(let h=7;h<=20;h++)["00","15","30","45"].forEach(m=>TIMES.push(String(h).padStart(2,"0")+":"+m));   /* every 15 minutes, 7am to 8:45pm (owner, 30 Nov 16:33); the job runs every 15 minutes */
  function remPage(){const r=rem();setTimeout(subCheck,0);
-  return `<div class="nvband nvme nvtab s2hd"><button class="lnk" onclick="meSub=null;delete S.s2rn;save();meScreen();window.scrollTo(0,0)">‹ Profile</button><h1>Reminders</h1><p class="tag">Nudges that keep your CPD up to date.</p></div>`+
+  return `<div class="nvband nvsubpg pzsub"><button class="lnk bkl" onclick="pzRemBack()">‹ Profile</button><h1>Reminders</h1><p class="tag">Nudges that keep your CPD up to date.</p></div>`+
    `<div class="s2card">${weekStrip(r)}</div><div class="s2card s2list">${remRows(r,"s2RemP")}`+
    `<label class="s2rw s2sel" for="s2tm"><span>Time</span><span class="s2rv">${tLbl(r.time)}</span>${ICO.chev}<select id="s2tm" onchange="s2RemT(this.value)">${TIMES.map(t=>`<option value="${t}"${t===r.time?" selected":""}>${tLbl(t)}</option>`).join("")}</select></label></div>`+
    `<p class="s2fine2 s2l s2sun">${SUNLINE} You'll also hear when your leave tokens refresh on 1 April.</p>`+
@@ -20169,8 +20171,9 @@ html.clin body #app .pzwc>.pzcg{box-shadow:none!important;border:1px solid var(-
  function sunHtml(M,phase){const ext=(!M.existing&&M.join&&(!M.notes.extra||closed.extraOnce==="sun"))?`<p class="lvex">${EXTRA}</p>`:"";
   if(ext&&!closed.extraOnce){closed.extraOnce="sun";note("extra")}
   if(phase==="paused")return `<div class="lvsg${RM()?"":" lvin"}" role="status"><h2 id="lvsgh" tabindex="-1">This week is paused</h2><p>Your streak stays at ${wk(M.streak)}. Enjoy your time off. If you log something this week, you'll get the token back.</p>${row(M,4,!RM())}<button type="button" class="lvbig dk" onclick="pzLvSun(0)">Done</button></div>`;
-  return `<div class="lvsg"><h2 id="lvsgh" tabindex="-1">Keep your ${wkS(M.streak)}</h2><p>Nothing's logged for this week yet, and the week ends tonight. A short entry counts, like something you read or learned on shift.</p>${ext}${row(M,4)}`+
-   `<div class="lvsgb"><button type="button" class="lvbig dk" onclick="pzLvSun(0);cpdNew()">${IC.plus}Log something quick</button>${M.left>0?`<button type="button" class="lvbig lt" onclick="pzLvSunUse()">${tok()}Use a leave token (${M.left} left)</button>`:""}<button type="button" class="lvb tx" onclick="pzLvSun(0)">Not now</button></div><p class="lvmsg" role="status" id="lvsgm"></p></div>`}
+  const ib=typeof window.pzInboxWeek==="function"?window.pzInboxWeek():0;   /* v583: the inbox leads when it holds something from this week */
+  return `<div class="lvsg"><h2 id="lvsgh" tabindex="-1">Keep your ${wkS(M.streak)}</h2><p>${ib?`You have ${ib===1?"1 thing":ib+" things"} in your inbox from this week. Save one as an entry and your streak carries on.`:"Nothing's logged for this week yet, and the week ends tonight. A short entry counts, like something you read or learned on shift."}</p>${ext}${row(M,4)}`+
+   `<div class="lvsgb">${ib?`<button type="button" class="lvbig dk" onclick="pzLvSun(0);pzInboxGo()"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l2.5-7h11l2.5 7v6H4zM4 13h5l1.2 2h3.6l1.2-2h5"/></svg>Open your inbox</button>`:`<button type="button" class="lvbig dk" onclick="pzLvSun(0);cpdNew()">${IC.plus}Log something quick</button>`}${M.left>0?`<button type="button" class="lvbig lt" onclick="pzLvSunUse()">${tok()}Use a leave token (${M.left} left)</button>`:""}<button type="button" class="lvb tx" onclick="pzLvSun(0)">Not now</button></div><p class="lvmsg" role="status" id="lvsgm"></p></div>`}
  function sunOpen(){const M=model();if(!sunOk(M)||document.getElementById("lvsun")){sunWhy={lv:!!M.lv,td:M.td,st:M.st(M.cur),k:M.streak,open:!!document.getElementById("lvsun")};return}
   sun={f:document.activeElement};const ph=!DK(),w=document.createElement("div");w.id="lvsun";w.className="lvsun"+(ph?" ph":" dk");
   w.innerHTML=`<div class="lvscrim" onclick="pzLvSun(0)"></div><div class="${ph?"lvsheet":"lvdlg"}" role="dialog" aria-modal="true" aria-labelledby="lvsgh">${ph?'<div class="lvgrab" aria-hidden="true"></div>':""}<div id="lvsgc">${sunHtml(M)}</div></div>`;
@@ -21109,7 +21112,7 @@ html.clin body #app .inscard h2{margin:0!important;font-size:19px!important;line
    if(soonGone.length){const when=Math.min(...soonGone.map(d=>Date.parse(d.op||d.cap)+KEEP*DAY)),n=soonGone.length;
     return `<section class="pzdrn" id="pzdrn" aria-labelledby="pzdrn-h"><h2 id="pzdrn-h">${n===1?"1 item in your inbox will be deleted":n+" items in your inbox will be deleted"} on ${E2(isoDay(when))}</h2><p>${n===1?"It hasn't":"They haven't"} been opened for nearly 90 days. Keep any you still want.</p><div class="pzdrnb"><button type="button" class="opt" onclick="pzDrLook()">Look at ${n===1?"it":"them"}</button><button type="button" class="go" onclick="pzDrKeepAll()">${n===1?"Keep it":"Keep all "+n}</button></div></section>`}
    if(fullSaid&&full())return `<section class="pzdrn" id="pzdrn" aria-labelledby="pzdrn-h"><h2 id="pzdrn-h">Your inbox is full</h2><p>The free plan keeps 25 items in your inbox. Save or delete some to make room, or get Phyzly Plus to keep as many as you like.</p><div class="pzdrnb"><button type="button" class="opt" onclick="pzDrLook()">Open your inbox</button><button type="button" class="go" onclick="pzDrPlus()">About Plus</button></div></section>`;
-   return evNotice();
+   return evNotice()||(typeof window.pzInboxWeekNotice==="function"?window.pzInboxWeekNotice():"");
   }catch(e){}return ""}
  /* stage 1b: one email notice at a time: turned away first, then files left out, repeats, and new arrivals */
  function evNotice(){if(!EV.length)return "";const first=k=>EV.find(e=>e.kind===k);
@@ -21229,7 +21232,7 @@ html.clin body #app .inscard h2{margin:0!important;font-size:19px!important;line
  window.pzDrOpen=function(id){const d=byId(id);if(!d)return;document.querySelectorAll("#pzdrt").forEach(x=>x.remove());
   if(typeof cf!=="undefined"&&cf&&cp.v==="form"&&cf.drf===id)return;
   const c=d.b&&d.b.cf&&typeof d.b.cf==="object"?JSON.parse(JSON.stringify(d.b.cf)):{t:d.t||""};
-  const base={id:null,d:isoD(new Date()),t:"",ty:"course",m:60,tm:"",otj:false,ks:[],r:{l:"",c:"",b:""}};
+  const base={id:null,d:isoD(new Date()),t:"",ty:(typeof pzTyAny==="function"?"":"course"),m:60,tm:"",otj:false,ks:[],r:{l:"",c:"",b:""}};
   const n=Object.assign(base,c,{id:null,drf:id});n.r=Object.assign({l:"",c:"",b:""},n.r||{});n.ks=Array.isArray(n.ks)?n.ks:[];
   d.op=nowI();mark(id,"open");evDrop(x=>x.draft_id===id&&(x.kind==="arrived"||x.kind==="big"||x.kind==="odd"));
   try{if(typeof pzDraftClear==="function")pzDraftClear()}catch(e){}
@@ -21455,8 +21458,8 @@ html.pzlg #app .dkr>.pzdrhd{margin:-2px 0 12px}
    `<div class="pzqpt">${ic(P.shield,18)}<p>Never forward patient information. This address is for your own learning, so leave out anything that could identify a patient.</p></div>`+
    `<div class="mgh pzqh" role="heading" aria-level="2">Addresses you can send from</div><div class="s2card s2list pzqls">${rows.join("")}</div>`+
    `<div class="mgh pzqh" role="heading" aria-level="2">Get a new address</div><p class="pzqm pzqpad">If your address has been shared with someone else, get a new one. The old address stops working straight away, so anything sent to it after that won't arrive.</p>`+
-   `${errP("new")}<button type="button" class="s2btn s2lt pzqnw${C.newSure?" sure":""}" onclick="pzCapNew()"${C.busy==="new"?' aria-busy="true"':""}>${C.busy==="new"?"Getting a new address…":C.newSure?"Tap again to get a new address":"Get a new address"}</button>`}
- function page(){return `<div class="nvband nvme nvtab s2hd"><button class="lnk" onclick="pzCapBack()">‹ Profile</button><h1>Capture from anywhere</h1><p class="tag">Send things to Phyzly and they go into your inbox on the CPD log, ready to log when you are.</p></div><div class="pzcap" id="pzcap">${body()}</div>`}
+   `${errP("new")}<button type="button" class="s2btn s2lt pzqnw${C.newSure?" sure":""}" onclick="pzCapNew()"${C.busy==="new"?' aria-busy="true"':""}>${C.busy==="new"?"Getting a new address…":C.newSure?"Tap again to get a new address":"Get a new address"}</button>`+(typeof window.pzCap2Extra==="function"?window.pzCap2Extra():"")}
+ function page(){return `<div class="nvband nvsubpg pzsub"><button class="lnk bkl" onclick="pzCapBack()">‹ Profile</button><h1>Capture from anywhere</h1><p class="tag">Send things to Phyzly and they go into your inbox on the CPD log, ready to log when you are.</p></div><div class="pzcap" id="pzcap">${body()}</div>`}
  /* redraw the page's own part only, keeping focus on the same control */
  function draw(){if(!onPage())return;const box=document.getElementById("pzcap");if(!box)return;const f=document.activeElement,fid=f&&f.id,fcl=f&&f.className&&String(f.className).split(" ")[0],y=window.scrollY;
   box.innerHTML=body();window.scrollTo(0,y);const g=(fid&&document.getElementById(fid))||(fcl&&box.querySelector("."+fcl));if(g&&box.contains(g))try{g.focus({preventScroll:true})}catch(e){}}
@@ -21547,4 +21550,19 @@ html.pzlg #app .dkr>.pzdrhd{margin:-2px 0 12px}
 @media (forced-colors:active){#app .pzqpt{border:1px solid CanvasText}}
 `;document.head.appendChild(st);
 })();
+
+/* ---------- v581: getting back from a Profile sub page (owner's report, 3 Dec 2026 21:35).
+   - Profile in the tab bar or the sidebar always opens Profile itself. Before, it kept the open sub page
+     (Capture from anywhere, Reminders, Account), so there was no way back without refreshing. Any tab change leaves
+     the sub page.
+   - Capture and Reminders now use the core's sub page band (nvsubpg and a .bkl link), as Account does. The core took
+     a plain ".lnk" out of any Profile tab band, which is why their "‹ Profile" link never showed. Their band keeps
+     the lighter focus ring on navy and the space under the last button (pzsub).
+   Portfolio only. ---------- */
+(()=>{if(typeof navGo!=="function")return;const n0=navGo;
+ navGo=function(k){try{if(window.meSub){if(window.meSub==="Reminders"&&typeof S!=="undefined"&&S){delete S.s2rn;try{save()}catch(e){}}window.meSub=null}}catch(e){}
+  return n0.apply(this,arguments)}})();
+(()=>{try{const s=document.createElement("style");s.id="pzsubnav";s.textContent=`#app .nvband.nvsubpg h1[tabindex="-1"]:focus{outline:none}
+#app .nvband.pzsub :focus-visible{outline:2px solid #8fb4ff;outline-offset:2px}
+#app .nvband.pzsub~.s2dk{margin:0 0 16px}`;document.head.appendChild(s)}catch(e){}})();
 
