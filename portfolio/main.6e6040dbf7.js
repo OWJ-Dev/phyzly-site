@@ -2208,7 +2208,7 @@ function cpdSave(){
  if(!cf.t.trim()&&cf.ty==="mentor")cf.t=svClean(cf.sv).k||"Supervision";if(!cf.t.trim()){cf.err="Add a title.";return home()}
  if(cf.mErr){cf.err=cf.mErr;return home()}if(Math.round(+cf.m||0)>1440){cf.err=CF_MAXT;return home()}const m=Math.max(0,Math.min(1440,Math.round(+cf.m||0)));if(!/^\d{4}-\d{2}-\d{2}$/.test(cf.d)){cf.err="Choose a date.";return home()}
  S.cpd=S.cpd||[];const r={};Object.keys(FW).forEach(k=>FW[k].f.forEach(x=>{const v=cf.r[x[0]];if(v&&String(v).trim())r[x[0]]=String(v).slice(0,6000)}));
- const e={id:cf.id||cpId(),d:cf.d,t:cf.t.trim().slice(0,120),ty:cf.ty,m,fw:FW[cf.fw]?cf.fw:"std",r,tm:/^\d{2}:\d{2}$/.test(cf.tm||"")?cf.tm:"",otj:!!cf.otj,ks:(cf.ks||[]).slice(0,60)};if((cf.ph||[]).length)e.ph=cf.ph.slice(0,12);if(cf.auto)e.auto=1;if((cf.ss||[]).length)e.ss=cf.ss.slice(0,50);if(cf.pre)e.pre=1;if(e.ty==="mentor"&&cf.sv)e.sv=svClean(cf.sv);if(cf.ns)e.ns=1;{const rf=String(cf.ref||"").replace(/\r/g,"").trim();if(rf)e.ref=rf.slice(0,2000)}{const rs=rfFixAll(cf.rf,50).filter(x=>!x.tx);if(rs.length)e.rf=rs}{const rd=rdClean(cf.rd);if(rd.length)e.rd=rd}{const fu=rdFu(cf.fu);if(fu)e.fu=fu}{const tg=tgClean(cf.tg);if(tg.length)e.tg=tg}if(Array.isArray(cf.pp)){const pp=ppClean(cf.pp);if(pp.length||ppOf({tg:e.tg}).length)e.pp=pp}
+ const e={id:cf.id||cpId(),d:cf.d,t:cf.t.trim().slice(0,120),ty:cf.ty,m,fw:FW[cf.fw]?cf.fw:"std",r,tm:/^\d{2}:\d{2}$/.test(cf.tm||"")?cf.tm:"",otj:!!cf.otj,ks:(cf.ks||[]).slice(0,60)};if((cf.ph||[]).length)e.ph=cf.ph.slice(0,12);if(cf.auto)e.auto=1;if((cf.ss||[]).length)e.ss=cf.ss.slice(0,50);if(cf.pre)e.pre=1;if(e.ty==="mentor"&&cf.sv)e.sv=svClean(cf.sv);if(cf.ns)e.ns=1;if(cf.dsv&&/^\d{4}-\d{2}-\d{2}$/.test(String(cf.dsv)))e.dsv=String(cf.dsv);{const rf=String(cf.ref||"").replace(/\r/g,"").trim();if(rf)e.ref=rf.slice(0,2000)}{const rs=rfFixAll(cf.rf,50).filter(x=>!x.tx);if(rs.length)e.rf=rs}{const rd=rdClean(cf.rd);if(rd.length)e.rd=rd}{const fu=rdFu(cf.fu);if(fu)e.fu=fu}{const tg=tgClean(cf.tg);if(tg.length)e.tg=tg}if(Array.isArray(cf.pp)){const pp=ppClean(cf.pp);if(pp.length||ppOf({tg:e.tg}).length)e.pp=pp}
  const i=S.cpd.findIndex(x=>x.id===e.id),old=i>=0?S.cpd[i]:null;if(i>=0)S.cpd[i]=e;else S.cpd.unshift(e);try{if(!old&&!e.auto&&!e.ns)fdPost("📒","Logged CPD: "+cptn(e.ty)+" · "+fmtH(e.m||0),"cpd:"+e.id)}catch(er){}try{const ci=cpdXpCalc(old,e);if(ci){S.xpT=(S.xpT||0)+ci.xp;S.xpW=(S.xpW||0)+ci.xp;save();setTimeout(()=>cpdCelebrate(ci),60)}}catch(er){}rdMark(e);const fr=cf.from;if(fr==="cm"){const nid=e.id;S.cpd=S.cpd||[];const i2=S.cpd.findIndex(x=>x.id===e.id);if(i2>=0)S.cpd[i2]=e;else S.cpd.unshift(e);save();cf=null;return cmBack(nid)}if(fr==="hc"){pf="hc";hc.v="ev"}if(fr==="pre"){tab="cpd";pf="pre";pe=null}(cf.phGone||[]).forEach(id=>phDel(id).catch(()=>{}));if(e.otj)om=String(e.d).slice(0,7);save();cf=null;cp.v="list";if(fr==="otj")pf="otj";if(fr==="hc"){tab="cpd";pf="hc";hc.v="ev"}if(fr==="hcr")hcRfWhere(e);if(fr==="rd")rdWhere(e.fu?"log":"");if(fr==="pre"){tab="cpd";pf="pre";pe=null}home();window.scrollTo(0,0)}
 function armTap(re,lab){const b=[...document.querySelectorAll("#app button")].find(x=>re.test(x.textContent.trim()));if(!b)return false;b.textContent=lab;b.style.borderColor="var(--bad)";b.style.color="var(--bad)";return true}
 function cpdDel(){if(cf&&cf.from==="hcr"&&cf.del){const r=cpdDel0();if(!cf){hcRfWhere(null,"del");home();window.scrollTo(0,0)}return r}if(cf&&cf.from==="rd"&&cf.del){const r=cpdDel0();if(!cf){rdWhere("del");home();window.scrollTo(0,0)}return r}return cpdDel0()}
@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v577";let rpCtx=null,rpCat=null;
+ const RP_VER="v579";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -10941,7 +10941,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
   /* v452: what belongs to an account on this device. Removed when you sign out, and before a different
      account is used here, so one person's Portfolio can never be read by, or copied into, another's
      (security pass 10 Nov 2026, findings 1 and 3). v454: rotation, qualification and export dates added (R9). */
-  const ACCT_K=["shT","soV","soT","ap","apPast","apTpl","cpd","plc","hc","otj","otjT","ksb","pre","cm","iv","gr","grV","rqT","pfp","role","band","nq","oth","crs","yr","pzAsk","pzAskIds","qualAt","prevRole","rot","rotDate","cpdX","about","cfDraft","tlOrd","heard","rdOwn","refs","refStyle"];
+  const ACCT_K=["shT","soV","soT","ap","apPast","apTpl","cpd","plc","hc","otj","otjT","ksb","pre","cm","iv","gr","grV","rqT","pfp","role","band","nq","oth","crs","yr","pzAsk","pzAskIds","qualAt","prevRole","rot","rotDate","cpdX","about","cfDraft","tlOrd","heard","rdOwn","refs","refStyle","drafts","drSy"];
   const dropAcct=()=>{ACCT_K.forEach(k=>delete S[k]);delete S.sy;try{pzDevReset()}catch(e){}};
   const photosIn=o=>{const out=new Set();(JSON.stringify(o||null).match(/"(?:ph|pd)[a-z0-9]{8,}"/g)||[]).forEach(x=>out.add(x.slice(1,-1)));return out};
   const wipePhotos=async()=>{try{const ks=await phKeys();for(const k of ks)await phDel(k)}catch(e){}};
@@ -10952,7 +10952,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
 
   /* v455: photos of entries kept on this phone only, or still waiting for "Add to my account?", stay on the phone */
   const askSet=sy=>S.pzAsk?new Set(S.pzAskIds||(S.cpd||[]).filter(e=>e&&!sy.ent[e.id]).map(e=>e.id)):null;
-  const photoIds=()=>{const sy=S.sy||{ent:{},lo:[]},lo=new Set(sy.lo||[]),ask=askSet(sy);return photosIn([(S.cpd||[]).filter(e=>e&&!lo.has(e.id)&&!(ask&&ask.has(e.id))),S.cm||null,S.plc||[],S.hc||null,S.pre||null,S.gr||null])};
+  const photoIds=()=>{const sy=S.sy||{ent:{},lo:[]},lo=new Set(sy.lo||[]),ask=askSet(sy);return photosIn([(S.cpd||[]).filter(e=>e&&!lo.has(e.id)&&!(ask&&ask.has(e.id))),S.cm||null,S.plc||[],S.hc||null,S.pre||null,S.gr||null,S.drafts||null])};
   const phPath=id=>`${PZ.user.id}/${id}.${id.startsWith("pd")?"pdf":"jpg"}`;
 
   /* ---------- sync ---------- */
@@ -11047,7 +11047,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    const ids=new Set((S.cpd||[]).map(e=>e&&e.id));if(Object.keys(sy.ent||{}).some(id=>!ids.has(id)))return true;
    if(Object.keys(GROUPS).some(k=>sy.st[k]!==hsh(GROUPS[k]())))return true;
    if(S.role&&sy.prof!==hsh(profRow()))return true;
-   for(const id of photoIds())if(!sy.ph[id])return true;return false};
+   for(const id of photoIds())if(!sy.ph[id])return true;if(S.drSy&&S.drSy.pend&&Object.keys(S.drSy.pend).length)return true;return false};
   /* entries the person chose to keep on this phone only, or hasn't yet decided about */
   const localOnlyN=()=>{const lo=new Set((S.sy&&S.sy.lo)||[]),ask=new Set(S.pzAsk?(S.pzAskIds||[]):[]);return (S.cpd||[]).filter(e=>e&&(lo.has(e.id)||ask.has(e.id))).length||(S.pzAsk&&!S.pzAskIds?S.pzAsk:0)};
   const storedSession=()=>{try{const v=JSON.parse(localStorage.getItem("phz-auth")||"null");return v&&v.access_token?v:null}catch(e){return null}};
@@ -12728,13 +12728,16 @@ html.clin .ivd .ivo{border:0;padding:8px 0 0}`;document.head.appendChild(st)})()
    already shows), 10 a preceptorship meeting; up to 5 entries a day count. */
 const PFX={entry:20,refl:15,ev:5,meet:10,dayCap:5};
 const pfStripOn=()=>window.PZ_ONLY==="portfolio";
+/* v579: an entry saved from a draft more than 14 days after its date doesn't change past weeks */
+function pfLate(e){const v=e&&e.dsv;if(!v||!DAYRX.test(String(v))||!DAYRX.test(String(e.d||"")))return false;const u=x=>{const p=String(x).split("-").map(Number);return Date.UTC(p[0],p[1]-1,p[2])};return Math.round((u(v)-u(e.d))/864e5)>14}
+window.pzDraftLate=pfLate;
 function pfMon(d){const x=new Date(d+"T12:00:00"),k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);return isoD(x)}
 function pfPrevWk(w){const x=new Date(w+"T12:00:00");x.setDate(x.getDate()-7);return isoD(x)}
 function pfXp(){const today=isoD(new Date()),E=(S.cpd||[]).filter(e=>e&&!e.auto&&DAYRX.test(String(e.d||""))).sort((a,b)=>String(a.d).localeCompare(String(b.d))||String(a.id).localeCompare(String(b.id)));
  const per={},n={};E.forEach(e=>{n[e.d]=(n[e.d]||0)+1;if(n[e.d]>PFX.dayCap)return;per[e.d]=(per[e.d]||0)+PFX.entry+(cpHas(e)?PFX.refl:0)+((e.ph||[]).length?PFX.ev:0)});
  preAllMt().forEach(m=>{if(m&&DAYRX.test(String(m.d||"")))per[m.d]=(per[m.d]||0)+PFX.meet});
  const wk=pfMon(today),tot=Object.values(per).reduce((a,b)=>a+b,0),week=Object.entries(per).filter(([d])=>d>=wk&&d<=today).reduce((a,[,v])=>a+v,0);
- const W=new Set(E.filter(e=>e.d<=today).map(e=>pfMon(e.d)));let w=W.has(wk)?wk:pfPrevWk(wk),st=0;while(W.has(w)&&st<600){st++;w=pfPrevWk(w)}
+ const W=new Set(E.filter(e=>e.d<=today&&!pfLate(e)).map(e=>pfMon(e.d)));let w=W.has(wk)?wk:pfPrevWk(wk),st=0;while(W.has(w)&&st<600){st++;w=pfPrevWk(w)}
  const lv=lvOf(tot),cur=LVL[lv-1][0],nx=LVL[lv]?LVL[lv][0]:null;
  return {tot,week,streak:st,thisWk:W.has(wk),lv,name:LVL[lv-1][1],cur,nx,f:nx?(tot-cur)/(nx-cur):1}}
 const PFFLAME='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5"/></svg>';
@@ -13889,7 +13892,7 @@ function pzFormOpen(){try{if(typeof cp!=="undefined"&&cp&&cp.v==="form")return t
 
 /* ---------- v502: typed work is never lost; Back stays in the app ---------- */
 /* What a form held when it was opened, so a change can be noticed. Keys that are only screen state are left out. */
-const PZ_UI_K=new Set(["fwKeep","aq","err","phMsg","nr","del","dv","phGone","ai","ns","ko","up","from","back","keepCf","just","busy"]);
+const PZ_UI_K=new Set(["fwKeep","aq","err","phMsg","nr","del","dv","phGone","ai","ns","ko","up","from","back","keepCf","just","busy","drDel","drChk","drFull"]);
 const pzSnap=new WeakMap();
 function pzSer(o){try{return JSON.stringify(o,(k,v)=>PZ_UI_K.has(k)?undefined:v)}catch(e){return ""}}
 function pzGrRead(){try{if(typeof grf==="undefined"||!grf)return;if(grf.k==="gl")grGlRd();else if(grf.k==="fb")grFbRd();else if(grf.k==="sw")grRd();else if(grf.k==="use")grUseRd()}catch(e){}}
@@ -13931,7 +13934,7 @@ function pzDraftNote(){const d=S.cfDraft;if(!d||!d.cf)return "";const t=String(d
 {const d0=cpdDel;cpdDel=function(){let r;pzSaving=true;try{r=d0.apply(this,arguments)}finally{pzSaving=false}if(!cf)pzDraftClear();return r}}
 
 /* asking before discarding */
-const PZ_LEAVE=/\b(rdOpen|rdBack|rdLog|rdRm|cpdCancel|cpdEdit|cpdNew|swTap|navGo|openSub|openHc|openGr|grGo|grGlBack|grItemBack|grUseBack|pzlGo|abGo|crGo|openPlc|openIv|ivGo|imOpen|planGo|openMe|meScreen|welcome)\(|grf=null|pf='home'|tab=prevTab/;
+const PZ_LEAVE=/\b(rdOpen|rdBack|rdLog|rdRm|cpdCancel|cpdEdit|cpdNew|swTap|navGo|openSub|openHc|openGr|grGo|grGlBack|grItemBack|grUseBack|pzlGo|abGo|crGo|openPlc|openIv|ivGo|imOpen|planGo|openMe|meScreen|welcome|pzDrOpen)\(|grf=null|pf='home'|tab=prevTab/;
 let pzDisc=null,pzDiscarding=false,pzInBack=false;
 function pzLeaves(el){if(!el)return false;if(el.closest("#nav"))return true;if(el.closest("#pzdisc,.twov,.ifbg,#rpov,.xpv"))return false;
  const on=el.getAttribute("onclick")||"";return PZ_LEAVE.test(on)}
@@ -19987,7 +19990,7 @@ html.clin body #app .pzwc>.pzcg{box-shadow:none!important;border:1px solid var(-
 
  /* ---------- the model: weeks, streak, longest, tokens left, what to offer ---------- */
  function model(){who();const td=today(),cur=mon(td),S0=(typeof S!=="undefined"&&S)||{},L=new Set();
-  (S0.cpd||[]).forEach(e=>{if(e&&!e.auto&&okD(String(e.d||""))&&e.d<=td)L.add(mon(e.d))});
+  (S0.cpd||[]).forEach(e=>{if(e&&!e.auto&&okD(String(e.d||""))&&e.d<=td&&!(window.pzDraftLate&&pzDraftLate(e)))L.add(mon(e.d))});
   const lv=on()?cached():null,ws=(lv&&lv.weeks)||[],P=new Set(ws.map(x=>x.w).filter(w=>!L.has(w)));
   const ly=lyOf(td);let left=lv?lv.left:0;
   /* a use whose week is now logged here, but not yet on the server, already counts as given back */
@@ -20749,6 +20752,8 @@ html.clin body #app .inscard h2{margin:0!important;font-size:19px!important;line
 #app .pzai.pzlock::before,#app .pzai.pzlock:hover::before,#app .pzai.pzlock:focus-visible::before{opacity:0}
 #app .pzai.pzdk{--pzfill:var(--navy,#0a1f3d);color:#fff}
 #app .pzai .row b{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+#app .pzai.aibtn{margin-top:16px!important}
+#app .grcg>.pzai.aibtn{margin-top:4px!important}
 #app .pzai.pzc{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .pzaisp{flex:none;overflow:visible;vertical-align:-4px}
 .pzaisp path{transform-box:fill-box;transform-origin:center}
@@ -20849,7 +20854,7 @@ html.clin body #app .inscard h2{margin:0!important;font-size:19px!important;line
  const reBtn=(html,fn,rep)=>{const re=new RegExp('<button[^>]*onclick="'+fn+'\\(\\)"[^>]*>[\\s\\S]*?</button>');return re.test(html)?html.replace(re,()=>rep):null};
  {const f0=hcHist;hcHist=function(){let h=f0.apply(this,arguments);try{const d=AD.hist&&!hc.busy,lk=lock();
    if(!pzAiOn()&&!lk)return h;
-   const b=btn({k:"hist",card:1,lock:lk,busy:!!hc.busy,done:!!d,go:"pzAiAgain('hist')",style:"margin-top:10px",label:"Tidy my notes into a summary",busyLabel:"Drafting…",sub:"Jot down bullet points above, then AI turns them into first-person prose under 500 words."})+
+   const b=btn({k:"hist",card:1,lock:lk,busy:!!hc.busy,done:!!d,go:"pzAiAgain('hist')",label:"Tidy my notes into a summary",busyLabel:"Drafting…",sub:"Jot down bullet points above, then AI turns them into first-person prose under 500 words."})+
     (hc.busy?wait("This can take up to 30 seconds. Your notes stay as they are until it's ready."):"")+(d?done("hist",MSG.hist):"");
    const r=reBtn(h,"hcAiHist",b);if(r!=null)return r;
    if(lk){const i=h.indexOf('<p id="hc-h-w"');if(i>=0){const j=h.indexOf("</p>",i)+4,tl=hcTools("hist");const k=h.startsWith(tl,j)?j+tl.length:j;return h.slice(0,k)+b+h.slice(k)}}}catch(e){console.error("ai",e)}return h}}
@@ -20964,4 +20969,342 @@ html.clin body #app .inscard h2{margin:0!important;font-size:19px!important;line
  {const n0=cpdNew;cpdNew=function(){AD.ph=null;AD.aq=null;ANIM=[];return n0.apply(this,arguments)}}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",defs);else defs();
 })();
+
+/* ---------- v579: the Inbox, stage 1a (owner's brief "Capture from anywhere and the Drafts inbox", 2 Dec 2026 22:02;
+   boards on the "Drafts and capture" page of both canvases; named the Inbox by the owner, 3 Dec 2026 07:18). Portfolio only.
+   In the code an inbox item is still a "draft" (S.drafts, the drafts table); people only ever see "Inbox".
+   - An item holds an unfinished entry (stage 1a; email, web pages and shared files come in 1b), when it arrived (the
+     server's time) and when it was last opened. It isn't an entry: no XP, no streak, not in any count. It becomes an
+     entry only when the person presses Save entry.
+   - The CPD log gains an Inbox card (only when there's something in it): phone under Add entry and Add a photo, computer
+     under the search and Add entry card. One item: a small card headed "Inbox". More: a closed pile with two card edges
+     under it; it opens with the Slow curve, the rows blur in 70ms apart; newest 3, then Show all; older than 30 days
+     under "Older". Open or closed is remembered on the device. Never "waiting" (the brief).
+   - Leaving a new entry with something typed asks "Finish this later?" (Finish later, Discard, Keep editing); there's no
+     Save as draft button. Opening an item fills the same form: Finish later, Delete, Save entry. An entry saved from the
+     inbox more than 14 days after its date is logged and earns XP but doesn't change past weeks (e.dsv; core patch536a).
+   - Free plan: 25 items at most; Save entry on an item past the free entries shows the existing Plus page.
+   - Items not opened for 90 days are deleted; 7 days before, a notice offers Keep all.
+   - Kept in the drafts table (backend 030), with a copy on the device so it works offline. ---------- */
+(function(){try{
+ if(window.PZ_ONLY!=="portfolio")return;
+ const A=()=>document.getElementById("app");
+ const RM=()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches||(window.__pzNoAnim===true&&!window.__pzAnimOn)}catch(e){return false}};
+ const SLOW="cubic-bezier(.5,0,.1,1)";
+ const E2=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const DAY=864e5,MAXFREE=25,KEEP=90,WARN=7,OLD=30,LATE=14;
+ const nowI=()=>new Date().toISOString();
+ const dsk=()=>!!document.querySelector("#app .dkl");
+ const tourOn=()=>{try{return typeof pzTourOn==="function"&&pzTourOn()}catch(e){return false}};
+ const isoDay=t=>{try{const d=new Date(t);return isNaN(d)?"":d.toLocaleDateString("en-GB",{day:"numeric",month:"short"})}catch(e){return ""}};
+ const longDay=t=>{try{return new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"long"})}catch(e){return ""}};
+ const ago=t=>{const v=Date.parse(t);return isNaN(v)?0:(Date.now()-v)/DAY};
+ const say=t=>{try{let r=document.getElementById("pzdrlive");if(!r){r=document.createElement("div");r.id="pzdrlive";r.setAttribute("role","status");r.setAttribute("aria-live","polite");r.style.cssText="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap";document.body.appendChild(r)}r.textContent="";setTimeout(()=>{r.textContent=t},60)}catch(e){}};
+
+ /* ---------- icons (line icons, 1.75 stroke) ---------- */
+ const ic=(d,sz)=>`<svg aria-hidden="true" focusable="false" width="${sz||20}" height="${sz||20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+ const P={email:"M4 6h16v12H4zM4 7l8 6 8-6",web:"M12 3a9 9 0 100 18 9 9 0 000-18zM3.5 9h17M3.5 15h17M12 3c2.4 2.6 3.6 5.6 3.6 9s-1.2 6.4-3.6 9c-2.4-2.6-3.6-5.6-3.6-9S9.6 5.6 12 3z",
+  photo:"M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M16.5 9a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z",pdf:"M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6",entry:"M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",
+  tray:"M4 13l2.5-7h11l2.5 7v6H4zM4 13h5l1.2 2h3.6l1.2-2h5",down:"M5 9l7 7 7-7",right:"M9 5l7 7-7 7",shield:"M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z",tick:"M5 12.5l4.5 4.5L19 7"};
+ P.share=P.pdf;
+ const SRC={entry:"Unfinished entry",email:"Email",web:"Web page",photo:"Photo from your phone",pdf:"Shared from your phone",share:"Shared from your phone"};
+ window.pzSourceIcon=src=>`<span class="pzdrg" aria-hidden="true">${ic(P[src]||P.entry)}</span>`;
+
+ /* ---------- the drafts, on the device and in the account ---------- */
+ const L=()=>{if(!Array.isArray(S.drafts))S.drafts=[];return S.drafts};
+ const SY=()=>{if(!S.drSy||typeof S.drSy!=="object")S.drSy={pend:{}};if(!S.drSy.pend)S.drSy.pend={};return S.drSy};
+ const byId=id=>L().find(d=>d&&d.id===id)||null;
+ const newest=()=>L().slice().sort((a,b)=>String(b.cap||"").localeCompare(String(a.cap||"")));
+ const newId=()=>"dr"+Date.now().toString(36)+Math.random().toString(36).slice(2,8).replace(/[^a-z0-9]/g,"0");
+ /* what of the form a draft keeps (screen state left out, as the form's own draft keeper does) */
+ const UI=new Set(["fwKeep","aq","err","phMsg","nr","del","dv","phGone","ai","ns","ko","up","from","back","keepCf","just","busy","drf","drDel","drChk","drFull","__mv"]);
+ const keepCf=c=>{try{return JSON.parse(JSON.stringify(c,(k,v)=>UI.has(k)?undefined:v))}catch(e){return {}}};
+ /* a change waiting to go up. Each change to a draft counts up (d.v), so a reply to an earlier send can't clear a newer
+    change. "open" only moves its last-opened time (an update: it never brings back a draft deleted elsewhere) */
+ const mark=(id,op)=>{const P=SY().pend,d=byId(id);if(op==="put"&&d)d.v=(d.v||0)+1;if(op==="open"&&(P[id]==="put"||P[id]==="del")){save();soon();return}P[id]=op;save();soon()};
+ const free=()=>{try{return pzPayOn()&&pzPaySt.plus!==true}catch(e){return false}};
+ const full=()=>free()&&L().length>=MAXFREE;
+ window.pzDrafts=()=>L().slice();
+
+ /* the account's copy: send what changed, then take the list; while offline the device copy carries on */
+ const sbOk=()=>{try{return !!(window.PZ&&PZ.on&&PZ.sb&&PZ.user&&PZ.user.id&&S.acct&&!S.acct.guest)}catch(e){return false}};
+ let busy=false,again=false,tmr=0;
+ function soon(){clearTimeout(tmr);tmr=setTimeout(dsync,600)}
+ const rowOf=d=>({id:d.id,src:d.src,title:String(d.t||"").slice(0,200),body:d.b&&typeof d.b==="object"?d.b:{},opened_at:d.op||nowI()});
+ const fromRow=r=>({id:String(r.id),src:String(r.src||"entry"),t:String(r.title||""),b:r.body&&typeof r.body==="object"?r.body:{},cap:r.captured_at||nowI(),op:r.opened_at||r.captured_at||nowI()});
+ /* did the last try reach the account? (false: the card says the drafts are on this device only for now) */
+ let upOk=true;
+ const netErr=e=>!e||!e.code||/fetch|network|failed/i.test(String(e.message||""));
+ async function dsync(){if(!sbOk())return;if(busy){again=true;return}busy=true;const uid=PZ.user.id;let changed=false,bad=false;
+  try{const pend=SY().pend;
+   for(const id of Object.keys(pend)){if(!sbOk()||PZ.user.id!==uid)return;const op=pend[id],d=byId(id),v=d&&d.v;
+    try{
+     if(op==="del"){const r=await PZ.sb.from("drafts").delete().eq("user_id",uid).eq("id",id);if(r.error)throw r.error}
+     else if(op==="open"){if(d){const r=await PZ.sb.from("drafts").update({opened_at:d.op}).eq("user_id",uid).eq("id",id);if(r.error)throw r.error}}
+     else if(d){const r=await PZ.sb.from("drafts").upsert(Object.assign({user_id:uid},rowOf(d)),{onConflict:"user_id,id"}).select("captured_at,opened_at");if(r.error)throw r.error;
+      const row=Array.isArray(r.data)&&r.data[0],x=byId(id);if(row&&x){if(row.captured_at)x.cap=row.captured_at;if(row.opened_at&&x.v===v)x.op=row.opened_at}}
+     /* only clear it if nothing changed while it was on its way */
+     const now=byId(id);if(SY().pend[id]===op&&(op==="del"||!now||now.v===v)){delete SY().pend[id];changed=true}}
+    catch(e){if(netErr(e))throw e;/* the account refused this one (no table yet, or a limit): it stays here and the rest carry on */bad=true}}
+   const q=await PZ.sb.from("drafts").select("id,src,title,body,captured_at,opened_at").eq("user_id",uid).order("captured_at",{ascending:false}).limit(500);
+   if(q.error)throw q.error;if(!sbOk()||PZ.user.id!==uid)return;
+   const pend2=SY().pend,srv=(q.data||[]).filter(r=>r&&r.id&&(!r.user_id||r.user_id===uid)).map(fromRow),keep=[];
+   srv.forEach(d=>{if(pend2[d.id]==="del")return;const loc=byId(d.id);
+    if(loc&&(pend2[d.id]==="put"||pend2[d.id]==="open")){if(d.cap)loc.cap=d.cap;keep.push(loc);return}
+    if(loc&&loc.v)d.v=loc.v;keep.push(d)});
+   L().forEach(d=>{if(pend2[d.id]==="put"&&!keep.some(x=>x.id===d.id))keep.push(d)});
+   const before=JSON.stringify(L());S.drafts=keep;if(JSON.stringify(keep)!==before)changed=true;
+   upOk=!bad;
+   /* not opened for 90 days (going by the account's last-opened time, so one kept on another device stays) */
+   const gone=L().filter(d=>ago(d.op||d.cap)>=KEEP&&!pend2[d.id]);if(gone.length){gone.forEach(d=>{SY().pend[d.id]="del"});S.drafts=L().filter(d=>!gone.includes(d));changed=true;again=true}
+   if(changed){save();redraw()}}
+  catch(e){upOk=false;/* offline, or no table yet: the device copy carries on and this tries again later */redraw()}
+  finally{busy=false;if(again){again=false;soon()}}}
+ if(window.PZ&&typeof PZ.signOut==="function"){const o0=PZ.signOut;PZ.signOut=async function(){try{if(Object.keys(SY().pend).length&&sbOk()){clearTimeout(tmr);if(busy)await new Promise(r=>setTimeout(r,1500));await dsync()}}catch(e){}return o0.apply(this,arguments)}}
+ if(window.PZ&&typeof PZ.sync==="function"){const s0=PZ.sync;PZ.sync=async function(){const r=await s0.apply(this,arguments);try{soon()}catch(e){}return r}}
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")soon()});
+ setTimeout(soon,1500);
+ const onList=()=>{try{return tab==="cpd"&&pf==="cpd"&&(cp.v==="list"||dsk())}catch(e){return false}};
+ function redraw(){try{if(!onList())return;if(typeof cf!=="undefined"&&cf&&cp.v==="form"){if(dsk()){const o=document.getElementById("pzdr");const f=document.activeElement;if(o&&!o.contains(f)){o.remove();placeShelf(A())}}return}
+  const f=document.activeElement,fid=f&&f.id,fdr=f&&f.getAttribute&&f.getAttribute("data-dr");cfRe();
+  setTimeout(()=>{const g=(fid&&document.getElementById(fid))||(fdr&&document.querySelector(`#pzdr [data-dr="${fdr}"]`));if(g&&document.activeElement!==g)try{g.focus({preventScroll:true})}catch(e){}},0)}catch(e){}}
+
+ /* ---------- the Drafts card on the CPD log ---------- */
+ let shOpen=(()=>{try{return localStorage.getItem("pzDrOpen")==="1"}catch(e){return false}})(),showAll=false,justOpened=false,dropIn=null;
+ const setOpen=v=>{shOpen=v;try{localStorage.setItem("pzDrOpen",v?"1":"0")}catch(e){}};
+ const selId=()=>{try{return typeof cf!=="undefined"&&cf&&cp.v==="form"&&cf.drf?cf.drf:null}catch(e){return null}};
+ const row=(d,i)=>`<button type="button" class="pzdrr${selId()===d.id?" sel":""}" data-dr="${E2(d.id)}" style="--i:${i}" onclick="${selId()===d.id?"pzDrHere()":`pzDrOpen('${E2(d.id)}')`}"${selId()===d.id?' aria-current="true"':""}>${pzSourceIcon(d.src)}<span class="pzdrtt"><b>${E2(String(d.t||"").trim()||"Untitled entry")}</b><span>${E2(SRC[d.src]||SRC.entry)} · ${E2(isoDay(d.cap))}</span></span><span class="pzdrcv" aria-hidden="true">${ic(P.right,18)}</span></button>`;
+ function rows(){const all=newest(),n=all.length,sid=selId();if(sid&&all.findIndex(d=>d.id===sid)>2)showAll=true;const show=showAll||n<=3?all:all.slice(0,3);let h="",i=0,olderSaid=false;
+  show.forEach(d=>{if(ago(d.cap)>OLD&&!olderSaid){olderSaid=true;h+=`<p class="pzdrold">Older</p>`}h+=row(d,i++)});
+  if(!showAll&&n>3)h+=`<button type="button" class="pzdrall" onclick="pzDrAll()">Show all ${n}</button>`;
+  return h}
+ const sigOf=()=>JSON.stringify([newest().map(d=>[d.id,d.t,d.cap,d.src]),shOpen,showAll,selId(),!!upNote()]);
+ function shelf(){const all=newest(),n=all.length;if(!n)return "";
+  if(n===1)return `<section class="pzdr pzdr1" id="pzdr" aria-labelledby="pzdr-h"><h2 class="pzdrh" id="pzdr-h">Inbox</h2>${row(all[0],0)}${upNote()}</section>`;
+  const open=shOpen||!!selId();
+  return `<section class="pzdr pzdrs${open?" open":""}" id="pzdr" aria-label="Inbox"><div class="pzlip pzlip2" aria-hidden="true"></div><div class="pzlip pzlip1" aria-hidden="true"></div>`+
+   `<div class="pzdrc"><button type="button" class="pzdrb" aria-expanded="${open}" aria-controls="pzdr-l" onclick="pzDrTog()"><span class="pzdrg pzdrgn" aria-hidden="true">${ic(P.tray)}</span><span class="pzdrtt"><b>Inbox</b><span>${n} items · newest ${E2(isoDay(all[0].cap))}</span></span><span class="pzdrchv" aria-hidden="true">${ic(P.down,18)}</span></button>`+
+   `<div class="pzdrl" id="pzdr-l"${open?"":" hidden"}>${open?rows():""}</div>${upNote()}</div></section>`}
+ function upNote(){return !upOk&&Object.keys(SY().pend).length?`<p class="pzdrup">On this device only for now: these haven't been backed up to your account yet.</p>`:""}
+ window.pzDrTog=function(){const was=shOpen||!!selId();setOpen(!was);if(was)showAll=false;justOpened=!was;
+  const s=document.getElementById("pzdr");if(!s)return redraw();
+  s.classList.toggle("open",!was);const b=s.querySelector(".pzdrb"),l=s.querySelector(".pzdrl");if(b)b.setAttribute("aria-expanded",String(!was));
+  if(l){if(!was){l.innerHTML=rows();l.hidden=false;blurIn(l)}else{l.hidden=true;l.innerHTML=""}}};
+ window.pzDrAll=function(){showAll=true;const l=document.querySelector("#pzdr .pzdrl");if(!l)return redraw();const n0=l.querySelectorAll(".pzdrr").length;l.innerHTML=rows();
+  blurIn(l,n0);const r=l.querySelectorAll(".pzdrr")[n0];if(r)try{r.focus({preventScroll:true})}catch(e){}};
+ function blurIn(l,from){if(RM())return;[...l.querySelectorAll(".pzdrr,.pzdrold,.pzdrall")].slice(from||0).forEach((r,i)=>{try{r.animate([{opacity:0,filter:"blur(8px)",transform:"translateY(6px)"},{opacity:1,filter:"blur(0px)",transform:"none"}],{duration:800,delay:i*70,easing:SLOW,fill:"backwards"})}catch(e){}})}
+
+ /* notices: one at a time, at the top of the CPD log: drafts about to be deleted, or drafts full */
+ let fullSaid=false;
+ function notice(){try{const soonGone=L().filter(d=>{const a=ago(d.op||d.cap);return a>=KEEP-WARN&&a<KEEP});
+   if(soonGone.length){const when=Math.min(...soonGone.map(d=>Date.parse(d.op||d.cap)+KEEP*DAY)),n=soonGone.length;
+    return `<section class="pzdrn" id="pzdrn" aria-labelledby="pzdrn-h"><h2 id="pzdrn-h">${n===1?"1 item in your inbox will be deleted":n+" items in your inbox will be deleted"} on ${E2(isoDay(when))}</h2><p>${n===1?"It hasn't":"They haven't"} been opened for nearly 90 days. Keep any you still want.</p><div class="pzdrnb"><button type="button" class="opt" onclick="pzDrLook()">Look at ${n===1?"it":"them"}</button><button type="button" class="go" onclick="pzDrKeepAll()">${n===1?"Keep it":"Keep all "+n}</button></div></section>`}
+   if(fullSaid&&full())return `<section class="pzdrn" id="pzdrn" aria-labelledby="pzdrn-h"><h2 id="pzdrn-h">Your inbox is full</h2><p>The free plan keeps 25 items in your inbox. Save or delete some to make room, or get Phyzly Plus to keep as many as you like.</p><div class="pzdrnb"><button type="button" class="opt" onclick="pzDrLook()">Open your inbox</button><button type="button" class="go" onclick="pzDrPlus()">About Plus</button></div></section>`;
+  }catch(e){}return ""}
+ window.pzDrLook=function(){setOpen(true);showAll=true;justOpened=true;fullSaid=false;cfRe();setTimeout(()=>{const s=document.getElementById("pzdr");if(s)try{s.scrollIntoView({block:"start",behavior:RM()?"auto":"smooth"});const b=s.querySelector(".pzdrb,.pzdrr");if(b)b.focus({preventScroll:true})}catch(e){}},60)};
+ window.pzDrKeepAll=function(){const kk=L().filter(d=>ago(d.op||d.cap)>=KEEP-WARN),n1=kk.length;kk.forEach(d=>{d.op=nowI();mark(d.id,"open")});say(n1===1?"Kept. It'll stay for another 90 days.":"Kept. They'll stay for another 90 days.");cfRe();focusShelf()};
+ window.pzDrHere=function(){const t=document.getElementById("cf-t");if(t)try{t.focus()}catch(e){}};
+ window.pzDrPlus=function(){try{pzPayWall("entry")}catch(e){}};
+ /* after saving, keeping or deleting: focus goes to the Drafts card (the draft's row if it's showing), or the log's title */
+ function focusShelf(id){setTimeout(()=>{const s=document.getElementById("pzdr");const el=(id&&s&&s.querySelector(`.pzdrr[data-dr="${id}"]`))||(s&&s.querySelector(".pzdrb,.pzdrr"))||document.querySelector("#app h1");
+  if(el){if(el.tagName==="H1")el.setAttribute("tabindex","-1");try{el.focus({preventScroll:true})}catch(e){}}},80)}
+
+ /* ---------- after each draw ---------- */
+ function placeShelf(a){const at=a&&(a.querySelector(".dkl>.pzlc")||a.querySelector(":scope>.cpa2"));
+   const old=document.getElementById("pzdr");if(old){const sig=sigOf();if(old.dataset.sig!==sig){old.remove();justOpened=false}}
+   if(at&&!document.getElementById("pzdr")){const h=shelf();if(h){at.insertAdjacentHTML("afterend",h);const s=document.getElementById("pzdr");
+     if(s)s.dataset.sig=sigOf();
+     if(justOpened){justOpened=false;const l=s&&s.querySelector(".pzdrl");if(l)blurIn(l)}
+     if(dropIn){const id=dropIn;dropIn=null;const el=(s&&s.querySelector(`.pzdrr[data-dr="${id}"]`))||(s&&s.querySelector(".pzdrc,.pzdrr"))||s;
+      if(el&&!RM())try{el.animate([{opacity:0,transform:"translateY(-14px)",filter:"blur(8px)"},{opacity:1,transform:"none",filter:"blur(0px)"}],{duration:1100,easing:SLOW,fill:"backwards"})}catch(e){}}}}}
+ function place(){const a=A();if(!a)return;
+  /* the CPD log: the card under Add entry (phone) or the search and Add entry card (computer) */
+  if(tab==="cpd"&&pf==="cpd"&&(cp.v==="list"||dsk())){placeShelf(a);
+   /* the notice slot: computer, the top of the right column; phone, above the CPD log (under the figures) */
+   const n=notice();if(n&&!document.getElementById("pzdrn")){const dr=a.querySelector(".dkr"),first=a.querySelector(":scope>.nvfl")||a.querySelector(":scope>.cpa2");
+    if(dr)dr.insertAdjacentHTML("afterbegin",n);else if(first)first.insertAdjacentHTML("afterend",n)}}
+  /* the form */
+  if(typeof cf!=="undefined"&&cf&&cp.v==="form"&&tab==="cpd"&&pf==="cpd")form(a)}
+
+ /* ---------- the Add entry form: Save as draft, and a draft opened in it ---------- */
+ const newOk=()=>!!(cf&&!cf.id&&!cf.from&&!cf.auto&&!tourOn());
+ function form(a){const bar=document.getElementById("cfbar"),save=bar&&bar.querySelector("button.go"),D=cf.drf?byId(cf.drf):null;
+  if(cf.drf&&!D){/* deleted elsewhere: carry on as a new entry */delete cf.drf}
+  const wide=!!a.querySelector(".dkr");
+  if(cf.drf&&D){
+   /* the page: phone "Inbox" with ‹ CPD log (not Cancel: nothing is thrown away); the heading and the line above the fields */
+   const h1=wide?a.querySelector(".dkr>h1"):a.querySelector(":scope>.nvband h1");
+   if(h1&&!a.querySelector(".pzdrhd")){if(!wide){h1.textContent="Inbox";const bk=a.querySelector(':scope>.nvband button.bkl[onclick="cpdCancel()"]');if(bk)bk.textContent="‹ CPD log"}
+    else h1.textContent=D.src==="entry"?"Unfinished entry":"New entry from "+({email:"your email",web:"a web page"}[D.src]||"your phone");
+    const hd=`<div class="pzdrhd">${wide?"":`<h2>${D.src==="entry"?"Unfinished entry":"New entry from "+E2({email:"your email",web:"a web page"}[D.src]||"your phone")}</h2>`}<p>Nothing is logged until you press Save entry.</p></div>`;
+    if(wide)h1.insertAdjacentHTML("afterend",hd);else{const f=a.querySelector(":scope>.cftyr")||a.querySelector(":scope>.nvband");if(f)f.insertAdjacentHTML(f.classList.contains("nvband")?"afterend":"beforebegin",hd)}}
+   /* the patient check: drafts that came from outside Phyzly (not unfinished entries or web pages) */
+   const ext=D.src!=="entry"&&D.src!=="web";
+   if(ext&&!document.getElementById("pzchk")&&bar){bar.insertAdjacentHTML("beforebegin",`<button type="button" class="pzchk${cf.drChk?" on":""}" id="pzchk" role="checkbox" aria-checked="${!!cf.drChk}" aria-describedby="pzchk-s" onclick="pzDrChk()"><span class="pzchkb" aria-hidden="true">${ic(P.tick,16)}</span><span><b>There are no patient-identifiable details in this entry</b><small id="pzchk-s">Names, dates of birth, NHS or hospital numbers, addresses, or photos of a patient.</small></span></button>`)}
+   if(ext&&save&&!cf.drChk){save.setAttribute("aria-disabled","true");save.classList.add("pzoff");if(!document.getElementById("pzchkh"))bar.insertAdjacentHTML("beforebegin",`<p class="tag pzchkh" id="pzchkh">Tick the patient details check to save.</p>`);save.setAttribute("aria-describedby","pzchkh")}
+   /* Finish later next to Save entry; Delete (computer: left of the buttons; phone: at the end of the page) */
+   if(bar&&!bar.querySelector(".pzdrk")){const cx=bar.querySelector(".cfcx");const kb=`<button type="button" class="opt pzdrk" onclick="pzDrKeep()">Finish later</button>`;
+    if(wide){if(save)save.insertAdjacentHTML("beforebegin",kb);bar.insertAdjacentHTML("afterbegin",`<button type="button" class="lnk pzdrdel${cf.drDel?" sure":""}" ${cf.drDel?"":' aria-label="Delete from your inbox"'} onclick="pzDrDel()">${cf.drDel?"Tap again to delete":"Delete"}</button>`);if(cx)cx.remove()}
+    else{if(cx)cx.outerHTML=kb;else if(save)save.insertAdjacentHTML("beforebegin",kb);
+     if(!a.querySelector(".pzdrdelw"))bar.insertAdjacentHTML("beforebegin",`<div class="pzdrdelw"><button type="button" class="lnk pzdrdel${cf.drDel?" sure":""}" ${cf.drDel?"":' aria-label="Delete from your inbox"'} onclick="pzDrDel()">${cf.drDel?"Tap again to delete":"Delete"}</button></div>`)}}}
+  /* inbox full (free plan): after Finish later with no room */
+  if(cf.drFull&&!document.getElementById("pzdrfull")){const h=`<div class="pzdrn pzdrnf" id="pzdrfull" role="alert"><h2>Your inbox is full</h2><p>The free plan keeps 25 items in your inbox. Save or delete some to make room, or get Phyzly Plus to keep as many as you like.</p><div class="pzdrnb"><button type="button" class="go" onclick="pzDrPlus()">About Plus</button></div></div>`;
+   if(bar)bar.insertAdjacentHTML("beforebegin",h)}}
+ window.pzDrChk=function(){cf.drChk=!cf.drChk;cfRe();setTimeout(()=>{const b=document.getElementById("pzchk");if(b)try{b.focus({preventScroll:true})}catch(e){}},30)};
+
+ /* Finish later: a new entry (from the leave question) or an item opened in the form */
+ function store(){if(cf.phMsg==="Adding…"){try{toast("Wait a moment: your photos are still being added.")}catch(e){}return null}
+  const c=keepCf(cf),t=String(cf.t||"").trim();let d=cf.drf?byId(cf.drf):null;const prev=d?JSON.parse(JSON.stringify(d)):null;
+  if(!d){if(full()){cf.drFull=1;fullSaid=true;cfRe();setTimeout(()=>{const n=document.getElementById("pzdrfull");if(n)try{n.scrollIntoView({block:"center"})}catch(e){}},40);return null}
+   d={id:newId(),src:"entry",t:"",b:{},cap:nowI(),op:nowI()};L().unshift(d)}
+  delete cf.drFull;d.t=t||"Untitled entry";d.b=Object.assign({},d.b,{cf:c});d.op=nowI();mark(d.id,"put");return {d,prev,c}}
+ function leave(){try{if(typeof pzDraftClear==="function")pzDraftClear()}catch(e){}cf=null;cp.v="list";tab="cpd";pf="cpd"}
+  window.pzDrKeep=function(){if(!cf||!cf.drf)return;const r=store();if(!r)return;leave();dropIn=r.d.id;setOpen(true);home();window.scrollTo(0,0);undoToast(r);focusShelf(r.d.id)};
+ window.pzDrDel=function(){if(!cf||!cf.drf)return;if(!cf.drDel){cf.drDel=1;cfRe();setTimeout(()=>{const b=document.querySelector("#app .pzdrdel");if(b)try{b.focus({preventScroll:true})}catch(e){}},30);return}
+  const id=cf.drf;S.drafts=L().filter(d=>d.id!==id);mark(id,"del");leave();home();window.scrollTo(0,0);say("Deleted from your inbox.");try{toast("Deleted from your inbox")}catch(e){}focusShelf()};
+ /* opening a draft: the normal Add entry form, filled in */
+ window.pzDrOpen=function(id){const d=byId(id);if(!d)return;document.querySelectorAll("#pzdrt").forEach(x=>x.remove());
+  if(typeof cf!=="undefined"&&cf&&cp.v==="form"&&cf.drf===id)return;
+  const c=d.b&&d.b.cf&&typeof d.b.cf==="object"?JSON.parse(JSON.stringify(d.b.cf)):{t:d.t||""};
+  const base={id:null,d:isoD(new Date()),t:"",ty:"course",m:60,tm:"",otj:false,ks:[],r:{l:"",c:"",b:""}};
+  const n=Object.assign(base,c,{id:null,drf:id});n.r=Object.assign({l:"",c:"",b:""},n.r||{});n.ks=Array.isArray(n.ks)?n.ks:[];
+  d.op=nowI();mark(id,"open");
+  try{if(typeof pzDraftClear==="function")pzDraftClear()}catch(e){}
+  cf=n;cp.v="form";tab="cpd";pf="cpd";home();window.scrollTo(0,0);
+  setTimeout(()=>{const h=document.querySelector(dsk()?"#app .dkr>h1":"#app .pzdrhd h2")||document.querySelector("#app h1");if(h){h.setAttribute("tabindex","-1");h.classList.add("pzdrf");try{h.focus({preventScroll:true})}catch(e){}}},60)};
+
+ /* the toast: navy, 5 seconds, with Undo */
+ let tt=0;
+ /* never over the form's Save bar: when it's on screen the toast sits just above it */
+ function posToast(){const t=document.getElementById("pzdrt");if(!t)return;const bar=document.getElementById("cfbar"),r=bar&&bar.getBoundingClientRect();
+  if(r&&r.height&&r.top<innerHeight&&r.bottom>innerHeight-4)t.style.bottom=Math.round(innerHeight-r.top+12)+"px";else t.style.bottom=""}
+ function undoToast(r){document.querySelectorAll("#pzdrt").forEach(x=>x.remove());clearTimeout(tt);
+  const t=document.createElement("div");t.id="pzdrt";t.className="pzdrt";t.setAttribute("role","status");
+  t.innerHTML=`<span></span><button type="button">Undo</button>`;setTimeout(()=>{const x=t.querySelector("span");if(x)x.textContent="In your inbox. It counts once you save it as an entry."},60);
+  t.querySelector("button").onclick=()=>{clearTimeout(tt);t.remove();undo(r)};document.body.appendChild(t);posToast();
+  if(!RM())try{t.animate([{opacity:0,filter:"blur(8px)",transform:"translate(-50%,12px)"},{opacity:1,filter:"blur(0px)",transform:"translate(-50%,0)"}],{duration:950,easing:SLOW})}catch(e){}
+  let hover=false;t.addEventListener("pointerenter",()=>hover=true);t.addEventListener("pointerleave",()=>{hover=false});t.addEventListener("focusin",()=>hover=true);t.addEventListener("focusout",()=>{hover=false});
+  const go=()=>{if(hover||t.contains(document.activeElement)){tt=setTimeout(go,1500);return}if(!RM())try{t.animate([{opacity:1},{opacity:0}],{duration:400,easing:"ease"}).onfinish=()=>t.remove();return}catch(e){}t.remove()};
+  tt=setTimeout(go,5000)}
+ function undo(r){if(r.prev){const cur=byId(r.d.id),i=L().findIndex(d=>d.id===r.d.id);r.prev.v=Math.max(r.prev.v||0,(cur&&cur.v)||0,r.d.v||0);if(i>=0)L()[i]=r.prev;mark(r.d.id,"put")}else{S.drafts=L().filter(d=>d.id!==r.d.id);mark(r.d.id,"del")}
+  const c=JSON.parse(JSON.stringify(r.c));if(r.prev)c.drf=r.d.id;c.id=null;c.r=c.r||{};cf=c;cp.v="form";tab="cpd";pf="cpd";home();window.scrollTo(0,0);
+  try{if(typeof pzSnap!=="undefined")pzSnap.set(cf,"")}catch(e){}say("Undone. Your entry is open again.")}
+
+ /* "Finish this later?" when leaving a new entry (or an opened item) with something typed:
+    a dialog on a computer, a sheet on a phone; Finish later, Discard, Keep editing */
+ if(typeof pzDiscAsk==="function"){const a0=pzDiscAsk;pzDiscAsk=function(el){if(!(typeof cf!=="undefined"&&cf&&cp.v==="form"&&(newOk()||cf.drf)))return a0.apply(this,arguments);
+   document.querySelectorAll("#pzdisc").forEach(x=>x.remove());pzDisc=el;
+   const d=document.createElement("div");d.className="twov pzdsk"+(dsk()?" pzdskd":"");d.id="pzdisc";d.setAttribute("role","alertdialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","pzdisc-h");d.setAttribute("aria-describedby","pzdisc-p");
+   /* a new entry with the inbox full (free plan): no Finish later, so the sheet isn't a dead end */
+   if(!cf.drf&&full())d.innerHTML=`<div class="twbx"><h2 id="pzdisc-h">Your inbox is full</h2><p id="pzdisc-p">The free plan keeps 25 items in your inbox, so this can't go there. Save it as an entry now, or discard it. Phyzly Plus keeps as many as you like.</p><button class="go pzdke" onclick="pzDiscKeep()">Keep editing</button><button class="opt" onclick="pzDiscGo()">Discard</button><button class="opt" onclick="pzDiscKeep();pzDrPlus()">About Plus</button></div>`;
+   else if(cf.drf)d.innerHTML=`<div class="twbx"><h2 id="pzdisc-h">Finish this later?</h2><p id="pzdisc-p">Your changes haven't been kept yet. Finish later keeps them in your inbox.</p><button class="go" onclick="pzDrAskKeep()">Finish later</button><button class="opt" onclick="pzDiscGo()">Discard changes</button><button class="opt pzdke" onclick="pzDiscKeep()">Keep editing</button></div>`;
+   else d.innerHTML=`<div class="twbx"><h2 id="pzdisc-h">Finish this later?</h2><p id="pzdisc-p">You'll find it in your inbox on the CPD log. It won't count towards your streak until you save it as an entry.</p><button class="go" onclick="pzDrAskKeep()">Finish later</button><button class="opt" onclick="pzDiscGo()">Discard</button><button class="opt pzdke" onclick="pzDiscKeep()">Keep editing</button></div>`;
+   d.addEventListener("click",ev=>{if(ev.target===d)pzDiscKeep()});d.addEventListener("keydown",ev=>{if(ev.key==="Escape"){ev.preventDefault();pzDiscKeep()}});
+   document.body.appendChild(d);if(!RM())try{d.querySelector(".twbx").animate(dsk()?[{opacity:0,transform:"translateY(12px) scale(.98)"},{opacity:1,transform:"none"}]:[{transform:"translateY(100%)"},{transform:"none"}],{duration:dsk()?500:700,easing:SLOW})}catch(e){}
+   setTimeout(()=>{const b=d.querySelector(".go");if(b)b.focus()},20)};
+  window.pzDrAskKeep=function(){const el=pzDisc;const r=cf?store():null;if(!r){pzDiscKeep();return}
+   document.querySelectorAll("#pzdisc").forEach(x=>x.remove());pzDisc=null;
+   /* then where they were going: the same control, with the form already closed */
+   const on=el?(el.getAttribute("onclick")||""):"";leave();dropIn=r.d.id;
+   if(el&&el.closest&&el.closest("#nav")){try{pzDiscarding=true;el.click()}finally{pzDiscarding=false}}
+   else if(/cpdCancel\(\)/.test(on)||!on){home();window.scrollTo(0,0)}
+   else{try{pzDiscarding=true;el.click()}catch(e){home()}finally{pzDiscarding=false}}
+   if(typeof cf!=="undefined"&&cf&&cp.v==="form")say("In your inbox. It counts once you save it as an entry.");else{undoToast(r);focusShelf(r.d.id)}}}
+
+ /* Save entry on an inbox item: the free entries rule first (the item is kept), then it becomes an entry and the item goes */
+ {const s0=cpdSave;cpdSave=function(){if(!(typeof cf!=="undefined"&&cf&&cf.drf))return s0.apply(this,arguments);
+   const D=byId(cf.drf);if(D&&D.src!=="entry"&&D.src!=="web"&&!cf.drChk){say("Tick the patient details check to save.");const b=document.getElementById("pzchk");if(b)try{b.focus()}catch(e){}return}
+   try{if(typeof pzPayCapped==="function"&&pzPayCapped()){pzPayWall("entry");return}}catch(e){}
+   const id=cf.drf,chk=cf.drChk,me=cf;delete cf.drf;delete cf.drChk;delete cf.drDel;delete cf.drFull;cf.dsv=isoD(new Date());
+   let r;try{r=s0.apply(this,arguments)}catch(e){if(cf===me){cf.drf=id;cf.drChk=chk}throw e}
+   if(typeof cf!=="undefined"&&cf&&cf===me){cf.drf=id;cf.drChk=chk;delete cf.dsv;cfRe();return r}
+   S.drafts=L().filter(d=>d.id!==id);mark(id,"del");return r}}
+
+ {const h0=home;home=function(){const r=h0.apply(this,arguments);try{place();posToast()}catch(e){console.error("drafts",e)}return r}}
+
+ const st=document.createElement("style");st.id="v579drafts";st.textContent=`
+#app{--pzdrtile:#eef2f8;--pzdrsel:var(--tint,#eaf1ff)}
+:root[data-theme="dark"] #app{--pzdrtile:#1a3354}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #app{--pzdrtile:#1a3354}}
+#app .pzdr{position:relative;margin:10px 0 0}
+html.pzlg #app .dkl>.pzdr{margin:0 0 8px}
+#app .pzdr1,#app .pzdrc{position:relative;z-index:2;background:var(--card);border-radius:16px;box-shadow:0 1px 3px rgba(10,31,61,.07);padding:4px 16px 6px}
+html.pzlg #app .dkl .pzdr1,html.pzlg #app .dkl .pzdrc{border-radius:20px;box-shadow:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06)}
+#app .pzdr1{padding:4px 16px 4px}
+#app .pzdrh{margin:12px 0 2px;font-size:15px;line-height:1.3;font-weight:600;color:var(--mute)}
+#app .pzdrs{margin-bottom:12px}
+#app .pzlip{position:absolute;left:50%;height:20px;border-radius:0 0 16px 16px;background:var(--card);box-shadow:0 1px 3px rgba(10,31,61,.08);transition:opacity .6s ease,transform .95s ${SLOW}}
+#app .pzlip1{width:94%;margin-left:-47%;bottom:-6px;z-index:1}
+#app .pzlip2{width:86%;margin-left:-43%;bottom:-12px;z-index:0;opacity:.75}
+#app .pzdrs.open .pzlip{opacity:0;transform:translateY(-12px)}
+#app .pzdrb{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:0;margin:0;border:0;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer;border-radius:12px}
+#app .pzdrb:focus-visible,#app .pzdrr:focus-visible,#app .pzdrall:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:2px}
+#app .pzdrchv{display:grid;place-items:center;width:24px;color:var(--mute)}
+#app .pzdrchv svg{transition:transform .95s ${SLOW}}
+#app .pzdrs.open .pzdrchv svg{transform:rotate(180deg)}
+#app .pzdrg{flex-shrink:0;width:36px;height:36px;border-radius:12px;background:var(--pzdrtile);color:var(--mute);display:grid;place-items:center}
+#app .pzdrgn{background:var(--navy,#0a1f3d);color:#fff}
+:root[data-theme="dark"] #app .pzdrgn{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #app .pzdrgn{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}}
+#app .pzdrtt{flex:1;min-width:0;display:block}
+#app .pzdrtt b{display:block;font-size:17px;line-height:1.35;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+#app .pzdrtt span{display:block;font-size:15px;line-height:1.45;color:var(--mute)}
+#app .pzdrr{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 0;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+#app .pzdr1 .pzdrr{border-top:0}
+#app .pzdrr:hover{background:var(--soft)}
+#app .pzdrr.sel{margin:0 -12px;width:calc(100% + 24px);padding:10px 12px;border-radius:12px;background:var(--pzdrsel);border-top-color:transparent}
+#app .pzdrr.sel+.pzdrr{border-top-color:transparent}
+#app .pzdrcv{color:var(--mute);display:grid;place-items:center}
+#app .pzdrold{margin:14px 0 2px;font-size:13px;line-height:1.45;font-weight:600;color:var(--mute)}
+#app .pzdrall{display:inline-flex;align-items:center;min-height:44px;margin:2px 0 4px -6px;padding:0 6px;border:0;background:none;color:var(--blue,#1a6bff);font:600 15px/1 inherit;cursor:pointer;border-radius:8px}
+#app .pzdrn{background:var(--card);border-radius:16px;box-shadow:0 1px 3px rgba(10,31,61,.07);padding:16px;margin:10px 0 0}
+html.pzlg #app .dkl>.pzdrn{border-radius:20px;margin:0 0 8px}
+#app .pzdrn h2{margin:0 0 4px;font-size:17px;line-height:1.35;font-weight:600}
+#app .pzdrn p{margin:0 0 12px;font-size:15px;line-height:1.5;color:var(--mute)}
+#app .pzdrnb{display:flex;flex-wrap:wrap;gap:10px}
+#app .pzdrnb>button{flex:1 1 140px;margin:0;min-height:44px;text-align:center;justify-content:center}
+#app .pzdrhd{margin:4px 0 14px}
+/* on a phone the page's heading layer (pz_head) moves this block into the form's first card as quiet card text: keep it clear of the card's top edge, and the heading in ink */
+#app>.pzdrhd{padding-top:16px}
+html.clin body #app .pzdrhd.pzct.pzcp,html.clin body #app .pzdrhd.pzct{padding-top:16px!important}
+#app .pzdrhd h2{color:var(--ink,#0a1f3d)}
+#app .pzdrf:focus{outline:none}
+#app .pzdrhd h2{margin:0 0 4px;font-size:19px;line-height:1.3;font-weight:600;letter-spacing:-.01em}
+#app .pzdrhd p{margin:0;font-size:15px;line-height:1.5;color:var(--mute)}
+html.pzlg #app .dkr>.pzdrhd{margin:-2px 0 12px}
+#app .pzdrdelw{margin:18px 0 8px;text-align:center}
+#app .pzdrdel{min-height:44px;padding:0 10px;color:var(--bad)!important;font-weight:600}
+#app .pzdrdel.sure{text-decoration:underline}
+#app #cfbar .pzdrdel{margin-right:auto;flex:0 0 auto}
+#app #cfbar .pzdrk{flex:0 1 auto;white-space:nowrap}
+#app .pzchk{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:48px;margin:12px 0 6px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-align:left;font:400 15px/1.5 inherit;cursor:pointer}
+#app .pzchk b{display:block;font-weight:600}
+#app .pzchk small{display:block;color:var(--mute);font-size:13px;line-height:1.45;margin-top:2px}
+#app .pzchkb{flex-shrink:0;width:24px;height:24px;border-radius:7px;border:1.5px solid var(--field,#6e88ad);background:var(--card);display:grid;place-items:center;color:transparent;transition:background .3s ease,border-color .3s ease}
+#app .pzchk.on .pzchkb{background:var(--navy,#0a1f3d);border-color:var(--navy,#0a1f3d);color:#fff}
+#app .pzchk:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:2px}
+#app button.go.pzoff{background:#c6d0de!important;color:#fff!important;cursor:default}
+:root[data-theme="dark"] #app button.go.pzoff{background:#2a4366!important;color:#8faed6!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #app button.go.pzoff{background:#2a4366!important;color:#8faed6!important}}
+#app .pzdrup{margin:6px 0 8px;font-size:13px;line-height:1.45;color:var(--mute)}
+#app .pzchkh{margin:0 0 6px}
+.pzdrt{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;padding:12px 12px 12px 18px;border-radius:999px;background:#0a1f3d;color:#fff;font:400 15px/1.4 Inter,-apple-system,system-ui,sans-serif;box-shadow:0 12px 30px rgba(10,31,61,.3)}
+@media (max-width:1023px){body.hasnav .pzdrt{bottom:calc(var(--navh,78px) + 36px)}}
+@media (max-width:719px){.pzdrt{border-radius:20px;width:calc(100vw - 32px)}}
+:root[data-theme="dark"] .pzdrt{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 12px 30px rgba(0,0,0,.4)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pzdrt{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 12px 30px rgba(0,0,0,.4)}}
+.pzdrt span{flex:1;min-width:0}
+.pzdrt button{flex-shrink:0;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font:600 15px/1 inherit;cursor:pointer}
+.pzdrt button:focus-visible{outline:2px solid #8fb4ff;outline-offset:2px}
+.twov.pzdsk .twbx{display:flex;flex-direction:column;gap:10px;width:100%;max-width:480px;padding:24px;max-height:calc(100dvh - 16px);overflow-y:auto;box-sizing:border-box}
+.twov.pzdsk .twbx h2{margin:0;font-size:22px;line-height:1.25;font-weight:700;letter-spacing:-.01em}
+.twov.pzdsk .twbx p{margin:0 0 6px;font-size:17px;line-height:1.5;color:var(--mute)}
+.twov.pzdsk .twbx button{width:100%;margin:0;min-height:50px;text-align:center;justify-content:center}
+.twov.pzdsk .pzdke{border:0!important;background:none!important;color:var(--blue,#1a6bff)!important}
+@media (max-width:1023px){.twov.pzdsk:not(.pzdskd){align-items:flex-end;padding:8px}.twov.pzdsk:not(.pzdskd) .twbx{max-width:none;border-radius:34px;padding:22px 20px calc(24px + env(safe-area-inset-bottom,0px))}}
+.twov.pzdskd .twbx{border-radius:24px;padding:28px}
+@media (prefers-reduced-motion:reduce){#app .pzlip,#app .pzdrchv svg,#app .pzchkb{transition:none!important}}
+@media (forced-colors:active){#app .pzdrr.sel{outline:2px solid Highlight}#app .pzchk.on .pzchkb{background:Highlight}}
+`;document.head.appendChild(st);
+}catch(e){console.error("v579 drafts",e)}})();
 
