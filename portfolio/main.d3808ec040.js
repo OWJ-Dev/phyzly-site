@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v579";let rpCtx=null,rpCat=null;
+ const RP_VER="v580";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -21005,7 +21005,7 @@ html.clin body #app .inscard h2{margin:0!important;font-size:19px!important;line
  const ic=(d,sz)=>`<svg aria-hidden="true" focusable="false" width="${sz||20}" height="${sz||20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
  const P={email:"M4 6h16v12H4zM4 7l8 6 8-6",web:"M12 3a9 9 0 100 18 9 9 0 000-18zM3.5 9h17M3.5 15h17M12 3c2.4 2.6 3.6 5.6 3.6 9s-1.2 6.4-3.6 9c-2.4-2.6-3.6-5.6-3.6-9S9.6 5.6 12 3z",
   photo:"M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M16.5 9a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z",pdf:"M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6",entry:"M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",
-  tray:"M4 13l2.5-7h11l2.5 7v6H4zM4 13h5l1.2 2h3.6l1.2-2h5",down:"M5 9l7 7 7-7",right:"M9 5l7 7-7 7",shield:"M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z",tick:"M5 12.5l4.5 4.5L19 7"};
+  tray:"M4 13l2.5-7h11l2.5 7v6H4zM4 13h5l1.2 2h3.6l1.2-2h5",down:"M5 9l7 7 7-7",right:"M9 5l7 7-7 7",shield:"M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z",tick:"M5 12.5l4.5 4.5L19 7",x:"M6 6l12 12M18 6L6 18"};
  P.share=P.pdf;
  const SRC={entry:"Unfinished entry",email:"Email",web:"Web page",photo:"Photo from your phone",pdf:"Shared from your phone",share:"Shared from your phone"};
  window.pzSourceIcon=src=>`<span class="pzdrg" aria-hidden="true">${ic(P[src]||P.entry)}</span>`;
@@ -21017,7 +21017,7 @@ html.clin body #app .inscard h2{margin:0!important;font-size:19px!important;line
  const newest=()=>L().slice().sort((a,b)=>String(b.cap||"").localeCompare(String(a.cap||"")));
  const newId=()=>"dr"+Date.now().toString(36)+Math.random().toString(36).slice(2,8).replace(/[^a-z0-9]/g,"0");
  /* what of the form a draft keeps (screen state left out, as the form's own draft keeper does) */
- const UI=new Set(["fwKeep","aq","err","phMsg","nr","del","dv","phGone","ai","ns","ko","up","from","back","keepCf","just","busy","drf","drDel","drChk","drFull","__mv"]);
+ const UI=new Set(["fwKeep","aq","err","phMsg","nr","del","dv","phGone","ai","ns","ko","up","from","back","keepCf","just","busy","drf","drDel","drChk","drFull","ogHide","ogAll","__mv"]);
  const keepCf=c=>{try{return JSON.parse(JSON.stringify(c,(k,v)=>UI.has(k)?undefined:v))}catch(e){return {}}};
  /* a change waiting to go up. Each change to a draft counts up (d.v), so a reply to an earlier send can't clear a newer
     change. "open" only moves its last-opened time (an update: it never brings back a draft deleted elsewhere) */
@@ -21034,6 +21034,12 @@ html.clin body #app .inscard h2{margin:0!important;font-size:19px!important;line
  const fromRow=r=>({id:String(r.id),src:String(r.src||"entry"),t:String(r.title||""),b:r.body&&typeof r.body==="object"?r.body:{},cap:r.captured_at||nowI(),op:r.opened_at||r.captured_at||nowI()});
  /* did the last try reach the account? (false: the card says the drafts are on this device only for now) */
  let upOk=true;
+ /* stage 1b: the email notices (not kept on the device: they come from the account) */
+ const KINDS=["arrived","turned_away","unverified","full","big","odd","dupe_inbox","dupe_logged"];let EV=[];const evGone=new Set();
+ window.pzCapEvents=()=>EV.slice();
+ /* closing a notice deletes it from the account too */
+ function evDrop(pred){const go=EV.filter(pred);if(!go.length)return;go.forEach(e=>evGone.add(+e.id));EV=EV.filter(e=>!pred(e));
+  if(sbOk()){const ids=go.map(e=>+e.id);PZ.sb.from("capture_events").delete().in("id",ids).then(()=>{},()=>{})}}
  const netErr=e=>!e||!e.code||/fetch|network|failed/i.test(String(e.message||""));
  async function dsync(){if(!sbOk())return;if(busy){again=true;return}busy=true;const uid=PZ.user.id;let changed=false,bad=false;
   try{const pend=SY().pend;
@@ -21055,6 +21061,9 @@ html.clin body #app .inscard h2{margin:0!important;font-size:19px!important;line
    L().forEach(d=>{if(pend2[d.id]==="put"&&!keep.some(x=>x.id===d.id))keep.push(d)});
    const before=JSON.stringify(L());S.drafts=keep;if(JSON.stringify(keep)!==before)changed=true;
    upOk=!bad;
+   /* stage 1b: notices about emails (backend 031); none until it's set up */
+   try{const ev=await PZ.sb.from("capture_events").select("id,kind,sender,draft_id,email_ref,n,created_at").order("created_at",{ascending:false}).limit(20);
+    if(!ev.error&&sbOk()&&PZ.user.id===uid){const nx=(ev.data||[]).filter(x=>x&&x.id&&KINDS.includes(x.kind)&&!evGone.has(+x.id));if(JSON.stringify(nx)!==JSON.stringify(EV)){EV=nx;changed=true}}}catch(e){}
    /* not opened for 90 days (going by the account's last-opened time, so one kept on another device stays) */
    const gone=L().filter(d=>ago(d.op||d.cap)>=KEEP&&!pend2[d.id]);if(gone.length){gone.forEach(d=>{SY().pend[d.id]="del"});S.drafts=L().filter(d=>!gone.includes(d));changed=true;again=true}
    if(changed){save();redraw()}}
@@ -21100,7 +21109,42 @@ html.clin body #app .inscard h2{margin:0!important;font-size:19px!important;line
    if(soonGone.length){const when=Math.min(...soonGone.map(d=>Date.parse(d.op||d.cap)+KEEP*DAY)),n=soonGone.length;
     return `<section class="pzdrn" id="pzdrn" aria-labelledby="pzdrn-h"><h2 id="pzdrn-h">${n===1?"1 item in your inbox will be deleted":n+" items in your inbox will be deleted"} on ${E2(isoDay(when))}</h2><p>${n===1?"It hasn't":"They haven't"} been opened for nearly 90 days. Keep any you still want.</p><div class="pzdrnb"><button type="button" class="opt" onclick="pzDrLook()">Look at ${n===1?"it":"them"}</button><button type="button" class="go" onclick="pzDrKeepAll()">${n===1?"Keep it":"Keep all "+n}</button></div></section>`}
    if(fullSaid&&full())return `<section class="pzdrn" id="pzdrn" aria-labelledby="pzdrn-h"><h2 id="pzdrn-h">Your inbox is full</h2><p>The free plan keeps 25 items in your inbox. Save or delete some to make room, or get Phyzly Plus to keep as many as you like.</p><div class="pzdrnb"><button type="button" class="opt" onclick="pzDrLook()">Open your inbox</button><button type="button" class="go" onclick="pzDrPlus()">About Plus</button></div></section>`;
+   return evNotice();
   }catch(e){}return ""}
+ /* stage 1b: one email notice at a time: turned away first, then files left out, repeats, and new arrivals */
+ function evNotice(){if(!EV.length)return "";const first=k=>EV.find(e=>e.kind===k);
+  const sec=(e,h,p,btns)=>`<section class="pzdrn pzcapn" id="pzdrn" data-ev="${+e.id}" aria-labelledby="pzdrn-h"><button type="button" class="pzcapx" aria-label="Close" onclick="pzCapClose(${+e.id})">${ic(P.x,18)}</button><h2 id="pzdrn-h">${h}</h2><p>${p}</p>${btns?`<div class="pzdrnb">${btns}</div>`:""}</section>`;
+  const who=e=>`<b class="pzcapw">${E2(e.sender||"an address Phyzly doesn't know")}</b>`;
+  let e;
+  if((e=first("turned_away")))return e.sender?sec(e,"An email couldn't be added",`It came from ${who(e)}, which isn't one of your addresses. If that's you, add it and forward the email again.`,`<button type="button" class="opt" onclick="pzCapClose(${+e.id})">Not me</button><button type="button" class="go" onclick="pzCapAdd(${+e.id})">Add this address</button>`)
+   :sec(e,"An email couldn't be added","Phyzly couldn't tell which address it came from, so it wasn't added. Forward it again from one of your addresses.",`<button type="button" class="go" onclick="pzCapClose(${+e.id})">OK</button>`);
+  if((e=first("unverified")))return sec(e,"An email couldn't be added",e.sender?`Phyzly couldn't confirm it really came from ${who(e)}, so it wasn't added. If you sent it, forward it again from your usual email app.`:"Phyzly couldn't confirm who sent it, so it wasn't added. If you sent it, forward it again from your usual email app.",`<button type="button" class="go" onclick="pzCapClose(${+e.id})">OK</button>`);
+  if((e=first("full")))return sec(e,"An email couldn't be added",`Your inbox is full, so the email from ${who(e)} wasn't added. The free plan keeps 25 items in your inbox. Save or delete some to make room, or get Phyzly Plus to keep as many as you like.`,`<button type="button" class="opt" onclick="pzCapClose(${+e.id});pzDrLook()">Open your inbox</button><button type="button" class="go" onclick="pzDrPlus()">About Plus</button>`);
+  if((e=first("big"))&&byId(e.draft_id)){const n=Math.max(1,+e.n||1);return sec(e,"Some files were left out",`An email you forwarded is in your inbox, but ${n===1?"a file in it was":n+" files in it were"} left out because the email went over 20 MB. Send ${n===1?"it":"them"} on ${n===1?"its":"their"} own to add ${n===1?"it":"them"}.`,`<button type="button" class="go" onclick="pzCapOpenItem(${+e.id})">Open it</button>`)}
+  if((e=first("odd"))&&byId(e.draft_id)){const n=Math.max(1,+e.n||1);return sec(e,"Some files couldn't be added",`An email you forwarded is in your inbox, but Phyzly can't open ${n===1?"one of its files":n+" of its files"}. PDFs and photos (JPEG, PNG or WebP) can be added, up to 12 an email.`,`<button type="button" class="go" onclick="pzCapOpenItem(${+e.id})">Open it</button>`)}
+  if((e=first("dupe_inbox")))return sec(e,"Already in your inbox",+e.n===1?"A file in this email is already in your inbox.":"You've forwarded this email before, and it's still in your inbox.",`<button type="button" class="opt" onclick="pzCapKeepCopy(${+e.id})">Keep a copy anyway</button><button type="button" class="go" onclick="pzCapClose(${+e.id})">OK</button>`);
+  if((e=first("dupe_logged")))return sec(e,"You've already logged this","A file in this email is already in one of your entries.",`<button type="button" class="opt" onclick="pzCapKeepCopy(${+e.id})">Keep a copy anyway</button><button type="button" class="go" onclick="pzCapClose(${+e.id})">OK</button>`);
+  const arr=EV.filter(x=>x.kind==="arrived"&&byId(x.draft_id));
+  if(arr.length){e=arr[0];return sec(e,"New in your inbox",arr.length===1?"An email you forwarded is in your inbox, ready when you are.":`${arr.length} emails you forwarded are in your inbox, ready when you are.`,
+   arr.length===1?`<button type="button" class="go" onclick="pzCapOpenItem(${+e.id})">Open it</button>`:`<button type="button" class="go" onclick="pzCapArrivedLook()">Look at them</button>`)}
+  return ""}
+ /* after a notice closes: focus goes to the next one, or the inbox card, or the page's title */
+ function afterClose(){cfRe();setTimeout(()=>{const n=document.querySelector("#pzdrn h2");if(n){n.setAttribute("tabindex","-1");try{n.focus({preventScroll:true})}catch(e){}return}focusShelf()},60)}
+ window.pzCapClose=function(id){evDrop(e=>+e.id===+id);if(EV.some(e=>e.kind==="arrived"&&+e.id===+id))evDrop(e=>e.kind==="arrived");afterClose()};
+ window.pzCapArrivedLook=function(){evDrop(e=>e.kind==="arrived");pzDrLook()};
+ window.pzCapOpenItem=function(id){const e=EV.find(x=>+x.id===+id);if(!e)return;const did=e.draft_id;evDrop(x=>x.draft_id===did&&(x.kind==="arrived"||x.kind==="big"||x.kind==="odd"));if(byId(did))pzDrOpen(did);else afterClose()};
+ window.pzCapAdd=function(id){const e=EV.find(x=>+x.id===+id),em=e&&e.sender||"";evDrop(x=>+x.id===+id);try{if(typeof pzCapOpen==="function")pzCapOpen(em)}catch(err){}};
+ let keeping=false;
+ window.pzCapKeepCopy=async function(id){if(keeping)return;if(!sbOk()){try{toast("Connect to the internet to do that.")}catch(e){}return}keeping=true;
+  const b=document.querySelector(`#pzdrn[data-ev="${+id}"] .opt`);if(b){b.setAttribute("aria-busy","true");b.textContent="Keeping a copy…"}
+  let r=null;try{r=await PZ.sb.functions.invoke("capture",{body:{act:"keep",event:+id}})}catch(e){}keeping=false;
+  /* the notice goes only once the copy is made (or the email is no longer there); otherwise it stays to try again */
+  const d=r&&r.data;
+  if(d&&d.ok){evDrop(x=>+x.id===+id);say("A copy is in your inbox.");try{toast("A copy is in your inbox")}catch(e){}soon()}
+  else if(d&&d.why==="gone"){evDrop(x=>+x.id===+id);try{toast("That email isn't available any more. Forward it again.")}catch(e){}}
+  else if(d&&d.why==="full"){try{toast("Your inbox is full. Save or delete something to make room, then try again.")}catch(e){}}
+  else{try{toast("We couldn't do that just now. Try again in a moment.")}catch(e){}}
+  afterClose()};
  window.pzDrLook=function(){setOpen(true);showAll=true;justOpened=true;fullSaid=false;cfRe();setTimeout(()=>{const s=document.getElementById("pzdr");if(s)try{s.scrollIntoView({block:"start",behavior:RM()?"auto":"smooth"});const b=s.querySelector(".pzdrb,.pzdrr");if(b)b.focus({preventScroll:true})}catch(e){}},60)};
  window.pzDrKeepAll=function(){const kk=L().filter(d=>ago(d.op||d.cap)>=KEEP-WARN),n1=kk.length;kk.forEach(d=>{d.op=nowI();mark(d.id,"open")});say(n1===1?"Kept. It'll stay for another 90 days.":"Kept. They'll stay for another 90 days.");cfRe();focusShelf()};
  window.pzDrHere=function(){const t=document.getElementById("cf-t");if(t)try{t.focus()}catch(e){}};
@@ -21138,6 +21182,11 @@ html.clin body #app .inscard h2{margin:0!important;font-size:19px!important;line
     else h1.textContent=D.src==="entry"?"Unfinished entry":"New entry from "+({email:"your email",web:"a web page"}[D.src]||"your phone");
     const hd=`<div class="pzdrhd">${wide?"":`<h2>${D.src==="entry"?"Unfinished entry":"New entry from "+E2({email:"your email",web:"a web page"}[D.src]||"your phone")}</h2>`}<p>Nothing is logged until you press Save entry.</p></div>`;
     if(wide)h1.insertAdjacentHTML("afterend",hd);else{const f=a.querySelector(":scope>.cftyr")||a.querySelector(":scope>.nvband");if(f)f.insertAdjacentHTML(f.classList.contains("nvband")?"afterend":"beforebegin",hd)}}
+   /* stage 1b: an email shows what came in above the fields (OriginalPreview), and the date row says what its date is */
+   if(D.src==="email"&&D.b&&D.b.em&&!document.getElementById("pzog")){const hdEl=a.querySelector(".pzdrhd");if(hdEl)hdEl.insertAdjacentHTML("afterend",original(D.b.em))}
+   if(D.src!=="entry"){const di=document.getElementById("cf-d"),lb=di&&a.querySelector('label[for="cf-d"]');if(lb&&lb.textContent!=="Date of the activity")lb.textContent="Date of the activity";
+    const same=D.b&&D.b.cf&&cf.d===D.b.cf.d;if(di&&same&&!document.getElementById("pzdh")){di.parentElement.insertAdjacentHTML("beforeend",`<p class="tag pzdh" id="pzdh">The day this arrived. Change it if the activity was on another day.</p>`);di.setAttribute("aria-describedby","pzdh")}
+    if(di&&!di.dataset.pzdh){di.dataset.pzdh="1";di.addEventListener("input",()=>{const h=document.getElementById("pzdh");if(h&&D.b&&D.b.cf&&di.value!==D.b.cf.d){h.remove();di.removeAttribute("aria-describedby")}})}}
    /* the patient check: drafts that came from outside Phyzly (not unfinished entries or web pages) */
    const ext=D.src!=="entry"&&D.src!=="web";
    if(ext&&!document.getElementById("pzchk")&&bar){bar.insertAdjacentHTML("beforebegin",`<button type="button" class="pzchk${cf.drChk?" on":""}" id="pzchk" role="checkbox" aria-checked="${!!cf.drChk}" aria-describedby="pzchk-s" onclick="pzDrChk()"><span class="pzchkb" aria-hidden="true">${ic(P.tick,16)}</span><span><b>There are no patient-identifiable details in this entry</b><small id="pzchk-s">Names, dates of birth, NHS or hospital numbers, addresses, or photos of a patient.</small></span></button>`)}
@@ -21150,6 +21199,20 @@ html.clin body #app .inscard h2{margin:0!important;font-size:19px!important;line
   /* inbox full (free plan): after Finish later with no room */
   if(cf.drFull&&!document.getElementById("pzdrfull")){const h=`<div class="pzdrn pzdrnf" id="pzdrfull" role="alert"><h2>Your inbox is full</h2><p>The free plan keeps 25 items in your inbox. Save or delete some to make room, or get Phyzly Plus to keep as many as you like.</p><div class="pzdrnb"><button type="button" class="go" onclick="pzDrPlus()">About Plus</button></div></div>`;
    if(bar)bar.insertAdjacentHTML("beforebegin",h)}}
+ /* the email that came in (plain text only: nothing in it loads or runs) */
+ const KB=n=>{n=+n||0;return n>=1048576?(n/1048576).toFixed(1).replace(/\.0$/,"")+" MB":Math.max(1,Math.round(n/1024))+" KB"};
+ const WHY={type:"Phyzly can't open that file",big:"That file is too big",many:"Only 12 files can be added",fetch:"That file couldn't be fetched. Forward it again."};
+ function whenOf(iso){const d=new Date(iso);if(isNaN(d))return "";try{return d.toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"Europe/London"})+", "+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"})}catch(e){return isoDay(iso)}}
+ function original(em){const tx=String(em.tx||""),long=tx.split("\n").length>4||tx.length>280,hid=!!cf.ogHide,all=!!cf.ogAll,who=String(em.of||em.nm||em.fr||"");
+  const files=(Array.isArray(em.fl)?em.fl:[]).map(f=>`<li>${ic(String(f.id||"").startsWith("pd")?P.pdf:P.photo,18)}<span>${E2(f.n||"file")} · ${KB(f.s)}</span></li>`).join("")+
+   (Array.isArray(em.dr)?em.dr:[]).map(f=>`<li class="off"><span>${E2(f.n||"file")}<small>${WHY[f.w]||WHY.type}</small></span></li>`).join("");
+  return `<section class="pzog" id="pzog" aria-labelledby="pzog-h"><div class="pzogh"><h3 id="pzog-h">Original email</h3><button type="button" class="lnk pzogx" aria-expanded="${!hid}" aria-controls="pzog-b" onclick="pzOgHide()">${hid?"Show":"Hide"}</button></div>`+
+   `<div id="pzog-b"${hid?" hidden":""}><b class="pzogs">${E2(em.sub||"(No subject)")}</b><p class="pzogf">${who?"From "+E2(who):""}${who&&em.at?" · ":""}${E2(whenOf(em.at))}</p>`+
+   (tx?`<div class="pzogt${all?" all":""}" id="pzogt">${E2(tx)}</div>${long?`<button type="button" class="lnk pzogm" aria-expanded="${all}" aria-controls="pzogt" onclick="pzOgAll()">${all?"Show less":"Show the full email"}</button>`:""}`:"")+
+   (files?`<ul class="pzogc" aria-label="Files">${files}</ul>`:"")+`</div></section>`+
+   `<p class="pzogp">${ic(P.shield,18)}<span>Before you save, check there's nothing here that could identify a patient.</span></p>`}
+ window.pzOgHide=function(){cf.ogHide=!cf.ogHide;const o=document.getElementById("pzog");if(o){const b=o.querySelector(".pzogx"),x=document.getElementById("pzog-b");if(x)x.hidden=!!cf.ogHide;if(b){b.textContent=cf.ogHide?"Show":"Hide";b.setAttribute("aria-expanded",String(!cf.ogHide))}}};
+ window.pzOgAll=function(){cf.ogAll=!cf.ogAll;const t=document.getElementById("pzogt"),b=document.querySelector("#pzog .pzogm");if(t)t.classList.toggle("all",!!cf.ogAll);if(b){b.textContent=cf.ogAll?"Show less":"Show the full email";b.setAttribute("aria-expanded",String(!!cf.ogAll))}};
  window.pzDrChk=function(){cf.drChk=!cf.drChk;cfRe();setTimeout(()=>{const b=document.getElementById("pzchk");if(b)try{b.focus({preventScroll:true})}catch(e){}},30)};
 
  /* Finish later: a new entry (from the leave question) or an item opened in the form */
@@ -21168,9 +21231,9 @@ html.clin body #app .inscard h2{margin:0!important;font-size:19px!important;line
   const c=d.b&&d.b.cf&&typeof d.b.cf==="object"?JSON.parse(JSON.stringify(d.b.cf)):{t:d.t||""};
   const base={id:null,d:isoD(new Date()),t:"",ty:"course",m:60,tm:"",otj:false,ks:[],r:{l:"",c:"",b:""}};
   const n=Object.assign(base,c,{id:null,drf:id});n.r=Object.assign({l:"",c:"",b:""},n.r||{});n.ks=Array.isArray(n.ks)?n.ks:[];
-  d.op=nowI();mark(id,"open");
+  d.op=nowI();mark(id,"open");evDrop(x=>x.draft_id===id&&(x.kind==="arrived"||x.kind==="big"||x.kind==="odd"));
   try{if(typeof pzDraftClear==="function")pzDraftClear()}catch(e){}
-  cf=n;cp.v="form";tab="cpd";pf="cpd";home();window.scrollTo(0,0);
+  cf=n;try{cfPhSeen=n}catch(e){}cp.v="form";tab="cpd";pf="cpd";home();window.scrollTo(0,0);
   setTimeout(()=>{const h=document.querySelector(dsk()?"#app .dkr>h1":"#app .pzdrhd h2")||document.querySelector("#app h1");if(h){h.setAttribute("tabindex","-1");h.classList.add("pzdrf");try{h.focus({preventScroll:true})}catch(e){}}},60)};
 
  /* the toast: navy, 5 seconds, with Undo */
@@ -21303,8 +21366,185 @@ html.pzlg #app .dkr>.pzdrhd{margin:-2px 0 12px}
 .twov.pzdsk .pzdke{border:0!important;background:none!important;color:var(--blue,#1a6bff)!important}
 @media (max-width:1023px){.twov.pzdsk:not(.pzdskd){align-items:flex-end;padding:8px}.twov.pzdsk:not(.pzdskd) .twbx{max-width:none;border-radius:34px;padding:22px 20px calc(24px + env(safe-area-inset-bottom,0px))}}
 .twov.pzdskd .twbx{border-radius:24px;padding:28px}
+/* stage 1b: the original email above the form (OriginalPreview), the date hint, the email notices */
+#app .pzog{margin:4px 0 8px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--bg,#f5f6f8);color:var(--ink)}
+#app .pzogh{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#app .pzog .pzogh h3{margin:0!important;padding:0!important;font-size:13px!important;line-height:1.4!important;font-weight:600!important;letter-spacing:0!important;color:var(--mute)!important}
+#app .pzogx,#app .pzogm{min-height:44px;padding:0 4px;font-weight:600}
+#app .pzogx{margin:-10px -4px -10px 0}
+#app .pzogs{display:block;margin:2px 0 2px;font-size:17px;line-height:1.35;font-weight:600;overflow-wrap:anywhere}
+#app .pzogf{margin:0 0 8px;font-size:15px;line-height:1.45;color:var(--mute);overflow-wrap:anywhere}
+#app .pzogt{font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#app .pzogt.all{display:block;-webkit-line-clamp:unset;overflow:visible;max-height:none}
+#app .pzogm{margin:0 0 4px -4px}
+#app .pzogc{list-style:none;margin:8px 0 2px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+#app .pzogc li{display:flex;align-items:center;gap:8px;min-height:40px;max-width:100%;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+#app .pzogc li svg{flex-shrink:0;color:var(--mute)}
+#app .pzogc li.off{border-style:dashed;background:transparent;color:var(--mute)}
+#app .pzogc small{display:block}
+#app .pzogp{display:flex;gap:10px;align-items:flex-start;margin:4px 0 12px;font-size:15px;line-height:1.5;color:var(--mute)}
+#app .pzogp svg{flex-shrink:0;margin-top:2px;color:var(--slate-ink,#4a6285)}
+#app .pzdh{margin:6px 0 0}
+#app .pzcapn{position:relative}
+#app .pzcapn h2{padding-right:40px}
+#app .pzcapx{position:absolute;top:6px;right:6px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:999px;background:none;color:var(--mute);cursor:pointer}
+#app .pzcapx:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:-2px}
+#app .pzcapw{font-weight:600;color:var(--ink);overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){#app .pzlip,#app .pzdrchv svg,#app .pzchkb{transition:none!important}}
 @media (forced-colors:active){#app .pzdrr.sel{outline:2px solid Highlight}#app .pzchk.on .pzchkb{background:Highlight}}
 `;document.head.appendChild(st);
 }catch(e){console.error("v579 drafts",e)}})();
+
+/* ---------- v580: Capture from anywhere, stage 1b part 1 (owner's brief 2 Dec 2026 22:02, "Build" 3 Dec 2026 18:07).
+   Portfolio only. A page in Profile (an "Inbox" group after Portfolio tools; the Portfolio has no Settings heading) with
+   the Email it in section: the person's own address (made the first time it's opened) with Copy, the patient line, the
+   addresses they can send from (the sign-in email, and up to 5 more, each confirmed with a 6-digit code the capture
+   function emails), and Get a new address (the old one stops working at once). Emails sent to the address arrive in the
+   Inbox on the CPD log (layers/pz_drafts.js shows them, with their notices). The rest of the page (sharing from a phone,
+   Good to know) comes in part 2.
+   Needs backend/031_capture.sql and the capture function; until they're there the page says email-in isn't switched on. ---------- */
+(function(){
+ if(window.PZ_ONLY!=="portfolio")return;
+ const A=()=>document.getElementById("app");
+ const E2=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const ic=(d,sz,w)=>`<svg aria-hidden="true" focusable="false" width="${sz||20}" height="${sz||20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||1.75}" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+ const P={tray:"M4 13l2.5-7h11l2.5 7v6H4zM4 13h5l1.2 2h3.6l1.2-2h5",copy:"M9 9h11v11H9zM5 15H4V4h11v1",tick:"M5 12.5l4.5 4.5L19 7",shield:"M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z",chev:"M9 6l6 6-6 6"};
+ const say=t=>{try{let r=document.getElementById("pzcaplive");if(!r){r=document.createElement("div");r.id="pzcaplive";r.setAttribute("role","status");r.setAttribute("aria-live","polite");r.style.cssText="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap";document.body.appendChild(r)}r.textContent="";setTimeout(()=>{r.textContent=t},60)}catch(e){}};
+ /* an email address in its plain form only (the same rule as the server's) */
+ const PLAIN=/^[a-z0-9._%+'-]+@[a-z0-9.-]+\.[a-z]{2,}$/;
+ const acct=()=>{try{return !!(window.PZ&&PZ.on&&PZ.sb&&PZ.user&&PZ.user.id&&S.acct&&!S.acct.guest)}catch(e){return false}};
+ const onPage=()=>{try{return tab==="me"&&window.meSub==="Capture"}catch(e){return false}};
+ const CLon=()=>{try{return !!(window.CL&&CL())}catch(e){return false}};
+
+ /* what the page knows: the address and the lists, from the account each time the page opens */
+ const C={st:"idle",uid:null,addr:"",signin:"",senders:[],adding:false,email:"",codeFor:"",code:"",err:{},busy:"",copied:false,newSure:false,rmSure:""};
+ const reset=()=>Object.assign(C,{st:"idle",uid:null,addr:"",signin:"",senders:[],adding:false,email:"",codeFor:"",code:"",err:{},busy:"",copied:false,newSure:false,rmSure:""});
+ async function load(){if(!acct()){C.st="guest";return draw()}const uid=PZ.user.id;C.st="loading";C.uid=uid;draw();
+  let r=null;try{r=await PZ.sb.rpc("capture_address")}catch(e){}
+  if(!onPage()||!PZ.user||PZ.user.id!==uid)return;
+  if(r&&!r.error&&r.data&&r.data.ok){take(r.data);C.st="ok"}
+  else C.st=(r&&r.error&&(r.error.code==="PGRST202"||/capture_address/.test(r.error.message||"")))?"off":"err";
+  draw()}
+ function take(d){C.addr=String(d.address||"");C.signin=String(d.signin||"");C.senders=(Array.isArray(d.senders)?d.senders:[]).filter(s=>s&&s.email).map(s=>({email:String(s.email),ok:!!s.ok}));
+  const p=C.senders.find(s=>!s.ok);if(p&&!C.codeFor)C.codeFor=p.email}
+
+ /* ---------- the page ---------- */
+ const chevSvg=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`;
+ const errP=(k)=>C.err[k]?`<p class="pzqer" id="pzce-${k}" role="alert">${E2(C.err[k])}</p>`:"";
+ function body(){
+  if(C.st==="guest")return `<div class="s2card"><p class="pzqm">Sign in to your Phyzly account to get your own address for sending things to your inbox.</p></div>`;
+  if(C.st==="loading"||C.st==="idle")return `<div class="s2card" aria-busy="true"><p class="pzqm">Getting your address…</p></div>`;
+  if(C.st==="off")return `<div class="s2card"><p class="pzqm">Email-in isn't switched on yet. When it is, your address will be here.</p></div>`;
+  if(C.st==="err")return `<div class="s2card"><p class="pzqm">We couldn't get your address just now. Check your connection and try again.</p><button type="button" class="s2btn s2lt" onclick="pzCapLoad()">Try again</button></div>`;
+  const rows=[`<div class="pzqr"><span class="pzqt"><b>${E2(C.signin||"Your sign-in email")}</b><small>Your sign-in email</small></span></div>`];
+  /* addresses are never put inside onclick: each row's buttons name it by its place in the list */
+  C.senders.forEach((s,i)=>{const em=E2(s.email);
+   if(s.ok)rows.push(`<div class="pzqr"><span class="pzqt"><b>${em}</b><small>Confirmed</small></span><button type="button" class="lnk pzqrm${C.rmSure===s.email?" sure":""}" ${C.rmSure===s.email?"":`aria-label="Remove ${em}"`} onclick="pzCapRemove(${i})">${C.rmSure===s.email?"Tap again to remove":"Remove"}</button></div>`);
+   else if(C.codeFor!==s.email)rows.push(`<div class="pzqr pzqk"><span class="pzqt"><b>${em}</b><small>Not confirmed yet. Send a new code to finish adding it.</small></span><button type="button" class="lnk pzqnew" onclick="pzCapResend(${i})">${C.busy==="send:"+s.email?"Sending…":"Send a new code"}</button></div>`);
+   else rows.push(`<div class="pzqr pzqk"><span class="pzqt"><b>${em}</b><small id="pzqk-l">Enter the 6-digit code we sent to this address. It works for 30 minutes. If it isn't there, check your junk folder.</small></span>`+
+    `<form class="pzqf" novalidate onsubmit="event.preventDefault();pzCapConfirm(${i})"><input id="pzcap-code" class="cin pzqcd" inputmode="numeric" autocomplete="one-time-code" maxlength="7" pattern="[0-9 ]*" aria-labelledby="pzqk-l" aria-describedby="${C.err.code?"pzce-code":""}" value="${E2(C.code)}" oninput="pzCapCodeIn(this.value)"><button type="submit" class="s2btn s2dk pzqsm"${C.busy==="confirm"?' aria-busy="true"':""}>${C.busy==="confirm"?"Checking…":"Confirm"}</button></form>`+
+    `${errP("code")}<button type="button" class="lnk pzqnew" onclick="pzCapResend(${i})">${C.busy==="send:"+s.email?"Sending…":"Send a new code"}</button></div>`)});
+  if(C.senders.length<5){
+   if(C.adding)rows.push(`<form class="pzqr pzqadd" novalidate onsubmit="event.preventDefault();pzCapSend(document.getElementById('pzcap-em').value)"><label class="pzql" for="pzcap-em">Add an address</label><span class="pzqf"><input id="pzcap-em" class="cin" type="email" autocomplete="email" inputmode="email" maxlength="254" value="${E2(C.email)}" oninput="pzCapEmIn(this.value)" aria-describedby="${C.err.add?"pzce-add":"pzqadd-h"}"><button type="submit" class="s2btn s2dk pzqsm"${C.busy==="send"?' aria-busy="true"':""}>${C.busy==="send"?"Sending…":"Send a code"}</button></span><small class="pzqsub" id="pzqadd-h">We'll email a code to this address to check it's yours.</small>${errP("add")}</form>`);
+   else rows.push(`<div class="pzqr"><button type="button" class="lnk pzqadb" onclick="pzCapAddOpen()">+ Add an address</button></div>`)}
+  else rows.push(`<div class="pzqr"><small class="pzqsub">You can send from up to 5 addresses as well as your sign-in email. Remove one to add another.</small></div>`);
+  return `<div class="mgh pzqh" role="heading" aria-level="2">Email it in</div>`+
+   `<div class="s2card pzqa"><p class="pzqal pzsr" id="pzqal">Your Phyzly address</p><p class="pzcad" id="pzcad" aria-labelledby="pzqal pzcad">${E2(C.addr)}</p>`+
+   `<button type="button" class="s2btn s2lt pzqcp" onclick="pzCapCopy()" aria-label="${C.copied?"Copied":"Copy your Phyzly address"}">${ic(C.copied?P.tick:P.copy,18,1.9)}<span>${C.copied?"Copied":"Copy"}</span></button>`+
+   `<p class="pzqm">Forward certificates and course emails here from one of the addresses below. They go into your inbox on the CPD log.</p></div>`+
+   `<div class="pzqpt">${ic(P.shield,18)}<p>Never forward patient information. This address is for your own learning, so leave out anything that could identify a patient.</p></div>`+
+   `<div class="mgh pzqh" role="heading" aria-level="2">Addresses you can send from</div><div class="s2card s2list pzqls">${rows.join("")}</div>`+
+   `<div class="mgh pzqh" role="heading" aria-level="2">Get a new address</div><p class="pzqm pzqpad">If your address has been shared with someone else, get a new one. The old address stops working straight away, so anything sent to it after that won't arrive.</p>`+
+   `${errP("new")}<button type="button" class="s2btn s2lt pzqnw${C.newSure?" sure":""}" onclick="pzCapNew()"${C.busy==="new"?' aria-busy="true"':""}>${C.busy==="new"?"Getting a new address…":C.newSure?"Tap again to get a new address":"Get a new address"}</button>`}
+ function page(){return `<div class="nvband nvme nvtab s2hd"><button class="lnk" onclick="pzCapBack()">‹ Profile</button><h1>Capture from anywhere</h1><p class="tag">Send things to Phyzly and they go into your inbox on the CPD log, ready to log when you are.</p></div><div class="pzcap" id="pzcap">${body()}</div>`}
+ /* redraw the page's own part only, keeping focus on the same control */
+ function draw(){if(!onPage())return;const box=document.getElementById("pzcap");if(!box)return;const f=document.activeElement,fid=f&&f.id,fcl=f&&f.className&&String(f.className).split(" ")[0],y=window.scrollY;
+  box.innerHTML=body();window.scrollTo(0,y);const g=(fid&&document.getElementById(fid))||(fcl&&box.querySelector("."+fcl));if(g&&box.contains(g))try{g.focus({preventScroll:true})}catch(e){}}
+
+ /* ---------- what the buttons do ---------- */
+ window.pzCapLoad=load;
+ window.pzCapOpen=function(prefill){reset();const pf=String(prefill||"").toLowerCase();if(pf&&PLAIN.test(pf)){C.adding=true;C.email=pf.slice(0,254)}try{tab="me";window.meSub="Capture";home();window.scrollTo(0,0)}catch(e){}
+  setTimeout(()=>{const h=document.querySelector("#app .nvband h1");if(h){h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}},60)};
+ window.pzCapBack=function(){window.meSub=null;reset();meScreen();window.scrollTo(0,0);setTimeout(()=>{const b=document.getElementById("pzcaprow");if(b)try{b.focus({preventScroll:true})}catch(e){}},60)};
+ window.pzCapCopy=async function(){const t=C.addr;if(!t)return;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
+  if(!ok){try{const r=document.createRange(),n=document.getElementById("pzcad");r.selectNodeContents(n);const s=getSelection();s.removeAllRanges();s.addRange(r);ok=document.execCommand&&document.execCommand("copy")}catch(e){}}
+  if(ok){C.copied=true;draw();say("Copied");setTimeout(()=>{C.copied=false;draw()},2000)}else say("Select the address to copy it.")};
+ window.pzCapAddOpen=function(){C.adding=true;C.err={};draw();setTimeout(()=>{const i=document.getElementById("pzcap-em");if(i)i.focus()},30)};
+ window.pzCapEmIn=v=>{C.email=v};
+ window.pzCapCodeIn=v=>{C.code=v};
+ const SENDWHY={signin_email:"That's your sign-in email, so you can send from it already.",email:"Check the email address and try again.",already:"That address is already on your list.",
+  many:"You can add up to 5 addresses. Remove one to add another.",wait:"We sent a code less than a minute ago. Check that inbox, or try again in a minute.",slow:"That's a lot of codes. Try again later.",
+  send:"We couldn't send the code. Try again in a moment.",off:"We couldn't send the code just now. Try again in a moment.",signin:"Sign in again, then try again."};
+ window.pzCapSend=async function(email){if(C.busy)return;const em=String(email||"").trim().toLowerCase(),fromList=C.senders.some(s=>s.email===em);const k=fromList?"code":"add";
+  C.err={};if(!PLAIN.test(em)||em.length>254){C.err[k]=SENDWHY.email;draw();return}
+  if(em===C.signin){C.err[k]=SENDWHY.signin_email;draw();return}
+  C.busy=fromList?"send:"+em:"send";draw();let r=null;try{r=await PZ.sb.functions.invoke("capture",{body:{act:"code",email:em}})}catch(e){}C.busy="";
+  const d=r&&r.data;
+  if(d&&d.ok){C.adding=false;C.email="";C.codeFor=em;C.code="";if(!C.senders.some(s=>s.email===em))C.senders.push({email:em,ok:false});draw();say("We've sent a code to "+em+".");setTimeout(()=>{const i=document.getElementById("pzcap-code");if(i)i.focus()},40)}
+  else{if(fromList)C.codeFor=em;C.err[k]=SENDWHY[d&&d.why]||SENDWHY.off;draw()}};
+ const CONFWHY={wrong:"That code isn't right. Check it and try again.",old:"That code has run out. Send a new one.",tries:"Too many tries. Send a new code.",none:"Send a code first.",signin:"Sign in again, then try again."};
+ window.pzCapResend=i=>{const s=C.senders[+i];if(s)pzCapSend(s.email)};
+ window.pzCapConfirm=async function(i){const s0=C.senders[+i];if(!s0||C.busy)return;const email=s0.email;const code=String(C.code||"").replace(/\s+/g,"");C.codeFor=email;C.err={};
+  if(!/^\d{6}$/.test(code)){C.err.code="Enter the 6 digits from the email.";draw();return}
+  C.busy="confirm";draw();let r=null;try{r=await PZ.sb.rpc("capture_confirm_sender",{p_email:email,p_code:code})}catch(e){}C.busy="";
+  const d=r&&!r.error?r.data:null;
+  if(d&&d.ok){C.code="";C.codeFor="";const s=C.senders.find(x=>x.email===email);if(s)s.ok=true;draw();say(email+" is added. You can send from it now.");try{toast("Address added")}catch(e){}}
+  else{C.err.code=d?CONFWHY[d.why]||CONFWHY.wrong:"We couldn't check the code just now. Try again in a moment.";draw();setTimeout(()=>{const i=document.getElementById("pzcap-code");if(i)i.focus()},30)}};
+ window.pzCapRemove=async function(i){const s0=C.senders[+i];if(!s0)return;const email=s0.email;if(C.rmSure!==email){C.rmSure=email;draw();return}C.rmSure="";
+  let r=null;try{r=await PZ.sb.rpc("capture_remove_sender",{p_email:email})}catch(e){}
+  if(r&&!r.error){C.senders=C.senders.filter(s=>s.email!==email);draw();say(email+" is removed.");try{toast("Address removed")}catch(e){}setTimeout(()=>{const b=document.querySelector("#pzcap .pzqadb,#pzcap .pzqrm");if(b)try{b.focus({preventScroll:true})}catch(e){}},40)}
+  else{try{toast("We couldn't remove it just now. Try again in a moment.")}catch(e){}draw()}};
+ window.pzCapNew=async function(){if(C.busy)return;if(!C.newSure){C.newSure=true;C.err={};draw();return}C.newSure=false;C.busy="new";draw();
+  let r=null;try{r=await PZ.sb.rpc("capture_new_address")}catch(e){}C.busy="";const d=r&&!r.error?r.data:null;
+  if(d&&d.ok){take(d);draw();say("Your new address is "+C.addr+". The old one has stopped working.");try{toast("New address ready")}catch(e){}}
+  else{C.err.new=d&&d.why==="slow"?"You've had 5 new addresses today. Try again tomorrow.":"We couldn't get a new address just now. Try again in a moment.";draw()}};
+
+ /* ---------- Profile: the row, and the page in place of Profile when it's open ---------- */
+ function row(){const a=A();if(!a||!acct()||a.querySelector("#pzcaprow")||(typeof meSub!=="undefined"&&meSub))return;
+  const hs=[...a.querySelectorAll(".mgh")],at=hs.find(h=>h.textContent.trim()==="References")||hs.find(h=>h.textContent.trim()==="Reminders")||hs.find(h=>/sound/i.test(h.textContent));if(!at)return;
+  at.insertAdjacentHTML("beforebegin",`<div class="mgh" role="heading" aria-level="2">Inbox</div><div class="mgrp"><button class="mrow" id="pzcaprow" onclick="pzCapOpen()"><span class="msq" style="background:#0a1f3d;color:#fff">${ic(P.tray,17,2)}</span><span class="mtx"><span class="mlb">Capture from anywhere</span></span><span class="mval"></span><span class="mchv">${chevSvg}</span></button></div><p class="mgf">Forward certificates and course emails to your inbox.</p>`)}
+ const me0=meScreen;meScreen=function(){
+  if(CLon()&&window.meSub==="Capture"){const a=A();if(a){window.meSub=null;let r;try{r=me0.apply(this,arguments)}finally{window.meSub="Capture"}
+    const tp=a.querySelector(".top"),th=tp?tp.outerHTML:"";a.innerHTML=page();if(th){const b=a.querySelector(".nvband");if(b)b.insertAdjacentHTML("afterbegin",th)}
+    try{if(window.s2Page)s2Page()}catch(e){}
+    if(C.st==="idle"||C.uid!==(window.PZ&&PZ.user&&PZ.user.id))load();
+    return r}}
+  const r=me0.apply(this,arguments);try{row()}catch(e){}return r};
+
+ const st=document.createElement("style");st.id="v580capture";st.textContent=`
+#app .pzcap{display:block}
+#app .pzsr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#app .pzqa{gap:0}
+#app .pzqal{margin:0;font-size:13px;line-height:1.4;font-weight:600;color:var(--mute)}
+#app .pzcad{margin:6px 0 14px;font-size:20px;line-height:1.3;font-weight:600;color:var(--ink);overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+#app .pzqcp{width:auto;align-self:flex-start;min-height:44px;padding:0 18px;font-size:15px}
+#app .pzqm{margin:12px 0 0;font-size:15px;line-height:1.5;color:var(--mute)}
+#app .s2card>.pzqm:first-child{margin:0}
+#app .pzqpad{margin:0 4px 12px}
+#app .pzqpt{display:flex;gap:12px;align-items:flex-start;margin:0 0 4px;padding:14px 16px;border-radius:14px;background:var(--pzdrtile,#eef2f8);color:var(--ink)}
+#app .pzqpt p{margin:0;font-size:15px;line-height:1.5}
+#app .pzqpt svg{flex-shrink:0;margin-top:2px;color:var(--slate-ink,#4a6285)}
+#app .pzqls{padding:0 20px}
+#app .pzqr{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;min-height:60px;padding:10px 0;border-top:1px solid var(--line)}
+#app .pzqr:first-child{border-top:0}
+#app .pzqt{flex:1;min-width:0}
+#app .pzqt b{display:block;font-size:17px;line-height:1.35;font-weight:400;color:var(--ink);overflow-wrap:anywhere}
+#app .pzqt small,#app .pzqsub{display:block;font-size:13px;line-height:1.45;color:var(--mute)}
+#app .pzqrm{min-height:44px;padding:0 4px;color:var(--bad)!important;font-weight:600}
+#app .pzqadb,#app .pzqnew{min-height:44px;padding:0;font-weight:600}
+#app .pzqk,#app .pzqadd{flex-direction:column;align-items:stretch}
+#app .pzqf{display:flex;gap:8px;align-items:center;width:100%}
+#app .pzqf .cin{flex:1;min-width:0;margin:0}
+#app .pzqcd{max-width:150px;font-size:20px!important;font-weight:600;letter-spacing:.14em;text-align:center}
+#app .pzqsm{width:auto;min-height:46px;padding:0 18px;font-size:15px;flex-shrink:0}
+#app .pzql{font-size:15px;font-weight:600;color:var(--ink)}
+#app .pzqer{margin:4px 0 0;font-size:15px;line-height:1.45;color:var(--ink);font-weight:600}
+/* line up as Profile does: on a computer the headings and the line under them sit flush with the cards; the card's own text starts at its edge */
+#app .pzqpad{margin:0 16px 12px!important}
+@media (min-width:1024px){#app .pzqh,#app .pzqpad{margin-left:0!important;margin-right:0!important}}
+#app .pzqa .pzqm{margin-left:0!important;margin-right:0!important}
+#app .pzqnw.sure{border-color:var(--bad);color:var(--bad)}
+@media (forced-colors:active){#app .pzqpt{border:1px solid CanvasText}}
+`;document.head.appendChild(st);
+})();
 
