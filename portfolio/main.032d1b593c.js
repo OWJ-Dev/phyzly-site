@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v582";let rpCtx=null,rpCat=null;
+ const RP_VER="v583";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -21675,5 +21675,119 @@ html.pzlg #app .dkr>.pzdrhd{margin:-2px 0 12px}
 @media (max-width:340px){#app .pztyb{flex-wrap:wrap;gap:10px}#app .pztyx{order:3;flex-basis:100%}#app .pztyc{margin-left:auto}#app .pztynb button{height:auto;min-height:44px;white-space:normal;text-align:left;line-height:1.3;padding-top:8px;padding-bottom:8px}}
 @media (prefers-reduced-motion:reduce){#app .pztyb{transition:none}#app .pztyb.pztyj{animation:none}}
 @media (forced-colors:active){#app .pztyb{border-color:ButtonText}}`;document.head.appendChild(st);
+})();
+
+/* ---------- v583: Inbox stage 1b part 2, telling people (owner's brief 2 Dec 2026 22:02, sections 8 and 11; "go on
+   1b part 2" 3 Dec 2026 21:50; trial built overnight). Portfolio only.
+   - The introduction card, once, in the inbox's spot on the CPD log while the inbox is empty: "New: send things to
+     Phyzly", with Set it up (the Capture from anywhere page) and Not now.
+   - The weekly line, a notice from the wrap-up day to Sunday when something was sent to the inbox this week: "You saved
+     2 things this week" / "Turn them into entries?" with Open your inbox. Never about older items.
+   - Sunday: the "Keep your streak" sheet leads with the inbox when it holds something from this week (pz_leave.js).
+   - The rest of the Capture from anywhere page: Share from your phone (email, by device; a switcher on a computer) and
+     Good to know. The web clipper, Android sharing and the iPhone shortcut come with stages 2 and 3, so they aren't
+     shown yet.
+   - Reminders gets "New in your inbox" (off unless chosen; pz_signup.js), sent by the reminders job
+     (backend/functions/push and backend/032_inbox_push.sql). Pushes say counts only, never a subject or a file name.
+   Wording follows the Inbox (v579): "drafts" are "items in your inbox". ---------- */
+(function(){
+ if(window.PZ_ONLY!=="portfolio")return;
+ const A=()=>document.getElementById("app");
+ const RM=()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}};
+ const ic=(d,sz)=>`<svg aria-hidden="true" focusable="false" width="${sz||20}" height="${sz||20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+ const P={tray:"M4 13l2.5-7h11l2.5 7v6H4zM4 13h5l1.2 2h3.6l1.2-2h5",x:"M6 6l12 12M18 6L6 18"};
+ const acct=()=>{try{return !!(window.PZ&&PZ.on&&PZ.sb&&PZ.user&&PZ.user.id&&S.acct&&!S.acct.guest)}catch(e){return false}};
+ const say=t=>{try{let r=document.getElementById("pzc2live");if(!r){r=document.createElement("div");r.id="pzc2live";r.setAttribute("role","status");r.setAttribute("aria-live","polite");r.style.cssText="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap";document.body.appendChild(r)}r.textContent="";setTimeout(()=>{r.textContent=t},60)}catch(e){}};
+
+ /* ---------- UK weeks (Monday to Sunday), as the streak and the reminders job count them ---------- */
+ const ukYmd=d=>{try{const p=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(d).map(x=>[x.type,x.value]));return `${p.year}-${p.month}-${p.day}`}catch(e){return d.toISOString().slice(0,10)}};
+ const dow=ymd=>new Date(ymd+"T12:00:00Z").getUTCDay();
+ const monOf=ymd=>new Date(Date.parse(ymd+"T12:00:00Z")-((dow(ymd)+6)%7)*864e5).toISOString().slice(0,10);
+ const today=()=>ukYmd(new Date());
+ /* things sent to the inbox this week and still there (not entries someone chose to finish later) */
+ window.pzInboxWeek=function(){try{const mon=monOf(today());return (typeof pzDrafts==="function"?pzDrafts():[]).filter(d=>d&&d.src&&d.src!=="entry"&&d.cap&&ukYmd(new Date(d.cap))>=mon).length}catch(e){return 0}};
+ /* go to the CPD log with the inbox open */
+ window.pzInboxGo=function(){/* already on the CPD log (a computer may have an entry open on the right): just open the inbox */
+  try{if(tab==="cpd"&&pf==="cpd"&&(cp.v==="list"||document.querySelector("#app .dkr"))){pzDrLook();return}}catch(e){}
+  try{tab="cpd";pf="cpd";cp.v="list";window.meSub=null;home();window.scrollTo(0,0)}catch(e){}setTimeout(()=>{try{pzDrLook()}catch(e){}},80)};
+
+ /* ---------- the weekly line (a notice, after the email notices) ---------- */
+ const remDay=()=>{try{const r=S.rem||{};return r.day==null?5:+r.day}catch(e){return 5}};
+ const inWindow=()=>{const td=today(),d=dow(td),from=remDay();/* from the wrap-up day to Sunday (a Sunday wrap-up: that day only) */
+  const idx=x=>(x+6)%7;return idx(d)>=idx(from)};
+ window.pzInboxWeekNotice=function(){try{if(!acct())return "";const n=pzInboxWeek();if(!n||!inWindow())return "";const mon=monOf(today());if(S.capWk===mon)return "";
+   return `<section class="pzdrn pzcapn pzc2wk" id="pzdrn" aria-labelledby="pzdrn-h"><button type="button" class="pzcapx" aria-label="Close" onclick="pzInboxWeekClose()">${ic(P.x,18)}</button><h2 id="pzdrn-h">You saved ${n} ${n===1?"thing":"things"} this week</h2><p>${n===1?"Turn it into an entry?":"Turn them into entries?"}</p><div class="pzdrnb"><button type="button" class="go" onclick="pzInboxWeekOpen()">Open your inbox</button></div></section>`}catch(e){return ""}};
+ window.pzInboxWeekClose=function(){S.capWk=monOf(today());save();const n=document.getElementById("pzdrn");if(n&&n.classList.contains("pzc2wk"))n.remove();
+  try{cfRe()}catch(e){}setTimeout(()=>{const s=document.getElementById("pzdr");const b=s&&s.querySelector(".pzdrb,.pzdrr");if(b)try{b.focus({preventScroll:true})}catch(e){}},80)};
+ window.pzInboxWeekOpen=function(){S.capWk=monOf(today());save();pzInboxGo()};
+
+ /* ---------- the introduction card (once, while the inbox is empty) ---------- */
+ const introOk=()=>{try{if(!acct()||S.capIntro)return false;
+   /* someone who has already sent something in doesn't need the introduction */
+   if((pzDrafts()||[]).some(d=>d&&d.src&&d.src!=="entry")){S.capIntro=1;save();return false}
+   /* not while an entry is open on a computer, so Set it up can't close an unsaved entry */
+   if(typeof cf!=="undefined"&&cf&&cp.v==="form")return false;
+   return !(pzDrafts()||[]).length&&(S.cpd||[]).length>0}catch(e){return false}};
+ function intro(){return `<section class="pzdrn pzcapn pzc2in" id="pzc2in" aria-labelledby="pzc2in-h"><button type="button" class="pzcapx" aria-label="Close" onclick="pzCapIntro(0)">${ic(P.x,18)}</button><div class="pzc2r"><span class="pzc2g">${ic(P.tray)}</span><div><h2 id="pzc2in-h">New: send things to Phyzly</h2><p>Forward a certificate or a course email to your own Phyzly address. It goes into your inbox here, ready to log when you are.</p></div></div><div class="pzdrnb"><button type="button" class="go" onclick="pzCapIntro(1)">Set it up</button><button type="button" class="pzc2tx" onclick="pzCapIntro(0)">Not now</button></div></section>`}
+ window.pzCapIntro=function(go){S.capIntro=1;save();try{if(go&&typeof cf!=="undefined"&&cf&&cp.v==="form")return}catch(e){}const c=document.getElementById("pzc2in");if(c)c.remove();
+  if(go){try{pzCapOpen()}catch(e){}return}
+  say("Closed. Capture from anywhere is in Profile.");setTimeout(()=>{const h=document.querySelector("#app .dkl .pzlc button")||document.querySelector("#app>.cpa2 button")||document.querySelector("#app h1");if(h){if(h.tagName==="H1")h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}},60)};
+ function placeIntro(){const a=A();if(!a)return;const here=tab==="cpd"&&pf==="cpd"&&(cp.v==="list"||!!a.querySelector(".dkr"));
+  const old=document.getElementById("pzc2in");if(!here||!introOk()||document.getElementById("pzdr")){if(old)old.remove();return}
+  if(old)return;const at=a.querySelector(".dkl>.pzlc")||a.querySelector(":scope>.cpa2");if(!at)return;at.insertAdjacentHTML("afterend",intro());
+}
+ let seenIntro=false;
+
+ /* ---------- the rest of the Capture from anywhere page ---------- */
+ const isIos=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ const isAnd=()=>/Android/i.test(navigator.userAgent);
+ const wide=()=>{try{return matchMedia("(min-width:1024px)").matches}catch(e){return false}};
+ let os=null;
+ const STEP2="Send it to your Phyzly address. Copy it above, or add it to your contacts as “Phyzly”.";
+ const steps=k=>k==="and"?
+  `<p class="pzqm pzqpad">For now, email is the way in on Android too.</p><ol class="pzc2st"><li><span aria-hidden="true">1</span><p>Tap Share on an article, photo or PDF, then pick your email app.</p></li><li><span aria-hidden="true">2</span><p>${STEP2}</p></li></ol>`:
+  `<p class="pzqm pzqpad">On iPhone, apps that live on the web can't appear in the Share menu yet, so email is the way in.</p><ol class="pzc2st"><li><span aria-hidden="true">1</span><p>Tap Share on an article, photo or PDF, then tap Mail.</p></li><li><span aria-hidden="true">2</span><p>${STEP2}</p></li></ol>`;
+ window.pzCap2Extra=function(){
+  const k=os||(isAnd()?"and":"ios"),sw=!isIos()&&!isAnd();
+  const tabs=sw?`<div class="pzc2tb" role="tablist" aria-label="Your phone"><button type="button" role="tab" id="pzc2t-ios" aria-controls="pzc2p" aria-selected="${k==="ios"}" tabindex="${k==="ios"?0:-1}" onclick="pzCap2Os('ios')" onkeydown="pzCap2Key(event)">iPhone</button><button type="button" role="tab" id="pzc2t-and" aria-controls="pzc2p" aria-selected="${k==="and"}" tabindex="${k==="and"?0:-1}" onclick="pzCap2Os('and')" onkeydown="pzCap2Key(event)">Android</button></div>`:"";
+  return `<div class="mgh pzqh" role="heading" aria-level="2">Share from your phone</div>${tabs}<div class="s2card pzc2sh" id="pzc2p"${sw?` role="tabpanel" aria-labelledby="pzc2t-${k}"`:""}>${steps(k)}</div>`+
+   `<div class="mgh pzqh" role="heading" aria-level="2">Good to know</div><div class="s2card pzc2gk"><ul>`+
+   `<li>Things in your inbox don't count towards your week streak until you save them as entries. Saved within 14 days of the activity, an entry counts for the week it happened.</li>`+
+   `<li>Anything in your inbox you haven't opened for 90 days is deleted. We'll tell you a week before.</li>`+
+   (payOn()?`<li>Capture is free. On the free plan your inbox keeps 25 items, and once you've used your free entries, saving one as an entry needs Phyzly Plus.</li>`:"")+`</ul></div>`};
+ const payOn=()=>{try{return typeof pzPayOn==="function"&&!!pzPayOn()}catch(e){return false}};
+ window.pzCap2Os=function(k){os=k==="and"?"and":"ios";const p=document.getElementById("pzc2p");if(!p)return;p.innerHTML=steps(os);p.setAttribute("aria-labelledby","pzc2t-"+os);
+  ["ios","and"].forEach(x=>{const b=document.getElementById("pzc2t-"+x);if(b){b.setAttribute("aria-selected",String(x===os));b.tabIndex=x===os?0:-1}})};
+ window.pzCap2Key=function(e){if(!/^(ArrowLeft|ArrowRight|Home|End)$/.test(e.key))return;e.preventDefault();const cur=os||(isAnd()?"and":"ios");const n=e.key==="Home"?"ios":e.key==="End"?"and":cur==="and"?"ios":"and";pzCap2Os(n);const b=document.getElementById("pzc2t-"+n);if(b)b.focus()};
+
+ /* opening the page counts as having seen the introduction */
+ if(typeof window.pzCapOpen==="function"){const o0=window.pzCapOpen;window.pzCapOpen=function(){try{if(!S.capIntro){S.capIntro=1;save()}}catch(e){}return o0.apply(this,arguments)}}
+ /* ---------- after each draw ---------- */
+ /* Reminders' choices are kept with the account, but each device tells the reminders job its own: send them again here
+    when they've changed elsewhere (so turning "New in your inbox" off on one device stops it on the others) */
+ let rsT=0;function remResend(){clearTimeout(rsT);rsT=setTimeout(()=>{try{if(typeof s2PushPrefs!=="function"||!S.rem)return;
+   const r=Object.assign({fri:1,month:1,refl:0,time:"15:30",day:5},S.rem);const sig=JSON.stringify([!!r.fri,!!r.month,!!r.refl,r.time,r.day==null?5:+r.day,!!r.inbox,String(r.inboxFrom||"")]);
+   let was=null;try{was=localStorage.getItem("pz-rem-sent")}catch(e){}if(was===sig)return;
+   Promise.resolve(s2PushPrefs(r)).then(()=>{try{localStorage.setItem("pz-rem-sent",sig)}catch(e){}})}catch(e){}},1500)}
+ {const h0=home;home=function(){const r=h0.apply(this,arguments);try{placeIntro()}catch(e){console.error("capture2",e)}try{remResend()}catch(e){}return r}}
+
+ const st=document.createElement("style");st.id="pzcap2";st.textContent=`
+#app .pzc2in .pzc2r{display:flex;gap:12px;padding-right:32px}
+#app .pzc2in .pzc2r h2{margin:0 0 6px}
+#app .pzc2g{flex-shrink:0;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--navy,#0a1f3d);color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #app .pzc2g{background:#1a3354}}
+:root[data-theme="dark"] #app .pzc2g{background:#1a3354}
+#app .pzc2tx{height:44px;padding:0 6px;border:0;background:none;color:var(--pri,#1a6bff);font:600 15px/1 inherit;font-family:inherit;cursor:pointer}
+#app .pzc2st{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+#app .pzc2st li{display:flex;gap:12px;align-items:flex-start}
+#app .pzc2st li>span{flex-shrink:0;width:28px;height:28px;border-radius:999px;display:grid;place-items:center;background:var(--tint,#eaf1ff);color:var(--blue2,#1458d6);font-size:15px;font-weight:700}
+#app .pzc2st li>p{margin:3px 0 0;font-size:15px;line-height:1.5;color:var(--ink)}
+#app .pzc2sh>.pzqm.pzqpad{margin:0!important}
+#app .pzc2tb{display:inline-flex;gap:4px;padding:4px;margin:0 0 12px;border-radius:999px;background:var(--soft,#f4f7fb);border:1px solid var(--line)}
+#app .pzc2tb button{height:40px;padding:0 18px;border:0;border-radius:999px;background:none;color:var(--mute);font:600 15px/1 inherit;font-family:inherit;cursor:pointer}
+#app .pzc2tb button[aria-selected="true"]{background:var(--card,#fff);color:var(--ink);box-shadow:0 1px 3px rgba(10,31,61,.12)}
+#app .pzc2gk ul{margin:0;padding:0 0 0 20px;display:flex;flex-direction:column;gap:10px}
+#app .pzc2gk li{font-size:15px;line-height:1.5;color:var(--ink)}
+#app .pzc2gk li::marker{color:var(--mute)}`;document.head.appendChild(st);
 })();
 
