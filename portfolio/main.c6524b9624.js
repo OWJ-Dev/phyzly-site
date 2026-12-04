@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v584";let rpCtx=null,rpCat=null;
+ const RP_VER="v585";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -10912,9 +10912,14 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    interview:()=>({iv:S.iv||null}),
    appraisals:()=>({apPast:S.apPast||[],apTpl:S.apTpl||[]}),
    tools:()=>({gr:S.gr||null,ap:S.ap||null,about:S.about||null,role:S.role||null,band:S.band==null?null:S.band,nq:!!S.nq,oth:S.oth||null,yr:S.yr==null?null:S.yr,crs:S.crs||null,heard:S.heard||null,rdOwn:Array.isArray(S.rdOwn)&&S.rdOwn.length?S.rdOwn:null}),
-   references:()=>({refs:S.refs&&typeof S.refs==="object"&&((S.refs.it||[]).length||(S.refs.ls||[]).length)?S.refs:null})};
+   references:()=>({refs:S.refs&&typeof S.refs==="object"&&((S.refs.it||[]).length||(S.refs.ls||[]).length)?S.refs:null}),
+   /* v585: rewards (the moving-over bonus, medals, Celebrations) */
+   rewards:()=>({xp2:typeof S.xp2==="number"?S.xp2:null,ach:S.ach&&typeof S.ach==="object"&&Object.keys(S.ach).length?S.ach:null,achInit:S.achInit||null,celeb:S.celeb||null})};
   /* per-group checks for values screens use as numbers */
   const FIX={
+   rewards:v=>{const n=+v.xp2;v.xp2=isFinite(n)&&n>=0&&n<=1e6?Math.round(n):null;if(!(typeof v.achInit==="string"&&DAY.test(v.achInit)))v.achInit=null;if(!["quiet","full"].includes(v.celeb))v.celeb=null;
+    const A=v.ach,o={};if(A&&typeof A==="object"&&!Array.isArray(A))Object.keys(A).slice(0,2000).forEach(k=>{const x=A[k];if(/^[a-z0-9]{2,12}\|[0-9/-]{0,7}$/.test(k)&&x&&typeof x==="object"&&DAY.test(String(x.at||"")))o[k]={at:String(x.at)}});v.ach=Object.keys(o).length?o:null;
+    ["xp2","ach","achInit","celeb"].forEach(k=>{if(v[k]==null)delete v[k]})},
    appraisals:v=>{try{v.apPast=apPastFix(v.apPast);v.apTpl=apTplFix(v.apTpl)}catch(e){v.apPast=[];v.apTpl=[]}},
    references:v=>{const R=v.refs;if(!R||typeof R!=="object"||Array.isArray(R)){v.refs=null;return}const it=rfFixAll(R.it,300),ids={};
     const ls=(Array.isArray(R.ls)?R.ls:[]).filter(l=>l&&typeof l==="object"&&typeof l.n==="string"&&l.n.replace(/\s+/g," ").trim()).slice(0,50).map(l=>{let id=/^[A-Za-z0-9_-]{1,24}$/.test(String(l.id||""))?String(l.id):"l"+Math.random().toString(36).slice(2,9);if(ids[id])id="l"+Math.random().toString(36).slice(2,9);ids[id]=1;
@@ -10941,7 +10946,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
   /* v452: what belongs to an account on this device. Removed when you sign out, and before a different
      account is used here, so one person's Portfolio can never be read by, or copied into, another's
      (security pass 10 Nov 2026, findings 1 and 3). v454: rotation, qualification and export dates added (R9). */
-  const ACCT_K=["shT","soV","soT","ap","apPast","apTpl","cpd","plc","hc","otj","otjT","ksb","pre","cm","iv","gr","grV","rqT","pfp","role","band","nq","oth","crs","yr","pzAsk","pzAskIds","qualAt","prevRole","rot","rotDate","cpdX","about","cfDraft","tlOrd","heard","rdOwn","refs","refStyle","drafts","drSy"];
+  const ACCT_K=["shT","soV","soT","ap","apPast","apTpl","cpd","plc","hc","otj","otjT","ksb","pre","cm","iv","gr","grV","rqT","pfp","role","band","nq","oth","crs","yr","pzAsk","pzAskIds","qualAt","prevRole","rot","rotDate","cpdX","about","cfDraft","tlOrd","heard","rdOwn","refs","refStyle","drafts","drSy","xp2","ach","achInit","achHello","achQ","celeb"];
   const dropAcct=()=>{ACCT_K.forEach(k=>delete S[k]);delete S.sy;try{pzDevReset()}catch(e){}};
   const photosIn=o=>{const out=new Set();(JSON.stringify(o||null).match(/"(?:ph|pd)[a-z0-9]{8,}"/g)||[]).forEach(x=>out.add(x.slice(1,-1)));return out};
   const wipePhotos=async()=>{try{const ks=await phKeys();for(const k of ks)await phDel(k)}catch(e){}};
@@ -10992,7 +10997,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
       if(JSON.stringify(v).length>180000){if(k==="appraisals")window.pzApNoSync=1;big=k;break}
       const res=sy.sat[k]?await sb.from("user_state").update({value:v}).eq("user_id",uid).eq("key",k).eq("updated_at",sy.sat[k]).select("updated_at")
                          :await sb.from("user_state").insert({user_id:uid,key:k,value:v}).select("updated_at");
-      live();const dup=!!(res.error&&(res.error.code==="23505"||/duplicate/i.test(String(res.error.message||""))));if(res.error&&!dup){if(k==="appraisals"&&String(res.error.code||"")==="23514"){window.pzApNoSync=1;break}if(k==="references"&&String(res.error.code||"")==="23514"){window.pzRfNoSync=/user_state_key_check/.test(String(res.error.message||""))?"key":"big";break}throw res.error}
+      live();const dup=!!(res.error&&(res.error.code==="23505"||/duplicate/i.test(String(res.error.message||""))));if(res.error&&!dup){if(k==="appraisals"&&String(res.error.code||"")==="23514"){window.pzApNoSync=1;break}if(k==="rewards"&&String(res.error.code||"")==="23514"){window.pzRwNoSync=1;break}if(k==="references"&&String(res.error.code||"")==="23514"){window.pzRfNoSync=/user_state_key_check/.test(String(res.error.message||""))?"key":"big";break}throw res.error}
       const row=!res.error&&Array.isArray(res.data)&&res.data[0];
       if(row){sy.sat[k]=row.updated_at||null;sy.st[k]=h;sy.base[k]=mgCl(v);break}
       /* saved elsewhere in between (or this device didn't know the account's copy yet): fetch it and merge */
@@ -22186,5 +22191,247 @@ html.clin #app .pzrtpm em,html.clin #app .pzrtv em,#app .pzrtpm em,.pzrtv em{fon
 @media (prefers-reduced-motion:reduce){.pzrtph,.pzrtb,#app .pzrtx{transition:none}}
 .pzrtv{font-size:inherit;line-height:inherit}
 .pzrtv p{margin:0 0 10px}`;document.head.appendChild(st);
+})();
+
+/* ---------- v585: rewards, stage 1 (owner's brief 3 Dec 2026 21:49, "Rewards" page on both canvases; trial built
+   overnight). Portfolio only.
+   - XP: an entry 10; its reflection +30 once the boxes together hold at least 40 words (written with the entry or
+     later); evidence +5; pillars of practice +5; a reference +5; the first entry of a week +10. Only the first 5 entries
+     of a day earn XP (counted by the entry's date, as before). Deleting an entry or a reflection takes its XP back.
+     Moving over: the old and new totals are worked out once, and if the old one was higher the difference is kept, so
+     nobody's level goes down.
+   - Levels: level 2 at 150 XP, then each level needs 50 more than the one before (150, 200, 250...).
+   - Level 1, every save: the hours and entries figures roll up with a green +1/+2; the new entry lands in its place
+     with a soft glow; a navy pill rises above the tab bar (a level ring, "Saved to your CPD log", the week, +XP),
+     then fades at 4.2 seconds. It replaces the grey "Entry saved... +XP" message.
+   - Level 2, a save with a new reflection: a sheet on the phone, the right column on a computer: the tick, "Reflection
+     added", their own words on how it'll change their practice, the week squares, the XP bar, the pillars, Done.
+     A level up shows here too.
+   - One celebration per save; Quiet (Profile > Celebrations) keeps only the pill. Android buzzes briefly. Reduce
+     Motion: everything in its final state with a short crossfade. The milestone card stays as it is until stage 2.
+   ---------- */
+(function(){
+ if(window.PZ_ONLY!=="portfolio")return;
+ if(typeof pfXp!=="function"||typeof cpdSave!=="function")return;
+ const A=()=>document.getElementById("app");
+ const RM=()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}};
+ const E2=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const DK=()=>!!document.querySelector("#app .dkr");
+ const quiet=()=>{try{return S.celeb==="quiet"}catch(e){return false}};
+
+ /* ---------- XP ---------- */
+ const XV={entry:10,refl:30,ev:5,pill:5,ref:5,week:10,meet:10,dayCap:5,words:40};
+ const words=e=>{try{const r=e.r||{};return fwOf(e).f.map(x=>String(r[x[0]]||"")).join(" ").replace(/^[ \t]*(•|\d{1,3}\.)[ \t]+/gm,"").trim().split(/\s+/).filter(Boolean).length}catch(x){return 0}};
+ const reflOk=e=>!!(e&&(e.pm||words(e)>=XV.words));
+ const pillsOf=e=>{try{return ppOf(e)}catch(x){return []}};
+ const refOf=e=>{try{return !!(String(e.ref||"").trim()||(Array.isArray(e.rf)&&e.rf.length))}catch(x){return false}};
+ const ENTRIES=()=>(S.cpd||[]).filter(e=>e&&!e.auto&&DAYRX.test(String(e.d||""))).sort((a,b)=>String(a.d).localeCompare(String(b.d))||String(a.id).localeCompare(String(b.id)));
+ function per(){const today=isoD(new Date()),P={},n={},wk={};
+  ENTRIES().forEach(e=>{n[e.d]=(n[e.d]||0)+1;if(n[e.d]>XV.dayCap)return;
+   let x=XV.entry+(reflOk(e)?XV.refl:0)+((e.ph||[]).length?XV.ev:0)+(pillsOf(e).length?XV.pill:0)+(refOf(e)?XV.ref:0);
+   const w=pfMon(e.d);if(!wk[w]){wk[w]=1;x+=XV.week}P[e.d]=(P[e.d]||0)+x});
+  try{preAllMt().forEach(m=>{if(m&&DAYRX.test(String(m.d||"")))P[m.d]=(P[m.d]||0)+XV.meet})}catch(e){}
+  return {P,today}}
+ const th=n=>100*(n-1)+25*n*(n-1);   /* XP needed for level n: 0, 150, 350, 600, 900... */
+ const lvOf2=x=>{let n=1;while(th(n+1)<=x&&n<999)n++;return n};
+ const nameOf=n=>{try{return LVL[Math.min(n-1,LVL.length-1)][1]}catch(e){return ""}};
+ const p0=pfXp;
+ /* moving over, once: keep the old total if it was higher */
+ /* nobody's level goes down: keep the old total, and the old level with its progress, whichever needs more. Worked out
+    once entries are here (not on an empty device before its first sync) and kept with the account (the rewards group). */
+ function adj(){try{if(typeof S.xp2!=="number"){if(!(S.cpd||[]).filter(e=>e&&!e.auto).length)return 0;
+    const o=p0().tot,{P}=per(),nw=Object.values(P).reduce((a,b)=>a+b,0);
+    const oL=lvOf(o),oc=LVL[oL-1][0],on=LVL[oL]?LVL[oL][0]:oc+1,fr=Math.max(0,Math.min(1,(o-oc)/(on-oc)));
+    const need=Math.ceil(th(oL)+fr*(th(oL+1)-th(oL)));S.xp2=Math.max(0,o-nw,need-nw);setTimeout(()=>{try{save()}catch(e){}},0)}return +S.xp2||0}catch(e){return 0}}
+ pfXp=function(){const old=p0.apply(this,arguments);let {P,today}=per();const wkS=pfMon(today);
+  const tot=Object.values(P).reduce((a,b)=>a+b,0)+adj(),week=Object.entries(P).filter(([d])=>d>=wkS&&d<=today).reduce((a,[,v])=>a+v,0);
+  const lv=lvOf2(tot),cur=th(lv),nx=th(lv+1);
+  return Object.assign({},old,{tot,week,lv,name:nameOf(lv),cur,nx,f:(tot-cur)/(nx-cur)})};
+ window.pzXpRules=XV;window.pzLvTh=th;
+
+ /* ---------- what a save did ---------- */
+ const figs=()=>{try{const y=isoD(new Date(Date.now()-365*864e5)),L=(S.cpd||[]).filter(e=>e&&e.d>=y&&!e.auto);return {h:Math.round(L.reduce((a,e)=>a+(+e.m||0),0)/60),n:L.length}}catch(e){return {h:0,n:0}}};
+ const figDom=()=>{const o={};document.querySelectorAll("#app span").forEach(sp=>{const t=sp.textContent.trim();if(/^(Hours?|Minutes?|Entr(y|ies)), last 12 months$/.test(t)){const b=sp.parentElement&&sp.parentElement.querySelector("b");if(b)o[t.split(",")[0].replace(/ies$/,"y").replace(/s$/,"")]=b.textContent.trim()}});return o};
+ /* the celebration comes from the save itself (the core only asks for one when its own older rules see something new) */
+ {const s0=cpdSave;cpdSave=function(){let B=null;const c=typeof cf!=="undefined"?cf:null;
+   try{const old=c&&c.id?(S.cpd||[]).find(x=>x&&x.id===c.id):null;B={X:pfXp(),F:figDom(),refl:!!(old&&reflOk(old)),id:c&&c.id,ids:new Set((S.cpd||[]).map(x=>x&&x.id)),at:Date.now()}}catch(e){B=null}
+   const r=s0.apply(this,arguments);
+   /* only a save that went through (the form closed) */
+   try{if(B&&c&&!(typeof cf!=="undefined"&&cf===c))setTimeout(()=>celebrate(B),60)}catch(e){}
+   return r}}
+
+ /* the celebration (the core calls this just after a save): one per save, the biggest */
+ /* the core's own call: only its milestone card (first entry, 5, 10, 25, 50, 100) is kept, until stage 2's medals */
+ {const c0=cpdCelebrate;cpdCelebrate=function(ci){try{const n=ci&&ci.n,ms=ci&&ci.isNew&&(n===1||[5,10,25,50,100].includes(n));
+   if(ms&&!quiet()&&typeof window.pzAchTake!=="function"){msTook=Date.now();return c0.apply(this,arguments)}}catch(e){}}}
+ let msTook=0;
+ function celebrate(B){try{
+   if(S.obFlow||S.s2Ph)return;   /* never over the setup steps */
+   const e=(S.cpd||[]).find(x=>x&&(B.id?x.id===B.id:!B.ids.has(x.id)));if(!e)return;
+   const X=pfXp(),gain=Math.max(0,X.tot-B.X.tot),up=X.lv>B.X.lv,refl=reflOk(e)&&!B.refl;
+   const R={e,X,B,gain,up,refl};
+   setTimeout(()=>{try{figRoll(B.F)}catch(x){}},0);
+   later(()=>{land(e.id);
+    /* stage 2: a medal earned by this save takes the celebration when it's the biggest thing */
+    try{if(typeof window.pzAchTake==="function"&&window.pzAchTake(R))return}catch(x){}
+    if(Date.now()-msTook<3000)return;   /* the core's milestone card is showing */
+    if((refl||up)&&!quiet()&&listOk())card(R);else pill(R)})}catch(x){console.error("rewards",x)}}
+ /* the computer's card takes the CPD log's right column only */
+ const listOk=()=>{try{return !DK()||(tab==="cpd"&&pf==="cpd"&&cp.v==="list"&&!!document.querySelector("#app .dkr"))}catch(e){return false}};
+ window.pzRwCardMedal=(R,x,mh)=>{if(!listOk())return false;R.medal={html:mh,title:x.d.title,line:x.d.line(x.c)};card(R);return true};
+ /* after the core's own move into the CPD log has settled */
+ function later(fn){setTimeout(()=>{try{fn()}catch(e){console.error("rewards",e)}},RM()?120:350)}
+ const vib=ms=>{try{if(typeof hapOn==="function"&&!hapOn())return;if(/Android/i.test(navigator.userAgent)&&navigator.vibrate)navigator.vibrate(ms)}catch(e){}};
+ const say=t=>{try{let r=document.getElementById("pzrwlive");if(!r){r=document.createElement("div");r.id="pzrwlive";r.setAttribute("role","status");r.setAttribute("aria-live","polite");r.style.cssText="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap";document.body.appendChild(r)}r.textContent="";setTimeout(()=>{r.textContent=t},80)}catch(e){}};
+
+ /* ---------- the figures roll up, and the entry lands ---------- */
+ function figRoll(F0){document.querySelectorAll("#app span").forEach(sp=>{const t=sp.textContent.trim();if(!/^(Hours?|Minutes?|Entr(y|ies)), last 12 months$/.test(t))return;
+   const k=t.split(",")[0].replace(/ies$/,"y").replace(/s$/,"");const bEl=sp.parentElement&&sp.parentElement.querySelector("b");if(!bEl||bEl.dataset.pzr||F0[k]==null)return;
+   const a=F0[k],b=bEl.textContent.trim();if(a===b||!/^\d[\d,.]*$/.test(a)||!/^\d[\d,.]*$/.test(b))return;const d=+b.replace(/,/g,"")-+a.replace(/,/g,"");if(!(d>0))return;
+   bEl.dataset.pzr=1;bEl.setAttribute("aria-label",String(b));bEl.classList.add("pzrollb");
+   if(RM()){bEl.textContent=String(b);return}
+   /* the old figure stays until 1.3s, then the new one slides up into place with a small green +n beside it */
+   bEl.textContent=String(a);setTimeout(()=>{if(!bEl.isConnected)return;bEl.innerHTML=`<i class="pzrolln">${E2(b)}</i><i class="pzplus" aria-hidden="true">+${Math.round(d*10)/10}</i>`},1300);
+   setTimeout(()=>{if(bEl.isConnected){bEl.textContent=String(b);bEl.classList.remove("pzrollb");bEl.removeAttribute("aria-label");delete bEl.dataset.pzr}},3400)})}
+ function land(id){const row=document.querySelector(`#app .swp[data-id="${CSS.escape(String(id))}"]`);if(!row)return;
+  const r=row.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;row.classList.add(RM()?"pzlandrm":"pzland");setTimeout(()=>row.classList.remove("pzland","pzlandrm"),4000)}
+
+ /* ---------- level 1: the pill ---------- */
+ const ring=(lv,f0,f1,big)=>{const s=big?56:44;return `<span class="pzrg" style="width:${s}px;height:${s}px"><svg width="${s}" height="${s}" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="3.2"/><circle class="pzrgf" pathLength="100" cx="18" cy="18" r="15.9" fill="none" stroke="#ff6b57" stroke-width="3.2" stroke-linecap="round" style="--from:${(100-Math.round(f0*100)).toFixed(0)};--to:${(100-Math.round(f1*100)).toFixed(0)}"/></svg><span class="pzrgt">L${lv}</span></span>`};
+ const wkLine=X=>X.streak>=2?`${X.streak} weeks in a row`:X.thisWk?"This week’s done":"Logged";
+ function pill(R){document.querySelectorAll(".pzpill").forEach(x=>x.remove());const X=R.X,B=R.B.X;
+  const f0=R.up?0:Math.max(0,Math.min(1,B.f)),f1=Math.max(0,Math.min(1,X.f));
+  const t=R.up?`Level ${X.lv}`:"Saved to your CPD log";
+  const el=document.createElement("button");el.type="button";el.className="pzpill"+(RM()?" rm":"");el.setAttribute("aria-live","polite");
+  el.setAttribute("aria-label",`${t}. ${wkLine(X)}.${R.gain?` Plus ${R.gain} XP.`:""} Level ${X.lv}. See how XP works`);
+  el.innerHTML=ring(X.lv,f0,f1)+`<span class="pzplt"><b>${E2(t)}</b><span>${E2(wkLine(X))}</span></span>${R.gain?`<span class="pzplx">+${R.gain} XP</span>`:""}`;el.removeAttribute("aria-live");
+  say(`${t}. ${wkLine(X)}.${R.gain?` Plus ${R.gain} XP.`:""}`);
+  el.onclick=()=>{el.remove();try{pf="xp";tab="cpd";home();window.scrollTo(0,0)}catch(e){}};
+  document.body.appendChild(el);vib(10);
+  /* it rises at 0.9s and fades away at 4.2s after that */
+  const go=()=>{if(el.matches(":hover,:focus")){setTimeout(go,1500);return}el.classList.add("go");setTimeout(()=>el.remove(),RM()?320:760)};setTimeout(go,RM()?4000:5100)}
+
+ /* ---------- level 2: the card ---------- */
+ const PILLN={c:"Clinical practice",e:"Education",l:"Leadership",r:"Research"};
+ function quote(e){let F;try{F=fwOf(e)}catch(x){return ""}const r=e.r||{};
+  const k=(F.f.find(x=>/change your practice|changes? to (your )?practice|do differently|next steps?|action plan|what next|now what/i.test(x[1]))||[])[0];
+  let t=String((k&&r[k])||"").trim();
+  if(!t){const first=F.f.map(x=>String(r[x[0]]||"").trim()).find(Boolean)||"";t=(first.match(/^[\s\S]*?[.!?](\s|$)/)||[first])[0].trim()}
+  t=t.replace(/^[ \t]*(•|\d{1,3}\.)[ \t]+/gm,"").replace(/\s+/g," ").trim();
+  return t.length>180?t.slice(0,179).replace(/\s+\S*$/,"")+"…":t}
+ function weeks(){const today=isoD(new Date()),cur=pfMon(today),W=new Set(ENTRIES().filter(e=>e.d<=today&&!(typeof pfLate==="function"&&pfLate(e))).map(e=>pfMon(e.d)));let st=null;try{const M=window.pzLeave&&pzLeave.model();if(M&&M.st)st=w=>{try{return M.st(w)==="ps"}catch(e){return false}}}catch(e){}
+  const out=[];let w=cur;
+  for(let i=0;i<7;i++){out.unshift({w,on:W.has(w)||!!(st&&st(w)),now:i===0&&W.has(w)});const d=new Date(w+"T12:00:00");d.setDate(d.getDate()-7);w=isoD(d)}return out}
+ let lastFocus=null;
+ function card(R){closeCard(true);const X=R.X,B=R.B.X,e=R.e,dk=DK(),q=quote(e),pl=pillsOf(e);lastFocus=document.activeElement;
+  const f0=R.up?0:Math.max(0,Math.min(1,B.f)),f1=Math.max(0,Math.min(1,X.f));const gainW=Math.max(0,f1-f0);
+  const head=R.medal?[R.medal.title,R.medal.line]:R.refl?["Reflection added","Reflecting is what turns an activity into learning."]:[`Level ${X.lv}`,"Every entry adds to your level."];
+  const W=weeks();
+  const body=`<div class="pzrw-h">${R.medal?R.medal.html:`<svg class="pzrw-t" viewBox="0 0 72 72" aria-hidden="true"><circle class="c" cx="36" cy="36" r="30" fill="none" stroke="#16813f" stroke-width="4" stroke-linecap="round" transform="rotate(-90 36 36)"/><path class="t" d="M24 37l8 8 16-18" fill="none" stroke="#16813f" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`}<div class="pzrise" style="--d:.5s"><h2 id="pzrw-hd" tabindex="-1">${E2(head[0])}</h2><p>${E2(head[1])}</p></div></div>`+
+   (R.refl&&q?`<div class="pzrise pzrw-q" style="--d:1s"><span class="pzrw-k">How it’ll change your practice</span><div class="pzrw-qt">${E2(q)}</div></div>`:"")+
+   `<div class="pzrw-r pzrise" style="--d:1.5s"><div class="pzrw-rh"><b>${X.streak>=2?E2(X.streak+" weeks in a row"):X.thisWk?"This week’s done":"Your weeks"}</b><span>${X.streak>=2&&X.thisWk?"This week’s done":""}</span></div><div class="pzrw-wk" aria-hidden="true">${W.map(w=>`<i class="${w.now?"now":w.on?"":"off"}"></i>`).join("")}</div></div>`+
+   `<div class="pzrw-r pzrise" style="--d:1.8s"><div class="pzrw-rh"><b>${R.gain?`<span class="pzrw-x">+${R.gain} XP</span> · `:""}<span class="pzrw-lv${R.up?" up":""}">Level ${X.lv}</span></b><span>${(X.nx-X.tot).toLocaleString("en-GB")} XP to Level ${X.lv+1}</span></div><div class="pzrw-b" role="img" aria-label="${Math.round(f1*100)}% of the way to level ${X.lv+1}"><i style="width:${(f0*100).toFixed(1)}%"></i><i class="gain" style="left:${(f0*100).toFixed(1)}%;width:${(gainW*100).toFixed(1)}%"></i></div></div>`+
+   `<div class="pzrw-r pzrise" style="--d:2.1s"><div class="pzrw-rh"><b>Pillars of practice</b><span>Where this counts</span></div>${pl.length?`<div class="pzrw-pc">${pl.map(p=>`<span class="pzrw-chip">${E2(PILLN[p]||p)} <b>+1</b></span>`).join("")}</div>`:`<button type="button" class="pzrw-add" onclick="pzRwPillars(${JSON.stringify(String(e.id)).replace(/"/g,"&quot;")})">Add pillars of practice to see where this counts</button>`}</div>`+
+   `<div class="pzrise" style="--d:2.4s"><button type="button" class="pzrw-done" onclick="pzRwClose()">Done</button></div>`;
+  const sr=(R.medal?`Milestone: ${R.medal.title}. `:R.refl?"Reflection added. ":`Level ${X.lv}. `)+(R.gain?`Plus ${R.gain} XP. `:"")+(R.refl?`Level ${X.lv}.`:"");
+  const w=document.createElement("div");w.id="pzrw";w.className="pzrw "+(dk?"dk":"ph")+(RM()?" rm":"");
+  if(dk){const col=document.querySelector("#app .dkr");if(!col)return pill(R);w.setAttribute("role","dialog");w.setAttribute("aria-labelledby","pzrw-hd");w.innerHTML=`<div class="pzrw-in">${body}</div><p class="pzsr">${E2(sr)}</p>`;col.innerHTML="";col.appendChild(w);col.scrollTop=0}
+  else{w.innerHTML=`<div class="pzrw-scrim" onclick="pzRwClose()"></div><div class="pzrw-sh" role="dialog" aria-modal="true" aria-labelledby="pzrw-hd"><div class="pzrw-grab" aria-hidden="true"></div>${body}<p class="pzsr">${E2(sr)}</p></div>`;document.body.appendChild(w);swipe(w.querySelector(".pzrw-sh"))}
+  vib([12,40,18]);
+  setTimeout(()=>{const h=document.getElementById("pzrw-hd");if(h)try{h.focus({preventScroll:true})}catch(x){}},60)}
+ function closeCard(quiet){const w=document.getElementById("pzrw");if(!w)return;const dk=w.classList.contains("dk");
+  if(dk){w.remove();if(!quiet)try{home()}catch(e){}}else{if(quiet||RM()){w.remove()}else{w.classList.add("out");setTimeout(()=>w.remove(),450)}}
+  if(!quiet)setTimeout(()=>{const t=(lastFocus&&lastFocus.isConnected&&lastFocus!==document.body&&lastFocus)||document.querySelector("#app .swp .pzon,#app .dkr h2,#app h1");if(t){if(t.tagName==="H1")t.setAttribute("tabindex","-1");try{t.focus({preventScroll:true})}catch(e){}}},60)}
+ window.pzRwClose=()=>closeCard(false);
+ window.pzRwPillars=id=>{closeCard(true);try{pzEdit?pzEdit(id):cpdEdit(id)}catch(e){try{cpdEdit(id)}catch(x){}}};
+ document.addEventListener("keydown",e=>{const W=document.getElementById("pzrw");if(e.key==="Escape"&&W&&(W.contains(document.activeElement)||document.activeElement===document.body)){e.preventDefault();closeCard(false)}
+  if(e.key==="Tab"){const sh=document.querySelector("#pzrw .pzrw-sh");if(!sh)return;const f=[...sh.querySelectorAll("button,[tabindex='-1']")].filter(x=>x.offsetParent);if(!f.length)return;const a=f[0],z=f[f.length-1];
+   if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}},true);
+ function swipe(sh){if(!sh)return;let y0=null,dy=0;sh.addEventListener("touchstart",e=>{y0=e.touches[0].clientY;dy=0},{passive:true});
+  sh.addEventListener("touchmove",e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);sh.style.transform=`translateY(${dy}px)`},{passive:true});
+  sh.addEventListener("touchend",()=>{if(dy>90)closeCard(false);else sh.style.transform="";y0=null})}
+
+ /* ---------- Profile: Celebrations, Full or Quiet ---------- */
+ window.pzCelebT=function(){S.celeb=S.celeb==="quiet"?"full":"quiet";save();meScreen();setTimeout(()=>{const b=document.getElementById("pzcelrow");if(b)b.focus()},60)};
+ if(typeof meScreen==="function"){const m0=meScreen;meScreen=function(){const r=m0.apply(this,arguments);try{if(window.meSub)return r;const a=A();if(!a||a.querySelector("#pzcelrow"))return r;
+    const hp=[...a.querySelectorAll("button.mrow")].find(b=>/S\.hap=/.test(b.getAttribute("onclick")||""))||[...a.querySelectorAll("button.mrow")].find(b=>/^mute\(\)/.test(b.getAttribute("onclick")||""));if(!hp)return r;
+    const b=document.createElement("button");b.className="mrow";b.id="pzcelrow";b.setAttribute("onclick","pzCelebT()");
+    const sq=hp.querySelector(".msq");b.innerHTML=`<span class="msq" style="background:#ff6b57;color:#fff" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a5 5 0 100-10 5 5 0 000 10zM8.5 13.5L7 21l5-3 5 3-1.5-7.5"/></svg></span><span class="mtx"><span class="mlb">Celebrations</span><small>Quiet keeps just the note after each save</small></span><span class="mval">${quiet()?"Quiet":"Full"}</span><span class="mchv" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>`;
+    b.setAttribute("aria-label",`Celebrations, ${quiet()?"Quiet":"Full"}. Quiet keeps just the note after each save`);if(!sq)b.querySelector(".msq").remove();hp.after(b)}catch(e){}return r}}
+
+ const st=document.createElement("style");st.id="pzrewards";st.textContent=`
+.pzrollb{position:relative}
+.pzrolln{display:inline-block;font:inherit!important;font-style:normal!important;color:inherit!important;animation:pzrollin .9s cubic-bezier(.5,0,.1,1) both}
+@keyframes pzrollin{from{opacity:0;transform:translateY(.45em);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+.pzplus,.pzrolln{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important;width:auto!important;height:auto!important;min-width:0!important}
+.pzplus{display:inline-block;vertical-align:top;margin:0 0 0 4px!important;line-height:1!important;white-space:nowrap;font-style:normal!important;font-family:inherit!important;font-size:13px!important;font-weight:700!important;color:#16813f!important;animation:pzp1 1.6s ease both}
+@keyframes pzp1{0%{opacity:0;transform:translateY(4px)}25%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+#app .swp.pzland{position:relative;isolation:isolate;animation:pzland 1.1s cubic-bezier(.5,0,.1,1) .5s backwards}
+#app .swp.pzland::before{content:"";position:absolute;inset:-4px -8px;border-radius:14px;background:#eaf1ff;opacity:0;animation:pzglow 2.6s ease 1.2s both;z-index:-1;pointer-events:none}
+@keyframes pzland{from{opacity:0;transform:translateY(-14px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+@keyframes pzglow{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+#app .swp.pzlandrm{animation:pzfade .3s ease}
+@keyframes pzfade{from{opacity:0}to{opacity:1}}
+.pzpill{position:fixed;left:16px;right:16px;bottom:calc(104px + env(safe-area-inset-bottom,0px));z-index:9000;display:flex;align-items:center;gap:12px;padding:10px 18px 10px 10px;border:0;border-radius:22px;background:#0a1f3d;color:#fff;text-align:left;font-family:Inter,-apple-system,system-ui,sans-serif;box-shadow:0 14px 34px rgba(10,31,61,.32);cursor:pointer;animation:pzrpin .95s cubic-bezier(.22,.7,.12,1) .9s backwards}
+@media (min-width:1024px){.pzpill{left:50%;right:auto;width:min(480px,calc(100vw - 296px));margin-left:calc(124px - min(240px,calc(50vw - 148px)));bottom:28px}}
+.pzpill.go{animation:pzrpout .7s cubic-bezier(.5,0,.1,1) forwards}
+.pzpill.rm{animation:pzfade .3s ease}.pzpill.rm.go{animation:pzfadeo .3s ease forwards}
+@keyframes pzfadeo{to{opacity:0}}
+@keyframes pzrpin{from{opacity:0;transform:translateY(26px) scale(.94);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+@keyframes pzrpout{to{opacity:0;transform:translateY(16px) scale(.96);filter:blur(6px)}}
+.pzrg{position:relative;flex-shrink:0;display:grid;place-items:center}.pzrg svg{transform:rotate(-90deg)}
+.pzrgf{stroke-dasharray:100;stroke-dashoffset:var(--from);animation:pzring 1.2s cubic-bezier(.5,0,.1,1) 1.6s forwards}
+@keyframes pzring{to{stroke-dashoffset:var(--to)}}
+.pzpill.rm .pzrgf,.pzrw.rm .pzrgf{animation:none;stroke-dashoffset:var(--to)}
+.pzrgt{position:absolute;font-size:11px;font-weight:800}
+.pzplt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.pzplt b{font-size:17px;font-weight:600;line-height:1.3}.pzplt span{font-size:13px;color:#b8c4d6}
+.pzplx{flex-shrink:0;font-size:17px;font-weight:800;color:#ff6b57}
+.pzpill:focus-visible{outline:2px solid #8fb4ff;outline-offset:3px}
+.pzrw{font-family:Inter,-apple-system,system-ui,sans-serif;color:var(--ink,#0a1f3d)}
+.pzrw.ph{position:fixed;inset:0;z-index:9500}
+.pzrw-scrim{position:absolute;inset:0;background:rgba(10,31,61,.42);animation:pzfade .5s ease backwards .4s}
+.pzrw-sh{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-height:calc(100% - 24px);overflow:auto;padding:10px 20px 30px;border-radius:34px;background:var(--card,#fff);box-shadow:0 10px 30px rgba(10,31,61,.18);display:flex;flex-direction:column;gap:14px;animation:pzsup .95s cubic-bezier(.22,.7,.12,1) .3s backwards;transition:transform .3s ease}
+.pzrw.out .pzrw-sh{transform:translateY(110%);transition:transform .45s cubic-bezier(.5,0,.1,1)}.pzrw.out .pzrw-scrim{opacity:0;transition:opacity .45s ease}
+@keyframes pzsup{from{transform:translateY(110%)}to{transform:none}}
+.pzrw-grab{width:36px;height:5px;margin:0 auto 6px;border-radius:999px;background:var(--line,#dce4f0)}
+.pzrw.dk{padding:36px 40px}.pzrw.dk .pzrw-in{display:flex;flex-direction:column;gap:14px;animation:pzfade .5s ease}
+.pzrw-h{display:flex;gap:16px;align-items:center}
+.pzrw-h h2{margin:0;font-size:24px;line-height:1.2;font-weight:800;letter-spacing:-.02em;color:var(--ink);outline:none}.pzrw.dk .pzrw-h h2{font-size:28px}
+.pzrw-h p{margin:4px 0 0;font-size:15px;line-height:1.45;color:var(--mute,#4a6285)}
+.pzrw-t{flex-shrink:0;width:72px;height:72px}
+.pzrw-t .c{stroke-dasharray:190;stroke-dashoffset:190;animation:pzdraw 1s cubic-bezier(.5,0,.1,1) .35s forwards}
+.pzrw-t .t{stroke-dasharray:40;stroke-dashoffset:40;animation:pzdraw .6s cubic-bezier(.5,0,.1,1) 1.1s forwards}
+@keyframes pzdraw{to{stroke-dashoffset:0}}
+.pzrise{animation:pzlin .9s cubic-bezier(.22,.7,.12,1) var(--d,0s) backwards}
+@keyframes pzlin{from{opacity:0;transform:translateY(8px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+.pzrw-q{display:flex;flex-direction:column;gap:6px}
+.pzrw-k{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute,#4a6285)}
+.pzrw-qt{position:relative;padding:14px 16px 14px 20px;border-radius:16px;background:#f5f6f8;font-size:17px;line-height:1.5;color:#0a1f3d;overflow-wrap:anywhere}
+.pzrw-qt::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:4px;background:#ff6b57}
+.pzrw-r{display:flex;flex-direction:column;gap:8px;padding:14px 0;border-top:1px solid var(--line,#dce4f0)}
+.pzrw-rh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:15px;color:var(--mute,#4a6285)}
+.pzrw-rh b{font-size:17px;color:var(--ink,#0a1f3d);font-weight:600}
+.pzrw-x{color:var(--pri,#1a6bff)}
+.pzrw-lv{display:inline-block}.pzrw-lv.up{animation:pzpop .7s cubic-bezier(.22,.7,.12,1) 3.2s backwards}
+.pzrw-wk{display:flex;gap:6px}
+.pzrw-wk i{width:26px;height:26px;border-radius:8px;background:#0a1f3d;display:block}.pzrw-wk i.off{background:#e6ebf3}
+.pzrw-wk i.now{background:#ff6b57;animation:pzpop .7s cubic-bezier(.22,.7,.12,1) 1.9s backwards}
+@keyframes pzpop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:none}}
+.pzrw-b{position:relative;height:10px;border-radius:999px;background:#e6ebf3;overflow:hidden}
+.pzrw-b i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:#0a1f3d}
+.pzrw-b i.gain{background:#1a6bff;border-radius:0 999px 999px 0;transform-origin:left center;animation:pzgrow 1.2s cubic-bezier(.5,0,.1,1) 2.2s backwards}
+@keyframes pzgrow{from{transform:scaleX(0)}to{transform:none}}
+.pzrw-pc{display:flex;flex-wrap:wrap;gap:8px}
+.pzrw-chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:#eef2f8;font-size:14px;font-weight:600;color:#0a1f3d}.pzrw-chip b{color:#16813f;font-weight:700}
+.pzrw-add{align-self:flex-start;min-height:44px;padding:0;border:0;background:none;color:var(--pri,#1a6bff);font:600 15px/1.4 inherit;font-family:inherit;text-align:left;cursor:pointer}
+.pzrw-done{width:100%;height:50px;border:0;border-radius:999px;background:var(--cta,#0a1f3d);color:var(--cta-ink,#fff);font:600 17px/1 inherit;font-family:inherit;cursor:pointer;margin-top:4px}
+.pzrw .pzsr,.pzsr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pzrw.rm *,.pzrw.rm{animation-duration:.3s!important;animation-delay:0s!important}
+.pzrw.rm .pzrw-t .c,.pzrw.rm .pzrw-t .t{animation:none;stroke-dashoffset:0}
+.pzrw.rm .pzrise,.pzrw.rm .pzrw-wk i.now,.pzrw.rm .pzrw-b i.gain,.pzrw.rm .pzrw-lv.up{animation:pzfade .3s ease}
+.pzrw.rm .pzrw-sh{animation:pzfade .3s ease}
+@media (prefers-reduced-motion:reduce){.pzrolln,.pzplus{animation:none}.pzplus{display:none}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pzrw-qt{background:#0e2748;color:#e8f1ff}:root:not([data-theme="light"]) .pzrw-wk i{background:#e8f1ff}:root:not([data-theme="light"]) .pzrw-wk i.off,:root:not([data-theme="light"]) .pzrw-b{background:#1a3354}:root:not([data-theme="light"]) .pzrw-b i{background:#e8f1ff}:root:not([data-theme="light"]) .pzrw-chip{background:#1a3354;color:#e8f1ff}:root:not([data-theme="light"]) #app .swp.pzland::before{background:#12305a}}
+:root[data-theme="dark"] .pzrw-qt{background:#0e2748;color:#e8f1ff}:root[data-theme="dark"] .pzrw-wk i{background:#e8f1ff}:root[data-theme="dark"] .pzrw-wk i.off,:root[data-theme="dark"] .pzrw-b{background:#1a3354}:root[data-theme="dark"] .pzrw-b i{background:#e8f1ff}:root[data-theme="dark"] .pzrw-chip{background:#1a3354;color:#e8f1ff}`;document.head.appendChild(st);
 })();
 
