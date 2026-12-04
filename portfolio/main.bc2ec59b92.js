@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v589";let rpCtx=null,rpCat=null;
+ const RP_VER="v590";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -12038,7 +12038,7 @@ function xpExcel(rows,all){const W=xpWho(),st=xpStats(rows),H=v=>({v,s:"h"});
  const out=[{name:"Summary",cols:[34,14,12,18],grid:false,rows:sum},log];
  if(xpSel().hc&&xpHcOk()){const C=hcChecks();out.push({name:"HCPC audit pack",cols:[46,14,60],freeze:1,rows:[[H("Check"),H("Status"),H("Detail")]].concat(C.map(c=>[{v:c[1],s:"w"},c[0]?"Done":"To do",{v:String(c[2]).replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">"),s:"w"}]))})}
  if(xpSel().pr&&xpPreOk())out.push(xpPreSheet());
- if(all&&xpGrOn())xpGrSheets().forEach(x=>out.push(x));if(all&&xpCrOn())out.push(xpCrSheet());
+ if(all&&xpGrOn())xpGrSheets().forEach(x=>out.push(x));if(all&&xpCrOn())out.push(xpCrSheet());if(all&&xpIbOn())out.push(xpIbSheet());
  return xpSheetsOnly?out:xpXlsx(out)}
 
 /* ---------- PDF ---------- */
@@ -12104,7 +12104,7 @@ async function xpCpdPdf(rows,all,preFirst){const W=xpWho(),st=xpStats(rows),inc=
    L.table([{t:"Check",w:.5},{t:"Status",w:.14},{t:"Detail",w:.36}],C.map(c=>[c[1],c[0]?"Done":"To do",String(c[2]).replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">")]));
    if(String(Hc.hist||"").trim()){L.h2("Summary of recent work or practice");L.text(Hc.hist,{gap:6})}if(String(Hc.stmt||"").trim()){L.h2("Personal statement");L.text(Hc.stmt,{gap:6})}}
   if(!preFirst&&xpSel().pr&&xpPreOk())await xpPrePdf(L,apps,inc);
-  if(all&&xpGrOn())xpGrPdf(L);if(all&&xpCrOn())xpCrPdf(L);
+  if(all&&xpGrOn())xpGrPdf(L);if(all&&xpCrOn())xpCrPdf(L);if(all&&xpIbOn())xpIbPdf(L);
   if(all&&!xpLocal()&&typeof pfText==="function"){let t=pfText();if(xpSel().pr&&xpPreOk()&&t.indexOf("COMPETENCIES")>=0)t=t.slice(t.indexOf("COMPETENCIES"));if(t.trim()){L.page();L.text("Other records",{sz:13.5,w:"bold",gap:2});L.rule();L.y+=12;L.text(t,{sz:9.5})}}
   for(const x of apps){const bytes=await x.p.b.arrayBuffer();L.insert(bytes,()=>{L.y=L.PH/2-60;L.text("Appendix "+x.a,{sz:22,w:"bold",gap:6});L.text(x.p.name,{sz:12,gap:4});L.text("Attached to: "+x.e.t+", "+xpLong(x.e.d),{sz:10,c:L.mute})})}
  },(W.name?W.name+" · ":"")+(preFirst?"Preceptorship record":all?"Portfolio":"CPD record"))}
@@ -14522,7 +14522,8 @@ function xpIncH(P,st,all){const R=[],pp=P.fmt==="pdf"||P.fmt==="xlsx";let tail="
  if(xpPreOk()&&pp)R.push(xpSwH("xpi-pr",!!P.pr,"Include my preceptorship record","Adds your review points, programme sessions, meetings and actions, and goals at the end.","cp.xp.pr=!cp.xp.pr;XP.ready=null;home()"));
  if(all){if(P.fmt==="csv")tail=`<p class="tag" style="margin:12px 0 0">The CSV file has your CPD entries only. Choose PDF, Excel or text for everything else.</p>`;
   else{if(grHas())R.push(xpSwH("xpi-gr",P.gr!==false,"Include my development plan","Your feedback, SWOC, goals and action plan.","cp.xp.gr=!(cp.xp.gr!==false);XP.ready=null;home()"));
-   if(crHas())R.push(xpSwH("xpi-cr",P.cr!==false,"Include my career history","Your posts, rotations and band changes.","cp.xp.cr=!(cp.xp.cr!==false);XP.ready=null;home()"))}}
+   if(crHas())R.push(xpSwH("xpi-cr",P.cr!==false,"Include my career history","Your posts, rotations and band changes.","cp.xp.cr=!(cp.xp.cr!==false);XP.ready=null;home()"));
+   if(xpIbHas())R.push(xpSwH("xpi-ib",P.ib===true,"Include my inbox","Items not yet saved as entries, with the text of emails you sent in. Their photos and PDFs are listed by name. Check emails for patient details before you share the file.","cp.xp.ib=cp.xp.ib!==true;XP.ready=null;home()"))}}
  return (R.length?`<div class="cfopt xpinc" role="group" aria-label="Also include">${R.join("")}</div>`:"")+tail+`<div id="xplong">${xpLongIn()}</div>`}
 /* the attached PDFs that would go in this file, each place it goes in (a PDF can be on an entry and a meeting) */
 function xpPdfOcc(){const P=xpSel(),out=[];if(P.fmt!=="pdf"||P.ph===false)return out;
@@ -15536,7 +15537,7 @@ function grHas(){try{const G=grS();return !!(G.sw.length||(G.gl||[]).length||grF
 function crHas(){try{return crItems().some(it=>it&&(it.k==="m"||it.k==="e"))||!!(S.about&&S.about.area)}catch(e){return false}}
 const xpGrOn=()=>xpSel().gr!==false&&grHas(),xpCrOn=()=>xpSel().cr!==false&&crHas();
 function xpAny(rows,k){if(rows.length)return true;if(cp.x!=="all")return false;const f=k||xpSel().fmt;if(f==="csv")return false;const P=xpSel();
- return xpGrOn()||xpCrOn()||(f!=="txt"&&(!!P.pr&&xpPreOk()||!!P.hc&&xpHcOk()))}
+ return xpGrOn()||xpCrOn()||xpIbOn()||(f!=="txt"&&(!!P.pr&&xpPreOk()||!!P.hc&&xpHcOk()))}
 function xpMoreTicks(P){const t=(on,k,lab,sub)=>`<button class="ock${on?" on":""}" role="checkbox" aria-checked="${on}" onclick="cp.xp.${k}=!(cp.xp.${k}!==false);XP.ready=null;home()" style="margin-top:12px"><i>${on?"✓":""}</i><span>${lab}<br><small style="color:var(--mute)">${sub}</small></span></button>`;
  if(P.fmt==="csv")return `<p class="tag" style="margin:12px 0 0">The CSV file has your CPD entries only. Choose PDF, Excel or text for everything else.</p>`;
  return (grHas()?t(P.gr!==false,"gr","Include my development plan","Your feedback, SWOC, goals and action plan."):"")+
@@ -15570,8 +15571,20 @@ function xpGrSheets(){const H=v=>({v,s:"h"}),w=v=>({v:xpQ(v),s:"w"}),out=[];cons
  if(FB.length)out.push({name:"Feedback log",cols:[13,26,20,24,70,8],freeze:1,rows:[[H("Date"),H("From"),H("Relationship"),H("Context"),H("Feedback"),H("Files")]].concat(FB.map(f=>[{v:f.d,s:"d"},w(f.who),w(f.rel),w(f.ctx),w(f.t),f.n]))});
  return out}
 function xpCrSheet(){const H=v=>({v,s:"h"}),w=v=>({v:xpQ(v),s:"w"});return {name:"Career history",cols:[24,44,40],freeze:1,rows:[[H("When"),H("Post"),H("Details")]].concat(xpCrRows().map(r=>r.map(w)))}}
+/* v590: the inbox in Export everything (off unless turned on) */
+const xpIbL=()=>(Array.isArray(S.drafts)?S.drafts:[]).filter(d=>d&&typeof d==="object"&&d.id);
+const xpIbHas=()=>xpIbL().length>0,xpIbOn=()=>xpSel().ib===true&&xpIbHas();
+function xpIbRows(){return xpIbL().slice().sort((a,b)=>String(a.cap||"").localeCompare(String(b.cap||""))).map(d=>{const b=d.b&&typeof d.b==="object"?d.b:{},em=b.em&&typeof b.em==="object"?b.em:null,f=b.cf&&typeof b.cf==="object"?b.cf:{};
+  const fl=em&&Array.isArray(em.fl)?em.fl.filter(x=>x&&typeof x==="object").map(x=>xpQ(x.n||"file")):[],kept=Array.isArray(f.ph)?f.ph.length:0;
+  return {d:/^\d{4}-\d{2}-\d{2}/.test(String(d.cap||""))?String(d.cap).slice(0,10):"",t:xpQ(d.t||f.t||"").trim()||"(No title)",from:em?(xpQ(em.of||em.nm||em.fr||"").trim()||"By email"):"Saved for later in the app",
+   sub:em?xpQ(em.sub||""):"",tx:em?xpQ(em.tx||""):"",files:fl.length?fl.join(", "):kept?kept+(kept===1?" photo or PDF":" photos or PDFs"):""}})}
+function xpIbSheet(){const H=v=>({v,s:"h"}),w=v=>({v:xpQ(v),s:"w"});return {name:"Inbox",cols:[14,36,30,36,70,36],freeze:1,rows:[[H("Added"),H("Title"),H("From"),H("Subject"),H("Email text"),H("Files")]].concat(xpIbRows().map(r=>[r.d?{v:r.d,s:"d"}:"",w(r.t),w(r.from),w(r.sub),w(r.tx),w(r.files)]))}}
+function xpIbPdf(L){const R=xpIbRows();if(!R.length)return;L.need(120);L.y+=8;L.h2("Inbox");L.text("Items still in your inbox. An item you haven't opened for 90 days is deleted.",{sz:9,c:L.mute,gap:8});
+ R.forEach(r=>{L.need(70);L.text(r.t,{sz:11,w:"bold",gap:2});L.text([r.d?xpNice(r.d):"",r.from].filter(Boolean).join(" · "),{sz:9,c:L.mute,gap:4});
+  if(r.sub)L.text("Subject: "+r.sub,{sz:9.5,gap:3});if(r.tx)L.text(r.tx,{sz:9.5,gap:3});if(r.files)L.text("Files: "+r.files,{sz:9,c:L.mute,gap:3});L.y+=8})}
+function xpIbText(){const R=xpIbRows();if(!R.length)return "";return "\n\nINBOX\n"+R.map(r=>[r.t,[r.d?xpNice(r.d):"",r.from].filter(Boolean).join(" · "),r.sub?"Subject: "+r.sub:"",r.tx,r.files?"Files: "+r.files:""].filter(Boolean).join("\n")).join("\n\n")+"\n"}
 function xpMoreText(){let t="";try{if(xpGrOn()){const g=grText();t+="\n\n"+g.split("\n").slice(3).join("\n").trim()+"\n"}}catch(e){}
- try{if(xpCrOn()){const R=xpCrRows();if(R.length)t+="\n\nCAREER HISTORY\n"+R.map(r=>r.filter(Boolean).join(" · ")).join("\n")+"\n"}}catch(e){}return t.replace(/\n{3,}/g,"\n\n")}
+ try{if(xpCrOn()){const R=xpCrRows();if(R.length)t+="\n\nCAREER HISTORY\n"+R.map(r=>r.filter(Boolean).join(" · ")).join("\n")+"\n"}}catch(e){}try{if(xpIbOn())t+=xpIbText()}catch(e){}return t.replace(/\n{3,}/g,"\n\n")}
 
 /* CPD-12: Escape leaves the CPD editor, through the same unsaved-changes question as the back link */
 document.addEventListener("keydown",e=>{if(e.key!=="Escape"||e.defaultPrevented)return;try{if(typeof cp==="undefined"||cp.v!=="form"||!cf)return;
@@ -16765,7 +16778,7 @@ async function pzPayCopy(){if(XP.busy)return;
    exported:new Date().toISOString(),app:"Phyzly Portfolio",account:{first_name:a.name||"",email:a.email||""},
    profile:{role:S.role||null,band:S.band==null?null:S.band,newly_qualified:!!S.nq,other_role:S.oth||null,course:S.crs||null,course_year:S.yr==null?null:S.yr},
    cpd_entries:S.cpd||[],hcpc_audit_pack:S.hc||null,preceptorship:S.pre||null,feedback_swoc_and_plan:S.gr||null,feedback_by_link:S.grV||null,sign_offs:S.soV||null,comments_on_reflections:(()=>{try{return rcV().l.map(a=>{const q=rcV().rq.find(r=>r.id===a.rq);return {entry:q?q.e:null,name:a.nm,role:a.ro,comment:a.c,date:a.d,note:"Comment received by link. Phyzly doesn't check who comments."}})}catch(e){return null}})(),
-   appraisal:S.ap||null,finished_appraisals:S.apPast||[],appraisal_templates:S.apTpl||[],career_history:S.about||null,placements:S.plc||[],competencies:S.cm||null,interview_prep:S.iv||null,apprenticeship:{otj:S.otj||[],otj_targets:S.otjT||{},ksb:S.ksb||{}},reading_list_added_on_the_page:S.rdOwn||[],leave_tokens:(()=>{try{const v=window.pzLeave&&pzLeave.state;return v?{allowance_this_leave_year:v.allowance,left:v.left,paused_weeks:(v.weeks||[]).map(x=>({week_starting:x.w,token_used_on:x.at}))}:null}catch(e){return null}})(),reference_list:{note:"References added on the Reference list page (references added on an entry are with the entry, in rf, or in ref when typed), and your named lists. A list holds keys that match its references.",usual_style:S.refStyle||"apa",added_on_the_page:(S.refs&&S.refs.it)||[],lists:(S.refs&&S.refs.ls)||[]}};
+   appraisal:S.ap||null,finished_appraisals:S.apPast||[],appraisal_templates:S.apTpl||[],career_history:S.about||null,placements:S.plc||[],competencies:S.cm||null,interview_prep:S.iv||null,apprenticeship:{otj:S.otj||[],otj_targets:S.otjT||{},ksb:S.ksb||{}},reading_list_added_on_the_page:S.rdOwn||[],leave_tokens:(()=>{try{const v=window.pzLeave&&pzLeave.state;return v?{allowance_this_leave_year:v.allowance,left:v.left,paused_weeks:(v.weeks||[]).map(x=>({week_starting:x.w,token_used_on:x.at}))}:null}catch(e){return null}})(),inbox:(Array.isArray(S.drafts)?S.drafts:[]).filter(d=>d&&typeof d==="object"&&d.id).map(d=>({note:"An item still in your inbox. One you haven't opened for 90 days is deleted.",id:d.id,title:d.t||"",came_from:d.src==="email"?"email":d.src==="entry"?"saved for later in the app":String(d.src||""),added:d.cap||null,last_opened:d.op||null,unfinished_entry:(d.b&&d.b.cf)||null,email:(d.b&&d.b.em)||null})),reference_list:{note:"References added on the Reference list page (references added on an entry are with the entry, in rf, or in ref when typed), and your named lists. A list holds keys that match its references.",usual_style:S.refStyle||"apa",added_on_the_page:(S.refs&&S.refs.it)||[],lists:(S.refs&&S.refs.ls)||[]}};
   const ids=[...new Set((JSON.stringify(data).match(/"(?:ph|pd)[a-z0-9]{8,40}"/g)||[]).map(x=>x.slice(1,-1)))].filter(id=>/^(ph|pd)[a-z0-9]{8,40}$/.test(id));
   const out=[{name:"phyzly-data.json",data:JSON.stringify(data,null,2)},{name:"README.txt",data:"Phyzly Portfolio: a copy of your data, made "+xpLong(isoD(new Date()))+".\r\n\r\nphyzly-data.json holds everything you've added, in JSON, a standard format other apps and spreadsheets can read.\r\nThe files folder holds your photos and PDFs. Each is named by the reference used for it in phyzly-data.json.\r\n\r\nCheck it for patient details before you share it with anyone.\r\n"}];
   /* a reference with a digit is surely a file; one without might be a word, so it's looked for on this device only */
@@ -21357,6 +21370,13 @@ html.clin body #app .inscard h2{margin:0!important;font-size:19px!important;line
     /* the files kept: the backup checks them again, so one another device removed meanwhile is sent again from here */
     try{if(S.sy&&S.sy.ph)all.filter(x=>keepIds.has(x)).forEach(x=>{delete S.sy.ph[x]})}catch(e){}}
    S.drafts=L().filter(d=>d.id!==id);noteFiles();mark(id,"del");return r}}
+
+ /* v590 (the review of the inbox clean-up): files that join the CPD log in a save are checked by the backup again and
+    sent from here if this device has them, whatever happened to their inbox item elsewhere (it may have gone while the
+    form was open, so the save above took the plain path). Files already in the log aren't sent again. */
+ {const s0=cpdSave,ids=()=>{try{return (JSON.stringify(S.cpd||[]).match(/"(?:ph|pd)[a-z0-9]{8,40}"/g)||[]).map(x=>x.slice(1,-1))}catch(e){return []}};
+  cpdSave=function(){const before=new Set(ids());const after=()=>{try{if(S.sy&&S.sy.ph)ids().forEach(x=>{if(!before.has(x)&&S.sy.ph[x])delete S.sy.ph[x]})}catch(e){}};
+   const r=s0.apply(this,arguments);after();if(r&&typeof r.then==="function")r.then(after,()=>{});return r}}
 
  {const h0=home;home=function(){const r=h0.apply(this,arguments);try{place();posToast()}catch(e){console.error("drafts",e)}return r}}
 
