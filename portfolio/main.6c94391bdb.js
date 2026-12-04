@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v587";let rpCtx=null,rpCat=null;
+ const RP_VER="v588";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -11012,7 +11012,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
      const path=phPath(id),mime=id.startsWith("pd")?"application/pdf":"image/jpeg";
      const u=await sb.storage.from("evidence").upload(path,b,{contentType:mime,upsert:true});live();if(u.error)throw u.error;
      const r=await sb.from("evidence").upsert({user_id:uid,id,entry_id:null,path,mime,bytes:Math.max(1,b.size||1),deleted_at:null},{onConflict:"user_id,id"});live();if(r.error)throw r.error;sy.ph[id]=1}
-    const drop=Object.keys(sy.ph).filter(id=>!want.has(id));
+    const drop=Object.keys(sy.ph).filter(id=>!want.has(id)&&!(S.drSy&&((S.drSy.f&&S.drSy.f[id])||(S.drSy.rm&&S.drSy.rm[id]))));
     if(drop.length){const rm=await sb.storage.from("evidence").remove(drop.map(phPath));live();if(rm&&rm.error)throw rm.error;const mk=await sb.from("evidence").update({deleted_at:new Date().toISOString()}).eq("user_id",uid).in("id",drop);live();if(mk&&mk.error)throw mk.error;drop.forEach(id=>delete sy.ph[id])}
     /* 4. pull what changed elsewhere: entries in pages of 1,000 with their own bookmark, saved items with theirs (R10) */
     const since=sy.pull||"1970-01-01T00:00:00Z";let maxAt=since;
@@ -21039,6 +21039,49 @@ html.clin body #app .inscard h2{margin:0!important;font-size:19px!important;line
  const full=()=>free()&&L().length>=MAXFREE;
  window.pzDrafts=()=>L().slice();
 
+ /* ---------- files that leave the inbox (4 Dec 2026; v588) ----------
+    An inbox item's files (an email's attachments, photos on an unfinished entry) may be needed by another device: the
+    same item saved there as an entry. So the backup never removes them on its own (the core skips any file listed in
+    S.drSy.f). Instead, when this device saves an item as an entry or deletes it, the files it held go on a list
+    (S.drSy.rm), and the account says which of them nothing uses any more (no entry, no other inbox item, no other part
+    of the portfolio: drafts_files_check, backend 035); only those are removed from storage and marked deleted. A file
+    that ends up in an entry here is an ordinary entry photo from then on. An item saved here leaves the account only
+    once its new entry has (S.drSy.wait), so another device always finds the file in one or the other. Items not opened
+    for 90 days are hidden here and left to the account's daily job, which removes them and their files. */
+ const fidsOf=d=>{const o=new Set();(JSON.stringify(d&&d.b||null).match(/"(?:ph|pd)[a-z0-9]{8,}"/g)||[]).forEach(x=>o.add(x.slice(1,-1)));return o};
+ const FS=()=>{const y=SY();if(!y.f||typeof y.f!=="object")y.f={};if(!y.rm||typeof y.rm!=="object")y.rm={};if(!y.wait||typeof y.wait!=="object")y.wait={};return y};
+ const entIds=()=>{const o=new Set();(JSON.stringify(S.cpd||[]).match(/"(?:ph|pd)[a-z0-9]{8,}"/g)||[]).forEach(x=>o.add(x.slice(1,-1)));return o};
+ /* every file this device has seen in the inbox, less the ones now in an entry here */
+ /* A file seen in the inbox that no item here holds any more (another device saved or deleted the item, or it was
+    taken off an item here) is asked about too, but only a day later, so the other device's new entry has reached the
+    account first (an older app version deletes the item before it sends the entry). */
+ const LATER=()=>window.__pzRmDelay!=null?+window.__pzRmDelay:24*3600e3;
+ function noteFiles(){try{const y=FS(),inE=entIds(),inD=new Set();L().forEach(d=>fidsOf(d).forEach(id=>{inD.add(id);if(!inE.has(id))y.f[id]=1}));
+  inD.forEach(id=>{delete y.rm[id]});   /* back in an item here (Undo, say): not to be removed */
+  Object.keys(y.f).forEach(id=>{if(inE.has(id)){delete y.f[id];delete y.rm[id]}else if(!inD.has(id)){letGo([id],LATER());delete y.f[id]}})}catch(e){}}
+ /* any file still used anywhere in the portfolio on this device (entries, inbox, the open form and its saved copy, placements, preceptorship, audit pack...) */
+ const usedHere=()=>{const o=new Set();(JSON.stringify([S.cpd||[],S.drafts||[],(typeof cf!=="undefined"?cf:null),S.cfDraft||null,S.cm||null,S.plc||[],S.hc||null,S.pre||null,S.gr||null]).match(/"(?:ph|pd)[a-z0-9]{8,}"/g)||[]).forEach(x=>o.add(x.slice(1,-1)));return o};
+ function letGo(ids,wait){const y=FS(),t=Date.now()+(wait||0);ids.forEach(id=>{if(!y.rm[id])y.rm[id]=t})}
+ /* ask the account which of the listed files nothing uses, then remove those (a page of 100 at a time) */
+ async function forget(uid){const y=FS(),now=Date.now(),here=usedHere();
+  Object.keys(y.rm).forEach(id=>{if(here.has(id))delete y.rm[id]});   /* this device still uses it: never removed */
+  const ids=Object.keys(y.rm).filter(id=>y.rm[id]<=now).sort((a,b)=>y.rm[a]-y.rm[b]).slice(0,100);if(!ids.length)return;
+  const r=await PZ.sb.rpc("drafts_files_check",{p_ids:ids});if(r.error)return;   /* no backend 035 yet: they wait, nothing is removed */
+  const rows=Array.isArray(r.data)?r.data:[],seen=new Set(rows.map(x=>String(x.id)));
+  const free=rows.filter(x=>x&&x.state==="free"&&x.path&&String(x.path).startsWith(uid+"/"));
+  if(free.length){const rm=await PZ.sb.storage.from("evidence").remove(free.map(x=>String(x.path)));if(rm&&rm.error)return;
+   const mk=await PZ.sb.from("evidence").update({deleted_at:new Date().toISOString()}).eq("user_id",uid).in("id",free.map(x=>String(x.id)));if(mk&&mk.error)return;
+   free.forEach(x=>{const id=String(x.id);delete y.rm[id];delete y.f[id];try{if(S.sy&&S.sy.ph)delete S.sy.ph[id]}catch(e){};try{if(typeof phDel==="function")phDel(id)}catch(e){}})}
+  rows.forEach(x=>{const id=String(x.id);
+   if(x.state==="used"){delete y.rm[id];try{if(S.sy&&S.sy.ph)delete S.sy.ph[id]}catch(e){}}   /* in an entry somewhere: the backup forgets it too, so it can't drop it before that entry arrives here */
+   /* still in an item: ask again in an hour, so others get their turn (not while an item deleted here is still on its way out) */
+   else if(x.state==="inbox"&&y.rm[id]&&!Object.values(SY().pend).includes("del"))y.rm[id]=Math.max(y.rm[id],now)+3600e3});
+  /* no record of it (never stored), or a week overdue (only ids not moved on by the hourly retry above, that is ones
+     held back while an item deleted here couldn't leave): stop asking. A file still in an inbox item elsewhere is asked
+     about hourly until it is used or free. Anything left behind stays in storage; nothing is removed without "free". */
+  ids.forEach(id=>{if(!seen.has(id)||(y.rm[id]&&now-y.rm[id]>8*864e5)){delete y.rm[id];try{if(S.sy&&S.sy.ph)delete S.sy.ph[id]}catch(e){}}});save()}
+ window.pzDrFiles={fidsOf,noteFiles,letGo,forget};
+ noteFiles();
  /* the account's copy: send what changed, then take the list; while offline the device copy carries on */
  const sbOk=()=>{try{return !!(window.PZ&&PZ.on&&PZ.sb&&PZ.user&&PZ.user.id&&S.acct&&!S.acct.guest)}catch(e){return false}};
  let busy=false,again=false,tmr=0;
@@ -21058,7 +21101,11 @@ html.clin body #app .inscard h2{margin:0!important;font-size:19px!important;line
   try{const pend=SY().pend;
    for(const id of Object.keys(pend)){if(!sbOk()||PZ.user.id!==uid)return;const op=pend[id],d=byId(id),v=d&&d.v;
     try{
-     if(op==="del"){const r=await PZ.sb.from("drafts").delete().eq("user_id",uid).eq("id",id);if(r.error)throw r.error}
+     if(op==="del"){const w0=FS().wait[id],w=w0&&typeof w0==="object"?w0.e:w0,wt=w0&&typeof w0==="object"?w0.t:0;
+      /* saved here as an entry: the item leaves the account once the entry is there (or the entry is gone, or after 3 days,
+         for an entry this device keeps to itself) */
+      if(w&&(S.cpd||[]).some(e=>e&&e.id===w)&&!(S.sy&&S.sy.ent&&S.sy.ent[w])&&!(wt&&Date.now()-wt>3*864e5)){continue}
+      const r=await PZ.sb.from("drafts").delete().eq("user_id",uid).eq("id",id);if(r.error)throw r.error;delete FS().wait[id]}
      else if(op==="open"){if(d){const r=await PZ.sb.from("drafts").update({opened_at:d.op}).eq("user_id",uid).eq("id",id);if(r.error)throw r.error}}
      else if(d){const r=await PZ.sb.from("drafts").upsert(Object.assign({user_id:uid},rowOf(d)),{onConflict:"user_id,id"}).select("captured_at,opened_at");if(r.error)throw r.error;
       const row=Array.isArray(r.data)&&r.data[0],x=byId(id);if(row&&x){if(row.captured_at)x.cap=row.captured_at;if(row.opened_at&&x.v===v)x.op=row.opened_at}}
@@ -21072,17 +21119,23 @@ html.clin body #app .inscard h2{margin:0!important;font-size:19px!important;line
     if(loc&&(pend2[d.id]==="put"||pend2[d.id]==="open")){if(d.cap)loc.cap=d.cap;keep.push(loc);return}
     if(loc&&loc.v)d.v=loc.v;keep.push(d)});
    L().forEach(d=>{if(pend2[d.id]==="put"&&!keep.some(x=>x.id===d.id))keep.push(d)});
-   const before=JSON.stringify(L());S.drafts=keep;if(JSON.stringify(keep)!==before)changed=true;
+   /* not opened for 90 days: hidden here; the account's daily job removes it and its files (checking nothing uses them) */
+   const keep2=keep.filter(d=>!(ago(d.op||d.cap)>=KEEP&&!pend2[d.id]));
+   const before=JSON.stringify(L());S.drafts=keep2;if(JSON.stringify(keep2)!==before)changed=true;noteFiles();
+   try{await forget(uid)}catch(e){}
    upOk=!bad;
    /* stage 1b: notices about emails (backend 031); none until it's set up */
    try{const ev=await PZ.sb.from("capture_events").select("id,kind,sender,draft_id,email_ref,n,created_at").order("created_at",{ascending:false}).limit(20);
     if(!ev.error&&sbOk()&&PZ.user.id===uid){const nx=(ev.data||[]).filter(x=>x&&x.id&&KINDS.includes(x.kind)&&!evGone.has(+x.id));if(JSON.stringify(nx)!==JSON.stringify(EV)){EV=nx;changed=true}}}catch(e){}
    /* not opened for 90 days (going by the account's last-opened time, so one kept on another device stays) */
-   const gone=L().filter(d=>ago(d.op||d.cap)>=KEEP&&!pend2[d.id]);if(gone.length){gone.forEach(d=>{SY().pend[d.id]="del"});S.drafts=L().filter(d=>!gone.includes(d));changed=true;again=true}
+   const gone=L().filter(d=>ago(d.op||d.cap)>=KEEP&&!pend2[d.id]);if(gone.length){S.drafts=L().filter(d=>!gone.includes(d));changed=true}
    if(changed){save();redraw()}}
   catch(e){upOk=false;/* offline, or no table yet: the device copy carries on and this tries again later */redraw()}
   finally{busy=false;if(again){again=false;soon()}}}
- if(window.PZ&&typeof PZ.signOut==="function"){const o0=PZ.signOut;PZ.signOut=async function(){try{if(Object.keys(SY().pend).length&&sbOk()){clearTimeout(tmr);if(busy)await new Promise(r=>setTimeout(r,1500));await dsync()}}catch(e){}return o0.apply(this,arguments)}}
+ if(window.PZ&&typeof PZ.signOut==="function"){const o0=PZ.signOut;PZ.signOut=async function(){try{if((Object.keys(SY().pend).length||Object.keys(FS().rm).length)&&sbOk()){clearTimeout(tmr);
+   /* the backup first, so an entry saved from the inbox is in the account and its item can leave now (at most 8 seconds) */
+   if(Object.values(FS().wait).length)try{await Promise.race([PZ.sync("quiet"),new Promise(r=>setTimeout(r,8000))])}catch(e){}
+   clearTimeout(tmr);if(busy)await new Promise(r=>setTimeout(r,1500));await dsync()}}catch(e){}return o0.apply(this,arguments)}}
  if(window.PZ&&typeof PZ.sync==="function"){const s0=PZ.sync;PZ.sync=async function(){const r=await s0.apply(this,arguments);try{soon()}catch(e){}return r}}
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")soon()});
  setTimeout(soon,1500);
@@ -21237,7 +21290,7 @@ html.clin body #app .inscard h2{margin:0!important;font-size:19px!important;line
  function leave(){try{if(typeof pzDraftClear==="function")pzDraftClear()}catch(e){}cf=null;cp.v="list";tab="cpd";pf="cpd"}
   window.pzDrKeep=function(){if(!cf||!cf.drf)return;const r=store();if(!r)return;leave();dropIn=r.d.id;setOpen(true);home();window.scrollTo(0,0);undoToast(r);focusShelf(r.d.id)};
  window.pzDrDel=function(){if(!cf||!cf.drf)return;if(!cf.drDel){cf.drDel=1;cfRe();setTimeout(()=>{const b=document.querySelector("#app .pzdrdel");if(b)try{b.focus({preventScroll:true})}catch(e){}},30);return}
-  const id=cf.drf;S.drafts=L().filter(d=>d.id!==id);mark(id,"del");leave();home();window.scrollTo(0,0);say("Deleted from your inbox.");try{toast("Deleted from your inbox")}catch(e){}focusShelf()};
+  const id=cf.drf,dd=byId(id);noteFiles();if(dd)letGo([...fidsOf(dd)]);S.drafts=L().filter(d=>d.id!==id);mark(id,"del");leave();home();window.scrollTo(0,0);say("Deleted from your inbox.");try{toast("Deleted from your inbox")}catch(e){}focusShelf()};
  /* opening a draft: the normal Add entry form, filled in */
  window.pzDrOpen=function(id){const d=byId(id);if(!d)return;document.querySelectorAll("#pzdrt").forEach(x=>x.remove());
   if(typeof cf!=="undefined"&&cf&&cp.v==="form"&&cf.drf===id)return;
@@ -21292,9 +21345,15 @@ html.clin body #app .inscard h2{margin:0!important;font-size:19px!important;line
    const D=byId(cf.drf);if(D&&D.src!=="entry"&&D.src!=="web"&&!cf.drChk){say("Tick the patient details check to save.");const b=document.getElementById("pzchk");if(b)try{b.focus()}catch(e){}return}
    try{if(typeof pzPayCapped==="function"&&pzPayCapped()){pzPayWall("entry");return}}catch(e){}
    const id=cf.drf,chk=cf.drChk,me=cf;delete cf.drf;delete cf.drChk;delete cf.drDel;delete cf.drFull;cf.dsv=isoD(new Date());
+   const was=new Set((S.cpd||[]).map(e=>e&&e.id));noteFiles();
    let r;try{r=s0.apply(this,arguments)}catch(e){if(cf===me){cf.drf=id;cf.drChk=chk}throw e}
    if(typeof cf!=="undefined"&&cf&&cf===me){cf.drf=id;cf.drChk=chk;delete cf.dsv;cfRe();return r}
-   S.drafts=L().filter(d=>d.id!==id);mark(id,"del");return r}}
+   /* the new entry: the item leaves the account after it; the files it didn't keep go on the list */
+   const ne=(S.cpd||[]).find(e=>e&&!was.has(e.id)),dd=byId(id);if(ne)FS().wait[id]={e:ne.id,t:Date.now()};
+   if(dd){const keepIds=entIds(),all=[...fidsOf(dd)];letGo(all.filter(x=>!keepIds.has(x)));
+    /* the files kept: the backup checks them again, so one another device removed meanwhile is sent again from here */
+    try{if(S.sy&&S.sy.ph)all.filter(x=>keepIds.has(x)).forEach(x=>{delete S.sy.ph[x]})}catch(e){}}
+   S.drafts=L().filter(d=>d.id!==id);noteFiles();mark(id,"del");return r}}
 
  {const h0=home;home=function(){const r=h0.apply(this,arguments);try{place();posToast()}catch(e){console.error("drafts",e)}return r}}
 
