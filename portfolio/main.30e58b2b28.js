@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v593";let rpCtx=null,rpCat=null;
+ const RP_VER="v594";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -22736,7 +22736,7 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
  /* ---------- the medal ---------- */
  const FIN=["navy","navy","navy","coral","silver","gold"];
  function medal(d,o){o=o||{};const s=o.s||84,f=o.next?"next":FIN[d.sz]||"navy",n=o.n||0,yr=o.yr||"";
-  const face=d.ic&&!d.num?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d.ic}"/></svg><i class="l">${E2(d.lab)}</i>`:`<i class="n">${E2(d.num||"")}</i><i class="l">${E2(d.lab)}</i>`;
+  const face=d.ic&&!d.num?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d.ic}"/></svg><i class="l">${E2(d.lab)}</i>`:`<i class="n${/^1/.test(String(d.num||""))?" n1":""}">${E2(d.num||"")}</i><i class="l">${E2(d.lab)}</i>`;
   const ring=o.next?`<svg class="pr" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="none" stroke="#e6ebf3" stroke-width="1.5"/><circle class="fg" pathLength="100" cx="18" cy="18" r="17" fill="none" stroke="#1a6bff" stroke-width="1.5" stroke-linecap="round" style="--to:${100-Math.round((o.pc||0)*100)}"/></svg>`:"";
   return `<span class="pzmd ${f}${s<72?" sm":""}${o.cls?" "+o.cls:""}" style="--s:${s}px" aria-hidden="true">${ring}<span class="mdf">${face}${yr?`<i class="y">${E2(yr)}</i>`:""}${o.next?"":`<span class="sh"></span>`}</span>${n>1?`<span class="rep">×${n}</span>`:""}</span>`}
 
@@ -22884,9 +22884,14 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
  const st=document.createElement("style");st.id="pzach";st.textContent=`
 .pzmd{position:relative;display:inline-grid;place-items:center;width:var(--s);height:var(--s);border-radius:50%;padding:calc(var(--s)*.065);flex-shrink:0;box-sizing:border-box;box-shadow:0 8px 18px rgba(10,31,61,.2);background:#0a1f3d}
 .pzmd i{font-style:normal}
-.pzmd .mdf{position:relative;width:100%;height:100%;border-radius:50%;display:grid;place-items:center;align-content:center;text-align:center;line-height:1;overflow:hidden;background:radial-gradient(circle at 35% 28%,#2c4a78,#0a1f3d 66%);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22);font-family:Inter,-apple-system,system-ui,sans-serif}
-.pzmd .n{display:block;font-weight:800;letter-spacing:-.04em;font-size:calc(var(--s)*.32)}
-.pzmd .l{display:block;margin-top:calc(var(--s)*.045);font-weight:700;letter-spacing:.12em;font-size:calc(var(--s)*.078);opacity:.85}
+.pzmd .mdf{position:relative;letter-spacing:0;width:100%;height:100%;border-radius:50%;display:grid;place-items:center;align-content:center;text-align:center;line-height:1;overflow:hidden;background:radial-gradient(circle at 35% 28%,#2c4a78,#0a1f3d 66%);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22);font-family:Inter,-apple-system,system-ui,sans-serif}
+.pzmd .n{display:block;font-weight:800;letter-spacing:-.04em;padding-right:.04em;font-variant-numeric:proportional-nums;font-size:calc(var(--s)*.32)}
+/* v594: letter-spacing is added after the last character too, so centred text sits off centre. The label's is positive
+   (.12em), so padding on its left balances it; the number's is negative (-.04em), so its balance goes on the right
+   (measured: on the left it moved numbers a further .02em right). Inter's "1" has its flag on the left, so its upright
+   sits right of centre: a number starting with 1 moves left a little. */
+.pzmd .n.n1{transform:translateX(-.03em)}
+.pzmd .l{display:block;margin-top:calc(var(--s)*.045);font-weight:700;letter-spacing:.12em;padding-left:.12em;font-size:calc(var(--s)*.078);opacity:.85}
 .pzmd .y{display:block;margin-top:calc(var(--s)*.04);font-weight:600;font-size:calc(var(--s)*.07);opacity:.7}
 .pzmd .mdf svg{width:calc(var(--s)*.36);height:calc(var(--s)*.36)}
 .pzmd.coral{background:conic-gradient(#ff6b57,#ffab9c,#ff6b57,#e0503c,#ff6b57)}
@@ -23087,7 +23092,7 @@ html.pzhm #app:has(>.pzcol1)>.pfhero{margin-bottom:0!important}
   let ring;try{if(g.createConicGradient){ring=g.createConicGradient(-Math.PI/2,cx,cy);rc.forEach((c,i)=>ring.addColorStop(i/(rc.length-1),c))}}catch(e){}g.beginPath();g.arc(cx,cy,R,0,Math.PI*2);g.fillStyle=ring||rc[0];g.fill();
   const r=R*.87,f=g.createRadialGradient(cx-r*.3,cy-r*.44,0,cx,cy,r*1.05);f.addColorStop(0,fc[0]);f.addColorStop(.6,fc[1]);f.addColorStop(1,fc[2]);g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fillStyle=f;g.fill();
   g.strokeStyle="rgba(255,255,255,.22)";g.lineWidth=R*.016;g.stroke();g.fillStyle=fc[3];g.textAlign="center";
-  if(d.num){g.font=`800 ${R*.64}px ${FONT}`;g.textBaseline="alphabetic";g.fillText(d.num,cx,cy+R*.14)}else{g.lineWidth=R*.05;g.strokeStyle=fc[3];g.lineCap="round";g.lineJoin="round";try{const p=new Path2D(d.ic||"");g.save();g.translate(cx-R*.36,cy-R*.5);g.scale(R*.72/24,R*.72/24);g.lineWidth=1.75;g.stroke(p);g.restore()}catch(e){}}
+  if(d.num){g.font=`800 ${R*.64}px ${FONT}`;g.textBaseline="alphabetic";g.fillText(d.num,cx-(/^1/.test(String(d.num))?R*.64*.03:0),cy+R*.14)}else{g.lineWidth=R*.05;g.strokeStyle=fc[3];g.lineCap="round";g.lineJoin="round";try{const p=new Path2D(d.ic||"");g.save();g.translate(cx-R*.36,cy-R*.5);g.scale(R*.72/24,R*.72/24);g.lineWidth=1.75;g.stroke(p);g.restore()}catch(e){}}
   g.globalAlpha=.85;g.font=`700 ${R*.15}px ${FONT}`;g.fillText(d.lab.split("").join(String.fromCharCode(8202)),cx,cy+R*(d.num?.36:.4));g.globalAlpha=.7;if(yr){g.font=`600 ${R*.13}px ${FONT}`;g.fillText(yr,cx,cy+R*.56)}g.globalAlpha=1}
  function lines(g,t,x,y,max,lh){const w=String(t).split(" ");let l="",n=0;w.forEach(word=>{const tr=l?l+" "+word:word;if(g.measureText(tr).width>max&&l){g.fillText(l,x,y+n*lh);n++;l=word}else l=tr});if(l)g.fillText(l,x,y+n*lh);return n+1}
  function medalCard(id,p,at){const d=P.DEF[id];if(!d)return null;const W=1080,H=1080,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");ground(g,W,H);
