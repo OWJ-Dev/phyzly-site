@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v594";let rpCtx=null,rpCat=null;
+ const RP_VER="v595";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -22739,6 +22739,15 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
   const face=d.ic&&!d.num?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d.ic}"/></svg><i class="l">${E2(d.lab)}</i>`:`<i class="n${/^1/.test(String(d.num||""))?" n1":""}">${E2(d.num||"")}</i><i class="l">${E2(d.lab)}</i>`;
   const ring=o.next?`<svg class="pr" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="none" stroke="#e6ebf3" stroke-width="1.5"/><circle class="fg" pathLength="100" cx="18" cy="18" r="17" fill="none" stroke="#1a6bff" stroke-width="1.5" stroke-linecap="round" style="--to:${100-Math.round((o.pc||0)*100)}"/></svg>`:"";
   return `<span class="pzmd ${f}${s<72?" sm":""}${o.cls?" "+o.cls:""}" style="--s:${s}px" aria-hidden="true">${ring}<span class="mdf">${face}${yr?`<i class="y">${E2(yr)}</i>`:""}${o.next?"":`<span class="sh"></span>`}</span>${n>1?`<span class="rep">×${n}</span>`:""}</span>`}
+ /* v595 (owner 16:10, "make the medal spin smooth"): a coin that turns in 3D. Opacity on a 3D element flattens it, so
+    only the stage fades (0 to 1 over .25s as the turn starts) and only transforms move: the coin turns once (-360deg,
+    .7 to 1, 1.5s), a front (the medal) and a back (the wordmark and the date earned) with their backs hidden, seven
+    discs in a darker rim shade for its edge, and a floor shadow that narrows as it goes edge-on. No shadow on the coin. */
+ const EDGE={navy:"#061226",coral:"#c94a38",silver:"#8794aa",gold:"#a5711d"},MONU=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+ const dateCaps=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(d||""));return m?`${+m[3]} ${MONU[+m[2]-1]} ${m[1]}`:""};
+ function coin(d,o){const s=o.s,f=FIN[d.sz]||"navy",ed=[-3,-2,-1,0,1,2,3].map(z=>`<span class="pzed" style="--z:${z}px"></span>`).join("");
+  const back=`<span class="pzmd ${f} pzbk" style="--s:${s}px"><span class="mdf"><i class="wm">Phy<b>z</b>ly</i><i class="dt">${E2(dateCaps(o.at))}</i></span></span>`;
+  return `<span class="pzst" style="--s:${s}px;--dl:${o.dl||0}s" aria-hidden="true"><span class="pzfl"></span><span class="pzcn" style="--edge:${EDGE[f]||EDGE.navy}">${ed}${medal(d,Object.assign({},o,{cls:"pzfr"}))}${back}</span></span>`}
 
  /* ---------- after a save: the biggest celebration, the rest wait ---------- */
  const say=t=>{try{let r=document.getElementById("pzachlive");if(!r){r=document.createElement("div");r.id="pzachlive";r.setAttribute("role","status");r.setAttribute("aria-live","polite");r.style.cssText="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap";document.body.appendChild(r)}r.textContent="";setTimeout(()=>{r.textContent=t},60)}catch(e){}};
@@ -22773,14 +22782,20 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
  function big(x){const d=x.d,dk=DK(),dots=d.sz>=5?32:d.sz>=4?24:15;lastFocus=document.activeElement;
   const w=document.createElement("div");w.id="pzmc";w.className=`pzmc sz${d.sz}${RM()?" rm":""}`;w.setAttribute("role","dialog");w.setAttribute("aria-modal","true");w.setAttribute("aria-labelledby","pzmc-t");
   const cols=d.sz>=5?["#f2cc79","#ffffff","#ffe7ab"]:["#ff6b57","#1a6bff","#ffffff"];
-  w.innerHTML=`<div class="pzmc-melt" aria-hidden="true"></div><div class="pzmc-glow" aria-hidden="true"></div><div class="pzmc-in">${spinOpen()}${medal(d,{s:184,yr:d.sc==="y"?x.p:"",cls:"spin"})}<span class="pzmc-b" aria-hidden="true">${Array.from({length:dots},(z,i)=>`<i style="--a:${Math.round(360*i/dots)}deg;--c:${cols[i%cols.length]};--r:${110+((i*37)%60)}px"></i>`).join("")}</span>${spinClose()}`+
+  w.innerHTML=`<div class="pzmc-melt" aria-hidden="true"></div><div class="pzmc-glow" aria-hidden="true"></div><div class="pzmc-in">${spinOpen()}${coin(d,{s:184,yr:d.sc==="y"?x.p:"",dl:1.1,at:(x.at||(ACH()[key(d.id,x.p)]||{}).at||today())})}<span class="pzmc-b" aria-hidden="true">${Array.from({length:dots},(z,i)=>`<i style="--a:${Math.round(360*i/dots)}deg;--c:${cols[i%cols.length]};--r:${110+((i*37)%60)}px"></i>`).join("")}</span>${spinClose()}`+
    `<p class="pzmc-k pzmw" style="--d:1.9s">MILESTONE</p><h2 id="pzmc-t" class="pzmw" style="--d:2.05s" tabindex="-1">${E2(d.title)}</h2><p class="pzmc-l pzmw" style="--d:2.2s">${E2(d.line(x.c))}</p>`+
    `<div class="pzmc-bt pzmw" style="--d:2.6s">${window.pzAchShare?`<button type="button" class="pzmc-sh" onclick="pzAchShare('${d.id}','${E2(x.p)}')">Share</button>`:""}<button type="button" class="pzmc-go" onclick="pzAchClose()">Continue</button></div><p class="pzsr">Milestone: ${E2(d.title)}</p></div>`;
   document.body.appendChild(w);try{if((typeof hapOn!=="function"||hapOn())&&/Android/i.test(navigator.userAgent)&&navigator.vibrate)navigator.vibrate([20,60,30,60,40])}catch(e){}
   setTimeout(()=>{const t=w.querySelector(".pzmc-go")||document.getElementById("pzmc-t");try{(document.getElementById("pzmc-t")).focus({preventScroll:true})}catch(e){}},80)}
  /* the medal spins again when tapped; with Reduce Motion it's just a picture */
  const spinOpen=()=>RM()?`<span class="pzmc-m">`:`<button type="button" class="pzmc-m" aria-label="Spin the medal" onclick="pzAchSpin(this)">`,spinClose=()=>RM()?`</span>`:`</button>`;
- window.pzAchSpin=b=>{if(RM())return;const m=b.querySelector(".pzmd");if(!m)return;m.classList.remove("again");void m.offsetWidth;m.classList.add("again")};
+ window.pzAchSpin=b=>{if(RM())return;const c=b.querySelector(".pzcn"),fl=b.querySelector(".pzfl");if(!c||!c.animate)return;
+  /* the same single turn; taps while it's turning (or waiting to start) are ignored */
+  if(c.getAnimations&&c.getAnimations().some(a=>{const t=a.effect&&a.effect.getComputedTiming?a.effect.getComputedTiming():null;return a.playState==="running"&&!(t&&t.progress===1)}))return;
+  try{const sh=c.querySelector(".pzfr .sh");document.getAnimations().forEach(a=>{if(a.effect&&a.effect.target===sh)a.finish()})}catch(e){}   /* the sheen ends first: Safari would show it through the back mid-turn */
+  c.animate([{transform:"rotateY(-360deg) scale(.7)"},{transform:"rotateY(0deg) scale(1)"}],{duration:1500,easing:"cubic-bezier(.2,.75,.25,1)"});
+  if(fl)fl.animate(FLOOR.map(([o,v])=>({offset:o,transform:`scaleX(${v})`})),{duration:1500,easing:"linear"})};
+ const FLOOR=[[0,.5],[.02,.52],[.04,.45],[.067,.2],[.09,.47],[.12,.78],[.145,.9],[.17,.85],[.2,.69],[.23,.5],[.269,.3],[.3,.45],[.35,.62],[.42,.8],[.5,.91],[.6,.97],[.75,.995],[1,1]];
  window.pzAchClose=function(){const w=document.getElementById("pzmc");if(!w)return;if(RM()){w.remove()}else{w.classList.add("out");setTimeout(()=>w.remove(),500)}
   setTimeout(()=>{const t=(lastFocus&&lastFocus.isConnected&&lastFocus!==document.body&&lastFocus)||document.querySelector("#app h1");const go=()=>{const x=(t&&t.isConnected&&t)||document.querySelector("#app h1");if(x){if(x.tagName==="H1")x.setAttribute("tabindex","-1");try{x.focus({preventScroll:true})}catch(e){}}};go();
    /* the page may redraw just after (the saved entry landing): focus its heading again if it was lost */
@@ -22824,7 +22839,7 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
  window.pzAchShow=function(id,p){const d=DEF[id];if(!d)return;const v=ACH()[key(id,p)]||lastOf(id)&&lastOf(id)[1];if(!v)return;const c=ctxFor(d,p);
   const reps=Object.keys(ACH()).filter(k=>k.split("|")[0]===id&&k!==key(id,p)).map(k=>k.split("|")[1]).filter(Boolean);
   const shelf=d.sc==="c"?"CAREER":d.sc==="y"?"CPD YEAR "+p:fmtP(p).toUpperCase();
-  sheet(`${spinOpen()}${medal(d,{s:176,yr:d.sc==="y"?p:"",cls:"spin",n:d.sc==="c"?0:countOf(id)})}${spinClose()}<p class="pzmc-k">${E2(shelf)}</p><h2 id="pzad-t" tabindex="-1">${E2(d.title)}</h2><p class="pzad-e">Earned ${E2(fmtD(v.at))}${reps.length?" · also "+E2(reps.slice(-2).map(fmtP).join(", ")):""}</p><p class="pzad-l">${E2(d.line(c))}</p>`+
+  sheet(`${spinOpen()}${coin(d,{s:176,yr:d.sc==="y"?p:"",n:d.sc==="c"?0:countOf(id),dl:.65,at:v.at})}${spinClose()}<p class="pzmc-k">${E2(shelf)}</p><h2 id="pzad-t" tabindex="-1">${E2(d.title)}</h2><p class="pzad-e">Earned ${E2(fmtD(v.at))}${reps.length?" · also "+E2(reps.slice(-2).map(fmtP).join(", ")):""}</p><p class="pzad-l">${E2(d.line(c))}</p>`+
    `<div class="pzad-bt">${window.pzAchShare?`<button type="button" class="pzad-sh" onclick="pzAchShare('${id}','${E2(p)}')">Share</button>`:""}<button type="button" class="pzmc-go dk" onclick="pzAchShut()">Done</button></div><p class="pzad-f">${RM()?"":`${DK()?"Select":"Tap"} the medal to spin it. `}Only you can see your achievements unless you share one.</p>`)};
  let shFocus=null;
  function sheet(html,cls){const prev=document.activeElement,old=document.getElementById("pzad"),fromSheet=!!(old&&old.contains(prev));pzAchShut(true);if(!fromSheet)shFocus=prev;const dk=DK(),w=document.createElement("div");w.id="pzad";w.className="pzad "+(dk?"dk":"ph")+(RM()?" rm":"")+(cls?" "+cls:"");
@@ -22897,27 +22912,42 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
 .pzmd.coral{background:conic-gradient(#ff6b57,#ffab9c,#ff6b57,#e0503c,#ff6b57)}
 .pzmd.silver{background:conic-gradient(#f6f8fb,#a9b4c6,#ffffff,#8794aa,#f6f8fb)}.pzmd.silver .mdf{background:radial-gradient(circle at 35% 28%,#ffffff,#e2e8f0 55%,#b5c0d0);color:#0a1f3d}
 .pzmd.gold{background:conic-gradient(#ffe7ab,#c48c2c,#fff3cf,#a5711d,#ffe7ab)}.pzmd.gold .mdf{background:radial-gradient(circle at 35% 28%,#fff7df,#f2cc79 55%,#c5913a);color:#4a2f00}
-.pzmd .sh{position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,rgba(255,255,255,0) 32%,rgba(255,255,255,.38) 46%,rgba(255,255,255,0) 60%);background-size:260% 100%;background-position:130% 0;animation:pzshn 2.6s ease 1s both;pointer-events:none}
-@keyframes pzshn{from{background-position:130% 0}to{background-position:-30% 0}}
+.pzmd .sh{position:absolute;inset:0;border-radius:50%;overflow:hidden;clip-path:circle(50%);-webkit-mask-image:-webkit-radial-gradient(white,black);pointer-events:none}
+.pzmd .sh::before{content:"";position:absolute;top:0;bottom:0;left:0;width:260%;background:linear-gradient(115deg,rgba(255,255,255,0) 32%,rgba(255,255,255,.38) 46%,rgba(255,255,255,0) 60%);transform:translateX(-80%);animation:pzshx 2.6s ease 1s both}
+@keyframes pzshx{from{transform:translateX(-80%)}to{transform:translateX(18.5%)}}
+/* v595: the coin */
+.pzst{position:relative;display:inline-block;vertical-align:top;width:var(--s);height:var(--s);perspective:900px;animation:pzcfd .25s linear var(--dl) both}
+@keyframes pzcfd{from{opacity:0}to{opacity:1}}
+.pzmc .pzfl{background:radial-gradient(closest-side,rgba(0,0,0,.5),rgba(0,0,0,0))}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .pzfl{background:radial-gradient(closest-side,rgba(0,0,0,.5),rgba(0,0,0,0))}}html[data-theme="dark"] .pzfl{background:radial-gradient(closest-side,rgba(0,0,0,.5),rgba(0,0,0,0))}
+.pzfl{position:absolute;left:8%;right:8%;bottom:calc(var(--s)*-.1);height:calc(var(--s)*.12);border-radius:50%;background:radial-gradient(closest-side,rgba(10,31,61,.28),rgba(10,31,61,0));animation:pzflr 1.5s linear var(--dl) both;pointer-events:none}
+@keyframes pzflr{0%{transform:scaleX(.5)}2%{transform:scaleX(.52)}4%{transform:scaleX(.45)}6.7%{transform:scaleX(.2)}9%{transform:scaleX(.47)}12%{transform:scaleX(.78)}14.5%{transform:scaleX(.9)}17%{transform:scaleX(.85)}20%{transform:scaleX(.69)}23%{transform:scaleX(.5)}26.9%{transform:scaleX(.3)}30%{transform:scaleX(.45)}35%{transform:scaleX(.62)}42%{transform:scaleX(.8)}50%{transform:scaleX(.91)}60%{transform:scaleX(.97)}75%{transform:scaleX(.995)}100%{transform:scaleX(1)}}
+.pzcn{position:relative;display:block;width:var(--s);height:var(--s);transform-style:preserve-3d;-webkit-transform-style:preserve-3d;will-change:transform;animation:pzturn 1.5s cubic-bezier(.2,.75,.25,1) var(--dl) both}
+@keyframes pzturn{from{transform:rotateY(-360deg) scale(.7)}to{transform:rotateY(0deg) scale(1)}}
+.pzcn>.pzed{position:absolute;inset:0;border-radius:50%;background:var(--edge);transform:translateZ(var(--z))}
+.pzcn>.pzmd{position:absolute;inset:0;box-shadow:none;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.pzcn>.pzfr{transform:translateZ(4px)}.pzcn>.pzbk{transform:rotateY(180deg) translateZ(4px)}
+.pzcn .sh::before{animation-duration:1.1s;animation-delay:calc(var(--dl) + 1.55s);animation-fill-mode:backwards;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.pzbk .wm{display:block;font-weight:800;font-size:calc(var(--s)*.17);letter-spacing:-.04em;padding-right:.04em;color:#fff}.pzbk .wm b{font-weight:800;color:#ff6b57}
+.pzbk.silver .wm,.pzbk.gold .wm{color:#0a1f3d}.pzbk.silver .wm b,.pzbk.gold .wm b{color:#d4432c}
+.pzbk .dt{display:block;margin-top:calc(var(--s)*.05);font-weight:700;font-size:calc(var(--s)*.07);letter-spacing:.12em;padding-left:.12em;opacity:.8}
 .pzmd.sm .l,.pzmd.sm .y{display:none}
 .pzmd .rep{position:absolute;right:-2px;bottom:-2px;min-width:26px;height:22px;padding:0 6px;border-radius:999px;background:#c63b26;color:#fff;font:800 12px/22px Inter,system-ui,sans-serif;box-shadow:0 0 0 2px #fff;text-align:center}
 .pzmd.next{background:none;box-shadow:none}.pzmd.next .mdf{background:#f5f6f8;color:#566a88;border:1.5px dashed #c6d0de;box-shadow:none}
 .pzmd .pr{position:absolute;inset:0;transform:rotate(-90deg)}.pzmd .pr .fg{stroke-dasharray:100;stroke-dashoffset:100;animation:pzprf 1.4s cubic-bezier(.5,0,.1,1) .6s forwards}
 @keyframes pzprf{to{stroke-dashoffset:var(--to)}}
-.pzmd.spin{animation:pzspin 1.8s cubic-bezier(.22,.7,.12,1) .5s backwards}.pzmd.spin.again{animation:pzspin2 1.4s cubic-bezier(.22,.7,.12,1)}
-@keyframes pzspin{from{transform:perspective(600px) rotateY(-540deg) scale(.35);opacity:0}30%{opacity:1}to{transform:none}}
-@keyframes pzspin2{from{transform:perspective(600px) rotateY(-360deg)}to{transform:none}}
 .pzmc{position:fixed;inset:0;z-index:9600;display:grid;place-items:center;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;text-align:center;overflow:auto}
 .pzmc-melt{position:absolute;inset:0;background:#0a1f3d;clip-path:inset(0 0 100% 0);animation:pzmelt 1.1s cubic-bezier(.5,0,.1,1) forwards}
 @keyframes pzmelt{to{clip-path:inset(0 0 0 0)}}
 .pzmc-glow{position:absolute;left:50%;top:38%;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;background:radial-gradient(closest-side,rgba(26,107,255,.34),rgba(26,107,255,0));animation:pzbreathe 6s ease-in-out 3;pointer-events:none}
 @keyframes pzbreathe{0%,100%{transform:scale(.94);opacity:.8}50%{transform:scale(1.06);opacity:1}}
 .pzmc-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:40px 24px;max-width:560px}
-.pzmc-m{position:relative;border:0;background:none;padding:0;cursor:pointer;border-radius:50%;margin-bottom:18px}
+.pzmc-m{position:relative;border:0;background:none;padding:0 0 20px;cursor:pointer;border-radius:50%;margin-bottom:-2px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+span.pzmc-m{display:inline-block}
 .pzmc-b{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
-.pzmc-b i{position:absolute;width:8px;height:8px;margin:-4px;border-radius:50%;background:var(--c);opacity:0;animation:pzburst 1.6s cubic-bezier(.22,.7,.12,1) 1.5s}
+.pzmc-b i{position:absolute;width:8px;height:8px;margin:-4px;border-radius:50%;background:var(--c);opacity:0;animation:pzburst 1.6s cubic-bezier(.22,.7,.12,1) 2.1s}
 @keyframes pzburst{0%{opacity:1;transform:rotate(var(--a)) translateY(0)}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(var(--r) * -1))}}
-.pzmc.sz5 .pzmd.spin{animation-delay:.5s}.pzmc.sz5 .pzmw{--hold:.5s}
+.pzmc.sz5 .pzmw{--hold:.5s}
 .pzmw{animation:pzlin .9s cubic-bezier(.22,.7,.12,1) calc(var(--d,0s) + var(--hold,0s)) backwards}
 .pzmc-k{margin:0;font-size:13px;font-weight:700;letter-spacing:.12em;color:#ff6b57}
 .pzmc h2{margin:0;font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.02em;color:#fff;outline:none}@media (min-width:1024px){.pzmc h2{font-size:40px}}
@@ -22927,7 +22957,7 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
 .pzmc-go.dk{background:var(--cta,#0a1f3d);color:var(--cta-ink,#fff);width:100%;margin-top:6px}
 .pzmc-go:focus-visible,.pzmc-m:focus-visible{outline:2px solid #8fb4ff;outline-offset:4px}
 .pzmc.out{animation:pzfadeo .45s ease forwards}
-.pzmc.rm *{animation:none!important}.pzmc.rm .pzmc-melt{clip-path:none}.pzmc.rm{animation:pzfade .3s ease}
+.pzmc.rm *{animation:none!important}.pzmc.rm .pzst,.pzad.rm .pzst{animation:pzcfd .3s linear 0s both!important}.pzmc.rm .pzmc-melt{clip-path:none}.pzmc.rm{animation:pzfade .3s ease}
 .pzad{position:fixed;inset:0;z-index:9500;font-family:Inter,-apple-system,system-ui,sans-serif;color:var(--ink,#0a1f3d)}
 .pzad-scrim{position:absolute;inset:0;background:rgba(10,31,61,.42);animation:pzfade .4s ease backwards}
 .pzad-box{position:absolute;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:var(--card,#fff);box-shadow:0 10px 30px rgba(10,31,61,.18);overflow:auto}
@@ -22984,7 +23014,7 @@ html.pzhm #app:has(>.pzcol1)>.pfhero{margin-bottom:0!important}
 .pzach-nx b{display:block;font-size:15px;font-weight:600;color:var(--ink)}.pzach-nx small{font-size:13px;color:var(--pri,#1a6bff);font-weight:600}
 .pzach-bar{grid-column:2;height:6px;border-radius:999px;background:#e6ebf3;overflow:hidden}.pzach-bar i{display:block;height:100%;background:#1a6bff;border-radius:999px}
 .pzachp .pzmd{--s:44px}
-@media (prefers-reduced-motion:reduce){.pzmd.spin,.pzmd .sh,.pzmd .pr .fg,.pzachm{animation:none!important}.pzmd .pr .fg{stroke-dashoffset:var(--to)}}`;document.head.appendChild(st);
+@media (prefers-reduced-motion:reduce){.pzcn,.pzfl,.pzmd .sh::before,.pzmd .pr .fg,.pzachm{animation:none!important}.pzst{animation:pzcfd .3s linear 0s both!important}.pzmd .pr .fg{stroke-dashoffset:var(--to)}}`;document.head.appendChild(st);
 })();
 
 /* ---------- v587: rewards, stage 3 (owner's brief 3 Dec 2026 21:49, section 11; trial built overnight).
