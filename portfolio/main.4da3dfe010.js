@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v592";let rpCtx=null,rpCat=null;
+ const RP_VER="v593";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -22840,9 +22840,18 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
  /* ---------- Portfolio home: the strip ---------- */
  function strip(){const seen=new Set(),all=earnedList().sort((a,b)=>String(b.at).localeCompare(String(a.at))).filter(x=>{if(seen.has(x.d.id))return false;seen.add(x.d.id);return true}),nx=nextUp()[0];   /* the latest of each medal */if(!all.length&&!nx)return "";
   return `<section class="pzach-st" id="pzachst" aria-labelledby="pzachst-h"><div class="pzach-sth"><h2 id="pzachst-h">Achievements</h2><button type="button" class="lnk" onclick="pzAchOpen()">See all</button></div>`+
-   (all.length?`<div class="pzach-g" style="--per:3">${all.slice(0,3).map(x=>medBtn(x,60)).join("")}</div>`:"")+
+   (all.length?`<div class="pzach-g" style="--per:3">${all.slice(0,3).map(x=>medBtn(x,DK()?64:60)).join("")}</div>`:"")+
    (nx?`<div class="pzach-nx">${medal(nx.d,{s:40,next:true,pc:nx.pc})}<span><b>Next: ${E2(nx.d.title)}</b><small>${E2(togo(nx))}</small></span><span class="pzach-bar" role="img" aria-label="${Math.round(nx.pc*100)}%"><i style="width:${Math.round(nx.pc*100)}%"></i></span></div>`:"")+`</section>`}
 
+ function col1(a){const hero=a.querySelector(":scope>.pfhero");if(!hero)return;let w=a.querySelector(":scope>.pzcol1");
+  const L=["pzachst","pzachh"].map(id=>document.getElementById(id)).filter(Boolean);if(!L.length){if(w&&!w.children.length)w.remove();return}
+  if(!w){w=document.createElement("div");w.className="pzcol1";hero.after(w)}else if(w.previousElementSibling!==hero)hero.after(w);
+  if(w.children.length!==L.length||[...w.children].some((c,i)=>c!==L[i]))L.forEach(x=>w.appendChild(x))}
+ /* the two-column grid starts at 1200px: redraw when the window crosses it, so the columns line up again */
+ try{matchMedia("(min-width:1200px)").addEventListener("change",()=>{try{if(!(S&&S.acct&&tab==="cpd"&&pf==="home"&&DK()))return;
+   /* keep keyboard focus where it was: by id, or by its place among the page's controls */
+   const a=A(),f=document.activeElement,Q="a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex='-1'])",inA=!!(a&&f&&f!==a&&a.contains(f)),id=inA&&f.id,ix=inA?[...a.querySelectorAll(Q)].indexOf(f):-1;
+   home();if(!inA)return;const b=A(),t=(id&&document.getElementById(id))||(b&&ix>=0?b.querySelectorAll(Q)[ix]:null);if(t)try{t.focus({preventScroll:true})}catch(e){}}catch(e){console.error("ach",e)}})}catch(e){}
  /* ---------- after each draw ---------- */
  {const h0=home;home=function(){const r=h0.apply(this,arguments);try{after()}catch(e){console.error("ach",e)}return r}}
  /* the cabinet as a Profile sub page, drawn the way Capture from anywhere is (the core forgets a sub page it doesn't know) */
@@ -22866,6 +22875,10 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
   if(tab==="cpd"&&pf==="home"&&!document.getElementById("pzachst")){const tools=[...a.querySelectorAll(".sec,h2,.mgh")].find(x=>/^Your tools/.test(x.textContent.trim()));const h=strip();if(tools&&h)tools.insertAdjacentHTML("beforebegin",h)}
   if(tab==="cpd"&&(pf==="home"||pf==="cpd")&&+S.achHello&&!document.getElementById("pzachh")){/* on a computer, under the inbox when there is one (what is waiting to be saved comes first); on a phone, near the top */
    const first=a.querySelector(".dkl #pzdr")||a.querySelector(".dkl #pzc2in")||a.querySelector(":scope>.nvfl")||a.querySelector(":scope>.cpa2")||a.querySelector(".dkl>.pzlc");if(first)first.insertAdjacentHTML("afterend",hello())}
+  /* v593 (owner, 4 Dec 2026 16:10): on a computer the card sits under the CPD log, in its column, with the one-time card
+     under it; the column is a stack beside Insights. When the columns stack, the order stays CPD log, Achievements, then
+     the tools and lists, then Insights. Phones don't change. */
+  if(tab==="cpd"&&pf==="home"&&DK())try{col1(a)}catch(e){console.error("ach col",e)}
   setTimeout(()=>{if(!document.querySelector(".pzpill,#pzrw,#pzmc")&&!(typeof cf!=="undefined"&&cf&&cp.v==="form"))smallPill()},1500)}
 
  const st=document.createElement("style");st.id="pzach";st.textContent=`
@@ -22940,6 +22953,27 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
 .pzach-stk{display:flex}.pzach-stk .pzmd+.pzmd{margin-left:-14px}
 .pzach-figs{display:flex;gap:32px;margin-top:14px;grid-row:4;grid-column:1/-1}.pzach-figs b{display:block;font-size:28px;font-weight:800;color:#fff}.pzach-figs span{font-size:13px;color:#b8c4d6}
 .pzach-st{background:var(--card,#fff);border-radius:20px;padding:18px 16px;margin:16px 0;box-shadow:0 1px 3px rgba(10,31,61,.07)}
+/* v593: the computer card, under the CPD log and looking like it */
+@media (min-width:1024px){
+html.pzhm #app>.pzcol1{display:flex;flex-direction:column;gap:20px;margin-top:20px!important;margin-bottom:20px!important;min-width:0}
+html.pzhm #app>.pzcol1>*{margin:0!important}
+html.pzhm #app>.pzcol1>.pzach-st{padding:20px;border-radius:20px;box-shadow:var(--sh2,0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06))}
+html.pzhm #app>.pzcol1 .pzach-nx .pzach-bar{grid-column:1/-1;margin-top:8px}
+html.pzhm #app>.pzcol1 .pzach-sth{align-items:center;margin-bottom:16px}
+html.pzhm #app>.pzcol1 .pzach-sth h2{font-size:22px;line-height:1.3;font-weight:600}
+html.pzhm #app>.pzcol1 .pzach-sth .lnk{min-height:44px;padding:0;color:var(--pri,#1a6bff);font:600 15px/1.5 Inter,-apple-system,system-ui,sans-serif}
+html.pzhm #app>.pzcol1 .pzach-g{display:flex;justify-content:center;gap:0}
+html.pzhm #app>.pzcol1 .pzach-g>.pzachm{flex:0 0 33.333%;box-sizing:border-box;min-width:0}
+html.pzhm #app>.pzcol1 .pzach-sth+.pzach-nx{margin-top:0;padding-top:0;border-top:0}
+}
+@media (min-width:1200px){
+html.pzhm #app>.pzcol1{grid-column:1;grid-row:3;align-self:start;margin-bottom:0!important}
+html.pzhm #app:has(>.pzcol1){grid-template-rows:auto auto auto auto 1fr}
+html.pzhm #app:has(>.pzcol1)>.pzcol2{grid-row:2/6}
+html.pzhm #app:has(>.pzcol1)>.s2pf{margin-top:20px!important}
+html.pzhm #app:has(>.pzcol1)>.s2pf{grid-row:4}
+html.pzhm #app:has(>.pzcol1)>.pfhero{margin-bottom:0!important}
+}
 .pzach-sth{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}.pzach-sth h2{margin:0;font-size:17px;font-weight:700;color:var(--ink)}
 .pzach-nx{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line,#dce4f0)}
 .pzach-nx b{display:block;font-size:15px;font-weight:600;color:var(--ink)}.pzach-nx small{font-size:13px;color:var(--pri,#1a6bff);font-weight:600}
