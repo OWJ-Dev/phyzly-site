@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v595";let rpCtx=null,rpCat=null;
+ const RP_VER="v596";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -14761,7 +14761,7 @@ const nvStats=(n,mins,todo)=>`<div class="nvfl nvst" role="group" aria-label="Yo
 /* Portfolio home: the CPD log card */
 pfHero=function(){const all=cpdAll().filter(e=>e&&e.id).slice().sort((a,b)=>String(b.d).localeCompare(String(a.d))||String(b.id).localeCompare(String(a.id))),y=isoD(new Date(Date.now()-365*864e5)),yr=all.filter(e=>String(e.d)>=y);
  const mins=yr.reduce((a,e)=>a+(+e.m||0),0),todo=all.filter(e=>!cpHas(e)).length,rec=all.filter(e=>String(e.d)<=isoD(new Date())).slice(0,3),go="pf='cpd';cp.v='list';cp.nf=false;home();window.scrollTo(0,0)";
- let h=`<div class="nvfl pfhero nvc"><div class="pfc-h"><h2 class="pfc-t">CPD log</h2><button class="pfc-all" id="pfall" onclick="${go}" aria-label="See all of your CPD log">See all</button></div>`;
+ let h=`<div class="nvfl pfhero nvc"><div class="pfc-h pzcardh"><h2 class="pfc-t pzcardt">CPD log</h2>${pzSeeAll(go,"See all of your CPD log","pfall")}</div>`;
  if(all.length)h+=`<div><div class="pfc-n"><b>${stN(mins)}</b><span>${stL(mins)} in the last 12 months</span></div></div>`+nvMonths(all);
  else h+=`<p class="tag" style="margin:0">Your CPD, with reflections and evidence, ready to export.</p>`;
  if(todo)h+=`<button class="pfc-rf" id="pfrf" onclick="pf='cpd';cp.v='list';cp.nf=true;home();window.scrollTo(0,0)">${todo} ${todo===1?"entry needs":"entries need"} a reflection<span aria-hidden="true">›</span></button>`;
@@ -15597,6 +15597,22 @@ function xpIbPdf(L){const R=xpIbRows();if(!R.length)return;L.need(120);L.y+=8;L.
  R.forEach(r=>{L.need(70);L.text(r.t,{sz:11,w:"bold",gap:2});L.text([r.d?xpNice(r.d):"",r.from].filter(Boolean).join(" · "),{sz:9,c:L.mute,gap:4});
   if(r.sub)L.text("Subject: "+r.sub,{sz:9.5,gap:3});if(r.tx)L.text(r.tx,{sz:9.5,gap:3});if(r.files)L.text("Files: "+r.files,{sz:9,c:L.mute,gap:3});L.y+=8})}
 function xpIbText(){const R=xpIbRows();if(!R.length)return "";return "\n\nINBOX\n"+R.map(r=>[r.t,[r.d?xpNice(r.d):"",r.from].filter(Boolean).join(" · "),r.sub?"Subject: "+r.sub:"",r.tx,r.files?"Files: "+r.files:""].filter(Boolean).join("\n")).join("\n\n")+"\n"}
+/* v596: one card header ("See all" and the heading), shared by every card that has a "See all" */
+function pzSeeAll(go,label,id){return `<button type="button" class="pzsa"${id?` id="${id}"`:""} onclick="${go}" aria-label="${label}">See all</button>`}
+/* v596: the type scale for headings (owner 4 Dec 2026, 20:30), phone and computer, every page. One text, used twice: here,
+   and again by layers/pz_scale.js at the end of the Portfolio's layers, so it wins over their older one-off sizes (some of
+   them !important, hence !important and :root:root here). Type only: spacing stays with each card.
+   card heading and section heading 22px 700 -0.01em ink; item title 17px 600; small label 15px 600 mute. */
+window.PZ_SCALE=`
+#app .pzcardh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;column-gap:12px;row-gap:0}
+#app .pzsa{flex:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:auto;min-width:44px;min-height:44px;margin:-10px -4px -10px 0;padding:0 4px;border:0;border-radius:8px;background:none;box-shadow:none;font:600 15px/1.2 Inter,-apple-system,system-ui,sans-serif;letter-spacing:0;color:var(--pri,#1a6bff);text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+@media (hover:hover) and (pointer:fine){#app .pzsa:hover{text-decoration:underline;text-underline-offset:3px}}
+#app .pzsa:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:2px}
+:root:root body #app :is(.pzcardh>.pzcardt,.pzdrn h2,.lvnt h2,.pzdrhd h2,.inscard h2,.pzach-h,.grch>h2,.rlh>h2,h2.rlsh,.sec,.abh,.pzlh,#pzevt),:root:root body :is(.lvk,.lvh) h2{font-family:Inter,-apple-system,system-ui,sans-serif!important;font-size:22px!important;line-height:1.3!important;font-weight:700!important;letter-spacing:-.01em!important;text-transform:none!important;color:var(--ink,#0a1f3d)!important}
+:root:root body #app :is(.prnt,.pzachm>b,.pzach-nx b){font-size:17px!important;font-weight:600!important;letter-spacing:0!important}
+:root:root body #app :is(.inslab,.pzevq,.mgh,h2.rlh3){font-family:Inter,-apple-system,system-ui,sans-serif!important;font-size:15px!important;line-height:1.4!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;color:var(--mute,#4a6285)!important}
+#app .pzdrn{padding-left:20px;padding-right:20px}`;
+(function(){try{const st=document.createElement("style");st.id="v596ch";st.textContent=window.PZ_SCALE;document.head.appendChild(st)}catch(e){}})();
 function xpMoreText(){let t="";try{if(xpGrOn()){const g=grText();t+="\n\n"+g.split("\n").slice(3).join("\n").trim()+"\n"}}catch(e){}
  try{if(xpCrOn()){const R=xpCrRows();if(R.length)t+="\n\nCAREER HISTORY\n"+R.map(r=>r.filter(Boolean).join(" · ")).join("\n")+"\n"}}catch(e){}try{if(xpIbOn())t+=xpIbText()}catch(e){}return t.replace(/\n{3,}/g,"\n\n")}
 
@@ -20546,7 +20562,7 @@ html.clin[data-theme="dark"]{--lv-sl:#1a3354;--lv-sli:#b8c4d6;--lv-ring:#6e88ad;
  function homeCard(){const p=periods()[0],S=stats(p),T=S.mixT;let q=null;
   PILL.forEach(x=>{const m=S.Pm[x[0]];if(q===null||m<q.m)q={n:x[1],m}});
   const anyP=PILL.some(x=>S.Pm[x[0]]>0);
-  return `<section class="inscard inshome" aria-labelledby="inshomeh"><div class="inshh"><h2 id="inshomeh">Insights</h2><button type="button" class="inslnk" onclick="pzInsOpen()" aria-label="See all insights">See all</button></div>`+
+  return `<section class="inscard inshome" aria-labelledby="inshomeh"><div class="inshh pzcardh"><h2 id="inshomeh" class="pzcardt">Insights</h2>${pzSeeAll("pzInsOpen()","See all insights")}</div>`+
    `<p class="inslab">Mix of learning, last 12 months</p>`+(T?mixBar(S,"hmix",true)+`<div class="inskey">`+KINDS.map(k=>`<div><span class="inssw" style="background:${COL[k[0]]}" aria-hidden="true"></span><span>${k[1]}</span><b>${pct(S.K[k[0]],T)}%</b></div>`).join("")+`</div>`:`<p class="insnote">Nothing logged in the last 12 months.</p>`)+
    `<div class="inshr"></div><p class="insq">${anyP?`Your quietest pillar: ${q.n} (${hWord(q.m)})`:"No pillars chosen on your entries in the last 12 months."}</p></section>`}
  /* computer: the last thing in the right column (under the Reading list and Reference list tiles); phone: right under
@@ -20621,7 +20637,7 @@ html.clin body #app .inscard h2{margin:0!important;font-size:19px!important;line
 /* the CPD log, filtered from Insights */
 #app .insflt{margin:12px 0 0;font-size:15px}
 /* Portfolio home */
-#app .inshome{gap:10px;margin-top:16px;padding:18px 20px}
+#app .inshome{gap:10px;margin-top:16px;padding:20px}
 #app .inshh{display:flex;align-items:baseline;justify-content:space-between;gap:12px}#app .inshh h2{margin:0;font-size:19px}
 #app .inslab{margin:0;font-size:13px;line-height:1.45;font-weight:600;color:var(--mute)}
 #app .inshome .insseg{transition:none}
@@ -20630,7 +20646,7 @@ html.clin body #app .inscard h2{margin:0!important;font-size:19px!important;line
 .inshr{height:1px;background:var(--line);margin:4px 0}
 #app .insq{margin:0;font-size:15px;line-height:1.45;color:var(--ink)}
 @media (min-width:1024px){html.pzo body #app>.inscols{max-width:1200px!important}#app .inscols{flex-direction:row;align-items:flex-start;gap:24px}#app .insc1{flex:2 1 520px;gap:24px}#app .insc2{flex:1 1 320px;gap:24px}
- #app .inscard{padding:22px 24px}#app .insearly{padding:28px}#app .inshome{margin-top:24px}}
+ #app .inscard{padding:22px 24px}#app .insearly{padding:28px}#app .inshome{margin-top:24px}#app .inscard.inshome{padding:20px}}
 @media (prefers-reduced-motion:reduce){.insseg,.instr>i,.insmt>i,#app .insper>button{transition:none!important}}
 `;document.head.appendChild(st);
 }catch(e){console.error("v571 insights",e)}})();
@@ -22854,7 +22870,7 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
 
  /* ---------- Portfolio home: the strip ---------- */
  function strip(){const seen=new Set(),all=earnedList().sort((a,b)=>String(b.at).localeCompare(String(a.at))).filter(x=>{if(seen.has(x.d.id))return false;seen.add(x.d.id);return true}),nx=nextUp()[0];   /* the latest of each medal */if(!all.length&&!nx)return "";
-  return `<section class="pzach-st" id="pzachst" aria-labelledby="pzachst-h"><div class="pzach-sth"><h2 id="pzachst-h">Achievements</h2><button type="button" class="lnk" onclick="pzAchOpen()">See all</button></div>`+
+  return `<section class="pzach-st" id="pzachst" aria-labelledby="pzachst-h"><div class="pzach-sth pzcardh"><h2 id="pzachst-h" class="pzcardt">Achievements</h2>${pzSeeAll("pzAchOpen()","See all achievements")}</div>`+
    (all.length?`<div class="pzach-g" style="--per:3">${all.slice(0,3).map(x=>medBtn(x,DK()?64:60)).join("")}</div>`:"")+
    (nx?`<div class="pzach-nx">${medal(nx.d,{s:40,next:true,pc:nx.pc})}<span><b>Next: ${E2(nx.d.title)}</b><small>${E2(togo(nx))}</small></span><span class="pzach-bar" role="img" aria-label="${Math.round(nx.pc*100)}%"><i style="width:${Math.round(nx.pc*100)}%"></i></span></div>`:"")+`</section>`}
 
@@ -22987,16 +23003,14 @@ span.pzmc-m{display:inline-block}
 .pzach-yr:first-of-type{border-top:0}.pzach-yr b{display:block;font-size:17px;font-weight:600}.pzach-yr small{font-size:13px;color:var(--mute,#4a6285)}
 .pzach-stk{display:flex}.pzach-stk .pzmd+.pzmd{margin-left:-14px}
 .pzach-figs{display:flex;gap:32px;margin-top:14px;grid-row:4;grid-column:1/-1}.pzach-figs b{display:block;font-size:28px;font-weight:800;color:#fff}.pzach-figs span{font-size:13px;color:#b8c4d6}
-.pzach-st{background:var(--card,#fff);border-radius:20px;padding:18px 16px;margin:16px 0;box-shadow:0 1px 3px rgba(10,31,61,.07)}
+.pzach-st{background:var(--card,#fff);border-radius:20px;padding:20px;margin:16px 0;box-shadow:0 1px 3px rgba(10,31,61,.07)}
 /* v593: the computer card, under the CPD log and looking like it */
 @media (min-width:1024px){
 html.pzhm #app>.pzcol1{display:flex;flex-direction:column;gap:20px;margin-top:20px!important;margin-bottom:20px!important;min-width:0}
 html.pzhm #app>.pzcol1>*{margin:0!important}
 html.pzhm #app>.pzcol1>.pzach-st{padding:20px;border-radius:20px;box-shadow:var(--sh2,0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06))}
 html.pzhm #app>.pzcol1 .pzach-nx .pzach-bar{grid-column:1/-1;margin-top:8px}
-html.pzhm #app>.pzcol1 .pzach-sth{align-items:center;margin-bottom:16px}
-html.pzhm #app>.pzcol1 .pzach-sth h2{font-size:22px;line-height:1.3;font-weight:600}
-html.pzhm #app>.pzcol1 .pzach-sth .lnk{min-height:44px;padding:0;color:var(--pri,#1a6bff);font:600 15px/1.5 Inter,-apple-system,system-ui,sans-serif}
+html.pzhm #app>.pzcol1 .pzach-sth{margin-bottom:16px}
 html.pzhm #app>.pzcol1 .pzach-g{display:flex;justify-content:center;gap:0}
 html.pzhm #app>.pzcol1 .pzach-g>.pzachm{flex:0 0 33.333%;box-sizing:border-box;min-width:0}
 html.pzhm #app>.pzcol1 .pzach-sth+.pzach-nx{margin-top:0;padding-top:0;border-top:0}
@@ -23218,4 +23232,9 @@ html.pzhm #app:has(>.pzcol1)>.pfhero{margin-bottom:0!important}
 .pzach-ys{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;margin-top:14px;padding:0 16px;border:0;border-radius:14px;background:var(--cta,#0a1f3d);color:var(--cta-ink,#fff);font:600 15px/1.2 Inter,system-ui,sans-serif;cursor:pointer;text-align:left}
 @media (prefers-reduced-motion:reduce){.pzring.anim .seg.c,.pzring.anim .halo,.pzring.anim .tick{animation:none!important}.pzring.anim .seg.c{stroke:#0a1f3d}}`;document.head.appendChild(st);
 })();
+
+/* ===================== v596: one type scale for headings (owner 4 Dec 2026, 20:30) =====================
+   The scale itself is window.PZ_SCALE (patches/patch553a.py, so the Claude version has it too). Loaded last, this
+   appends it once more at the end, so it wins over the Portfolio layers' older one-off heading sizes. */
+(function(){try{if(!window.PZ_SCALE)return;const st=document.createElement("style");st.id="v596scale";st.textContent=window.PZ_SCALE;document.head.appendChild(st)}catch(e){}})();
 
