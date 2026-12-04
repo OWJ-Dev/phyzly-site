@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v591";let rpCtx=null,rpCat=null;
+ const RP_VER="v592";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -22203,10 +22203,12 @@ img.ProseMirror-separator {
    onFocus:({editor})=>{focusedId=id;box.classList.add("on");hint.hidden=false;paint(editor,id);if(isPhone())showPhone(true)},
    onBlur:({editor,event})=>{const to=event&&event.relatedTarget;if(to&&(box.contains(to)||(phoneBar&&phoneBar.contains(to))||(bubbleEl&&bubbleEl.contains(to))))return;
     setTimeout(()=>{if(ED.get(id)&&ED.get(id).ed.isFocused)return;const a=document.activeElement;if(a&&((phoneBar&&phoneBar.contains(a))||(bubbleEl&&bubbleEl.contains(a))||box.contains(a)))return;
-     if(focusedId===id)focusedId=null;box.classList.remove("on");hint.hidden=true;hideBubble();if(isPhone())showPhone(false)},0)}});
+     box.classList.remove("on");hint.hidden=true;hideBubble();
+     /* v592: only if no other box has taken focus meanwhile (moving from one box to the next keeps the bar) */
+     if(focusedId===id){focusedId=null;showPhone(false)}},0)}});
   ED.set(id,{ed,k,ta,box,cfRef:cf,hint,lab});wire(ED.get(id));
   box.addEventListener("focusout",ev=>{const to=ev.relatedTarget;if(to&&(box.contains(to)||(phoneBar&&phoneBar.contains(to))||(bubbleEl&&bubbleEl.contains(to))))return;
-   setTimeout(()=>{const x=ED.get(id);if(!x||x.ed.isFocused||box.contains(document.activeElement))return;box.classList.remove("on");hint.hidden=true;hideBubble();if(focusedId===id){focusedId=null;if(isPhone())showPhone(false)}},0)});
+   setTimeout(()=>{const x=ED.get(id);if(!x||x.ed.isFocused||box.contains(document.activeElement))return;box.classList.remove("on");hint.hidden=true;hideBubble();if(focusedId===id){focusedId=null;showPhone(false)}},0)});
   box.querySelectorAll(".pzrtb").forEach(b=>{b.addEventListener("mousedown",e=>e.preventDefault());b.addEventListener("click",()=>{if(b.dataset.c==="undo")ed.chain().focus().undo().run();else run(ed,b.dataset.c);paint(ed,id)})});
   roving(box.querySelector(".pzrtbar"));
   return ed}
@@ -22239,15 +22241,37 @@ img.ProseMirror-separator {
   const x=Math.max(8,Math.min(innerWidth-w-8,mid-w/2)),y=top-h-12;
   bubbleEl.style.left=(x+window.scrollX)+"px";bubbleEl.style.top=(Math.max(8,y)+window.scrollY)+"px";
   bubbleEl.style.setProperty("--pzrtp",(mid-x)+"px")}
- /* ---------- the phone toolbar, just above the keyboard ---------- */
- function place(){if(!phoneBar||phoneBar.hidden)return;const vv=window.visualViewport;const gap=vv?Math.max(0,window.innerHeight-(vv.offsetTop+vv.height)):0;
-  phoneBar.style.bottom=(gap+8)+"px"}
- function showPhone(on){if(on){if(!phoneBar){document.body.insertAdjacentHTML("beforeend",bar("pzrtph","Formatting",`<button type="button" class="pzrtb pzrtkb" data-c="kb" aria-label="Hide keyboard" tabindex="-1">${KBD}</button>`));phoneBar=document.body.lastElementChild;
+ /* ---------- the phone toolbar, just above the keyboard ----------
+    v592 (owner, 4 Dec 2026 16:09): it shows only while a reflection box has focus and that box is at least partly on
+    screen (scroll past it and the bar fades out over 300ms; back, and it fades in); it goes at once when the box loses
+    focus. While it shows, the form's Save bar steps aside (a quick fade) so nothing is covered. It sits right on top of
+    the keyboard, placed from the visual viewport (top = its top + height - the bar - 8px) with a transform, and fits
+    the visible width with 8px each side. */
+ /* v592 review: "on screen" is the visible area above the keyboard (the visual viewport), not the layout viewport, and
+    the keyboard must be open (the visible area at least 150px shorter than the screen; browser toolbars change it by less): a box focused with no keyboard
+    (the keyboard closed with Android's back gesture, an AI helper writing into it) shows no bar and keeps the Save bar.
+    A pinch-zoomed page gets the bar at its normal size, inside what's visible. */
+ let fadeT=0,shown=false;const fullH={};
+ function want(){const x=ED.get(focusedId);if(!x||!x.box.isConnected||!(x.ed.isFocused||x.box.contains(document.activeElement)))return false;
+  const vv=window.visualViewport,de=document.documentElement,k=Math.round(de.clientWidth);fullH[k]=Math.max(fullH[k]||0,de.clientHeight);
+  if(vv&&vv.height*(vv.scale||1)>fullH[k]-150)return false;
+  const r=x.box.getBoundingClientRect(),t=vv?vv.offsetTop:0,b=t+(vv?vv.height:window.innerHeight);return r.bottom>t+4&&r.top<b-4}
+ function place(){if(!phoneBar||phoneBar.hidden)return;const vv=window.visualViewport,sc=vv&&vv.scale?vv.scale:1,h=phoneBar.offsetHeight||52;
+  const vw=vv?vv.width:window.innerWidth,w=Math.max(0,Math.round(vw*sc-16)),left=(vv?vv.offsetLeft:0)+8/sc,top=vv?vv.offsetTop+vv.height-(h+8)/sc:window.innerHeight-h-8;
+  phoneBar.style.width=w+"px";phoneBar.style.transform=`translate3d(${left.toFixed(1)}px,${top.toFixed(1)}px,0)${sc!==1?` scale(${(1/sc).toFixed(4)})`:""}`}
+ function saveBar(off){document.documentElement.classList.toggle("pzrtfmt",!!off);const c=document.getElementById("cfbar");if(c){if(off){c.inert=true;c.setAttribute("data-pzrti","1")}else if(c.hasAttribute("data-pzrti")){c.inert=false;c.removeAttribute("data-pzrti")}}}
+ function vis(on){if(!phoneBar)return;clearTimeout(fadeT);shown=on;saveBar(on);
+  if(on){phoneBar.hidden=false;place();requestAnimationFrame(()=>{if(!phoneBar.hidden&&shown)phoneBar.classList.add("in")})}
+  else{phoneBar.classList.remove("in");fadeT=setTimeout(()=>{if(!shown)phoneBar.hidden=true},RM()?0:300)}}
+ function check(){if(!phoneBar)return;if(!isPhone()){if(shown)showPhone(false);return}const on=want();if(on!==shown)vis(on);else if(on){place();saveBar(true)}}
+ function showPhone(on){if(on){if(!phoneBar){document.body.insertAdjacentHTML("beforeend",bar("pzrtph","Formatting",`<button type="button" class="pzrtb pzrtkb" data-c="kb" aria-label="Hide keyboard" tabindex="-1">${KBD}</button>`));phoneBar=document.body.lastElementChild;phoneBar.hidden=true;
     phoneBar.querySelectorAll(".pzrtb").forEach(b=>{b.addEventListener("mousedown",e=>e.preventDefault());b.addEventListener("click",()=>{const x=ED.get(focusedId);if(!x)return;if(b.dataset.c==="kb"){const ta=x.ed;ta.commands.blur();try{document.activeElement&&document.activeElement.blur()}catch(e){}showPhone(false);return}run(x.ed,b.dataset.c);paint(x.ed,focusedId)})});roving(phoneBar);
-    try{visualViewport.addEventListener("resize",place);visualViewport.addEventListener("scroll",place)}catch(e){}window.addEventListener("orientationchange",()=>setTimeout(place,300))}
-   phoneBar.hidden=false;phoneBar.classList.toggle("pzrtrm",RM());place();const x=ED.get(focusedId);if(x)states(x.ed,phoneBar);
-   requestAnimationFrame(()=>phoneBar.classList.add("in"))}
-  else if(phoneBar){phoneBar.classList.remove("in");phoneBar.hidden=true}}
+    try{visualViewport.addEventListener("resize",check);visualViewport.addEventListener("scroll",check)}catch(e){}
+    window.addEventListener("resize",check);window.addEventListener("scroll",check,{passive:true,capture:true});window.addEventListener("orientationchange",()=>setTimeout(check,300))}
+   phoneBar.classList.toggle("pzrtrm",RM());const x=ED.get(focusedId);if(x)states(x.ed,phoneBar);check()}
+  else{clearTimeout(fadeT);shown=false;saveBar(false);if(phoneBar){phoneBar.classList.remove("in");phoneBar.hidden=true}}}
+ /* the screen's full height, noted before any keyboard opens */
+ try{const de=document.documentElement;fullH[Math.round(de.clientWidth)]=de.clientHeight}catch(e){}
  const say=t=>{try{let r=document.getElementById("pzrtlive");if(!r){r=document.createElement("div");r.id="pzrtlive";r.setAttribute("role","status");r.setAttribute("aria-live","polite");r.style.cssText="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap";document.body.appendChild(r)}r.textContent="";setTimeout(()=>{r.textContent=t},60)}catch(e){}};
 
  /* ---------- after each draw: the reflection boxes become editors; old editors are let go ---------- */
@@ -22331,9 +22355,16 @@ html.clin #app .pzrtpm em,html.clin #app .pzrtv em,#app .pzrtpm em,.pzrtv em{fon
 .pzrtB{font-weight:800}.pzrtI{font-style:italic;font-family:Georgia,"Times New Roman",serif;font-weight:700}.pzrtU{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;font-weight:600}
 .pzrts{width:1px;height:24px;margin:0 6px;background:var(--line,#dce4f0)}
 #app .pzrth{margin:8px 2px 0;font-size:13px;line-height:1.45;color:var(--mute,#4a6285)}
-.pzrtph{position:fixed;left:8px;right:8px;bottom:8px;z-index:9000;height:52px;padding:4px 6px;border-radius:26px;display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:0 8px 24px rgba(10,31,61,.16),inset 0 0 0 1px rgba(255,255,255,.7);opacity:0;transform:translateY(10px);filter:blur(4px);transition:opacity .7s cubic-bezier(.22,.7,.12,1),transform .7s cubic-bezier(.22,.7,.12,1),filter .7s cubic-bezier(.22,.7,.12,1)}
-.pzrtph.in{opacity:1;transform:none;filter:none}
+.pzrtph{position:fixed;top:0;left:0;right:auto;transform-origin:0 0;bottom:auto;z-index:9000;width:calc(100vw - 16px);max-width:calc(100vw - 16px);box-sizing:border-box;height:52px;padding:4px 6px;border-radius:26px;display:flex;align-items:center;justify-content:space-between;gap:4px;overflow:hidden;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:0 8px 24px rgba(10,31,61,.16),inset 0 0 0 1px rgba(255,255,255,.7);opacity:0;will-change:transform,opacity;transition:opacity .3s cubic-bezier(.5,0,.1,1)}
+.pzrtph[hidden]{display:none}
+.pzrtph:not(.in){pointer-events:none}
+.pzrtph.in{opacity:1}
 .pzrtph.pzrtrm{transition:none}
+.pzrtph .pzrtg{min-width:0}
+@media (max-width:359px){.pzrtph{padding:4px 3px}.pzrtph .pzrtg{gap:0}.pzrtph .pzrtb{width:38px}.pzrtph .pzrts{margin:0 2px}}
+/* while the formatting bar shows, the form's Save bar steps aside; it comes back as the bar goes */
+#cfbar{transition:opacity .15s ease}
+html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
 .pzrtbub{position:absolute;z-index:9000;padding:4px;border-radius:16px;background:#0a1f3d;box-shadow:0 12px 30px rgba(10,31,61,.3);display:flex}
 .pzrtbub[hidden]{display:none}
 .pzrtbub .pzrtb{width:40px;height:40px;color:#fff}.pzrtbub .pzrtb:hover{background:rgba(255,255,255,.12)}.pzrtbub .pzrtb.on{background:#fff;color:#0a1f3d}
