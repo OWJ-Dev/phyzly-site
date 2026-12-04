@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v581";let rpCtx=null,rpCat=null;
+ const RP_VER="v582";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -17748,7 +17748,7 @@ try{(function(){
   if(window.meSub==="Reminders")meScreen();else s2Keep();window.scrollTo(0,y);const b=document.querySelector("#app .s2dy.on");if(b)b.focus({preventScroll:true})};
  window.s2DayKey=function(e){const m={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!m&&e.key!=="Home"&&e.key!=="End")return;e.preventDefault();
   const r=rem(),i=WK.indexOf(r.day==null?5:+r.day),n=e.key==="Home"?0:e.key==="End"?6:(i+m+7)%7;s2Day(WK[n])};
- const remRows=(r,cl)=>sw("s2r1",`${dN(r)} wrap-up`,`${dN(r)}s at ${tLbl(r.time)}`,r.fri,cl+"('fri')")+sw("s2r2","Month-end review",`Last ${dN(r)} of each month`,r.month,cl+"('month')")+sw("s2r3","Reflection reminders","When an entry is waiting for one",r.refl,cl+"('refl')")+(cl==="s2RemP"&&typeof window.pzCap2Extra==="function"?sw("s2r4","New in your inbox","When something you sent to Phyzly arrives",r.inbox,cl+"('inbox')"):"");
+ const remRows=(r,cl)=>sw("s2r1",`${dN(r)} wrap-up`,`${dN(r)}s at ${tLbl(r.time)}`,r.fri,cl+"('fri')")+sw("s2r2","Month-end review",`Last ${dN(r)} of each month`,r.month,cl+"('month')")+sw("s2r3","Reflection reminders","When an entry is waiting for one",r.refl,cl+"('refl')")+(cl==="s2RemP"&&typeof window.pzCap2Extra==="function"?sw("s2r4","New in your inbox","When something you sent to Phyzly arrives, 7am to 10pm",r.inbox,cl+"('inbox')"):"");
  /* v569 (owner, 2 Dec 2026): say what else comes with the wrap-up, where reminders are chosen */
  const SUNLINE="With the wrap-up on, you'll also get a nudge at 6pm on Sunday if nothing's logged that week and you have a streak going.";
  window.s2RemTg=function(k){const r=rem();r[k]=r[k]?0:1;S.rem=r;save();s2Keep()};
@@ -17767,7 +17767,7 @@ try{(function(){
  /* web push: the public key comes from the push function; the device's subscription and choices go in push_subs */
  const b64u=s=>{const p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...b].map(c=>c.charCodeAt(0)))};
  const tz=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/London"}catch(e){return "Europe/London"}};
- const subRow=(s,r)=>{const j=s.toJSON();return {endpoint:j.endpoint,p256dh:j.keys&&j.keys.p256dh,auth:j.keys&&j.keys.auth,prefs:Object.assign({fri:!!r.fri,month:!!r.month,refl:!!r.refl,time:r.time||"15:30",day:r.day==null?5:+r.day},r.inbox?{inbox:true,inboxFrom:String(r.inboxFrom||"")}:{}),tz:tz()}};
+ const subRow=(s,r)=>{const j=s.toJSON();return {endpoint:j.endpoint,p256dh:j.keys&&j.keys.p256dh,auth:j.keys&&j.keys.auth,prefs:Object.assign({fri:!!r.fri,month:!!r.month,refl:!!r.refl,time:r.time||"15:30",day:r.day==null?5:+r.day},r.inbox&&typeof window.pzCap2Extra==="function"?{inbox:true,inboxFrom:String(r.inboxFrom||"")}:{}),tz:tz()}};
  window.s2Push=async function(r){try{if(!pushOk())return "unsupported";
    const p=await Notification.requestPermission();if(p!=="granted")return "denied";
    const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();
@@ -18363,11 +18363,12 @@ html.pzbuild #app #pftools>*:nth-child(2){animation-delay:1.87s}html.pzbuild #ap
  function refHtml(e){let F;try{F=fwOf(e)}catch(x){F={f:[["l","What did you learn?"],["c","How will you use it?"],["b","Who will benefit?"]]}}
   const r=e.r||{},parts=F.f.filter(x=>String(r[x[0]]||"").trim());
   if(!parts.length)return `<p class="pzevn">No reflection yet.</p><button type="button" class="pzbtn" onclick="pzEdit(${J(e.id)})">Add reflection</button>`;
+  if(typeof window.pzRtView==="function")return parts.map(x=>`<p class="pzevq">${E2(x[1])}</p><div class="pzrtv pzevp">${window.pzRtView(e,x[0])}</div>`).join("");
   return parts.map(x=>`<p class="pzevq">${E2(x[1])}</p>`+String(r[x[0]]).trim().split(/\n{2,}/).map(t=>`<p class="pzevp">${E2(t).replace(/\n/g,"<br>")}</p>`).join("")).join("")}
  function view(e){const id=J(e.id),ph=(e.ph||[]).length,tg=(e.tg||[]);let ty="";try{ty=cpTy(e)}catch(x){ty=""}let tile="";try{tile=nvTile(e)}catch(x){}
   return `<article class="pzev" aria-labelledby="pzevt"><div class="pzevh">${tile}<span class="pzevk">${E2(ty)}</span>`+
    `<button type="button" class="pzbtn" onclick="pzEdit(${id})">${IC.edit}Edit</button>`+
-   `<div class="pzmw"><button type="button" class="pzmo" aria-label="More options" aria-expanded="false" aria-controls="pzmenu" onclick="pzMore(this)">${IC.more}</button><div class="pzmenu" id="pzmenu" hidden><button type="button" onclick="pzEdit(${id})">Edit entry</button><button type="button" class="pzdel" onclick="pzDelEntry(${id})">Delete entry</button></div></div></div>`+
+   `<div class="pzmw"><button type="button" class="pzmo" aria-label="More options" aria-expanded="false" aria-controls="pzmenu" onclick="pzMore(this)">${IC.more}</button><div class="pzmenu" id="pzmenu" hidden><button type="button" onclick="pzEdit(${id})">Edit entry</button>${typeof window.pzRtCopy==="function"&&(()=>{try{return fwOf(e).f.some(x=>String((e.r||{})[x[0]]||"").trim())}catch(x){return false}})()?`<button type="button" onclick="pzRtCopy(${id})">Copy reflection as plain text</button>`:""}<button type="button" class="pzdel" onclick="pzDelEntry(${id})">Delete entry</button></div></div></div>`+
    `<div class="pzevb"><h2 id="pzevt" tabindex="-1">${E2(e.t||"Untitled entry")}</h2><p class="pzevd">${E2(longD(e.d))} · ${E2((()=>{try{return fmtH(+e.m||0)}catch(x){return (e.m||0)+" min"}})())}</p>`+
    `<h3>Reflection</h3>${refHtml(e)}`+
    `<div class="pzevr"><button type="button" class="pzrw" onclick="pzEdit(${id})"><span class="pzri">${IC.clip}</span><span class="pzrt">Evidence</span><span class="pzrv">${ph?ph+(ph===1?" photo":" photos"):"None"}</span>${IC.chev}</button>`+
@@ -20057,7 +20058,8 @@ html.clin body #app .pzwc>.pzcg{box-shadow:none!important;border:1px solid var(-
   const bar=window.segBar?segBar(Array.from({length:10},(_,j)=>Math.max(0,Math.min(1,X.f*10-j)))):"";
   const xr=(t,p)=>`<div class="lvxr"><span>${t}</span><b>+${p} XP</b></div>`;
   const lvl=`<section class="lvk lvlv" aria-labelledby="lvlvh"><span class="lvlab">Level ${X.lv}</span><h2 id="lvlvh">${E2(X.name)}</h2>${bar}<p class="lvp">${X.nx?`${X.tot.toLocaleString("en-GB")} XP · ${(X.nx-X.tot).toLocaleString("en-GB")} XP to level ${X.lv+1}`:`${X.tot.toLocaleString("en-GB")} XP · top level`}</p></section>`;
-  const xp=`<section class="lvk lvxp" aria-labelledby="lvxph"><h2 id="lvxph">How you earn XP</h2>`+xr("Log a CPD entry",PFX.entry)+xr("Write a reflection on it",PFX.refl)+xr("Add a photo or file as evidence",PFX.ev)+(showPre()?xr("Log a preceptorship meeting",PFX.meet):"")+`<p class="lvp">Up to ${PFX.dayCap} entries a day count, so a few good entries beat lots of small ones. XP comes from what's in your log, so it's the same on every device.</p></section>`;
+  const xp=`<section class="lvk lvxp" aria-labelledby="lvxph"><h2 id="lvxph">How you earn XP</h2>`+(window.pzXpRules?(R=>xr("Log a CPD entry",R.entry)+xr("Reflect on it (40 words or more, across its boxes)",R.refl)+xr("Add a photo or file as evidence",R.ev)+xr("Tag its pillars of practice",R.pill)+xr("Add a reference",R.ref)+xr("Your first entry of the week",R.week)+(showPre()?xr("Log a preceptorship meeting",R.meet):"")+`<p class="lvp">Up to ${R.dayCap} entries a day count, so a few good entries beat lots of small ones. XP comes from what's in your log, so it's the same on every device. Each level needs 50 XP more than the one before.</p></section>`)(window.pzXpRules):
+   xr("Log a CPD entry",PFX.entry)+xr("Write a reflection on it",PFX.refl)+xr("Add a photo or file as evidence",PFX.ev)+(showPre()?xr("Log a preceptorship meeting",PFX.meet):"")+`<p class="lvp">Up to ${PFX.dayCap} entries a day count, so a few good entries beat lots of small ones. XP comes from what's in your log, so it's the same on every device.</p></section>`);
   A().innerHTML=head()+tabs()+bk("pf='home';home()","Portfolio")+`<h1 style="font-size:1.6rem;margin:6px 0 2px">Your progress</h1><p class="tag" style="margin:0 0 12px">Points for keeping your portfolio up to date.</p>`+
    `<div class="lvcols"><div class="lvc1">${lvl}${streakCard(M)}</div><div class="lvc2">${xp}</div></div>`}
  function redrawCard(focus){const c=A()&&A().querySelector(".lvsk");if(!c)return false;const ae=document.activeElement;if(!focus&&ae&&c.contains(ae)&&ae!==c){focus=ae.id?"#"+ae.id:ae.classList.length?"."+[...ae.classList].join("."):null}const M=model(),t=document.createElement("div");t.innerHTML=streakCard(M);const n=t.firstElementChild;
@@ -20172,7 +20174,7 @@ html.clin body #app .pzwc>.pzcg{box-shadow:none!important;border:1px solid var(-
   if(ext&&!closed.extraOnce){closed.extraOnce="sun";note("extra")}
   if(phase==="paused")return `<div class="lvsg${RM()?"":" lvin"}" role="status"><h2 id="lvsgh" tabindex="-1">This week is paused</h2><p>Your streak stays at ${wk(M.streak)}. Enjoy your time off. If you log something this week, you'll get the token back.</p>${row(M,4,!RM())}<button type="button" class="lvbig dk" onclick="pzLvSun(0)">Done</button></div>`;
   const ib=typeof window.pzInboxWeek==="function"?window.pzInboxWeek():0;   /* v583: the inbox leads when it holds something from this week */
-  return `<div class="lvsg"><h2 id="lvsgh" tabindex="-1">Keep your ${wkS(M.streak)}</h2><p>${ib?`You have ${ib===1?"1 thing":ib+" things"} in your inbox from this week. Save one as an entry and your streak carries on.`:"Nothing's logged for this week yet, and the week ends tonight. A short entry counts, like something you read or learned on shift."}</p>${ext}${row(M,4)}`+
+  return `<div class="lvsg"><h2 id="lvsgh" tabindex="-1">Keep your ${wkS(M.streak)}</h2><p>${ib?(ib===1?"You have 1 thing in your inbox from this week. Save it as an entry and your streak carries on.":`You have ${ib} things in your inbox from this week. Save one as an entry and your streak carries on.`):"Nothing's logged for this week yet, and the week ends tonight. A short entry counts, like something you read or learned on shift."}</p>${ext}${row(M,4)}`+
    `<div class="lvsgb">${ib?`<button type="button" class="lvbig dk" onclick="pzLvSun(0);pzInboxGo()"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l2.5-7h11l2.5 7v6H4zM4 13h5l1.2 2h3.6l1.2-2h5"/></svg>Open your inbox</button>`:`<button type="button" class="lvbig dk" onclick="pzLvSun(0);cpdNew()">${IC.plus}Log something quick</button>`}${M.left>0?`<button type="button" class="lvbig lt" onclick="pzLvSunUse()">${tok()}Use a leave token (${M.left} left)</button>`:""}<button type="button" class="lvb tx" onclick="pzLvSun(0)">Not now</button></div><p class="lvmsg" role="status" id="lvsgm"></p></div>`}
  function sunOpen(){const M=model();if(!sunOk(M)||document.getElementById("lvsun")){sunWhy={lv:!!M.lv,td:M.td,st:M.st(M.cur),k:M.streak,open:!!document.getElementById("lvsun")};return}
   sun={f:document.activeElement};const ph=!DK(),w=document.createElement("div");w.id="lvsun";w.className="lvsun"+(ph?" ph":" dk");
@@ -20907,7 +20909,10 @@ html.clin body #app .inscard h2{margin:0!important;font-size:19px!important;line
   else if(k==="stmt"&&AD.stmt){hcSnap("stmt");const H=hcS();H.stmt=AD.stmt.before;AD.stmt=null;save();cfRe()}
   else return;say("Undone. What was there before is back.");foc(k)}catch(e){console.error("ai",e)}};
  /* prompts: take back what tapping added, and the prompts themselves */
- function aqClear(){if(AD.aq&&AD.aq.cf===cf)AD.aq.ins.forEach(x=>{const v=String(cf.r[x.k]||""),j=v.lastIndexOf(x.s);if(j<0)return;const after=v.slice(j+x.s.length);
+ function aqClear(){if(AD.aq&&AD.aq.cf===cf)AD.aq.ins.forEach(x=>{const v=String(cf.r[x.k]||"");let s=x.s,j=v.lastIndexOf(s);
+   /* the reflection editor drops a trailing line break, so look for the question without it too (at the end of a line) */
+   if(j<0){s=x.s.replace(/\n+$/,"");j=v.lastIndexOf(s);if(j>=0&&!/^(\n|$)/.test(v.slice(j+s.length)))j=-1}
+   if(j<0)return;const after=v.slice(j+s.length);
    /* nothing written after it: back exactly as it was; otherwise only the question line goes, so what was written stays on its own line */
    cf.r[x.k]=after.trim()?v.slice(0,j)+x.sep+after:v.slice(0,j)+after.replace(/^\s+$/,"")});AD.aq=null;cf.aq=null}
  /* Try again: put back what was there before the last draft, then ask again */
@@ -21565,4 +21570,110 @@ html.pzlg #app .dkr>.pzdrhd{margin:-2px 0 12px}
 (()=>{try{const s=document.createElement("style");s.id="pzsubnav";s.textContent=`#app .nvband.nvsubpg h1[tabindex="-1"]:focus{outline:none}
 #app .nvband.pzsub :focus-visible{outline:2px solid #8fb4ff;outline-offset:2px}
 #app .nvband.pzsub~.s2dk{margin:0 0 16px}`;document.head.appendChild(s)}catch(e){}})();
+
+/* ---------- v582: the Type of CPD field you can't miss (owner's brief 3 Dec 2026 21:49, "Entry form" page on both
+   canvases; style guide TypeField).
+   - Type moves from the end of the details to directly under Title (Title, Type of CPD, Date, Time spent), on the phone
+     (inside the details card) and on the computer (the right column).
+   - Chosen: a 68px box with the type's tile, name and group, and Change. Not chosen: a dashed blue box, "Choose a type",
+     and the HCPC line. Tapping it opens the existing type sheet (cfTySheet), unchanged.
+   - Save entry with no type: nothing is saved and nothing is blocked. The field scrolls into view, turns amber with one
+     nudge, and a note offers Choose a type or Save without a type.
+   - New entries start with no type (cpdNew). Entries started from Supervision, a preceptorship session or a clinical
+     moment set their own type afterwards, so they keep it.
+   Portfolio only. ---------- */
+(()=>{
+ if(typeof cpdSave!=="function"||typeof cfTySheet!=="function")return;
+ const RM=()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}};
+ const on=()=>typeof cf!=="undefined"&&!!cf&&typeof cp!=="undefined"&&cp.v==="form"&&tab==="cpd";
+ const SV=p=>`<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg>`;
+ const PLUS=SV("M12 5v14M5 12h14"),CHV=`<svg class="pztyv" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>`;
+ const HINT="The HCPC asks for a mix of learning activities, so your audit pack groups entries by type.";
+ let nudge=0,seen=null,pending=0;
+ /* the check's state lives here, not on the form's data, so it never counts as an unsaved change or goes into the inbox */
+ let NEED=new WeakSet(),ANY=new WeakSet();
+ /* a type the app knows (an entry saved with none comes back from the account as "other", which isn't one) */
+ const known=ty=>{try{return !!ty&&CPT.some(x=>x[0]===ty)}catch(e){return !!ty}};
+ const catOf=ty=>{try{return nvCat({ty})}catch(e){return "o"}};
+ const grpOf=c=>{try{return NVTN[c]||"Other"}catch(e){return "Other"}};
+ const nameOf=ty=>{try{return cptn(ty)}catch(e){return String(ty)}};
+
+ function html(wide){
+  const ty=cf.ty;
+  if(known(ty)){const c=catOf(ty),n=nameOf(ty);
+   return `<div class="pztyf" id="pztyf"><span class="cfl pztyl" id="pzty-l">Type of CPD</span><button type="button" class="pztyb" id="cfr-ty" aria-haspopup="dialog" aria-label="${esc("Type of CPD: "+n+". Change")}" onclick="cfTySheet()"><span class="tyt ty-${c} pztyt" aria-hidden="true"></span><span class="pztyx"><b>${esc(n)}</b><span>${esc(grpOf(c))}</span></span><span class="pztyc">${wide?"Change":'<span class="pzsr">Change</span>'}${CHV}</span></button>${refl()}</div>`}
+  const need=NEED.has(cf);
+  const note=need?`<div class="pztyn" id="pzty-n" role="alert"><p><b>Add a type before you save?</b> It only takes a tap, and it keeps your audit pack in order.</p><div class="pztynb"><button type="button" class="pztyg" onclick="cfTySheet()">Choose a type</button><button type="button" class="pztya" onclick="pzTyAny()">Save without a type</button></div></div>`:"";
+  return `<div class="pztyf" id="pztyf"><span class="cfl pztyl" id="pzty-l">Type of CPD</span><button type="button" class="pztyb pzty0${need?" pztyw":""}${need&&nudge&&!RM()?" pztyj":""}" id="cfr-ty" aria-haspopup="dialog" aria-label="Type of CPD: Choose a type" aria-describedby="pzty-h${need?" pzty-n":""}" onclick="cfTySheet()"><span class="pztyt pztyp">${PLUS}</span><span class="pztyx"><b>Choose a type</b><span>Course, in-service, reading, supervision…</span></span><span class="pztyc">${CHV}</span></button><p class="pztyh" id="pzty-h">${HINT}</p>${note}</div>`}
+ /* the line the core shows under Reflective practice travels with the field */
+ let reflEl=null;
+ function refl(){return cf.ty==="refl"?'<span class="pztyr"></span>':""}
+
+ function place(){
+  if(!on())return;const a=document.getElementById("app");if(!a)return;
+  const t=document.getElementById("cf-t");if(!t)return;
+  const old=document.getElementById("cfr-ty");if(!old||old.classList.contains("pztyb"))return;
+  const wide=!!a.querySelector(".dkr");
+  const box=old.closest(".cftyr");
+  /* the Reflective practice line (a p.tag straight after the old row) */
+  reflEl=null;[old.nextElementSibling,box&&box.nextElementSibling].some(n=>{if(n&&n.matches("p.tag")&&/^Learning from a case/.test(n.textContent)){reflEl=n;return true}return false});
+  old.remove();if(box&&!box.children.length)box.remove();
+  t.insertAdjacentHTML("afterend",html(wide));
+  const f=document.getElementById("pztyf");if(!f)return;
+  if(!wide&&f.closest(".cftyr"))f.classList.add("pztyin");
+  const r=f.querySelector(".pztyr");if(r){if(reflEl){reflEl.classList.add("pztyrl");r.replaceWith(reflEl)}else r.remove()}
+  if(nudge){nudge=0;setTimeout(()=>{const b=document.getElementById("cfr-ty");if(!b)return;try{b.scrollIntoView({block:"center",behavior:RM()?"auto":"smooth"})}catch(e){}try{b.focus({preventScroll:true})}catch(e){}},40)}}
+
+ /* new entries start with no type */
+ /* (pending, not just during the call: the plan check can open the form a moment later) */
+ if(typeof cpdNew==="function"){const n0=cpdNew;cpdNew=function(){pending=1;return n0.apply(this,arguments)}}
+ {const h0=home;home=function(){try{if(pending&&on()&&cf!==seen){seen=cf;pending=0;if(!cf.id&&(!cf.from||cf.from==="otj")&&!cf.drf&&cf.ty==="course"&&!String(cf.t||"").trim())cf.ty=""}}catch(e){}
+   const r=h0.apply(this,arguments);try{place()}catch(e){console.error("type field",e)}return r}}
+ /* choosing a type clears the check */
+ {const t0=cfTy;cfTy=function(){try{if(cf)NEED.delete(cf)}catch(e){}return t0.apply(this,arguments)}}
+ /* Save entry with no type: a gentle check first */
+ /* (an inbox item's patient check, which blocks saving anyway, is said first) */
+ {const s0=cpdSave;cpdSave=function(){try{const chk=cf&&cf.drf&&document.getElementById("pzchk")&&!cf.drChk;
+    if(on()&&!known(cf.ty)&&!ANY.has(cf)&&!cf.auto&&!chk&&String(cf.t||"").trim()){NEED.add(cf);nudge=1;cf.err=null;cfRe();return}}catch(e){}
+   return s0.apply(this,arguments)}}
+ window.pzTyAny=function(){if(!on())return;ANY.add(cf);NEED.delete(cf);cpdSave()};
+
+ const st=document.createElement("style");st.id="pztype";st.textContent=`
+#app .pztyf{margin:14px 0 0;padding:0}
+#app .pztyf.pztyin{margin:14px 0 0;padding:12px 16px 0}
+#app .pztyf>.pztyl{display:block;margin:0 0 10px!important;font-size:17px!important;line-height:1.3;font-weight:700!important;color:var(--ink)!important}
+#app .pztyb{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;margin:0;padding:10px 14px 10px 12px;border:1.5px solid var(--field,#6e88ad);border-radius:16px;background:var(--card,#fff);color:var(--ink);text-align:left;cursor:pointer;font:inherit;box-sizing:border-box;transition:border-color .45s ease,box-shadow .45s ease,background-color .45s ease}
+#app .pztyb:hover{border-color:var(--ink)}
+#app .pztyb .pztyt{flex-shrink:0;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;margin:0}
+#app .pztyb .pztyt.tyt::before{width:22px;height:22px;-webkit-mask-size:22px 22px;mask-size:22px 22px}
+#app .pztyx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#app .pztyx b{font-size:17px;line-height:1.3;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+#app .pztyx>span{font-size:13px;line-height:1.4;color:var(--mute)}
+#app .pztyc{flex-shrink:0;display:inline-flex;align-items:center;gap:2px;font-size:15px;font-weight:600;color:var(--pri,#1a6bff)}
+#app .pztyb .pzsr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#app .pztyb.pzty0{border-style:dashed;border-color:var(--pri,#1a6bff);background:var(--pzchoose,#f5f9ff)}
+#app .pztyb.pzty0 .pztyp{background:var(--pzchooset,#e6efff);color:var(--pri,#1a6bff)}
+#app .pztyb.pzty0 .pztyx b{color:var(--blue2,#1458d6)}
+#app .pztyb.pztyw{border-style:solid;border-color:var(--attn,#9a5b00);box-shadow:0 0 0 4px rgba(154,91,0,.14);background:var(--card,#fff)}
+#app .pztyb.pztyw .pztyp{background:var(--pzattt,#fff1dc);color:var(--attn,#9a5b00)}
+#app .pztyb.pztyw .pztyx b{color:var(--ink)}
+#app .pztyb.pztyj{animation:pztyj .6s cubic-bezier(.5,0,.1,1)}
+#app .pztyb.pztyw:focus-visible{outline-offset:6px}
+@keyframes pztyj{0%,100%{transform:none}30%{transform:translateX(-4px)}60%{transform:translateX(3px)}}
+#app .pztyh{margin:8px 2px 0;font-size:13px;line-height:1.45;color:var(--mute)}
+#app .pztyf>p.tag.pztyrl{margin:8px 2px 0!important}
+#app .pztyn{margin:10px 0 0;display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-radius:16px;background:var(--pzwarm,#fff7ea);border:1px solid var(--pzwarml,#f0d9b0)}
+#app .pztyn p{margin:0;font-size:15px;line-height:1.5;color:var(--ink)}
+#app .pztynb{display:flex;flex-wrap:wrap;gap:8px}
+#app .pztynb button{height:44px;border-radius:999px;font:600 15px/1 inherit;font-family:inherit;cursor:pointer;margin:0;width:auto;min-height:0}
+#app .pztyg{border:0;padding:0 18px;background:var(--cta,#0a1f3d);color:var(--cta-ink,#fff)}
+#app .pztya{border:0;background:none;color:var(--pri,#1a6bff);padding:0 6px}
+#app{--pzchoose:#f5f9ff;--pzchooset:#e6efff;--pzattt:#fff1dc;--pzwarm:#fff7ea;--pzwarml:#f0d9b0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #app{--pzchoose:#0f2747;--pzchooset:#17355f;--pzattt:#3a2a10;--pzwarm:#2b2213;--pzwarml:#5a4520}}
+:root[data-theme="dark"] #app{--pzchoose:#0f2747;--pzchooset:#17355f;--pzattt:#3a2a10;--pzwarm:#2b2213;--pzwarml:#5a4520}
+/* very narrow (a phone at 200% zoom): the words take the full width under the tile */
+@media (max-width:340px){#app .pztyb{flex-wrap:wrap;gap:10px}#app .pztyx{order:3;flex-basis:100%}#app .pztyc{margin-left:auto}#app .pztynb button{height:auto;min-height:44px;white-space:normal;text-align:left;line-height:1.3;padding-top:8px;padding-bottom:8px}}
+@media (prefers-reduced-motion:reduce){#app .pztyb{transition:none}#app .pztyb.pztyj{animation:none}}
+@media (forced-colors:active){#app .pztyb{border-color:ButtonText}}`;document.head.appendChild(st);
+})();
 
