@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v586";let rpCtx=null,rpCat=null;
+ const RP_VER="v587";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -22760,5 +22760,207 @@ html.clin #app .pzrtpm em,html.clin #app .pzrtv em,#app .pzrtpm em,.pzrtv em{fon
 .pzach-bar{grid-column:2;height:6px;border-radius:999px;background:#e6ebf3;overflow:hidden}.pzach-bar i{display:block;height:100%;background:#1a6bff;border-radius:999px}
 .pzachp .pzmd{--s:44px}
 @media (prefers-reduced-motion:reduce){.pzmd.spin,.pzmd .sh,.pzmd .pr .fg,.pzachm{animation:none!important}.pzmd .pr .fg{stroke-dashoffset:var(--to)}}`;document.head.appendChild(st);
+})();
+
+/* ---------- v587: rewards, stage 3 (owner's brief 3 Dec 2026 21:49, section 11; trial built overnight).
+   Portfolio only. Needs layers/pz_ach.js (stage 2).
+   - The month ring: one arc per week that ends in the month (4 or 5), 14 degree gaps, rounded ends; done weeks navy,
+     this week coral while it's still to do, the rest pale. The month and "3 of 5 weeks" in the middle. On the
+     cabinet's This month shelf, and closing (the last weeks filling one after another, a coral halo, a tick) as the
+     card when "Every week of the month" is earned.
+   - The monthly recap: on the first open of a new month, one card, "Your November": entries, hours, reflections, the
+     ring and the medals earned that month. No push.
+   - "Your CPD year": a full-screen story in 3 parts (the hours; where you grew; a reflection you wrote), on the first
+     open after 1 April and kept in the cabinet (and "Your year so far" for the year under way).
+   - Share: a PNG of the medal or the year's figures, with the wordmark and the dates. Never a title, a reflection or
+     anything a person wrote. The phone's share sheet where there is one, otherwise a download.
+   - Seen markers ("zrecap|2026-11", "zyear|2025/26") are kept in S.ach so they go with the account without a
+     new settings key; they aren't medals and are never shown or counted. ---------- */
+(function(){
+ if(window.PZ_ONLY!=="portfolio")return;
+ const P=window.pzAch;if(!P||!P.medal||!P.sheet)return;
+ const RM=()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}};
+ const DK=()=>{try{return matchMedia("(min-width:1024px)").matches}catch(e){return false}};
+ const E2=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const MON=P.MON,MS=MON.map(m=>m.slice(0,3));
+ const today=()=>P.today();
+ const addD=(d,n)=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);return isoD(x)};
+ const monLast=ym=>addD(isoD(new Date(+ym.slice(0,4),+ym.slice(5,7),1)),-1);
+ const prevYm=ym=>{const y=+ym.slice(0,4),m=+ym.slice(5,7);return m===1?`${y-1}-12`:`${y}-${String(m-1).padStart(2,"0")}`};
+ const PILLN={c:"Clinical practice",e:"Education",l:"Leadership",r:"Research"};
+ const hrsTxt=h=>{const r=Math.round(h*10)/10;return (r%1?r.toFixed(1):String(r))};
+ const seen=k=>!!(S.ach&&S.ach["z"+k]);
+ const mark=k=>{if(!S.ach||typeof S.ach!=="object")S.ach={};S.ach["z"+k]={at:today()};save()};
+
+ /* ---------- the month ring ---------- */
+ function ringModel(ym){const t=today(),mw=P.weeksIn(`${ym}-01`,monLast(ym)),done=P.weekState(),now=pfMon(t);
+  return mw.map(w=>({w,st:done(w)?"d":(w===now?"now":"no")}))}
+ const ARC=(i,n)=>{const span=360/n,a0=(-90+i*span+7)*Math.PI/180,a1=(-90+(i+1)*span-7)*Math.PI/180,r=15.5,f=v=>(Math.round(v*100)/100);
+  return `M${f(18+r*Math.cos(a0))} ${f(18+r*Math.sin(a0))}A${r} ${r} 0 0 1 ${f(18+r*Math.cos(a1))} ${f(18+r*Math.sin(a1))}`};
+ const COL={d:"#0a1f3d",now:"#ff6b57",no:"#e6ebf3"};
+ /* o: {s: size, fill: the week (index) this save filled, which fills in before the halo and the tick} */
+ window.pzAchRing=function(ym,o){o=o||{};const s=o.s||130,M=ringModel(ym),n=M.length,d=M.filter(x=>x.st==="d").length,all=n&&d===n,mi=+ym.slice(5,7)-1;
+  const cl=o.fill!=null&&all&&!RM(),fi=cl?Math.max(0,Math.min(n-1,o.fill)):-1;
+  const segs=M.map((x,i)=>{const c=i===fi?`class="seg c"`:`class="seg"`;return `<path ${c} d="${ARC(i,n)}" fill="none" stroke="${i===fi?COL.no:COL[x.st]}" stroke-width="3.4" stroke-linecap="round"/>`}).join("");
+  const sub=all?"every week":`${d} of ${n} weeks`;
+  const lab=`${MON[mi]}: ${all?"an entry in every week":`${d} of ${n} weeks with an entry`}`;
+  const after=cl?.75:0;
+  return `<span class="pzring${cl?" anim":""}" style="--s:${s}px;--h:${after}s" role="img" aria-label="${E2(lab)}">${cl?`<span class="halo"></span>`:""}<svg viewBox="0 0 36 36" aria-hidden="true">${segs}</svg><span class="mid" aria-hidden="true"><b>${E2(MS[mi])}</b><span>${E2(sub)}</span></span>${all?`<span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>`:""}</span>`};
+
+ /* ---------- the monthly recap ---------- */
+ function monthFigs(ym){const E=P.ENT().filter(e=>e.d.slice(0,7)===ym);return {n:E.length,h:E.reduce((a,e)=>a+(+e.m||0),0)/60,r:E.filter(P.reflOk).length}}
+ function monthMedals(ym){return Object.entries(S.ach||{}).filter(([k,v])=>v&&String(v.at||"").slice(0,7)===ym).map(([k,v])=>{const [id,p]=k.split("|");return {d:P.DEF[id],p,at:v.at}}).filter(x=>x.d)}
+ window.pzAchRecap=function(ym){ym=ym||prevYm(today().slice(0,7));const f=monthFigs(ym),md=monthMedals(ym),mi=+ym.slice(5,7)-1;
+  const fig=(n,l)=>`<div><b>${E2(n)}</b><span>${E2(l)}</span></div>`;
+  P.sheet(`<p class="pzmc-k">MONTHLY RECAP</p><h2 id="pzad-t" tabindex="-1">Your ${E2(MON[mi])}</h2>`+
+   `<div class="pzrc-f">${fig(f.n,f.n===1?"entry":"entries")}${fig(hrsTxt(f.h),hrsTxt(f.h)==="1"?"hour":"hours")}${fig(f.r,f.r===1?"reflection":"reflections")}</div>`+
+   pzAchRing(ym,{s:120})+
+   (md.length?`<p class="pzrc-h">Medals earned in ${E2(MON[mi])}</p><div class="pzrc-m">${md.slice(0,6).map(x=>`<span class="pzrc-mi">${P.medal(x.d,{s:52,yr:x.d.sc==="y"?x.p:""})}<small>${E2(x.d.title)}${x.d.sc==="m"&&x.p&&x.p!==ym?` (${E2(MS[+x.p.slice(5,7)-1])})`:""}</small></span>`).join("")}</div>${md.length>6?`<p class="pzrc-more">and ${md.length-6} more in your achievements</p>`:""}`:"")+
+   `<button type="button" class="pzmc-go dk" onclick="pzAchShut()">Done</button>`,"pzrc")};
+ function recapDue(){try{const t=today(),ym=t.slice(0,7),pm=prevYm(ym);if(!S.achInit||String(S.achInit)>=`${ym}-01`)return null;   /* counting since before this month */
+   if(seen("recap|"+pm))return null;
+   /* an empty month is marked too, so an entry backdated into it later doesn't bring a recap in the middle of this one */
+   if(!monthFigs(pm).n){if(fresh()||!acctHere())mark("recap|"+pm);return null}return pm}catch(e){return null}}
+
+ /* ---------- "Your CPD year" ---------- */
+ function yearData(cy,soFar){const y0=`${cy}-04-01`,y1=`${cy+1}-03-31`,t=today(),end=soFar&&t<y1?t:y1;
+  const E=P.ENT().filter(e=>e.d>=y0&&e.d<=end),h=E.reduce((a,e)=>a+(+e.m||0),0)/60,pc={c:0,e:0,l:0,r:0};
+  E.forEach(e=>{try{ppOf(e).forEach(p=>{if(p in pc)pc[p]++})}catch(x){}});
+  let best=null,bw=0;E.filter(P.reflOk).forEach(e=>{const w=P.words(e);if(w>bw){bw=w;best=e}});
+  const ms=d=>{const x=new Date(d+"T12:00");return `${MS[x.getMonth()]} ${x.getFullYear()}`};
+  return {cy,lab:P.cyLab(cy),range:ms(y0)===ms(end)?ms(y0):`${ms(y0)} to ${ms(end)}`,soFar:!!(soFar&&t<y1),n:E.length,h,pc,best}}
+ function quote(e){if(!e)return "";try{const r=e.r||{},F=fwOf(e).f;let best="";F.forEach(x=>{const v=String(r[x[0]]||"").replace(/^[ \t]*(•|\d{1,3}\.)[ \t]+/gm,"").replace(/\s+/g," ").trim();if(v.length>best.length)best=v});
+   if(best.length>280){best=best.slice(0,280);best=best.slice(0,best.lastIndexOf(" ")>200?best.lastIndexOf(" "):280)+"…"}return best}catch(x){return ""}}
+ let story=null,stFocus=null;
+ window.pzAchStory=function(cy,soFar,opener){if(document.getElementById("pzys"))return;const Y=yearData(cy,soFar);story={Y,i:0};stFocus=opener||document.activeElement;
+  const w=document.createElement("div");w.id="pzys";w.className="pzys"+(RM()?" rm":"");w.setAttribute("role","dialog");w.setAttribute("aria-modal","true");w.setAttribute("aria-label",`Your CPD year ${Y.lab}`);
+  document.body.appendChild(w);draw();try{const b=document.body;b.dataset.pzysOv=b.style.overflow;b.style.overflow="hidden"}catch(e){}};
+ function slides(Y){const top=Object.entries(Y.pc).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,top[0][1]),q=quote(Y.best);
+  const s1=`<p class="pzys-k">YOUR CPD YEAR${Y.soFar?" SO FAR":""} · ${E2(Y.range.toUpperCase())}</p><p class="pzys-big">${E2(hrsTxt(Y.h))}</p><p class="pzys-t">${hrsTxt(Y.h)==="1"?"hour":"hours"} of learning</p><p class="pzys-l">Across ${Y.n} ${Y.n===1?"entry":"entries"}. Every one of them is in your portfolio, ready for an audit.</p>`;
+  const s2=`<p class="pzys-k">WHERE YOU GREW</p>`+(top[0][1]?`<p class="pzys-t2">${top[1][1]===top[0][1]?"Across your practice":E2(PILLN[top[0][0]])}</p><div class="pzys-bars">${["c","e","l","r"].map(k=>`<div class="pzys-bar"><span>${E2(PILLN[k])}</span><i><em style="width:${Math.round(100*Y.pc[k]/mx)}%"></em></i><b>${Y.pc[k]}</b></div>`).join("")}</div><p class="pzys-l">Entries for each pillar of practice.</p>`:`<p class="pzys-t2">Every pillar counts</p><p class="pzys-l">Add pillars of practice to your entries to see where you grew.</p>`);
+  const s3=`<p class="pzys-k">A REFLECTION YOU WROTE</p>`+(q?`<blockquote class="pzys-q">${E2(q)}</blockquote><p class="pzys-l">${Y.best.t?E2(Y.best.t)+" · ":""}${E2(P.fmtD(Y.best.d))}</p>`:`<p class="pzys-t2">Your reflections show here</p><p class="pzys-l">${Y.soFar?"Write a reflection of 40 words or more and your longest one this year shows here.":"No reflection of 40 words or more that year."}</p>`)+
+   `<div class="pzys-bt"><button type="button" class="pzys-sh" onclick="event.stopPropagation();pzAchShareYear()">Share my year</button><button type="button" class="pzmc-go" onclick="event.stopPropagation();pzAchStoryClose()">Done</button></div><p class="pzys-f">The picture shows your figures only, never your words.</p>`;
+  return [s1,s2,s3]}
+ function draw(){const w=document.getElementById("pzys");if(!w||!story)return;const S3=slides(story.Y),i=story.i;
+  w.innerHTML=`<div class="pzys-glow" aria-hidden="true"></div><div class="pzys-bars3" aria-hidden="true">${S3.map((x,j)=>`<i class="${j<i?"on":j===i?"now":""}"></i>`).join("")}</div>`+
+   `<button type="button" class="pzys-x" aria-label="Close" onclick="event.stopPropagation();pzAchStoryClose()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`+
+   `<div class="pzys-in" id="pzys-s" tabindex="-1" role="group" aria-label="Part ${i+1} of 3"><p class="pzsr">Part ${i+1} of 3.</p>${S3[i]}</div>`+
+   `<div class="pzys-nav">${i>0?`<button type="button" class="pzys-pv" onclick="event.stopPropagation();pzAchStoryGo(-1)">Back</button>`:"<span></span>"}${i<2?`<button type="button" class="pzys-nx" onclick="event.stopPropagation();pzAchStoryGo(1)">Next</button>`:""}</div>`;
+  w.onclick=ev=>{if(ev.target.closest("button"))return;const x=ev.clientX/innerWidth;pzAchStoryGo(x<.33?-1:1)};
+  setTimeout(()=>{const t=document.getElementById("pzys-s");if(t)try{t.focus({preventScroll:true})}catch(e){}},40)}
+ window.pzAchStoryGo=function(d){if(!story)return;const n=Math.max(0,Math.min(2,story.i+d));if(n===story.i)return;story.i=n;draw()};
+ window.pzAchStoryClose=function(){const w=document.getElementById("pzys");if(w)w.remove();story=null;try{const b=document.body;b.style.overflow=b.dataset.pzysOv||"";delete b.dataset.pzysOv}catch(e){}
+  const f=stFocus;setTimeout(()=>{const t=(f&&f.isConnected&&f!==document.body&&f)||document.querySelector("#app h1");if(t){if(t.tagName==="H1")t.setAttribute("tabindex","-1");try{t.focus({preventScroll:true})}catch(e){}}},40)};
+ window.addEventListener("keydown",e=>{if(!document.getElementById("pzys"))return;
+  if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();pzAchStoryClose();return}
+  if(e.key==="ArrowRight"){e.preventDefault();pzAchStoryGo(1)}else if(e.key==="ArrowLeft"){e.preventDefault();pzAchStoryGo(-1)}
+  else if(e.key==="Tab"){const w=document.getElementById("pzys"),f=[...w.querySelectorAll("button")];if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}else if(!w.contains(document.activeElement)){e.preventDefault();a.focus()}}},true);
+ function yearDue(){try{const t=today(),cy=P.cyOf(t),py=cy-1;if(!S.achInit||String(S.achInit)>=`${cy}-04-01`)return null;if(seen("year|"+P.cyLab(py)))return null;if(!yearData(py).n){if(fresh()||!acctHere())mark("year|"+P.cyLab(py));return null}return py}catch(e){return null}}
+
+ /* ---------- share cards: a PNG with no words anyone wrote ---------- */
+ const FONT=`Inter,-apple-system,"Segoe UI",system-ui,sans-serif`;
+ function wordmark(g,x,y,sz){g.font=`800 ${sz}px ${FONT}`;g.textBaseline="alphabetic";g.textAlign="left";const a="Phy",z="z",b="ly";g.fillStyle="#fff";g.fillText(a,x,y);let o=g.measureText(a).width;g.fillStyle="#ff6b57";g.fillText(z,x+o,y);o+=g.measureText(z).width;g.fillStyle="#fff";g.fillText(b,x+o,y)}
+ function ground(g,W,H){g.fillStyle="#0a1f3d";g.fillRect(0,0,W,H);const r=g.createRadialGradient(W/2,H*.42,0,W/2,H*.42,W*.55);r.addColorStop(0,"rgba(26,107,255,.34)");r.addColorStop(1,"rgba(26,107,255,0)");g.fillStyle=r;g.fillRect(0,0,W,H)}
+ const RINGC={1:["#0a1f3d"],2:["#0a1f3d"],3:["#ff6b57","#ffab9c","#ff6b57","#e0503c","#ff6b57"],4:["#f6f8fb","#a9b4c6","#ffffff","#8794aa","#f6f8fb"],5:["#ffe7ab","#c48c2c","#fff3cf","#a5711d","#ffe7ab"]};
+ const FACE={1:["#2c4a78","#0a1f3d","#0a1f3d","#ffffff"],2:["#2c4a78","#0a1f3d","#0a1f3d","#ffffff"],3:["#2c4a78","#0a1f3d","#0a1f3d","#ffffff"],4:["#ffffff","#e2e8f0","#b5c0d0","#0a1f3d"],5:["#fff7df","#f2cc79","#c5913a","#4a2f00"]};
+ function medalOn(g,d,cx,cy,R,yr){const sz=d.sz||2,rc=RINGC[sz]||RINGC[2],fc=FACE[sz]||FACE[2];
+  let ring;try{if(g.createConicGradient){ring=g.createConicGradient(-Math.PI/2,cx,cy);rc.forEach((c,i)=>ring.addColorStop(i/(rc.length-1),c))}}catch(e){}g.beginPath();g.arc(cx,cy,R,0,Math.PI*2);g.fillStyle=ring||rc[0];g.fill();
+  const r=R*.87,f=g.createRadialGradient(cx-r*.3,cy-r*.44,0,cx,cy,r*1.05);f.addColorStop(0,fc[0]);f.addColorStop(.6,fc[1]);f.addColorStop(1,fc[2]);g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fillStyle=f;g.fill();
+  g.strokeStyle="rgba(255,255,255,.22)";g.lineWidth=R*.016;g.stroke();g.fillStyle=fc[3];g.textAlign="center";
+  if(d.num){g.font=`800 ${R*.64}px ${FONT}`;g.textBaseline="alphabetic";g.fillText(d.num,cx,cy+R*.14)}else{g.lineWidth=R*.05;g.strokeStyle=fc[3];g.lineCap="round";g.lineJoin="round";try{const p=new Path2D(d.ic||"");g.save();g.translate(cx-R*.36,cy-R*.5);g.scale(R*.72/24,R*.72/24);g.lineWidth=1.75;g.stroke(p);g.restore()}catch(e){}}
+  g.globalAlpha=.85;g.font=`700 ${R*.15}px ${FONT}`;g.fillText(d.lab.split("").join(String.fromCharCode(8202)),cx,cy+R*(d.num?.36:.4));g.globalAlpha=.7;if(yr){g.font=`600 ${R*.13}px ${FONT}`;g.fillText(yr,cx,cy+R*.56)}g.globalAlpha=1}
+ function lines(g,t,x,y,max,lh){const w=String(t).split(" ");let l="",n=0;w.forEach(word=>{const tr=l?l+" "+word:word;if(g.measureText(tr).width>max&&l){g.fillText(l,x,y+n*lh);n++;l=word}else l=tr});if(l)g.fillText(l,x,y+n*lh);return n+1}
+ function medalCard(id,p,at){const d=P.DEF[id];if(!d)return null;const W=1080,H=1080,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");ground(g,W,H);
+  wordmark(g,80,128,64);medalOn(g,d,W/2,430,210,d.sc==="y"?p:"");
+  g.textAlign="center";g.fillStyle="#ff6b57";g.font=`700 30px ${FONT}`;g.fillText("MILESTONE",W/2,720);
+  g.fillStyle="#fff";g.font=`800 60px ${FONT}`;const n=lines(g,d.title,W/2,800,900,70);
+  g.fillStyle="#b8c4d6";g.font=`500 34px ${FONT}`;const when=d.sc==="y"?`CPD year ${P.yRange(p)}`:d.sc==="m"?`${MON[+p.slice(5,7)-1]} ${p.slice(0,4)}`:"";g.fillText(`Earned ${P.fmtD(at)}${when?" · "+when:""}`,W/2,800+n*70+20);
+  g.font=`500 26px ${FONT}`;g.fillStyle="#8fa2bf";g.textAlign="left";g.fillText("CPD portfolio for physiotherapists",80,H-80);return c}
+ function yearCard(Y){const W=1080,H=1080,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");ground(g,W,H);wordmark(g,80,128,64);
+  g.textAlign="left";g.fillStyle="#ff6b57";g.font=`700 30px ${FONT}`;g.fillText(`YOUR CPD YEAR${Y.soFar?" SO FAR":""} · ${Y.range.toUpperCase()}`,80,260);
+  g.fillStyle="#fff";g.font=`800 220px ${FONT}`;g.fillText(hrsTxt(Y.h),72,480);g.font=`700 48px ${FONT}`;g.fillText("hours of learning",80,550);
+  g.fillStyle="#b8c4d6";g.font=`500 34px ${FONT}`;g.fillText(`Across ${Y.n} ${Y.n===1?"entry":"entries"}`,80,610);
+  const mx=Math.max(1,...Object.values(Y.pc));["c","e","l","r"].forEach((k,i)=>{const y=700+i*72;g.fillStyle="#fff";g.font=`600 30px ${FONT}`;g.fillText(PILLN[k],80,y);
+   g.fillStyle="rgba(255,255,255,.14)";g.fillRect(400,y-24,520,16);g.fillStyle="#ff6b57";g.fillRect(400,y-24,Math.round(520*Y.pc[k]/mx),16);g.fillStyle="#fff";g.textAlign="right";g.fillText(String(Y.pc[k]),1000,y);g.textAlign="left"});
+  g.font=`500 26px ${FONT}`;g.fillStyle="#8fa2bf";g.fillText("CPD portfolio for physiotherapists",80,H-80);return c}
+ const say=t=>{try{let r=document.getElementById("pzachlive");if(!r){r=document.createElement("div");r.id="pzachlive";r.setAttribute("role","status");r.style.cssText="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap";document.body.appendChild(r)}r.textContent="";setTimeout(()=>{r.textContent=t},60)}catch(e){}};
+ /* the picture is made straight away (no waiting), so the share sheet opens from the tap itself */
+ function blobOf(c){const u=c.toDataURL("image/png"),b=atob(u.split(",")[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:"image/png"})}
+ function toast(t){try{let el=document.getElementById("pzshtoast");if(el)el.remove();el=document.createElement("div");el.id="pzshtoast";el.className="pzshtoast";el.setAttribute("role","status");el.textContent=t;document.body.appendChild(el);say(t);setTimeout(()=>{if(el.isConnected)el.remove()},3200)}catch(e){}}
+ function download(blob,name){try{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Image downloaded.")}catch(e){}}
+ let sharing=false;
+ async function send(c,name){if(!c||sharing)return;let blob;try{blob=blobOf(c)}catch(e){return}if(window.__pzKeepShare)window.__pzKeepShare=blob;
+  let f=null;try{f=new File([blob],name,{type:"image/png"})}catch(e){}
+  if(f&&navigator.canShare&&navigator.share){let ok=false;try{ok=navigator.canShare({files:[f]})}catch(e){}
+   if(ok){sharing=true;try{await navigator.share({files:[f],title:"Phyzly"})}catch(e){if(!(e&&e.name==="AbortError"))download(blob,name)}finally{sharing=false}return}}
+  download(blob,name)}
+ window.pzAchShare=function(id,p){const k=id+"|"+(p||""),v=(S.ach||{})[k];send(medalCard(id,p||"",v&&v.at||today()),`phyzly-${id}.png`)};
+ window.pzAchShareYear=function(){if(!story)return;send(yearCard(story.Y),`phyzly-cpd-year-${story.Y.lab.replace("/","-")}.png`)};
+ window.pzAchCards={synced:()=>synced(),medalCard,yearCard,yearData,ready:()=>{try{if(document.fonts&&document.fonts.load)document.fonts.load("800 64px Inter")}catch(e){}}};
+
+ /* ---------- after each draw: what's due (one thing at a time, never over a form or another card) ---------- */
+ {const h0=home;home=function(){const r=h0.apply(this,arguments);try{due()}catch(e){console.error("ach3",e)}return r}}
+ let dueT=0,dueN=0;const T0=Date.now();
+ /* this session's first sync with the account has finished (or it isn't coming), so "seen" from another device is here */
+ /* (signed in on this device but the session not yet picked up also waits) */
+ const acctHere=()=>{try{return !!(S.acct&&S.acct.uid&&!S.acct.guest&&!S.signedOut)}catch(e){return false}};
+ const synced=()=>{try{if(!window.PZ||!PZ.on||(!PZ.user&&!acctHere()))return true;if(PZ.user&&PZ.last&&PZ.last>=T0)return true;return Date.now()-T0>30000||navigator.onLine===false}catch(e){return true}};
+ const fresh=()=>{try{return !!(window.PZ&&PZ.user&&PZ.last&&PZ.last>=T0)}catch(e){return false}};
+ const busy=()=>{const a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return true;
+  return !![...document.querySelectorAll('[aria-modal="true"]')].find(x=>x.getClientRects().length>0)};
+ function due(again){clearTimeout(dueT);if(!again)dueN=0;dueT=setTimeout(()=>{try{if(tab!=="cpd"||!(pf==="home"||pf==="cpd"))return;if(typeof cf!=="undefined"&&cf&&cp.v==="form")return;
+   /* something else is showing (a note, a card, a dialog), someone is typing, or the account hasn't synced yet: look again shortly */
+   if(document.querySelector("#pzmc,#pzrw,#pzad,#pzys,#pzachh,.pzpill")||busy()||!synced()){if(dueN++<20)due(true);return}if(S.obFlow||S.s2Ph)return;
+   const py=yearDue();if(py!=null){mark("year|"+P.cyLab(py));try{pzAchCards.ready()}catch(e){}pzAchStory(py);return}
+   const pm=recapDue();if(pm){mark("recap|"+pm);pzAchRecap(pm)}}catch(e){console.error("ach3",e)}},1800)}
+
+ const st=document.createElement("style");st.id="pzach3";st.textContent=`
+.pzring{position:relative;display:inline-block;width:var(--s);height:var(--s);flex-shrink:0;color:var(--ink,#0a1f3d)}
+.pzring svg{display:block;width:100%;height:100%}
+.pzring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;text-align:center}
+.pzring .mid b{font-size:calc(var(--s)*.2);font-weight:800;letter-spacing:-.02em}.pzring .mid span{font-size:max(12px,calc(var(--s)*.1));color:var(--mute,#4a6285)}
+.pzring .tick{position:absolute;right:calc(var(--s)*.015);top:calc(var(--s)*.015);width:calc(var(--s)*.25);height:calc(var(--s)*.25);border-radius:50%;background:#d4432c;color:#fff;display:grid;place-items:center;box-shadow:0 0 0 3px var(--card,#fff)}
+.pzring .tick svg{width:56%;height:56%}
+.pzring .halo{position:absolute;inset:-10px;border-radius:50%;box-shadow:0 0 0 6px rgba(255,107,87,.35),0 0 40px rgba(255,107,87,.5);opacity:0;pointer-events:none}
+.pzring.anim .seg.c{animation:pzsegc .5s ease .2s forwards}
+.pzys-f{margin:10px 0 0;font-size:13px;color:#b8c4d6}.pzrc-more{margin:4px 0 0;font-size:13px;color:var(--mute,#4a6285)}
+.pzshtoast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9700;padding:12px 18px;border-radius:14px;background:#0a1f3d;color:#fff;font:600 15px/1.3 Inter,system-ui,sans-serif;box-shadow:0 10px 30px rgba(10,31,61,.3);animation:pzfade .3s ease}
+@keyframes pzsegc{from{stroke:#e6ebf3}to{stroke:#0a1f3d}}
+.pzring.anim .halo{animation:pzhalo 1.4s ease var(--h) both}
+.pzring.anim .tick{animation:pzpop .7s cubic-bezier(.22,.7,.12,1) calc(var(--h) + .1s) backwards}
+@keyframes pzhalo{0%{opacity:0;transform:scale(.9)}40%{opacity:1}100%{opacity:0;transform:scale(1.25)}}
+@keyframes pzpop{from{transform:scale(.2);opacity:0}60%{transform:scale(1.18)}to{transform:none;opacity:1}}
+.pzach-ring{display:flex;align-items:center;gap:16px;margin:0 0 16px}.pzach-ring p{margin:0;font-size:15px;line-height:1.45;color:var(--mute,#4a6285)}
+.pzrc-f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;margin:6px 0 10px}.pzrc-f div{display:flex;flex-direction:column;align-items:center}.pzrc-f b{font-size:28px;font-weight:800;color:var(--ink)}.pzrc-f span{font-size:13px;color:var(--mute,#4a6285)}
+.pzrc-h{margin:12px 0 2px;font-size:13px;font-weight:700;color:var(--ink)}
+.pzrc-m{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}.pzrc-mi{display:flex;flex-direction:column;align-items:center;gap:4px;width:88px}.pzrc-mi small{font-size:12px;line-height:1.3;color:var(--mute,#4a6285);text-align:center}
+.pzys{position:fixed;inset:0;z-index:9650;background:#0a1f3d;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;display:flex;flex-direction:column;overflow:auto;animation:pzfade .4s ease backwards;cursor:pointer}
+.pzys-glow{position:absolute;left:50%;top:40%;width:600px;height:600px;margin:-300px 0 0 -300px;border-radius:50%;background:radial-gradient(closest-side,rgba(26,107,255,.3),rgba(26,107,255,0));pointer-events:none}
+.pzys-bars3{position:relative;display:flex;gap:6px;padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));max-width:640px;width:100%;margin:0 auto;box-sizing:border-box}
+.pzys-bars3 i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.25);overflow:hidden;position:relative}.pzys-bars3 i.on{background:#fff}
+.pzys-bars3 i.now::after{content:"";position:absolute;inset:0;background:#fff;transform-origin:left;animation:pzysb .5s ease forwards}
+@keyframes pzysb{from{transform:scaleX(0)}to{transform:none}}
+.pzys-x{position:absolute;right:max(10px,env(safe-area-inset-right,0px));top:calc(26px + env(safe-area-inset-top,0px));width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;cursor:pointer}
+.pzys-in{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;width:100%;max-width:640px;margin:0 auto;padding:40px max(24px,env(safe-area-inset-right,0px)) 24px max(24px,env(safe-area-inset-left,0px));box-sizing:border-box;outline:none;animation:pzlin .6s cubic-bezier(.22,.7,.12,1) backwards}
+.pzys-k{margin:0;font-size:13px;font-weight:700;letter-spacing:.12em;color:#ff6b57}
+.pzys-big{margin:8px 0 0;font-size:clamp(56px,22vw,96px);line-height:1;font-weight:800;letter-spacing:-.04em}
+.pzys-t{margin:0;font-size:24px;font-weight:700}.pzys-t2{margin:6px 0 8px;font-size:34px;line-height:1.15;font-weight:800;letter-spacing:-.02em}
+.pzys-l{margin:6px 0 0;font-size:17px;line-height:1.5;color:#b8c4d6}
+.pzys-bars{display:flex;flex-direction:column;gap:14px;margin-top:6px}.pzys-bar{display:grid;grid-template-columns:140px minmax(0,1fr) 32px;align-items:center;gap:12px;font-size:15px}
+.pzys-bar i{height:10px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}.pzys-bar em{display:block;height:100%;border-radius:999px;background:#ff6b57;animation:pzysbar 1s cubic-bezier(.22,.7,.12,1) .3s backwards;transform-origin:left}
+@keyframes pzysbar{from{transform:scaleX(0)}to{transform:none}}.pzys-bar b{text-align:right;font-weight:700}
+.pzys-q{margin:10px 0 0;padding:4px 0 4px 18px;border-left:4px solid #ff6b57;font-size:21px;line-height:1.5;font-weight:500;color:#fff}
+.pzys-bt{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.pzys-sh{height:50px;padding:0 24px;border:1.5px solid #fff;border-radius:999px;background:none;color:#fff;font:600 17px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.pzys-nav{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;max-width:640px;margin:0 auto;padding:0 max(24px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px));box-sizing:border-box}
+.pzys-pv,.pzys-nx{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font:600 15px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.pzys button:focus-visible{outline:2px solid #8fb4ff;outline-offset:3px}.pzys .pzys-in:focus{outline:none}
+#pzys .pzys-big,#pzys .pzys-t,#pzys .pzys-t2,#pzys .pzys-q,#pzys .pzys-bar span,#pzys .pzys-bar b{color:#fff}#pzys .pzys-l{color:#b8c4d6}#pzys .pzys-k{color:#ff6b57}
+.pzys.rm,.pzys.rm *,.pzys.rm *::after,.pzys.rm *::before{animation:none!important}.pzys.rm{animation:pzfade .3s ease!important}
+.pzmc-sh{height:50px;padding:0 24px;border:1.5px solid #fff;border-radius:999px;background:none;color:#fff;font:600 17px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.pzmc-sh:focus-visible{outline:2px solid #8fb4ff;outline-offset:4px}
+.pzad-sh{height:50px;border:1.5px solid var(--line,#dce4f0);border-radius:999px;background:var(--card,#fff);color:var(--ink);font:600 17px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.pzach-ys{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;margin-top:14px;padding:0 16px;border:0;border-radius:14px;background:var(--cta,#0a1f3d);color:var(--cta-ink,#fff);font:600 15px/1.2 Inter,system-ui,sans-serif;cursor:pointer;text-align:left}
+@media (prefers-reduced-motion:reduce){.pzring.anim .seg.c,.pzring.anim .halo,.pzring.anim .tick{animation:none!important}.pzring.anim .seg.c{stroke:#0a1f3d}}`;document.head.appendChild(st);
 })();
 
