@@ -8186,7 +8186,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v590";let rpCtx=null,rpCat=null;
+ const RP_VER="v591";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -13052,10 +13052,23 @@ function grAskMsg(r,url){const fn=r.fn||String((S.acct&&S.acct.name)||"").slice(
 function grAskLink(){const r=grAskRq();if(!r)return grGo("home",{tab:"fb"});const url=grAskUrl(r),ex=r.x<isoD(new Date()),canShare=!!navigator.share;
  app.innerHTML=head()+tabs()+bk("grGo('home',{tab:'fb'})","Feedback")+`<h1 style="font-size:1.5rem;margin:6px 0 2px">${gv.isNew?"Your link is ready":"Feedback request"}</h1><p class="tag" style="margin:0 0 10px">${r.who?"For "+esc(r.who)+". ":""}${r.ctx?esc(r.ctx)+". ":""}${ex?"This link has expired.":"Works once, until "+esc(dFmt(r.x))+"."}</p>`+
  (ex?`<div class="note">Nobody answered before it expired. Cancel it, then make a new link if you still want their feedback.</div>`:
-  url?`<label class="cfl" for="gl-u">The link</label><input id="gl-u" class="cin" readonly value="${esc(url)}" onfocus="this.select()">`+grAskBtns(canShare)+`<p id="grm" class="tag" role="status"></p><div class="note">Send it to the one person you're asking. Anyone who has the link can answer it once, so don't post it in a group chat.</div>`
+  url?`<label class="cfl" for="gl-u">The link</label><input id="gl-u" class="cin" readonly value="${esc(url)}" onfocus="this.select()">`+(grAskPhone()?"":`<p class="grnt grnt1">Send it to the one person you're asking. Anyone who has the link can answer it once, so don't post it in a group chat.</p>`)+grAskBtns(canShare)+`<p id="grm" class="tag" role="status"></p>`+(grAskPhone()?`<div class="note">Send it to the one person you're asking. Anyone who has the link can answer it once, so don't post it in a group chat.</div>`:"")
   :`<div class="note">The link itself is only kept on the device you made it on. If you need it again, cancel this one and make a new link.</div>`)+
  (gv.err?`<div class="fb bad"><b>${esc(gv.err)}</b></div>`:"")+
- `<button class="opt" style="text-align:center;margin-top:10px;${gv.del?"border-color:var(--bad);color:var(--bad)":""}" ${gv.busy?"disabled":""} onclick="grAskCancel()">${gv.del?"Yes, "+(ex?"remove":"cancel"):ex?"Remove":"Cancel this request"}</button>`}
+ (grAskPhone()?`<button class="opt" style="text-align:center;margin-top:10px;${gv.del?"border-color:var(--bad);color:var(--bad)":""}" ${gv.busy?"disabled":""} onclick="grAskCancel()">${gv.del?"Yes, "+(ex?"remove":"cancel"):ex?"Remove":"Cancel this request"}</button>`
+  :`<hr class="grdv"><button type="button" class="grcx" ${gv.busy?"disabled":""} onclick="grAskCancel()">${gv.del?"Yes, "+(ex?"remove it":"cancel this request"):ex?"Remove":"Cancel this request"}</button>${gv.del?`<p class="grnt">${ex?"It goes from your list.":"The link stops working straight away."} Select again to confirm.</p>`:""}`)}
+(function(){try{const st=document.createElement("style");st.id="v591ask";st.textContent=`
+:root{--pzbadt:#b42318}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pzbadt:#ff8f88}}:root[data-theme="dark"]{--pzbadt:#ff8f88}
+#app .grsnd{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+#app .grsnd>.grsb{flex:1 1 112px;width:auto;min-width:0;margin:0!important;min-height:44px;height:auto;padding:10px 14px;border-radius:999px;font-size:15px;line-height:1.25;font-weight:600;text-align:center}
+#app .grnt{margin:10px 0 0;padding:0;border:0;background:none;box-shadow:none;font-size:15px;line-height:1.45;color:var(--mute,#4a6285)}
+#app .grnt.grnt1{margin:8px 0 14px}
+#app .grdv{width:100%;margin:22px 0 6px;border:0;border-top:1px solid var(--line,#dce4f0)}
+#app .grcx{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0 2px;border:0;background:none;box-shadow:none;color:var(--pzbadt);font:600 15px/1.2 Inter,-apple-system,system-ui,sans-serif;text-align:left;cursor:pointer}
+#app .grcx:hover{text-decoration:underline}
+#app .grcx:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:3px;border-radius:6px}
+#app .grcx[disabled]{opacity:.5;cursor:default}`;document.head.appendChild(st)}catch(e){}})();
 function grAskCopy(){const t=document.getElementById("gl-u");if(!t)return;let ok=false;try{t.focus();t.select();ok=document.execCommand("copy")}catch(e){}if(ok)return grMsg("Copied.");try{navigator.clipboard.writeText(t.value).then(()=>grMsg("Copied."),()=>grMsg("Press and hold the link to copy it."))}catch(e){grMsg("Press and hold the link to copy it.")}}
 function grAskShare(){const r=grAskRq(),url=r&&grAskUrl(r);if(!url)return;try{navigator.share({title:"Feedback for "+(r.fn||"me"),text:grAskMsg(r,url)}).catch(()=>{})}catch(e){}}
 function grAskMail(){const r=grAskRq(),url=r&&grAskUrl(r);if(!url)return;const fn=r.fn||String((S.acct&&S.acct.name)||"");location.href="mailto:?subject="+encodeURIComponent("Could you give me some feedback?"+(fn?" ("+fn+")":""))+"&body="+encodeURIComponent(grAskMsg(r,url))}
@@ -13502,8 +13515,9 @@ function preGl(){try{return grGl().filter(g=>g.pre)}catch(e){return []}}
 const grAskPhone=()=>{try{return matchMedia("(pointer:coarse)").matches}catch(e){return false}};
 function grAskBtns(canShare){const B=(f,l,go)=>`<button class="${go?"go":"opt"}" style="text-align:center${go?"":";margin-top:10px"}" onclick="${f}()">${l}</button>`;
  if(grAskPhone())return B("grAskCopy","Copy link",1)+(canShare?B("grAskShare","Share…"):"")+B("grAskMail","Email it")+B("grAskCopyMsg","Copy message");
- return B("grAskCopyMsg","Copy message",1)+B("grAskOwa","Outlook on the web")+B("grAskMail","Email it")+B("grAskCopy","Copy link")+
-  `<p class="tag" style="margin:10px 0 0">Using email in your browser? Copy the message and paste it into a new email.</p>`}
+ const b=(f,l)=>`<button class="opt grsb" onclick="${f}()">${l}</button>`;
+ return B("grAskCopyMsg","Copy message",1)+`<div class="grsnd">${b("grAskMail","Email it")+b("grAskOwa","Outlook on the web")+b("grAskCopy","Copy link")}</div>`+
+  `<p class="grnt">Using email in your browser? Copy the message and paste it into a new email.</p>`}
 function grAskSubj(r){const fn=r.fn||String((S.acct&&S.acct.name)||"");return "Request for feedback for my portfolio"+(fn?" ("+fn+")":"")}
 async function grAskCopyMsg(){const r=grAskRq(),url=r&&grAskUrl(r);if(!url)return;const t=grAskMsg(r,url),done=()=>grMsg("Message copied. Paste it into a new email or message.");
  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);return done()}}catch(e){}
@@ -19673,21 +19687,28 @@ html[data-theme="dark"] #app :is(.rfbadd,.rfblist){box-shadow:none}html[data-the
  const btn=(b,label,light,icon)=>{if(!b)return null;b.classList.remove("go","opt");b.classList.add("grb",light?"grbl":"grbd");b.removeAttribute("style");if(label)b.innerHTML=(icon?SV(icon):"")+E2(label);return b};
  function figures(band){const G=grS(),fb=grFbAll().length,sw=G.sw.length,gl=(G.gl||[]).length;
   const html=`<div><b>${fb}</b><span>Feedback</span></div><div><b>${sw}</b><span>In your SWOC</span></div><div><b>${gl}</b><span>Goals</span></div>`,old=band.querySelector(":scope>.pzgrf");
-  const seg0=band.querySelector(":scope>.seg");if(seg0&&!seg0.classList.contains("pztb"))seg0.classList.add("pztb");
   if(old&&old.innerHTML===html)return;if(old)old.remove();
   const f=el(`<div class="nvst pzgrf" role="group" aria-label="Your development plan in numbers"><div><b>${fb}</b><span>Feedback</span></div><div><b>${sw}</b><span>In your SWOC</span></div><div><b>${gl}</b><span>Goals</span></div></div>`);
-  const seg=band.querySelector(":scope>.seg");(seg||band.lastElementChild).before(f);if(seg)seg.classList.add("pztb")}
- function layout(){const a=document.getElementById("app");if(!a||!DK()||typeof pf==="undefined"||pf!=="gr"||grf||!gv||gv.v!=="home")return;
+  band.appendChild(f)}
+ function layout(){const a=document.getElementById("app");if(!a||!DK()||typeof pf==="undefined"||pf!=="gr")return;
+  /* v591: with something open beside the page, the header (put above both columns by pz_head.js) keeps its figures */
+  if(a.querySelector(":scope>.dk2.grs")){const hb=a.querySelector(":scope>.nvband");if(hb){figures(hb);
+    /* and its More options circle (the core adds it to the page on its own only) */
+    if(window.CL&&CL()&&typeof pzHdMore==="function"&&typeof grMoreSheet==="function")try{pzHdMore("Development plan","grmore","More options for your development plan","grMoreSheet()")}catch(e){}
+    /* the title now sits in a wrapper the scroll fade looks after: clear what it set on the title itself */
+    const h=hb.querySelector(":scope>.cphd>h1");if(h)["opacity","pointer-events","transform"].forEach(k=>h.style.removeProperty(k))}return}
+  if(grf||!gv||gv.v!=="home")return;
   const band=a.querySelector(":scope>.nvband");if(!band||a.querySelector(":scope>.dk2"))return;
-  /* the tabs belong in the header; a card the melt rule made before this ran is undone first */
-  const seg=a.querySelector(":scope>.seg");if(seg)band.appendChild(seg);
+  /* v591 (owner, 4 Dec 2026 16:09): the tabs sit at the top of the left column, under the header, not in it; a card the
+     melt rule made before this ran is undone first */
+  const seg=a.querySelector(":scope>.seg")||band.querySelector(":scope>.seg");if(seg)seg.classList.remove("pztb");
   a.querySelectorAll(":scope>.pzwc").forEach(w=>{[...w.children].forEach(c=>{c.classList.remove("pzct","pzcl","pzcc","pzcp","pzcm","pzcg");w.before(c)});w.remove()});
   figures(band);const W0=a.querySelector(":scope>.grdk");
   /* parts the page adds after it is drawn (the four pillars row, a hint) join the layout */
   if(W0){[...a.children].filter(c=>c!==band&&c!==W0&&!c.matches(".pzfoot,script,style,.top,.seg")).forEach(c=>{const rest=W0.querySelector(".grrest"),notes=W0.querySelector(".grnotes"),l=W0.querySelector(":scope>.grl");
     if(c.matches(".note")&&notes)notes.appendChild(c);else if(rest){rest.appendChild(c);rest.hidden=false}else if(l)l.lastElementChild&&l.lastElementChild.matches(".grc")?l.lastElementChild.appendChild(c):l.appendChild(c)});return}
   const T=gv.tab==="fb"?"fb":gv.tab==="pl"?"pl":gv.tab==="ap"?"ap":"sw";
-  const N=[...a.children].filter(c=>c!==band&&!c.matches(".pzfoot,script,style,.top")&&!c.classList.contains("grdk"));
+  const N=[...a.children].filter(c=>c!==band&&c!==seg&&!c.matches(".pzfoot,script,style,.top")&&!c.classList.contains("grdk"));
   if(!N.length)return;const W=el(`<div class="grdk grdk-${T}"></div>`);N[0].before(W);
   const L=el(`<div class="grl"></div>`),R=el(`<div class="grr"></div>`);
   const pick=f=>N.filter(f),one=f=>N.find(f)||null,isTxt=(x,re)=>re.test(txt(x));
@@ -19728,7 +19749,8 @@ html[data-theme="dark"] #app :is(.rfbadd,.rfblist){box-shadow:none}html[data-the
    const C=em?card("grca grcempty","Your action plan is empty"):card("grca","Action plan");
    N.forEach(x=>{if(x===go)return;if(x.matches(".sec")){C.appendChild(el(`<h3 class="grsub">${E2(txt(x))}</h3>`));x.remove();return}if(x===em)x.classList.add("grempty");C.appendChild(x)});
    if(go){const w=el(`<div class="grbs"></div>`);w.appendChild(btn(go,"Go to Goals",true));C.appendChild(w)}L.appendChild(C)}
-  if(L.childNodes.length||R.childNodes.length){W.appendChild(L);W.appendChild(R)}}
+  if(L.childNodes.length||R.childNodes.length){W.appendChild(L);W.appendChild(R)}
+  if(seg){seg.classList.add("grtabs");if(T==="sw")W.prepend(seg);else L.prepend(seg)}}
  /* run by the header layer after each draw, once the page's header band has been put together */
  window.pzGrLayout=function(){try{layout()}catch(e){console.error("pz gr",e)}};
  const st=document.createElement("style");st.id="v569gr";st.textContent=`
@@ -19738,6 +19760,9 @@ html.pzhd.clin body #app .nvband.pzhb.pzhb>.pztb>button{flex:none!important;widt
 html.pzhd.clin body #app .nvband.pzhb.pzhb>.pztb>button:hover{color:#fff!important}
 html.pzhd.clin body #app .nvband.pzhb.pzhb>.pztb>button.on{background:#fff!important;color:#0a1f3d!important}
 html.pzhd.clin body #app .nvband.pzhb.pzhb>.pztb>button:focus-visible{outline:2px solid #8fb4ff;outline-offset:2px}
+#app .grtabs{align-self:flex-start;width:auto!important;margin:0 0 20px!important}#app .grdk .grtabs{margin:0!important}
+#app .grtabs>button{white-space:nowrap;flex:none!important;width:auto!important;padding-left:16px!important;padding-right:16px!important}
+#app .grdk.grfull>.grtabs{align-self:flex-start}
 #app .grdk{display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px;width:100%;max-width:none!important}
 #app .grdk>.grl{flex:2 1 520px;min-width:0;display:flex;flex-direction:column;gap:20px}
 #app .grdk>.grr{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:20px}
@@ -19814,8 +19839,43 @@ html.pzhd.clin body #app .nvband.pzhb.pzhb>.pztb>button:focus-visible{outline:2p
  const surf=(x,d)=>{d=d||0;if(!x||d>4)return false;if(isCard(x))return true;const f=[...x.children].find(c=>vis(c)&&getComputedStyle(c).position!=="absolute"&&getComputedStyle(c).position!=="fixed");return f?surf(f,d+1):false};
  const vis=e=>!!(e&&e.getClientRects().length&&getComputedStyle(e).visibility!=="hidden");
  const docTop=e=>{let t=0;while(e){t+=e.offsetTop;e=e.offsetParent}return t};
+ /* v591 (owner, 4 Dec 2026 16:09): with a panel open beside a page, the page's header still spans the whole block above
+    both columns, exactly where it is without the panel. The page drawn in the left column brings its header with it, so
+    it is taken out and put above the columns (the one already there stays when it's the same page, so nothing moves).
+    Where the block is too narrow for both columns (under 900px), the panel opens as a sheet over the page instead. */
+ function hoist(a){const D=a.querySelector(":scope>.dk2.duo,:scope>.dk2.hcs"),old=[...a.querySelectorAll(":scope>.nvband.pzhoist")];
+  if(!D){old.forEach(b=>b.remove());a.querySelectorAll(":scope>.pzdscr").forEach(x=>x.remove());uninert();return}
+  const L=D.querySelector(":scope>.dkl"),nb=L&&L.querySelector(":scope>.nvband"),t=x=>{const h=x&&x.querySelector("h1");return h?h.textContent.replace(/\s+/g," ").trim():""};
+  /* tabs drawn in the page's header (Development plan) go to the top of the left column */
+  if(nb)nb.querySelectorAll(":scope>.seg").forEach(x=>{x.classList.remove("pzfs","pztb");x.classList.add("grtabs");L.prepend(x)});
+  if(nb){const keep=old.find(b=>t(b)===t(nb));old.forEach(b=>{if(b!==keep)b.remove()});
+   if(keep){const B=nb.querySelector(":scope>.bkl"),K=keep.querySelector(":scope>.bkl");if(B&&K&&B.getAttribute("onclick")!==K.getAttribute("onclick"))K.setAttribute("onclick",B.getAttribute("onclick"));nb.remove()}
+   else{nb.classList.add("pzhoist");D.before(nb);
+    /* the scroll fade measured it in the left column (under the top row, so faded out): start again from clear */
+    [nb,...nb.querySelectorAll("*")].forEach(x=>{if(x.style){x.style.removeProperty("opacity");x.style.removeProperty("pointer-events");x.style.removeProperty("transform")}})}}
+  /* too narrow for two columns: the panel as a sheet, the page behind it dimmed (selecting there closes the panel) */
+  const cs=getComputedStyle(a),w=a.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0),sh=w<900&&!!D.querySelector(":scope>.dkr>.dkx");
+  D.classList.toggle("pzdsh",sh);let scr=a.querySelector(":scope>.pzdscr");
+  if(sh&&!scr){scr=document.createElement("div");scr.className="pzdscr";scr.setAttribute("aria-hidden","true");scr.addEventListener("click",()=>{const x=D.querySelector(".dkr>.dkx");if(x)x.click()});a.appendChild(scr)}
+  else if(!sh&&scr)scr.remove();
+  const R=D.querySelector(":scope>.dkr");if(R){if(sh)R.setAttribute("role","dialog");else R.removeAttribute("role")}
+  /* as a sheet, everything behind it is out of reach (not just dimmed), focus goes into it, and comes back after */
+  const behind=[a.querySelector(":scope>.nvband.pzhoist"),D.querySelector(":scope>.dkl"),...[...a.querySelectorAll(".top")].filter(t=>!t.closest(".dkr")),document.getElementById("nav")].filter(Boolean);
+  if(sh){behind.forEach(x=>{if(!x.inert){x.inert=true;x.setAttribute("data-pzinert","1")}});
+   /* (and back into it if a redraw dropped focus) */
+   if(R&&(!sheetOn||!document.activeElement||document.activeElement===document.body)){const go=()=>{if(!R.isConnected||R.contains(document.activeElement)||(sheetOn&&document.activeElement&&document.activeElement!==document.body))return;const f=R.querySelector("h1,h2");if(f){if(!f.hasAttribute("tabindex"))f.setAttribute("tabindex","-1");try{f.focus({preventScroll:true})}catch(e){}}};go();setTimeout(go,150)}sheetOn=true}
+  else uninert()}
+ let sheetOn=false;
+ function uninert(){document.querySelectorAll("[data-pzinert]").forEach(x=>{x.inert=false;x.removeAttribute("data-pzinert")});
+  if(sheetOn){sheetOn=false;setTimeout(()=>{const ae=document.activeElement;if(!ae||ae===document.body){const h=document.querySelector("#app>.nvband h1,#app h1");if(h){if(!h.hasAttribute("tabindex"))h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}}},60)}}
+ /* before the page is redrawn in place, the header goes back where the page drew it, so the redraw lines up */
+ function unhoist(a){const hb=a.querySelector(":scope>.nvband.pzhoist");if(!hb)return;const D=a.querySelector(":scope>.dk2.duo,:scope>.dk2.hcs"),L=D&&D.querySelector(":scope>.dkl");
+  if(L){L.querySelectorAll(":scope>.seg.grtabs").forEach(sg=>{sg.classList.remove("grtabs");hb.appendChild(sg)});hb.classList.remove("pzhoist");L.prepend(hb)}else hb.remove()}
+ if(window.pzMorph){const m0=window.pzMorph;window.pzMorph=function(root,html){try{const a=A();if(a&&root&&(root===a||(root.matches&&root.matches("#app>.dk2>.dkl"))))unhoist(a)}catch(e){}return m0.apply(this,arguments)}}
  function bandOf(a){return [...a.querySelectorAll(".nvband,.nvhd")].find(b=>!b.closest(".dkr")&&!b.hidden&&!b.closest("[hidden]")&&b.querySelector("h1"))||null}
- function off(){if(R.classList.contains("pzhd"))R.classList.remove("pzhd");R.style.removeProperty("--pzx");const a=A();if(!a)return;
+ function off(){if(R.classList.contains("pzhd"))R.classList.remove("pzhd");R.style.removeProperty("--pzx");
+  /* v591: below a computer's width (or signed out) there is no sheet: nothing stays out of reach */
+  uninert();const a=A();if(!a)return;a.querySelectorAll(":scope>.pzdscr").forEach(x=>x.remove());a.querySelectorAll(":scope>.dk2.pzdsh").forEach(d=>{d.classList.remove("pzdsh");const r=d.querySelector(":scope>.dkr");if(r)r.removeAttribute("role")});
   a.querySelectorAll(".pzhb").forEach(b=>{b.classList.remove("pzhb");b.style.removeProperty("padding-top")});
   a.querySelectorAll("[data-pzhm]").forEach(x=>{x.style.removeProperty("margin-top");x.removeAttribute("data-pzhm")});
   a.querySelectorAll(".top>.pzbk.pzhk").forEach(x=>x.remove());a.querySelectorAll(".pzln").forEach(x=>x.remove())}
@@ -19823,7 +19883,7 @@ html.pzhd.clin body #app .nvband.pzhb.pzhb>.pztb>button:focus-visible{outline:2p
  function fix(){if(busy)return;busy=true;try{
   const a=A();if(!a||typeof S==="undefined"||!S||!S.acct){off();return}
   if(!DK()){off();const b0=bandOf(a);if(b0)lead(a,b0);return}
-  try{window.pzGrLayout&&pzGrLayout()}catch(e){}
+  hoist(a);try{window.pzGrLayout&&pzGrLayout()}catch(e){}
   const band=bandOf(a);if(!band||!band.classList.contains("nvband")){off();if(band)lead(a,band);return}
   if(!R.classList.contains("pzhd"))R.classList.add("pzhd");
   a.querySelectorAll(".pzhb").forEach(b=>{if(b!==band){b.classList.remove("pzhb");b.style.removeProperty("padding-top")}});
@@ -19937,6 +19997,19 @@ html.pzhd.clin body #app .nvband.pzhb.pzhb>.pzfs{margin:0!important;width:auto!i
 html.pzhd.clin body #app .top>.pzbk.pzhk{position:static!important;order:-1;margin:0 0 0 -2px!important;display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#b8c4d6;opacity:1!important;transform:none!important;pointer-events:auto}
 html.pzhd.nvlt body #app .top>.pzbk.pzhk{color:var(--blue2,#1458d6)}
 html.pzhd.clin body #app .top .tr>.pzhmo{width:44px;height:44px;border-radius:999px;display:grid;place-items:center;margin:0}
+/* v591: the line under the title, 360px to 640px wide; with a panel open, the header above both columns (as without it) */
+html.pzhd.clin body #app .nvband.pzhb.pzhb>:is(.pzln,.pzown){max-width:640px!important;min-width:min(360px,100%)}
+html.pzhd.clin body #app>.nvband.pzhoist{max-width:none!important;width:auto}
+/* two columns: the page on the left (380px, 360px to 460px), the panel taking the rest */
+html.pzo body #app>.dk2:is(.duo,.hcs){display:flex!important;align-items:flex-start;gap:40px;max-width:none!important}
+html.pzo body #app>.dk2:is(.duo,.hcs)>.dkl{flex:1 1 380px;min-width:360px;max-width:460px}
+html.pzo body #app>.dk2:is(.duo,.hcs)>.dkr{flex:999 1 480px;min-width:0}
+/* too narrow for both: the panel as a sheet over the page (a dialog in the middle, as short choices are on a computer) */
+html.pzo body #app>.dk2.pzdsh>.dkl{flex:1 1 auto;max-width:none;min-width:0}
+html.pzo body #app>.dk2.pzdsh>.dkr{position:fixed!important;z-index:9400;top:48px;bottom:24px;left:88px;right:0;width:min(560px,calc(100vw - 136px));max-width:none!important;max-height:none;margin:0 auto!important;overflow:auto;box-shadow:0 24px 60px rgba(10,31,61,.28)}
+html.pzo body #app>.pzdscr{position:fixed;inset:0;max-width:none!important;margin:0!important;z-index:9300;background:rgba(10,31,61,.42);animation:pzdsf .4s ease backwards}
+@keyframes pzdsf{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){html.pzo body #app>.pzdscr{animation:none}}
 }
 /* no text on the melt (both sizes) */
 html.clin body #app .pzcl{display:flex!important;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 4px!important;padding:0!important;font:600 13px/1.45 Inter,-apple-system,system-ui,sans-serif!important;letter-spacing:normal!important;text-transform:none!important;color:var(--mute,#4a6285)!important;background:none!important;border:0!important;min-height:0!important}
