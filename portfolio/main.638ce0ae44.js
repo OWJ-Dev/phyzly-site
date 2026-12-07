@@ -8210,7 +8210,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v599";let rpCtx=null,rpCat=null;
+ const RP_VER="v600";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -23203,7 +23203,11 @@ html.pzhm #app:has(>.pzcol1)>.pfhero{margin-bottom:0!important}
  const RINGC={1:["#0a1f3d"],2:["#0a1f3d"],3:["#ff6b57","#ffab9c","#ff6b57","#e0503c","#ff6b57"],4:["#f6f8fb","#a9b4c6","#ffffff","#8794aa","#f6f8fb"],5:["#ffe7ab","#c48c2c","#fff3cf","#a5711d","#ffe7ab"]};
  const FACE={1:["#2c4a78","#0a1f3d","#0a1f3d","#ffffff"],2:["#2c4a78","#0a1f3d","#0a1f3d","#ffffff"],3:["#2c4a78","#0a1f3d","#0a1f3d","#ffffff"],4:["#ffffff","#e2e8f0","#b5c0d0","#0a1f3d"],5:["#fff7df","#f2cc79","#c5913a","#4a2f00"]};
  function medalOn(g,d,cx,cy,R,yr){const sz=d.sz||2,rc=RINGC[sz]||RINGC[2],fc=FACE[sz]||FACE[2];
-  let ring;try{if(g.createConicGradient){ring=g.createConicGradient(-Math.PI/2,cx,cy);rc.forEach((c,i)=>ring.addColorStop(i/(rc.length-1),c))}}catch(e){}g.beginPath();g.arc(cx,cy,R,0,Math.PI*2);g.fillStyle=ring||rc[0];g.fill();
+  /* a navy medal's rim is one colour: a blend needs two or more, and a failed blend left the rim transparent on the
+     shared picture (owner, 7 Dec 2026). The rim is lifted off the navy ground with a soft shadow, as the coin sits in
+     the app, and the face keeps its one thin light line (no line on the rim's outside, as in the app). */
+  let ring=null;try{if(g.createConicGradient&&rc.length>1){const cg=g.createConicGradient(-Math.PI/2,cx,cy);rc.forEach((c,i)=>cg.addColorStop(i/(rc.length-1),c));ring=cg}}catch(e){ring=null}
+  g.save();g.shadowColor="rgba(0,0,0,.25)";g.shadowBlur=R*.16;g.shadowOffsetY=R*.06;g.beginPath();g.arc(cx,cy,R,0,Math.PI*2);g.fillStyle=ring||rc[0];g.fill();g.restore();
   const r=R*.87,f=g.createRadialGradient(cx-r*.3,cy-r*.44,0,cx,cy,r*1.05);f.addColorStop(0,fc[0]);f.addColorStop(.6,fc[1]);f.addColorStop(1,fc[2]);g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fillStyle=f;g.fill();
   g.strokeStyle="rgba(255,255,255,.22)";g.lineWidth=R*.016;g.stroke();g.fillStyle=fc[3];g.textAlign="center";
   if(d.num){g.font=`800 ${R*.64}px ${FONT}`;g.textBaseline="alphabetic";g.fillText(d.num,cx-(/^1/.test(String(d.num))?R*.64*.03:0),cy+R*.14)}else{g.lineWidth=R*.05;g.strokeStyle=fc[3];g.lineCap="round";g.lineJoin="round";try{const p=new Path2D(d.ic||"");g.save();g.translate(cx-R*.36,cy-R*.5);g.scale(R*.72/24,R*.72/24);g.lineWidth=1.75;g.stroke(p);g.restore()}catch(e){}}
