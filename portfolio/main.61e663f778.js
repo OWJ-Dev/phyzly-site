@@ -8210,7 +8210,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v600";let rpCtx=null,rpCat=null;
+ const RP_VER="v601";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -10935,7 +10935,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    competencies:()=>({cm:S.cm||null}),
    interview:()=>({iv:S.iv||null}),
    appraisals:()=>({apPast:S.apPast||[],apTpl:S.apTpl||[]}),
-   tools:()=>({gr:S.gr||null,ap:S.ap||null,about:S.about||null,role:S.role||null,band:S.band==null?null:S.band,nq:!!S.nq,oth:S.oth||null,yr:S.yr==null?null:S.yr,crs:S.crs||null,heard:S.heard||null,rdOwn:Array.isArray(S.rdOwn)&&S.rdOwn.length?S.rdOwn:null}),
+   tools:()=>({gr:S.gr||null,ap:S.ap||null,about:S.about||null,role:S.role||null,band:S.band==null?null:S.band,nq:!!S.nq,oth:S.oth||null,yr:S.yr==null?null:S.yr,crs:S.crs||null,heard:S.heard||null,rdOwn:Array.isArray(S.rdOwn)&&S.rdOwn.length?S.rdOwn:null,insHide:S.insHide&&typeof S.insHide==="object"&&!Array.isArray(S.insHide)?S.insHide:null}),
    references:()=>({refs:S.refs&&typeof S.refs==="object"&&((S.refs.it||[]).length||(S.refs.ls||[]).length)?S.refs:null}),
    /* v585: rewards (the moving-over bonus, medals, Celebrations) */
    rewards:()=>({xp2:typeof S.xp2==="number"?S.xp2:null,ach:S.ach&&typeof S.ach==="object"&&Object.keys(S.ach).length?S.ach:null,achInit:S.achInit||null,celeb:S.celeb||null})};
@@ -10949,7 +10949,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
     const ls=(Array.isArray(R.ls)?R.ls:[]).filter(l=>l&&typeof l==="object"&&typeof l.n==="string"&&l.n.replace(/\s+/g," ").trim()).slice(0,50).map(l=>{let id=/^[A-Za-z0-9_-]{1,24}$/.test(String(l.id||""))?String(l.id):"l"+Math.random().toString(36).slice(2,9);if(ids[id])id="l"+Math.random().toString(36).slice(2,9);ids[id]=1;
      return {id,n:l.n.replace(/[\u0000-\u001f]/g," ").replace(/\s+/g," ").trim().slice(0,60),k:[...new Set((Array.isArray(l.k)?l.k:[]).filter(k=>typeof k==="string"&&/^[tds][0-9a-z]{1,8}$/.test(k)))].slice(0,500)}});
     v.refs=it.length||ls.length?{it,ls}:null},
-   tools:v=>{if("rdOwn" in v){const L=Array.isArray(v.rdOwn)?v.rdOwn:[],o=[],seen={};let nt=0,nl=0;L.forEach(x=>{if(!x||typeof x!=="object"||typeof x.t!=="string")return;const t=x.t.replace(/\s+/g," ").trim().slice(0,300),lg=typeof x.lg==="string"&&/^[A-Za-z0-9_-]{1,40}$/.test(x.lg)?x.lg:"",k=t.toLowerCase()+"|"+lg;if(!t||seen[k]||(lg?nl>=100:nt>=100))return;seen[k]=1;if(lg)nl++;else nt++;const y={i:String(x.i||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,24)||("i"+Date.now().toString(36)+o.length),t,a:/^\d{4}-\d{2}-\d{2}$/.test(String(x.a||""))?String(x.a):""};if(lg)y.lg=lg;o.push(y)});v.rdOwn=o.length?o:null}if("heard" in v&&!["col","trust","uni","social","search","else"].includes(v.heard))v.heard=null;if("about" in v){const A=v.about,o={};if(A&&typeof A==="object"&&!Array.isArray(A)){if(typeof A.area==="string"&&/^[a-z]{2,12}$/.test(A.area))o.area=A.area;if(typeof A.areaTx==="string")o.areaTx=A.areaTx.slice(0,60);if(typeof A.since==="string"&&/^\d{4}-\d{2}$/.test(A.since))o.since=A.since;if(typeof A.nf==="string"&&/^\d{4}-\d{2}$/.test(A.nf))o.nf=A.nf;if(typeof A.n==="string"&&A.n)o.n=A.n.slice(0,2000);if(typeof A.org==="string"&&A.org)o.org=A.org.slice(0,100);if(A.rsq===1||A.rsq===true)o.rsq=1;if(typeof A.uni==="string"&&A.uni)o.uni=A.uni.slice(0,100);if(A.lk&&typeof A.lk==="object"&&!Array.isArray(A.lk)){const L={};Object.keys(A.lk).slice(0,3000).forEach(k=>{const v=A.lk[k];if(/^[cfv]:[A-Za-z0-9_-]{1,64}$/.test(k)&&typeof v==="string"&&/^(none|cur|[a-z0-9]{4,24})$/.test(v))L[k]=v});o.lk=L}
+   tools:v=>{if("insHide" in v){const H=v.insHide,o={};if(H&&typeof H==="object"&&!Array.isArray(H))Object.keys(H).slice(0,50).forEach(k=>{if(/^[a-z_]{1,12}$/.test(k)&&DAY.test(String(H[k])))o[k]=String(H[k])});v.insHide=H&&typeof H==="object"&&!Array.isArray(H)?o:null}if("rdOwn" in v){const L=Array.isArray(v.rdOwn)?v.rdOwn:[],o=[],seen={};let nt=0,nl=0;L.forEach(x=>{if(!x||typeof x!=="object"||typeof x.t!=="string")return;const t=x.t.replace(/\s+/g," ").trim().slice(0,300),lg=typeof x.lg==="string"&&/^[A-Za-z0-9_-]{1,40}$/.test(x.lg)?x.lg:"",k=t.toLowerCase()+"|"+lg;if(!t||seen[k]||(lg?nl>=100:nt>=100))return;seen[k]=1;if(lg)nl++;else nt++;const y={i:String(x.i||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,24)||("i"+Date.now().toString(36)+o.length),t,a:/^\d{4}-\d{2}-\d{2}$/.test(String(x.a||""))?String(x.a):""};if(lg)y.lg=lg;o.push(y)});v.rdOwn=o.length?o:null}if("heard" in v&&!["col","trust","uni","social","search","else"].includes(v.heard))v.heard=null;if("about" in v){const A=v.about,o={};if(A&&typeof A==="object"&&!Array.isArray(A)){if(typeof A.area==="string"&&/^[a-z]{2,12}$/.test(A.area))o.area=A.area;if(typeof A.areaTx==="string")o.areaTx=A.areaTx.slice(0,60);if(typeof A.since==="string"&&/^\d{4}-\d{2}$/.test(A.since))o.since=A.since;if(typeof A.nf==="string"&&/^\d{4}-\d{2}$/.test(A.nf))o.nf=A.nf;if(typeof A.n==="string"&&A.n)o.n=A.n.slice(0,2000);if(typeof A.org==="string"&&A.org)o.org=A.org.slice(0,100);if(A.rsq===1||A.rsq===true)o.rsq=1;if(typeof A.uni==="string"&&A.uni)o.uni=A.uni.slice(0,100);if(A.lk&&typeof A.lk==="object"&&!Array.isArray(A.lk)){const L={};Object.keys(A.lk).slice(0,3000).forEach(k=>{const v=A.lk[k];if(/^[cfv]:[A-Za-z0-9_-]{1,64}$/.test(k)&&typeof v==="string"&&/^(none|cur|[a-z0-9]{4,24})$/.test(v))L[k]=v});o.lk=L}
      const M=/^\d{4}-(0[1-9]|1[0-2])$/,ST=["stu","app","q","5n","5","6","7","8","nb","oth"],ID=/^[a-z0-9]{4,24}$/;
      if(Array.isArray(A.hist))o.hist=A.hist.filter(e=>e&&typeof e==="object"&&ID.test(String(e.id))&&/^[a-z]{2,12}$/.test(String(e.a))&&M.test(e.f)&&M.test(e.t)&&e.f<=e.t&&ST.includes(e.st)).slice(0,200).map(e=>{const x={id:e.id,a:e.a,f:e.f,t:e.t,st:e.st};if(typeof e.ax==="string")x.ax=e.ax.slice(0,60);if(["rotation","placement","post"].includes(e.w))x.w=e.w;if(typeof e.n==="string"&&e.n)x.n=e.n.slice(0,2000);if(typeof e.o==="string"&&e.o)x.o=e.o.slice(0,100);if(typeof e.u==="string"&&e.u)x.u=e.u.slice(0,100);return x});
      if(Array.isArray(A.ms))o.ms=A.ms.filter(m=>m&&typeof m==="object"&&ID.test(String(m.id))&&M.test(m.d)&&ST.includes(m.st)).slice(0,100).map(m=>{const x={id:m.id,d:m.d,st:m.st};if(ST.includes(m.from))x.from=m.from;return x})}v.about=o}
@@ -10970,7 +10970,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
   /* v452: what belongs to an account on this device. Removed when you sign out, and before a different
      account is used here, so one person's Portfolio can never be read by, or copied into, another's
      (security pass 10 Nov 2026, findings 1 and 3). v454: rotation, qualification and export dates added (R9). */
-  const ACCT_K=["shT","soV","soT","ap","apPast","apTpl","cpd","plc","hc","otj","otjT","ksb","pre","cm","iv","gr","grV","rqT","pfp","role","band","nq","oth","crs","yr","pzAsk","pzAskIds","qualAt","prevRole","rot","rotDate","cpdX","about","cfDraft","tlOrd","heard","rdOwn","refs","refStyle","drafts","drSy","xp2","ach","achInit","achHello","achQ","celeb"];
+  const ACCT_K=["shT","soV","soT","ap","apPast","apTpl","cpd","plc","hc","otj","otjT","ksb","pre","cm","iv","gr","grV","rqT","pfp","role","band","nq","oth","crs","yr","pzAsk","pzAskIds","qualAt","prevRole","rot","rotDate","cpdX","about","cfDraft","tlOrd","heard","rdOwn","refs","refStyle","drafts","drSy","xp2","ach","achInit","achHello","achQ","celeb","insHide"];
   const dropAcct=()=>{ACCT_K.forEach(k=>delete S[k]);delete S.sy;try{pzDevReset()}catch(e){}};
   const photosIn=o=>{const out=new Set();(JSON.stringify(o||null).match(/"(?:ph|pd)[a-z0-9]{8,}"/g)||[]).forEach(x=>out.add(x.slice(1,-1)));return out};
   const wipePhotos=async()=>{try{const ks=await phKeys();for(const k of ks)await phDel(k)}catch(e){}};
@@ -11012,7 +11012,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
     for(const k of Object.keys(GROUPS)){if(sy.base[k]===undefined&&sy.st[k]&&sy.st[k]===hsh(GROUPS[k]()))sy.base[k]=mgCl(GROUPS[k]())}
     const take=(k,val,at)=>{const G=GROUPS[k],loc=G(),lh=hsh(loc),rh=hsh(val);sy.sat[k]=at||null;
      if(lh===rh){sy.st[k]=rh;sy.base[k]=mgCl(val);return}
-     if(!sy.st[k]||sy.st[k]===lh){applyGroup(k,val);sy.st[k]=hsh(G());sy.base[k]=mgCl(val);changed=true;return}
+     if(!sy.st[k]||sy.st[k]===lh){applyGroup(k,val);sy.st[k]=rh;sy.base[k]=mgCl(val);changed=true;return}
      const m=mg3(sy.base[k],loc,val);applyGroup(k,m);sy.base[k]=mgCl(val);sy.st[k]=rh;changed=true};
     const r2=await sb.from("user_state").select("key,value,updated_at").eq("user_id",uid).gt("updated_at",sinceS);live();if(r2.error)throw r2.error;
     (r2.data||[]).forEach(r=>{if(r.updated_at>maxS)maxS=r.updated_at;if(r.user_id&&r.user_id!==uid)return;if(!GROUPS[r.key])return;take(r.key,r.value||{},r.updated_at)});
@@ -18517,7 +18517,7 @@ html.pzbuild #app #pftools>*:nth-child(2){animation-delay:1.87s}html.pzbuild #ap
   /* the controls in one card: search, order and Tags, then Add entry and Add a photo */
   if(!L.querySelector(":scope>.pzlc")){const qw=L.querySelector(":scope>.cpqw"),ad=L.querySelector(":scope>.cpa2");if(qw||ad){const c=document.createElement("div");c.className="pzlc";L.prepend(c);if(qw)c.appendChild(qw);if(ad)c.appendChild(ad)}}
   mvBk();mvMo();requestAnimationFrame(()=>{mvBk();mvMo()});
-  const n=(S.cpd||[]).length;dk.classList.toggle("pzemp",!n);   /* (a count, not a sort: this runs on every redraw, keystrokes in the form included) */
+  const n=(S.cpd||[]).length;dk.classList.toggle("pzemp",!n&&!(cp.v==="form"&&typeof cf!=="undefined"&&cf));   /* (v601, owner 7 Dec 2026 19:00: with nothing logged yet, Add entry still opens the form on the right) */   /* (a count, not a sort: this runs on every redraw, keystrokes in the form included) */
   if(cp.v==="list"&&formIds){const nw=(S.cpd||[]).find(e=>e&&e.id&&!formIds.has(e.id));formIds=null;if(nw)openId=nw.id}
   if(cp.v==="list"&&n){if(!openId||!byId(openId)){const h=hashId();openId=h&&byId(h)?h:rows()[0].id}
    /* with a search or filter on, the open entry is one of those shown */
@@ -18529,7 +18529,9 @@ html.pzbuild #app #pftools>*:nth-child(2){animation-delay:1.87s}html.pzbuild #ap
  /* (a copy: the one in the header stays, hidden, as it marks this as a page under Portfolio for the small title) */
  function mvMo(){const a=A(),mo=a&&a.querySelector(".pzlh .cphd button"),tr=a&&a.querySelector(".dk2.pzlog .top:not(.dkr .top) .tr");if(!mo||!tr)return;tr.querySelectorAll(":scope>.pzmo2").forEach(x=>x.remove());mo.classList.add("icb","pzmo2");tr.appendChild(mo)}
  function mvBk(){const a=A(),bk=a&&a.querySelector(".pzlh .nvband>.bkl"),top=a&&a.querySelector(".dk2.pzlog .top:not(.dkr .top)");if(!bk||!top)return;top.querySelectorAll(":scope>.pzbk").forEach(x=>x.remove());
-  const c=bk.cloneNode(true);c.classList.add("pzbk");c.removeAttribute("id");top.prepend(c);bk.classList.add("pzbk0")}
+  /* (v601, owner 7 Dec 2026 19:00: the copy is made from the header's link as drawn, so it mustn't carry the hidden
+     look that link may already have from an earlier pass, or Back can't be clicked) */
+  const c=bk.cloneNode(true);c.classList.remove("pzbk0");c.style.removeProperty("opacity");c.style.removeProperty("pointer-events");c.style.removeProperty("visibility");c.classList.add("pzbk");c.removeAttribute("id");top.prepend(c);bk.classList.add("pzbk0")}
  const hashId=()=>{const m=/^#entry-(.+)$/.exec(location.hash||"");try{return m?decodeURIComponent(m[1]):null}catch(e){return null}};
  /* Back goes to the entry open before, while there is one */
  try{const pb9=pzBack;pzBack=function(){if(!inList()&&typeof pf!=="undefined"&&pf==="cpd")return pb9.apply(this,arguments);const h=hashId();if(DK()&&h&&byId(h)&&h!==openId&&S&&S.acct){pzOpen(h,1);return true}if(isLog()&&stack.length){const p=stack.pop();if(byId(p)&&show(p,{focus:true}))return true}return pb9.apply(this,arguments)}}catch(e){}
@@ -18614,7 +18616,7 @@ html.pzlg #app .dk2.pzlog{display:grid;grid-template-columns:clamp(340px,30vw,42
 html.pzlg #app .dk2.pzlog>.pzlh{grid-column:1/-1}
 html.pzlg #app .pzlh>.nvband{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:40px;align-items:end;padding:0!important;margin:0;width:auto;max-width:none;min-height:0!important;background:none;position:relative}
 html.pzlg.pzo body #app .dk2.pzlog>.pzlh>.nvband.nvband{padding-bottom:110px!important;overflow:visible!important}
-html.pzlg #app .top>.pzbk{position:static!important;order:-1;margin:0 0 0 -2px!important;display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#b8c4d6;opacity:1!important;transform:none!important;pointer-events:auto}
+html.pzlg #app .top>.pzbk{position:static!important;order:-1;margin:0 0 0 -2px!important;display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#b8c4d6;opacity:1!important;transform:none!important;pointer-events:auto!important}
 html.pzlg.nvlt #app .top>.pzbk{color:var(--blue2,#1458d6)}
 html.pzlg #app .pzlh .nvband>.bkl.pzbk0{position:absolute!important;visibility:hidden!important;pointer-events:none}
 html.pzlg #app .pzlh>.nvband>.cphd{grid-column:1;grid-row:1;margin:0}
@@ -18831,7 +18833,7 @@ html.pzlg #app .pzev button:focus-visible{outline:2px solid var(--focus);outline
   h1.insertAdjacentHTML("afterend",`<div class="pzst">${st.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div>`);
   /* the back link sits in the top row, lined up with the title, as on the CPD log */
   const bk=band.querySelector(":scope>.bkl"),top=band.querySelector(":scope>.top");if(!bk||!top||!on)return;top.querySelectorAll(":scope>.pzbk").forEach(x=>x.remove());
-  const c=bk.cloneNode(true);c.classList.add("pzbk");c.removeAttribute("id");top.prepend(c);bk.classList.add("pzbk0")}
+  const c=bk.cloneNode(true);c.classList.remove("pzbk0");c.style.removeProperty("opacity");c.style.removeProperty("pointer-events");c.style.removeProperty("visibility");c.classList.add("pzbk");c.removeAttribute("id");top.prepend(c);bk.classList.add("pzbk0")}   /* (v601: never a copy of the hidden look) */
  /* the form opened from the Reference list says where Back goes */
  function rfBack(){if(typeof cf==="undefined"||!cf||cf.from!=="rf"||cp.v!=="form")return;document.querySelectorAll("#app button").forEach(b=>{if(/^‹\s*CPD log$/.test(b.textContent.trim())&&/cpdCancel/.test(b.getAttribute("onclick")||""))b.textContent="‹ Reference list"})}
  function after(){try{tiles();deskHead();rfBack()}catch(e){console.error("pz lists",e)}}
@@ -18944,7 +18946,7 @@ html.clin #app .nvband>.pzst{display:none}   /* v573: scoped to the lists' own h
  html.clin.pzls #app>.nvband>.pzst{grid-column:2;grid-row:1;align-self:end;display:flex;gap:36px;color:#fff}
  html.pzls #app>.nvband>.pzst b{display:block;font-size:24px;line-height:1.2;font-weight:700;color:#fff}
  html.pzls #app>.nvband>.pzst span{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:#b8c4d6}
- html.pzls #app .top>.pzbk{position:static!important;order:-1;margin:0 0 0 -2px!important;display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#b8c4d6;opacity:1!important;transform:none!important;pointer-events:auto}
+ html.pzls #app .top>.pzbk{position:static!important;order:-1;margin:0 0 0 -2px!important;display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#b8c4d6;opacity:1!important;transform:none!important;pointer-events:auto!important}
  html.pzls.nvlt #app .top>.pzbk{color:var(--blue2,#1458d6)}
  html.pzls #app>.rlw{flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:24px;margin-top:-78px!important;position:relative}
  html.pzls #app .rlm{flex:2 1 520px;min-width:0}
@@ -19967,7 +19969,7 @@ html.pzhd.clin body #app .nvband.pzhb.pzhb>.pztb>button:focus-visible{outline:2p
   if(hrow.parentElement!==band)return;
   /* the back link sits in the top row, as on the CPD log */
   const top=[...a.querySelectorAll(".top")].find(t=>!t.closest(".dkr"));const bk=band.querySelector(":scope>.bkl");
-  if(top&&bk&&!top.querySelector(":scope>.pzbk")){const c=bk.cloneNode(true);c.classList.add("pzbk","pzhk");c.removeAttribute("id");top.prepend(c)}
+  if(top&&bk&&!top.querySelector(":scope>.pzbk")){const c=bk.cloneNode(true);c.classList.remove("pzbk0");c.style.removeProperty("opacity");c.style.removeProperty("pointer-events");c.style.removeProperty("visibility");c.classList.add("pzbk","pzhk");c.removeAttribute("id");top.prepend(c)}
   if(bk&&!bk.classList.contains("pzbk0"))bk.classList.add("pzbk0");
   /* a button that sat beside the title (Development plan's More options) joins the circles */
   const mo=hrow!==h1?hrow.querySelector(":scope>button"):null,tr=top&&top.querySelector(".tr");
@@ -20068,7 +20070,7 @@ html.pzhd.clin body #app .nvband.pzhb.pzhb>.pzfg>.pzst:hover span{color:#fff!imp
 html.pzhd.clin body #app .nvband.pzhb.pzhb>button.pzfg:hover :is(span,small){color:#fff!important}
 html.pzhd.clin body #app .nvband.pzhb.pzhb>:is(.pzfg,.pzfs):focus-visible,html.pzhd.clin body #app .nvband.pzhb.pzhb>.pzfg>.pzst:focus-visible{outline:2px solid #8fb4ff;outline-offset:4px}
 html.pzhd.clin body #app .nvband.pzhb.pzhb>.pzfs{margin:0!important;width:auto!important;min-width:0}
-html.pzhd.clin body #app .top>.pzbk.pzhk{position:static!important;order:-1;margin:0 0 0 -2px!important;display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#b8c4d6;opacity:1!important;transform:none!important;pointer-events:auto}
+html.pzhd.clin body #app .top>.pzbk.pzhk{position:static!important;order:-1;margin:0 0 0 -2px!important;display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#b8c4d6;opacity:1!important;transform:none!important;pointer-events:auto!important}
 html.pzhd.nvlt body #app .top>.pzbk.pzhk{color:var(--blue2,#1458d6)}
 html.pzhd.clin body #app .top .tr>.pzhmo{width:44px;height:44px;border-radius:999px;display:grid;place-items:center;margin:0}
 /* v591: the line under the title, 360px to 640px wide; with a panel open, the header above both columns (as without it) */
@@ -20478,7 +20480,7 @@ html.clin[data-theme="dark"]{--lv-sl:#1a3354;--lv-sli:#b8c4d6;--lv-ring:#6e88ad;
 /* ---------- v571: Insights (owner's brief, 2 Dec 2026 08:40; boards Insights, InsightsHome and InsightsEmpty on both
    canvases). Portfolio only. What the CPD log already holds, summed up for audits and appraisals: the mix of learning
    (the four HCPC kinds), pillars of practice, hours by rotation, reflections and evidence, and the most used tags, for the
-   last 12 months, the last 2 years or this rotation. Nothing new is stored and nothing is sent anywhere: every figure is
+   last 12 months, the last 2 years or this rotation. Nothing new is stored (v601: apart from the ideas you hide, below) and nothing is sent anywhere: every figure is
    worked out from the entries on the device each time the page or the home card is drawn, so it is always up to date.
    - The page: /portfolio/insights (the address is kept while it shows; insights.html is a copy of the app's page).
    - Portfolio home: a small card (5 entries or more), under the lists on a computer, under the CPD log on a phone.
@@ -20516,14 +20518,14 @@ html.clin[data-theme="dark"]{--lv-sl:#1a3354;--lv-sli:#b8c4d6;--lv-ring:#6e88ad;
 
  /* ---------- the figures ---------- */
  const all=()=>{try{return cpdAll().filter(e=>e&&DAY.test(String(e.d||"")))}catch(x){return []}};
- function stats(p){const L=all().filter(e=>e.d>=p.from&&e.d<=p.to),K={w:0,p:0,f:0,s:0,o:0},Pm={c:0,e:0,l:0,r:0,none:0},rot={},tags={};let mins=0,nr=0,ne=0,nev=0,untag=0;
+ function stats(p){const L=all().filter(e=>e.d>=p.from&&e.d<=p.to),K={w:0,p:0,f:0,s:0,o:0},Pm={c:0,e:0,l:0,r:0,none:0},rot={},tags={};let mins=0,nr=0,ne=0,nev=0,untag=0,ptag=0;
   L.forEach(e=>{const m=+e.m||0;mins+=m;K[kindOf(e)in K?kindOf(e):"o"]+=m;
    if(refl(e))nr++;if(!e.pm){nev++;if((e.ph||[]).length)ne++}
-   if(!e.pm){const pp=pillOf(e);if(pp.length)pp.forEach(k=>{if(k in Pm)Pm[k]+=m});else{Pm.none+=m;untag++}}
+   if(!e.pm){const pp=pillOf(e);if(pp.length){ptag++;pp.forEach(k=>{if(k in Pm)Pm[k]+=m})}else{Pm.none+=m;untag++}}
    try{const R=crWhere(crLkGet("c",e.id),e.d);if(R){const o=rot[R.id]=rot[R.id]||{R,m:0};o.m+=m}}catch(x){}
    (Array.isArray(e.tg)?e.tg:[]).forEach(t=>{t=String(t);if(t)tags[t]=(tags[t]||0)+1})});
   const mixT=K.w+K.p+K.f+K.s;
-  return {L,n:L.length,mins,K,mixT,kinds:KINDS.filter(k=>K[k[0]]>0).length,Pm,untag,nr,ne,nev,
+  return {L,n:L.length,mins,K,mixT,kinds:KINDS.filter(k=>K[k[0]]>0).length,Pm,untag,ptag,nr,ne,nev,
    rot:Object.values(rot).sort((a,b)=>(b.R.cur?1:0)-(a.R.cur?1:0)||b.m-a.m),
    tags:Object.entries(tags).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,5)}}
  const pct=(m,T)=>T?Math.round(m*100/T):0;
@@ -20540,32 +20542,117 @@ html.clin[data-theme="dark"]{--lv-sl:#1a3354;--lv-sli:#b8c4d6;--lv-ring:#6e88ad;
  const ICK='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
  const INF='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg>';
  const join=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" or "+a[a.length-1];
- function mixCard(S){const T=S.mixT,miss=KINDS.filter(k=>!S.K[k[0]]);
+ function mixCard(S,I){const T=S.mixT,miss=KINDS.filter(k=>!S.K[k[0]]);
   let h=mixBar(S,"mix")+`<div class="inslg">`+KINDS.map(k=>`<div class="inslgr"><span class="inssw" style="background:${COL[k[0]]}" aria-hidden="true"></span><span>${k[1]}</span><b>${hTxt(S.K[k[0]])} h</b><span class="inspct">${pct(S.K[k[0]],T)}%</span></div>`).join("")+`</div>`;
   if(S.K.o)h+=`<p class="insnote">${hTxt(S.K.o)} h logged as Other is left out of the mix.</p>`;
   h+=miss.length?`<p class="insok insinf">${INF}<span>No ${join(miss.map(k=>k[2]))} logged in this period. A mix is what the HCPC looks for.</span></p>`:`<p class="insok">${ICK}<span>All four kinds of learning in this period.</span></p>`;
-  return card("insmixc","Mix of learning","The HCPC asks for a mix of different types of learning.",h)}
+  return card("insmixc","Mix of learning","The HCPC asks for a mix of different types of learning.",h+ideaHtml(I))}
  function bars(rows,id,lab){const mx=Math.max(1,...rows.map(r=>r.m));
   return `<div class="insbars" role="img" aria-label="${E2(lab+": "+rows.map(r=>r.n+" "+hWord(r.m)).join(", ")+".")}" data-ins="${id}">`+rows.map(r=>`<div class="insbr${r.mute?" mute":""}"><span class="insbl">${E2(r.n)}</span> <span class="instr"><i data-w="${(r.m*100/mx).toFixed(3)}" data-key="${E2(id+":"+r.key)}" style="background:${r.c}"></i></span><b>${hTxt(r.m)} h</b></div>`).join("")+`</div>`}
- function pillCard(S){const rows=PILL.map(p=>({key:p[0],n:p[1],m:S.Pm[p[0]],c:"var(--ins-pp)"})).concat([{key:"none",n:"Not tagged",m:S.Pm.none,c:"var(--ins-ppn)",mute:true}]);
-  return card("insppc","Pillars of practice","Hours by pillar. Most early-career CPD is clinical, and that’s expected.",bars(rows,"pp","Hours by pillar")+(S.untag?`<button type="button" class="inslnk" onclick="pzInsLog('pp')">Add pillars to untagged entries</button>`:""))}
+ function pillCard(S,I){const rows=PILL.map(p=>({key:p[0],n:p[1],m:S.Pm[p[0]],c:"var(--ins-pp)"})).concat([{key:"none",n:"Not tagged",m:S.Pm.none,c:"var(--ins-ppn)",mute:true}]);
+  return card("insppc","Pillars of practice","Hours by pillar. Most early-career CPD is clinical, and that’s expected.",bars(rows,"pp","Hours by pillar")+(S.untag?`<button type="button" class="inslnk" onclick="pzInsLog('pp')">Add pillars to untagged entries</button>`:"")+ideaHtml(I))}
  function rotCard(S){if(!S.rot.length)return "";const rows=S.rot.map(o=>({key:o.R.id,n:(()=>{try{return crRotName(o.R)}catch(x){return ""}})(),m:o.m,c:o.R.cur?"var(--ins-now)":"var(--ins-rot)"}));
   return card("insrotc","By rotation","Hours logged on each rotation or area.",bars(rows,"rot","Hours by rotation or area"))}
  const meter=(id,v,n,w)=>`<div class="insmt" role="img" aria-label="${E2(w||"")}${v} of ${n} ${n===1?"entry":"entries"}"><i data-w="${n?(v*100/n).toFixed(3):0}" data-key="${id}"></i></div>`;
- function reflCard(S){const need=S.n-S.nr;
+ function reflCard(S,I){const need=S.n-S.nr;
   return card("insrec","Reflections and evidence","Reflection is what turns an activity into learning.",
    `<div class="insmr"><div class="insmh"><b>Reflections</b><span>${S.nr} of ${S.n}</span></div>${meter("refl",S.nr,S.n,"Reflections: ")}`+(need?`<button type="button" class="insatt" onclick="pzInsLog('refl')">${need} ${need===1?"entry needs":"entries need"} a reflection</button>`:"")+`</div>`+
    /* (v572, owner 10:33: preceptorship meetings can't hold evidence, so they aren't counted here) */
-   (S.nev?`<div class="insmr"><div class="insmh"><b>Evidence attached</b><span>${S.ne} of ${S.nev}</span></div>${meter("ev",S.ne,S.nev,"Evidence attached: ")}</div>`:""))}
+   (S.nev?`<div class="insmr"><div class="insmh"><b>Evidence attached</b><span>${S.ne} of ${S.nev}</span></div>${meter("ev",S.ne,S.nev,"Evidence attached: ")}</div>`:"")+ideaHtml(I))}
  function tagCard(S){if(!S.tags.length)return "";
   return card("instgc","Top tags","Tap one to see those entries in your CPD log.",`<div class="instags">`+S.tags.map(([t,n])=>`<button type="button" class="instag" data-t="${E2(t)}" onclick="pzInsLog('tag',this.dataset.t)" aria-label="${E2(t)}, ${n} ${n===1?"entry":"entries"}">${E2(t)}<span aria-hidden="true">${n}</span></button>`).join("")+`</div>`)}
  const FINE=`<p class="insfine">Insights use the entries dated in the period you choose. Nothing here is shared.</p>`;
+ /* ---------- v601: ideas (owner's brief, 7 Dec 2026 18:43; mock-up "Insights with an idea at the bottom of each card").
+    At most one idea at the bottom of three cards, each only when its rule applies to the period chosen: the quietest
+    pillar (Pillars of practice), the smallest or missing kind of learning (Mix of learning), and entries without a
+    reflection or, once all are reflected, without evidence (Reflections and evidence). Worked out on the device from the
+    entries each time, like the rest of the page; nothing is sent anywhere. "Add to my goals" adds a goal with the idea's
+    short title to the Development plan (Undo takes it out again); "Not for me" hides that idea for 3 months (kept with
+    the account, S.insHide: the idea's id and the day it was hidden). An idea already in your goals (an open goal with
+    the same title) isn't suggested again. ---------- */
+ const gS=()=>{try{return S}catch(e){return {}}};
+ const BULB='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.4 1 1.1 1 1.9V16h5v-.2c0-.8.4-1.5 1-1.9A6 6 0 0012 3z"/></svg>';
+ const isStu=()=>["stu","app"].includes(gS().role);
+ const senior=()=>["sta","rot"].includes(gS().role)&&(gS().band===7||gS().band===8);
+ const PIDEA={
+  e:["Share what you know","Could you plan and deliver a short teaching session or in-service for your team, or support a student on placement? Log it with a reflection on how it went.","Deliver a teaching session"],
+  r:["Bring evidence into your week","Pick a recent paper on something you see every week, discuss it at journal club or with a colleague, and note one change you’ll make.","Read and discuss a recent paper"],
+  l:["Lead something small","Run a team huddle, review a process that frustrates people, or mentor a newer colleague. Small counts.","Lead something small"],
+  c:["Learn from a colleague","Shadow a senior colleague or another team for a session, and reflect on one thing you’d do differently.","Shadow a colleague"]};
+ const KIDEA={
+  f:["Find a course or study day","Look for an in-service, study day or short online course, and log it when you’ve done it.","Find a course or study day"],
+  p:["Get involved beyond your caseload","Join a special interest group, a working group or a team meeting where decisions are made.","Get involved beyond my caseload"],
+  w:["Learn on the job","Ask for feedback on a patient session, or reflect on a case that went differently from what you expected.","Learn on the job"]};
+ const KNAME={w:"Work-based learning",p:"Professional activity",f:"Formal and educational learning",s:"Self-directed learning"};
+ const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+ const nRead=()=>{try{return rdAll().length}catch(e){return 0}};
+ function ideasFor(S,p){const o={pp:null,mix:null,refl:null},plab=p.lab.charAt(0).toLowerCase()+p.lab.slice(1);
+  /* quietest pillar: the fewest hours (ties: Education, Research, Leadership, then Clinical practice, which most
+     early-career CPD is); skipped while no entry in the period has a pillar; never Leadership or Research for students
+     and apprentices */
+  if(S.ptag){const ord=["e","r","l","c"].filter(k=>!(isStu()&&(k==="l"||k==="r")));let q=null;ord.forEach(k=>{if(q===null||S.Pm[k]<S.Pm[q])q=k});
+   const nm=PILL.find(x=>x[0]===q)[1];let I=PIDEA[q].slice();if(q==="l"&&senior())I=["Lead a change in your service",I[1],"Lead a change in your service"];
+   /* (a student's or apprentice's chart may show Leadership or Research lower, so the line says which pillars it means) */
+   const low=isStu()&&["l","r"].some(k=>S.Pm[k]<S.Pm[q]);
+   o.pp={id:"p_"+q,title:I[0],body:low?`Of the pillars that fit your role, ${nm} is your quietest (${hWord(S.Pm[q])}, ${plab}). ${I[1]}`:`${nm} is your quietest pillar (${hWord(S.Pm[q])}, ${plab}). ${I[1]}`,short:I[2]}}
+  /* the kind of learning: one with nothing logged first (in the order Self-directed, Formal and educational,
+     Professional activity, Work-based), otherwise the smallest if it's under 15% of the hours */
+  if(S.mixT){const ord=["s","f","p","w"],miss=ord.find(k=>!S.K[k]);let k=null,lead="";
+   if(miss){k=miss;lead=`There’s no ${KINDS.find(x=>x[0]===k)[2]} logged in this period.`}
+   else{let q=null;ord.forEach(x=>{if(q===null||S.K[x]<S.K[q])q=x});if(pct(S.K[q],S.mixT)<15){k=q;lead=`${KNAME[q]} is your smallest kind of learning (${pct(S.K[q],S.mixT)}%).`}}
+   if(k==="s"){const n=nRead();o.mix=n?{id:"k_s",title:"Read one thing from your reading list",body:`${lead} You have ${n} ${n===1?"thing":"things"} on your reading list. Read one this week and log it.`,short:"Read one thing from my reading list"}
+    :{id:"k_s",title:"Read something and log it",body:`${lead} Pick an article on something you saw this week, read it and log it.`,short:"Read an article and log it"}}
+   else if(k){const I=KIDEA[k];o.mix={id:"k_"+k,title:I[0],body:`${lead} ${I[1]}`,short:I[2]}}}
+  /* reflections first; evidence only once every entry has a reflection */
+  {const need=S.n-S.nr;
+   if(need>0){const k=Math.min(3,need),w=k===1?"most recent entry":`${k} most recent entries`;
+    o.refl={id:"refl",title:`Reflect on your ${w}`,body:`${need} ${need===1?"entry doesn’t":"entries don’t"} have a reflection yet. Reflecting is what turns an activity into learning, and it’s what an audit looks for.`,short:`Reflect on my ${w}`}}
+   else if(S.nev&&S.ne*2<S.nev){const n=S.nev-S.ne;o.refl={id:"ev",title:"Add evidence to your entries",body:`${n} ${n===1?"entry has":"entries have"} no evidence attached. A certificate, a photo of your study notes or a PDF all count.`,short:"Add evidence to my entries"}}}
+  /* what you've hidden (for 3 months) or already have as a goal isn't suggested; while the page shows, an idea you've
+     just added or hidden keeps its row (with Undo) */
+  ["pp","mix","refl"].forEach(c=>{const I=o[c];if(!I)return;const st=ist[I.id];if(st){I.st=st.st;if(st.short)I.short=st.short;return}if(hidden(I.id)||hasGoal(I.id))o[c]=null});
+  return o}
+ /* this page's own record of what you did, for the rows and Undo (it starts afresh each time the page opens) */
+ let ist={};
+ const plus3=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d||""));if(!m)return "";const t=new Date(+m[1],+m[2]-1+3,+m[3]);return isoD(t)};
+ function hidden(id){const H=gS().insHide;if(!H||typeof H!=="object")return false;let d=H[id];if(!d)return false;if(String(d)>today())d=today();return today()<plus3(d)}
+ /* every goal title an idea can give (the wording follows the figures and the role), so it isn't suggested twice */
+ const SHORTS={p_e:[PIDEA.e[2]],p_r:[PIDEA.r[2]],p_l:[PIDEA.l[2],"Lead a change in your service"],p_c:[PIDEA.c[2]],k_s:["Read one thing from my reading list","Read an article and log it"],k_f:[KIDEA.f[2]],k_p:[KIDEA.p[2]],k_w:[KIDEA.w[2]],
+  refl:["Reflect on my most recent entry","Reflect on my 2 most recent entries","Reflect on my 3 most recent entries"],ev:["Add evidence to my entries"]};
+ function hasGoal(id){try{const L=(SHORTS[id]||[]).map(x=>x.toLowerCase());return grS().gl.some(g=>g&&!g.done&&L.includes(String(g.t||"").trim().toLowerCase()))}catch(e){return false}}
+ function ideaHtml(I){if(!I)return "";const id=E2(I.id);
+  if(I.st==="added")return `<div class="insidea" data-id="${id}"><div class="insidone ok"><span class="insidk">${ICK}</span><span id="insid-${id}">Added to your goals: <b>${E2(I.short)}</b></span><button type="button" class="insib tx" aria-describedby="insid-${id}" onclick="pzInsIdea('undo','${id}')">Undo</button></div></div>`;
+  if(I.st==="hidden")return `<div class="insidea" data-id="${id}"><div class="insidone"><span id="insid-${id}">Hidden. We won’t suggest this again for 3 months.</span><button type="button" class="insib tx" aria-describedby="insid-${id}" onclick="pzInsIdea('undo','${id}')">Undo</button></div></div>`;
+  return `<div class="insidea" data-id="${id}" role="group" aria-labelledby="insit-${id}"><span class="insitag">${BULB}Idea</span><b class="insitl" id="insit-${id}">${E2(I.title)}</b><p class="insibd">${E2(I.body)}</p><div class="insibs"><button type="button" class="insib dk" onclick="pzInsIdea('add','${id}')">Add to my goals</button><button type="button" class="insib tx" onclick="pzInsIdea('hide','${id}')">Not for me</button></div></div>`}
+ const ROLEW=()=>{const s=gS(),r=s.role;if(r==="stu")return "student physiotherapist";if(r==="app")return "apprentice physiotherapist";
+  if(r==="sta"||r==="rot"){if(s.band===5&&s.nq)return "newly qualified Band 5 physiotherapist";if([5,6,7].includes(s.band))return "Band "+s.band+" physiotherapist";if(s.band===8)return "Band 8a or above physiotherapist";return "qualified physiotherapist"}
+  if(r==="oth"){if(s.oth==="sw")return "physio assistant or support worker";if(s.oth==="edu")return "educator, lecturer or researcher"}return ""};
+ function ideaFoot(o){if(!o||!(o.pp||o.mix||o.refl))return "";const r=ROLEW();
+  return `<p class="insfine insidn">Ideas are suggestions, not requirements: the HCPC asks for a mix of learning, not set hours in each area.${r?` They’re matched to your role, ${E2(r)}.`:""}</p>`}
+ let curI=null;
+ window.pzInsIdea=function(act,id){try{const S0=stats(perOf()),o=ideasFor(S0,perOf());const c=Object.keys(o).find(k=>o[k]&&o[k].id===id);if(!c)return;const I=o[c],s=gS();
+  if(act==="add"){if(I.st)return;const G=grS();if(G.gl.length>=GL_MAX||!grRoom(800)){try{toast("Your plan is full. Delete a goal you don’t need first.")}catch(x){}return}
+   const gid=cpId();G.gl.push({id:gid,t:I.short.slice(0,200),m:"",by:"",st:[],hp:"",sw:[],ev:[],pre:false,done:false,dn:"",oc:"",d:isoD(new Date())});save();ist[id]={st:"added",gid,short:I.short};I.st="added";
+   swap(c,I,".insidone .insib")}
+  else if(act==="hide"){if(I.st)return;s.insHide=Object.assign({},s.insHide&&typeof s.insHide==="object"&&!Array.isArray(s.insHide)?s.insHide:{});
+   /* tidy away ones that have run out */
+   Object.keys(s.insHide).forEach(k=>{if(!(today()<plus3(s.insHide[k])))delete s.insHide[k]});s.insHide[id]=today();save();ist[id]={st:"hidden"};I.st="hidden";
+   swap(c,I,".insidone .insib")}
+  else if(act==="undo"){const st=ist[id];if(!st)return;
+   if(st.st==="added"){try{const G=grS();G.gl=G.gl.filter(g=>g.id!==st.gid)}catch(x){}save()}
+   /* (an empty list rather than none, so another device's hide merges in rather than being overwritten) */
+   else if(s.insHide&&typeof s.insHide==="object"){delete s.insHide[id];save()}
+   delete ist[id];delete I.st;swap(c,I,".insibs .insib.dk");say(st.st==="added"?`Removed from your goals: ${I.short}.`:"The idea is back.")}
+ }catch(e){console.error("insights idea",e)}};
+ function swap(c,I,focus){const a=A();const x=a&&a.querySelector(`.inscard .insidea[data-id="${I.id}"]`);if(!x)return;x.insertAdjacentHTML("afterend",ideaHtml(I));const n=x.nextElementSibling;x.remove();
+  if(!RM())n.classList.add("insin");const f=n.querySelector(focus);if(f)try{f.focus({preventScroll:true})}catch(e){}}
  /* the columns' contents (the page swaps these in place when the period changes) */
  /* (a computer has the two columns; on a phone the cards sit straight on the page, so they arrive one after another as
     other pages' cards do) */
  function cols(S){if(!S.n)return DK()?`<div class="insc1">${card("insnone","Nothing logged in this period.","","")}${FINE}</div><div class="insc2"></div>`:card("insnone","Nothing logged in this period.","","");
-  if(DK())return `<div class="insc1">${mixCard(S)}${pillCard(S)}${rotCard(S)}</div><div class="insc2">${reflCard(S)}${tagCard(S)}${FINE}</div>`;
-  return mixCard(S)+reflCard(S)+pillCard(S)+rotCard(S)+tagCard(S)}
+  const I=ideasFor(S,perOf());
+  if(DK())return `<div class="insc1">${mixCard(S,I.mix)}${pillCard(S,I.pp)}${rotCard(S)}</div><div class="insc2">${reflCard(S,I.refl)}${tagCard(S)}${FINE}${ideaFoot(I)}</div>`;
+  return mixCard(S,I.mix)+reflCard(S,I.refl)+pillCard(S,I.pp)+rotCard(S)+tagCard(S)+ideaFoot(I)}
  const body=S=>DK()?`<div class="inscols" id="insbody">${cols(S)}</div>`:cols(S);
  const figIn=S=>`<div><b>${hTxt(S.mins)}</b><span>Hours</span></div><div><b>${S.n}</b><span>${S.n===1?"Entry":"Entries"}</span></div><div><b>${S.kinds} of 4</b><span>Kinds of learning</span></div>`;
  const figs=S=>`<div class="nvst insfg" role="group" aria-label="This period in numbers">${figIn(S)}</div>`;
@@ -20590,13 +20677,13 @@ html.clin[data-theme="dark"]{--lv-sl:#1a3354;--lv-sli:#b8c4d6;--lv-ring:#6e88ad;
   els.forEach(x=>{x.style.transition="none";set(x,(prev&&key(x) in prev)?prev[key(x)]:0)});void a.offsetHeight;
   requestAnimationFrame(()=>{els.forEach(x=>{x.style.transition="";set(x,+x.dataset.w)});lastW={};els.forEach(x=>lastW[key(x)]=+x.dataset.w)})}
  window.pzInsPer=function(k){if(!periods().some(p=>p.k===k)||k===per)return;per=k;const a=A();const band=a&&a.querySelector(":scope>.insband");if(!band){home();return}
-  const S=stats(perOf()),prev=Object.assign({},lastW);{const b=a.querySelector(":scope>#insbody");if(b&&DK())b.innerHTML=cols(S);else{a.querySelectorAll(":scope>#insbody,:scope>.inscard").forEach(x=>x.remove());band.insertAdjacentHTML("afterend",body(S))}}const f=a.querySelector(".insfg");if(f)f.innerHTML=figIn(S);
+  const S=stats(perOf()),prev=Object.assign({},lastW);{const b=a.querySelector(":scope>#insbody");if(b&&DK())b.innerHTML=cols(S);else{a.querySelectorAll(":scope>#insbody,:scope>.inscard,:scope>.insidn").forEach(x=>x.remove());band.insertAdjacentHTML("afterend",body(S))}}const f=a.querySelector(".insfg");if(f)f.innerHTML=figIn(S);
   a.querySelectorAll(".insper>button").forEach(x=>{const on=x.dataset.k===k;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});
   grow(prev,false);try{window.pzHeadFix&&pzHeadFix()}catch(e){}
   say(`${perOf().lab}: ${hTxt(S.mins)} hours, ${S.n} ${S.n===1?"entry":"entries"}.`)};
  function say(t){let r=document.getElementById("inslive");if(!r){r=document.createElement("div");r.id="inslive";r.className="lvsr";r.setAttribute("role","status");document.body.appendChild(r)}r.textContent="";setTimeout(()=>{r.textContent=t},60)}
- window.pzInsOpen=function(){per="12";tab="cpd";pf="ins";home();window.scrollTo(0,0)};
- window.pzInsBack=function(){pf="home";home()};
+ window.pzInsOpen=function(){per="12";ist={};tab="cpd";pf="ins";home();window.scrollTo(0,0)};
+ window.pzInsBack=function(){ist={};pf="home";home()};
  {const psX=portScreen;portScreen=function(){if(pf==="ins")return page();return psX.apply(this,arguments)}}
  /* on a computer the header carries the figures and the period switch (laid out with the Development plan's, in pz_head) */
  /* the address: /portfolio/insights while it shows */
@@ -20644,7 +20731,7 @@ html.clin[data-theme="dark"]{--lv-sl:#1a3354;--lv-sli:#b8c4d6;--lv-ring:#6e88ad;
  /* the address goes back to the Portfolio's own straight away, so signing in (and its return link) uses that */
  if(want){try{history.replaceState(history.state,"",location.pathname.replace(/insights(\.html)?\/?$/,"")+location.search+(location.hash==="#insights"?"":location.hash))}catch(e){}
   let n=0;const t=setInterval(()=>{try{if(typeof tab!=="undefined"&&tab==="cpd"&&pf==="home"&&A()&&A().querySelector(".pfhero")){clearInterval(t);want=false;pzInsOpen()}else if(++n>120){clearInterval(t);addr(false)}}catch(e){}},250)}
- window.pzIns={stats:p=>stats(p||perOf()),periods,set per(k){per=k},get per(){return per}};
+ window.pzIns={stats:p=>stats(p||perOf()),ideas:()=>ideasFor(stats(perOf()),perOf()),periods,set per(k){per=k},get per(){return per}};
 
  const st=document.createElement("style");st.id="v571ins";st.textContent=`
 html.clin{--ins-w:#00806a;--ins-p:#5a43c2;--ins-f:#9b2f73;--ins-s:#4b6a12;--ins-pp:#4a7cbf;--ins-ppn:#c3d2e6;--ins-now:#0a1f3d;--ins-rot:#7a93b8;--ins-tr:#dce4f0}
@@ -20705,6 +20792,30 @@ html.clin body #app .inscard h2{margin:0!important;font-size:19px!important;line
 #app .insq{margin:0;font-size:15px;line-height:1.45;color:var(--ink)}
 @media (min-width:1024px){html.pzo body #app>.inscols{max-width:1200px!important}#app .inscols{flex-direction:row;align-items:flex-start;gap:24px}#app .insc1{flex:2 1 520px;gap:24px}#app .insc2{flex:1 1 320px;gap:24px}
  #app .inscard{padding:22px 24px}#app .insearly{padding:28px}#app .inshome{margin-top:24px}#app .inscard.inshome{padding:20px}}
+/* v601: ideas, under a 1px line at the bottom of the card */
+html.clin{--ins-okbg:#eef6f1}
+@media (prefers-color-scheme:dark){html.clin:not([data-theme="light"]){--ins-okbg:#123a35}}
+html.clin[data-theme="dark"]{--ins-okbg:#123a35}
+#app .insidea{display:flex;flex-direction:column;align-items:flex-start;margin-top:2px;padding-top:16px;border-top:1px solid var(--line)}
+#app .insitag{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:1.4;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--blue,#1a6bff)}
+#app .insitag svg{flex-shrink:0}
+#app .insitl{display:block;margin-top:4px;font-size:17px;line-height:1.35;font-weight:600;color:var(--ink)}
+#app .insibd{margin:6px 0 0;font-size:15px;line-height:1.5;color:var(--mute);max-width:62ch}
+#app .insibs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#app .insib{flex-shrink:0;width:auto;margin:0;height:40px;min-height:40px;padding:0 16px;border-radius:999px;font:600 15px/1 Inter,-apple-system,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;box-shadow:none}
+#app .insib.dk{border:0;background:var(--cta,#0a1f3d);color:var(--cta-ink,#fff)}
+#app .insib.tx{border:0;background:none;color:var(--blue,#1a6bff);padding:0 6px}
+#app .insib:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:3px}
+#app .insidone{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;background:var(--bg,#f5f6f8);font-size:15px;line-height:1.45;color:var(--mute)}
+#app .insidone.ok{background:var(--ins-okbg);color:var(--ink)}#app .insidone b{font-weight:600}
+#app .insidone>span:not(.insidk){flex:1 1 auto;min-width:0}
+#app .insidk{display:inline-flex;flex-shrink:0;color:var(--ok,#16813f)}
+#app .insidone .insib.tx{color:var(--blue2,#1458d6)}
+#app .insidone .insib{height:36px;min-height:36px;padding:0 8px;margin-left:auto}
+#app .insidea.insin .insidone{animation:insin .45s cubic-bezier(.22,.7,.12,1) backwards}
+@keyframes insin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+#app>.insidn{margin:16px 4px 0}
+@media (prefers-reduced-motion:reduce){#app .insidea.insin .insidone{animation:none}}
 @media (prefers-reduced-motion:reduce){.insseg,.instr>i,.insmt>i,#app .insper>button{transition:none!important}}
 `;document.head.appendChild(st);
 }catch(e){console.error("v571 insights",e)}})();
