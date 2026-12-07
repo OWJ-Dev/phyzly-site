@@ -69,7 +69,8 @@ a{color:var(--blue)}
 <form id="f" hidden novalidate>
 <p class="hint" style="margin:4px 0 0">If anything shown above is abusive or shouldn't have been sent to you, email <a href="mailto:hello@phyzly.app">hello@phyzly.app</a>.</p>
 <label for="role">Your role</label>
-<input type="text" id="role" maxlength="80" autocomplete="organization-title" placeholder="e.g. Band 7 respiratory physiotherapist">
+<p class="hint" id="rlh">Your job, not your name.</p>
+<input type="text" id="role" aria-describedby="rlh" maxlength="80" autocomplete="organization-title" placeholder="e.g. Band 7 respiratory physiotherapist">
 
 <label for="name">Your name <span class="opt">(optional)</span></label>
 <p class="hint">Leave this blank if you'd rather give your role only.</p>
@@ -84,15 +85,17 @@ a{color:var(--blue)}
 <label><input type="radio" name="rel" value="oth"><span>Someone else</span></label>
 </div>
 
+<!-- v599 (Legal chat, 7 Dec 2026, item 5): the AI notice, above the text boxes. Version "ai1" is this wording as it goes live (Legal chat round 2, 7 Dec 2026; nothing was recorded under the earlier draft). Once live, a change of wording needs a new version here and in backend 037's list. -->
+<p class="note" id="ain">The person you're giving feedback to can ask an AI service to pick out strengths and areas to develop from what you write. If they do, your words and your role, not the name you give, go to Anthropic in the United States. It normally deletes them within 30 days and can't use them to train AI.</p>
 <p class="hint" style="margin-top:14px">Answer at least one of these two.</p>
 <label for="well">What do they do well?</label>
-<textarea id="well" maxlength="2000"></textarea>
+<textarea id="well" maxlength="2000" aria-describedby="ain"></textarea>
 
 <label for="work">What could they work on?</label>
-<textarea id="work" maxlength="2000"></textarea>
+<textarea id="work" maxlength="2000" aria-describedby="ain"></textarea>
 
 <label for="other">Anything else? <span class="opt">(optional)</span></label>
-<textarea id="other" maxlength="2000" style="min-height:90px"></textarea>
+<textarea id="other" maxlength="2000" aria-describedby="ain" style="min-height:90px"></textarea>
 
 <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input type="text" id="website" tabindex="-1" autocomplete="off"></div>
 
@@ -113,12 +116,12 @@ a{color:var(--blue)}
 <summary>How your information is used</summary>
 <!-- Address: the owner's current address (14 Nov 2026). Change it here, in pz_legal.js (PZL_ADDR) and at the ICO when the service address is ready. -->
 <p>Phyzly is run by Oliver Jones, trading as Phyzly, <span id="addr">13 Naseby House, Rothwell Road, Kettering, NN16 8WB</span>, who is responsible for the information on this page (ICO registration ZC298395). Contact: <a href="mailto:hello@phyzly.app">hello@phyzly.app</a>.</p>
-<p><b>What is kept:</b> your role, your name if you give it, your relationship to the person who asked, and what you write. No email address is collected. Like any website, the companies that host this page and our database record your IP address briefly in their security logs. This page has no cookies, no tracking and no analytics.</p>
-<p><b>Why, and our lawful basis:</b> so the person who asked can read your feedback and use it for their professional development. We rely on legitimate interests: theirs in getting feedback from colleagues, and ours in providing the tool.</p>
-<p><b>Who sees it:</b> the person who sent you this link, in their own Phyzly account, and anyone they choose to share their record with, such as a manager at appraisal. They can share it as a PDF or text copy, or by a read-only link to their appraisal pack that works for up to 14 days. Phyzly's owner can access the database to keep the service running, and looks at content only to fix a reported problem or when the law requires it.</p>
+<p><b>What is kept:</b> your role, your name if you give it, your relationship to the person who asked, and what you write. No email address is collected. Like any website, the company that hosts this page records your IP address in its security logs, and our database provider records it, with the approximate location worked out from it, for up to 7 days. This page has no cookies, no tracking and no analytics.</p>
+<p><b>Why, and our lawful basis:</b> so the person who asked can read your feedback and use it for their professional development. We rely on legitimate interests: theirs in getting feedback from colleagues, and ours in providing the tool. That includes, if they ask, an AI service picking out strengths and areas to develop from what you wrote.</p>
+<p><b>Who sees it:</b> the person who sent you this link, in their own Phyzly account, and anyone they choose to share their record with, such as a manager at appraisal. They can share it as a PDF or text copy, or by a read-only link to their appraisal pack that works for up to 14 days. Phyzly's owner can access the database to keep the service running, and looks at content only to fix a reported problem or when the law requires it. If they ask an AI service to pick out strengths and areas to develop, your words and your role (not the name you give) go to Anthropic, which works for us, normally deletes them within 30 days (longer only if its safety checks flag the request or the law requires it) and can't use them to train AI.</p>
 <p><b>How long:</b> until that person deletes it or closes their account.</p>
-<p><b>Where:</b> your feedback is stored in London, with our database provider, Supabase, which acts only on our instructions. Its support staff and technical logs may be outside the UK, and this page is hosted by GitHub in the United States; both are covered by safeguards approved for that purpose.</p>
-<p><b>Your rights:</b> you can ask for a copy of your feedback, or for it to be corrected or deleted, and you can object to it being kept. Ask the person you sent it to, or email us with their first name and the date you sent it. We'll reply within one month, and it's free.</p>
+<p><b>Where:</b> your feedback is stored in London, with our database provider, Supabase, which acts only on our instructions. Its support staff and technical logs may be outside the UK, and this page is hosted by GitHub in the United States; both are covered by safeguards approved for that purpose. If AI is used, your words and your role go to Anthropic in the United States, under the same kind of safeguards.</p>
+<p><b>Your rights:</b> you can ask for a copy of your feedback, or for it to be corrected or deleted, and you can object to it being kept, or to AI being used on it. Ask the person you sent it to, or email us with their first name and the date you sent it. We'll reply within one month, and it's free.</p>
 <p><b>Complaints:</b> email <a href="mailto:hello@phyzly.app">hello@phyzly.app</a> and we'll acknowledge within 30 days. You can also complain to the Information Commissioner's Office at ico.org.uk.</p>
 <p><b>Rules:</b> don't write anything abusive, threatening or illegal, and don't include web or email addresses. The person you send it to can report feedback to us, and you can report what you were sent by emailing <a href="mailto:hello@phyzly.app">hello@phyzly.app</a>. See the <a href="/terms.html">Terms</a> and the <a href="/privacy.html">Privacy policy</a>.</p>
 </details>
@@ -153,7 +156,7 @@ a{color:var(--blue)}
     document.title = "Feedback for " + name + " · Phyzly";
     $("h").textContent = "Feedback for " + name;
     $("sub").textContent = name + " has asked for your feedback on their practice" + (ctx ? ": " + ctx : "") + ". It takes a few minutes.";
-    $("n1").textContent = "Please don't include patient names or details, or web or email addresses. Your feedback goes to " + name + " only. They'll see your role, and your name if you give it. They may keep it in their portfolio and share it for their development, for example at supervision, at appraisal or in a job application.";
+    $("n1").textContent = "Please don't include patient names or details, or web or email addresses. Your feedback goes to " + name + ". They'll see your role, and your name if you give it. They may keep it in their portfolio and share it for their development, for example at supervision, at appraisal or in a job application.";
     $("agl").textContent = "I'm happy for " + name + " to keep and use my feedback in this way.";
     show("f");
   }, function(){ bad("We couldn't open this link just now.", "Check your connection, then reload the page. Your link hasn't been used."); });
@@ -173,7 +176,13 @@ a{color:var(--blue)}
     if (hasLink([v("name"), role, well, work, other].join(" "))){ err("Please take out any web or email addresses. Feedback can't include them."); return; }
     if (!$("agree").checked){ err("Tick the box to say you're happy for " + name + " to keep your feedback."); $("agree").focus(); return; }
     err(""); busy = true; $("go").disabled = true; $("go").textContent = "Sending…";
-    rpc("feedback_request_answer", { p_token: token, p_name: v("name"), p_role: role, p_rel: rel, p_well: well, p_work: work, p_other: other }).then(function(d){
+    /* v599: sent with the AI notice version ("ai1", shown above), so the notice is recorded with the feedback in one step
+       (backend 037). Until 037 runs that function isn't there (404): send it the old way, without the notice. */
+    var A = { p_token: token, p_name: v("name"), p_role: role, p_rel: rel, p_well: well, p_work: work, p_other: other };
+    rpc("feedback_request_answer_ai", Object.assign({ p_notice: "ai1" }, A)).then(null, function(e){
+      if (e && /^http 404$/.test(e.message)) return rpc("feedback_request_answer", A);
+      throw e;
+    }).then(function(d){
       if (d && d.ok === true){
         try{ history.replaceState(null, "", location.pathname); }catch(e){}
         $("h").textContent = "Thank you"; $("sub").textContent = ""; $("donet").textContent = "Your feedback has been sent to " + name + "."; show("done"); window.scrollTo(0, 0); return;
