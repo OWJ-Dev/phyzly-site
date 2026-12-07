@@ -8210,7 +8210,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v602";let rpCtx=null,rpCat=null;
+ const RP_VER="v603";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -10935,7 +10935,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    competencies:()=>({cm:S.cm||null}),
    interview:()=>({iv:S.iv||null}),
    appraisals:()=>({apPast:S.apPast||[],apTpl:S.apTpl||[]}),
-   tools:()=>({gr:S.gr||null,ap:S.ap||null,about:S.about||null,role:S.role||null,band:S.band==null?null:S.band,nq:!!S.nq,oth:S.oth||null,yr:S.yr==null?null:S.yr,crs:S.crs||null,heard:S.heard||null,rdOwn:Array.isArray(S.rdOwn)&&S.rdOwn.length?S.rdOwn:null,insHide:S.insHide&&typeof S.insHide==="object"&&!Array.isArray(S.insHide)?S.insHide:null}),
+   tools:()=>({gr:S.gr||null,ap:S.ap||null,about:S.about||null,role:S.role||null,band:S.band==null?null:S.band,nq:!!S.nq,oth:S.oth||null,yr:S.yr==null?null:S.yr,crs:S.crs||null,heard:S.heard||null,rdOwn:Array.isArray(S.rdOwn)&&S.rdOwn.length?S.rdOwn:null,insHide:S.insHide&&typeof S.insHide==="object"&&!Array.isArray(S.insHide)?S.insHide:null,pzLogged:S.pzLogged===1?1:null}),
    references:()=>({refs:S.refs&&typeof S.refs==="object"&&((S.refs.it||[]).length||(S.refs.ls||[]).length)?S.refs:null}),
    /* v585: rewards (the moving-over bonus, medals, Celebrations) */
    rewards:()=>({xp2:typeof S.xp2==="number"?S.xp2:null,ach:S.ach&&typeof S.ach==="object"&&Object.keys(S.ach).length?S.ach:null,achInit:S.achInit||null,celeb:S.celeb||null})};
@@ -10949,7 +10949,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
     const ls=(Array.isArray(R.ls)?R.ls:[]).filter(l=>l&&typeof l==="object"&&typeof l.n==="string"&&l.n.replace(/\s+/g," ").trim()).slice(0,50).map(l=>{let id=/^[A-Za-z0-9_-]{1,24}$/.test(String(l.id||""))?String(l.id):"l"+Math.random().toString(36).slice(2,9);if(ids[id])id="l"+Math.random().toString(36).slice(2,9);ids[id]=1;
      return {id,n:l.n.replace(/[\u0000-\u001f]/g," ").replace(/\s+/g," ").trim().slice(0,60),k:[...new Set((Array.isArray(l.k)?l.k:[]).filter(k=>typeof k==="string"&&/^[tds][0-9a-z]{1,8}$/.test(k)))].slice(0,500)}});
     v.refs=it.length||ls.length?{it,ls}:null},
-   tools:v=>{if("insHide" in v){const H=v.insHide,o={};if(H&&typeof H==="object"&&!Array.isArray(H))Object.keys(H).slice(0,50).forEach(k=>{if(/^[a-z_]{1,12}$/.test(k)&&DAY.test(String(H[k])))o[k]=String(H[k])});v.insHide=H&&typeof H==="object"&&!Array.isArray(H)?o:null}if("rdOwn" in v){const L=Array.isArray(v.rdOwn)?v.rdOwn:[],o=[],seen={};let nt=0,nl=0;L.forEach(x=>{if(!x||typeof x!=="object"||typeof x.t!=="string")return;const t=x.t.replace(/\s+/g," ").trim().slice(0,300),lg=typeof x.lg==="string"&&/^[A-Za-z0-9_-]{1,40}$/.test(x.lg)?x.lg:"",k=t.toLowerCase()+"|"+lg;if(!t||seen[k]||(lg?nl>=100:nt>=100))return;seen[k]=1;if(lg)nl++;else nt++;const y={i:String(x.i||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,24)||("i"+Date.now().toString(36)+o.length),t,a:/^\d{4}-\d{2}-\d{2}$/.test(String(x.a||""))?String(x.a):""};if(lg)y.lg=lg;o.push(y)});v.rdOwn=o.length?o:null}if("heard" in v&&!["col","trust","uni","social","search","else"].includes(v.heard))v.heard=null;if("about" in v){const A=v.about,o={};if(A&&typeof A==="object"&&!Array.isArray(A)){if(typeof A.area==="string"&&/^[a-z]{2,12}$/.test(A.area))o.area=A.area;if(typeof A.areaTx==="string")o.areaTx=A.areaTx.slice(0,60);if(typeof A.since==="string"&&/^\d{4}-\d{2}$/.test(A.since))o.since=A.since;if(typeof A.nf==="string"&&/^\d{4}-\d{2}$/.test(A.nf))o.nf=A.nf;if(typeof A.n==="string"&&A.n)o.n=A.n.slice(0,2000);if(typeof A.org==="string"&&A.org)o.org=A.org.slice(0,100);if(A.rsq===1||A.rsq===true)o.rsq=1;if(typeof A.uni==="string"&&A.uni)o.uni=A.uni.slice(0,100);if(A.lk&&typeof A.lk==="object"&&!Array.isArray(A.lk)){const L={};Object.keys(A.lk).slice(0,3000).forEach(k=>{const v=A.lk[k];if(/^[cfv]:[A-Za-z0-9_-]{1,64}$/.test(k)&&typeof v==="string"&&/^(none|cur|[a-z0-9]{4,24})$/.test(v))L[k]=v});o.lk=L}
+   tools:v=>{if("pzLogged" in v)v.pzLogged=v.pzLogged===1?1:null;if("insHide" in v){const H=v.insHide,o={};if(H&&typeof H==="object"&&!Array.isArray(H))Object.keys(H).slice(0,50).forEach(k=>{if(/^[a-z_]{1,12}$/.test(k)&&DAY.test(String(H[k])))o[k]=String(H[k])});v.insHide=H&&typeof H==="object"&&!Array.isArray(H)?o:null}if("rdOwn" in v){const L=Array.isArray(v.rdOwn)?v.rdOwn:[],o=[],seen={};let nt=0,nl=0;L.forEach(x=>{if(!x||typeof x!=="object"||typeof x.t!=="string")return;const t=x.t.replace(/\s+/g," ").trim().slice(0,300),lg=typeof x.lg==="string"&&/^[A-Za-z0-9_-]{1,40}$/.test(x.lg)?x.lg:"",k=t.toLowerCase()+"|"+lg;if(!t||seen[k]||(lg?nl>=100:nt>=100))return;seen[k]=1;if(lg)nl++;else nt++;const y={i:String(x.i||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,24)||("i"+Date.now().toString(36)+o.length),t,a:/^\d{4}-\d{2}-\d{2}$/.test(String(x.a||""))?String(x.a):""};if(lg)y.lg=lg;o.push(y)});v.rdOwn=o.length?o:null}if("heard" in v&&!["col","trust","uni","social","search","else"].includes(v.heard))v.heard=null;if("about" in v){const A=v.about,o={};if(A&&typeof A==="object"&&!Array.isArray(A)){if(typeof A.area==="string"&&/^[a-z]{2,12}$/.test(A.area))o.area=A.area;if(typeof A.areaTx==="string")o.areaTx=A.areaTx.slice(0,60);if(typeof A.since==="string"&&/^\d{4}-\d{2}$/.test(A.since))o.since=A.since;if(typeof A.nf==="string"&&/^\d{4}-\d{2}$/.test(A.nf))o.nf=A.nf;if(typeof A.n==="string"&&A.n)o.n=A.n.slice(0,2000);if(typeof A.org==="string"&&A.org)o.org=A.org.slice(0,100);if(A.rsq===1||A.rsq===true)o.rsq=1;if(typeof A.uni==="string"&&A.uni)o.uni=A.uni.slice(0,100);if(A.lk&&typeof A.lk==="object"&&!Array.isArray(A.lk)){const L={};Object.keys(A.lk).slice(0,3000).forEach(k=>{const v=A.lk[k];if(/^[cfv]:[A-Za-z0-9_-]{1,64}$/.test(k)&&typeof v==="string"&&/^(none|cur|[a-z0-9]{4,24})$/.test(v))L[k]=v});o.lk=L}
      const M=/^\d{4}-(0[1-9]|1[0-2])$/,ST=["stu","app","q","5n","5","6","7","8","nb","oth"],ID=/^[a-z0-9]{4,24}$/;
      if(Array.isArray(A.hist))o.hist=A.hist.filter(e=>e&&typeof e==="object"&&ID.test(String(e.id))&&/^[a-z]{2,12}$/.test(String(e.a))&&M.test(e.f)&&M.test(e.t)&&e.f<=e.t&&ST.includes(e.st)).slice(0,200).map(e=>{const x={id:e.id,a:e.a,f:e.f,t:e.t,st:e.st};if(typeof e.ax==="string")x.ax=e.ax.slice(0,60);if(["rotation","placement","post"].includes(e.w))x.w=e.w;if(typeof e.n==="string"&&e.n)x.n=e.n.slice(0,2000);if(typeof e.o==="string"&&e.o)x.o=e.o.slice(0,100);if(typeof e.u==="string"&&e.u)x.u=e.u.slice(0,100);return x});
      if(Array.isArray(A.ms))o.ms=A.ms.filter(m=>m&&typeof m==="object"&&ID.test(String(m.id))&&M.test(m.d)&&ST.includes(m.st)).slice(0,100).map(m=>{const x={id:m.id,d:m.d,st:m.st};if(ST.includes(m.from))x.from=m.from;return x})}v.about=o}
@@ -10970,7 +10970,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
   /* v452: what belongs to an account on this device. Removed when you sign out, and before a different
      account is used here, so one person's Portfolio can never be read by, or copied into, another's
      (security pass 10 Nov 2026, findings 1 and 3). v454: rotation, qualification and export dates added (R9). */
-  const ACCT_K=["shT","soV","soT","ap","apPast","apTpl","cpd","plc","hc","otj","otjT","ksb","pre","cm","iv","gr","grV","rqT","pfp","role","band","nq","oth","crs","yr","pzAsk","pzAskIds","qualAt","prevRole","rot","rotDate","cpdX","about","cfDraft","tlOrd","heard","rdOwn","refs","refStyle","drafts","drSy","xp2","ach","achInit","achHello","achQ","celeb","insHide"];
+  const ACCT_K=["shT","soV","soT","ap","apPast","apTpl","cpd","plc","hc","otj","otjT","ksb","pre","cm","iv","gr","grV","rqT","pfp","role","band","nq","oth","crs","yr","pzAsk","pzAskIds","qualAt","prevRole","rot","rotDate","cpdX","about","cfDraft","tlOrd","heard","rdOwn","refs","refStyle","drafts","drSy","xp2","ach","achInit","achHello","achQ","celeb","insHide","pzLogged"];
   const dropAcct=()=>{ACCT_K.forEach(k=>delete S[k]);delete S.sy;try{pzDevReset()}catch(e){}};
   const photosIn=o=>{const out=new Set();(JSON.stringify(o||null).match(/"(?:ph|pd)[a-z0-9]{8,}"/g)||[]).forEach(x=>out.add(x.slice(1,-1)));return out};
   const wipePhotos=async()=>{try{const ks=await phKeys();for(const k of ks)await phDel(k)}catch(e){}};
@@ -18517,7 +18517,7 @@ html.pzbuild #app #pftools>*:nth-child(2){animation-delay:1.87s}html.pzbuild #ap
   /* the controls in one card: search, order and Tags, then Add entry and Add a photo */
   if(!L.querySelector(":scope>.pzlc")){const qw=L.querySelector(":scope>.cpqw"),ad=L.querySelector(":scope>.cpa2");if(qw||ad){const c=document.createElement("div");c.className="pzlc";L.prepend(c);if(qw)c.appendChild(qw);if(ad)c.appendChild(ad)}}
   mvBk();mvMo();requestAnimationFrame(()=>{mvBk();mvMo()});
-  const n=(S.cpd||[]).length;dk.classList.toggle("pzemp",!n&&!(cp.v==="form"&&typeof cf!=="undefined"&&cf));   /* (v601, owner 7 Dec 2026 19:00: with nothing logged yet, Add entry still opens the form on the right) */   /* (a count, not a sort: this runs on every redraw, keystrokes in the form included) */
+  const n=(()=>{try{return cpdAll().length}catch(e){return (S.cpd||[]).length}})();dk.classList.toggle("pzemp",!n&&!(cp.v==="form"&&typeof cf!=="undefined"&&cf));   /* (v601, owner 7 Dec 2026 19:00: with nothing logged yet, Add entry still opens the form on the right) */   /* (a count, not a sort: this runs on every redraw, keystrokes in the form included) */
   if(cp.v==="list"&&formIds){const nw=(S.cpd||[]).find(e=>e&&e.id&&!formIds.has(e.id));formIds=null;if(nw)openId=nw.id}
   if(cp.v==="list"&&n){if(!openId||!byId(openId)){const h=hashId();openId=h&&byId(h)?h:rows()[0].id}
    /* with a search or filter on, the open entry is one of those shown */
@@ -18822,7 +18822,8 @@ html.pzlg #app .pzev button:focus-visible{outline:2px solid var(--focus);outline
   if(!w){w=document.createElement("div");w.className="pzcol2";t.before(w);w.appendChild(t)}
   w.querySelectorAll(":scope>.pzls2,:scope>.pzlists").forEach(x=>x.remove());
   const n=rdAll().length,d=rlDone().length,r=window.pzRf?pzRf.count():rfAll().length;
-  const rc=n?n+" to read":d?"All read":"Nothing yet",fc=r?r+(r===1?" reference":" references"):"Nothing yet";
+  const e0=!!(window.pzNoEntries&&pzNoEntries());   /* v603: before the first entry */
+  const rc=n?n+" to read":d?"All read":e0?"Nothing saved yet":"Nothing yet",fc=r?r+(r===1?" reference":" references"):e0?"No references yet":"Nothing yet";
   w.insertAdjacentHTML("beforeend",`<div class="sec pzls2" role="heading" aria-level="2">Your lists</div><div class="pzlists" role="group" aria-label="Your lists">`+
    `<button class="pzlt" onclick="rdOpen('home')"><span class="pzlti">${SV(IC.book)}</span><span class="pzltx"><b>Reading list</b><span>${rc}</span></span></button>`+
    `<button class="pzlt" onclick="rfOpen('home')"><span class="pzlti">${SV(IC.quote)}</span><span class="pzltx"><b>Reference list</b><span>${fc}</span></span></button></div>`)}
@@ -20658,15 +20659,24 @@ html.clin[data-theme="dark"]{--lv-sl:#1a3354;--lv-sli:#b8c4d6;--lv-ring:#6e88ad;
  const figs=S=>`<div class="nvst insfg" role="group" aria-label="This period in numbers">${figIn(S)}</div>`;
  function perSw(){const P=periods();return `<div class="seg pztb insper" role="group" aria-label="Period">`+P.map(p=>`<button type="button" class="${p.k===per?"on":""}" aria-pressed="${p.k===per}" data-k="${p.k}" onclick="pzInsPer('${p.k}')">${p.lab}</button>`).join("")+`</div>`}
 
+ /* ---------- v603: before the first entry. Outline cards: dashed bars where the charts will be, no figures made up ---------- */
+ const DASH=`<span class="insz-d" aria-hidden="true"></span>`;
+ const zc=(cls,t,line,body)=>card(cls,t,line,body).replace(`class="inscard ${cls}"`,`class="inscard ${cls} insz"`);
+ function zero(){const row=(t,v)=>`<div class="insz-r"><span>${t}</span>${DASH}<b>${v}</b></div>`;
+  return {hero:`<section class="inscard insz-hero" aria-labelledby="inszh"><h2 id="inszh">Your insights fill in as you log</h2><p class="inssub">Each entry adds to the charts below. They start working from your first entry.</p><button type="button" class="lvb dk insadd" onclick="cpdNew()"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add entry</button></section>`,
+   mix:zc("insmixc","Mix of learning","The HCPC asks for a mix of different types of learning.",`<span class="insz-d big" aria-hidden="true"></span><p class="inssub insz-t">Your first entry shows here.</p>`),
+   pp:zc("insppc","Pillars of practice","",`<div class="insz-rows">${PILL.map(x=>row(x[1],"0 h")).join("")}</div>`),
+   refl:zc("insrec","Reflections and evidence","",`<div class="insz-rows">${row("Reflections","0")}${row("Evidence","0")}</div>`)}}
  /* ---------- the page ---------- */
  const total=()=>all().length;
  function page(){if(periods().every(p=>p.k!==per))per="12";
-  const n=total(),early=n<5,S=early?null:stats(perOf());
+  /* v603 (owner's brief, 7 Dec 2026 18:43): the charts work from the first entry; before the first entry ever, an
+     empty page of outline cards (once someone has logged, the page shows zeros instead, even if every entry goes) */
+  const n=total(),early=n===0&&!!(window.pzNoEntries&&pzNoEntries()),S=early?null:stats(perOf());
   /* the header band is drawn here (rather than gathered up afterwards, as most pages' are) so the figures and the
      period switch are on the navy before the header and melt rules run */
   let h=`<div class="nvband nvtab insband">`+head()+tabs()+`<button class="lnk" onclick="pzInsBack()">‹ Portfolio</button><h1 style="font-size:1.6rem;margin:6px 0 2px">Insights</h1><p class="tag" style="margin:0 0 12px">Your CPD at a glance, for audits and appraisals.</p>`+(early?"":(DK()?figs(S):"")+perSw())+`</div>`;
-  const ec=`<section class="inscard insearly" aria-labelledby="insearlyh"><h2 id="insearlyh">Your insights start after 5 entries</h2><p class="insbig">Once there’s enough in your log, this page shows your mix of learning, your pillars of practice and where your reflections are. You’ve logged ${n} so far.</p>${meter("early",n,5)}<button type="button" class="lvb dk insadd" onclick="cpdNew()"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add entry</button></section>`;
-  if(early)h+=DK()?`<div class="inscols"><div class="insc1">${ec}</div><div class="insc2"></div></div>`:ec;
+  if(early){const Z=zero();h+=DK()?`<div class="inscols"><div class="insc1">${Z.hero}${Z.mix}${Z.pp}</div><div class="insc2">${Z.refl}</div></div>`:Z.hero+Z.mix+Z.refl+Z.pp}
   else h+=body(S);
   const a=A();a.innerHTML=h;a.classList.add("nvpg");grow(null,true);addr(true)}
  /* bars and meters: drawn at their widths when the page opens (the cards rise with them); when the period changes they ease from where they were to the new widths */
@@ -20708,12 +20718,15 @@ html.clin[data-theme="dark"]{--lv-sl:#1a3354;--lv-sli:#b8c4d6;--lv-ring:#6e88ad;
   PILL.forEach(x=>{const m=S.Pm[x[0]];if(q===null||m<q.m)q={n:x[1],m}});
   const anyP=PILL.some(x=>S.Pm[x[0]]>0);
   return `<section class="inscard inshome" aria-labelledby="inshomeh"><div class="inshh pzcardh"><h2 id="inshomeh" class="pzcardt">Insights</h2>${pzSeeAll("pzInsOpen()","See all insights")}</div>`+
-   `<p class="inslab">Mix of learning, last 12 months</p>`+(T?mixBar(S,"hmix",true)+`<div class="inskey">`+KINDS.map(k=>`<div><span class="inssw" style="background:${COL[k[0]]}" aria-hidden="true"></span><span>${k[1]}</span><b>${pct(S.K[k[0]],T)}%</b></div>`).join("")+`</div>`:`<p class="insnote">Nothing logged in the last 12 months.</p>`)+
+   `<p class="inslab">Mix of learning, last 12 months</p>`+(T?mixBar(S,"hmix",true)+`<div class="inskey">`+KINDS.map(k=>`<div><span class="inssw" style="background:${COL[k[0]]}" aria-hidden="true"></span><span>${k[1]}</span><b>${pct(S.K[k[0]],T)}%</b></div>`).join("")+`</div>`:(S.n?`<p class="insnote">No hours logged in the last 12 months.</p>`:`<p class="insnote">Nothing logged in the last 12 months.</p>`))+
    `<div class="inshr"></div><p class="insq">${anyP?`Your quietest pillar: ${q.n} (${hWord(q.m)})`:"No pillars chosen on your entries in the last 12 months."}</p></section>`}
  /* computer: the last thing in the right column (under the Reading list and Reference list tiles); phone: right under
     the CPD log card */
  function homeFix(){const a=A();if(!a||!(typeof tab!=="undefined"&&tab==="cpd"&&pf==="home"))return;const old=a.querySelector(".inshome");
-  if(total()<5){if(old)old.remove();return}
+  if(!total()&&window.pzNoEntries&&pzNoEntries()){const col=DK()?a.querySelector(":scope>.pzcol2"):null,hero=a.querySelector(":scope>.pfhero");if(DK()?!col:!hero)return;if(old&&old.classList.contains("insz"))return;if(old)old.remove();
+   const html=`<section class="inscard inshome insz" aria-labelledby="inshomeh"><div class="inshh pzcardh"><h2 id="inshomeh" class="pzcardt">Insights</h2></div><p class="inslab">Mix of learning</p><span class="insz-d big" aria-hidden="true"></span><p class="inssub insz-t">Your mix of learning and pillars of practice appear here after your first entry.</p></section>`;
+   if(col)col.insertAdjacentHTML("beforeend",html);else hero.insertAdjacentHTML("afterend",html);return}
+  if(old&&old.classList.contains("insz"))old.remove();
   const col=DK()?a.querySelector(":scope>.pzcol2"):null,hero=a.querySelector(":scope>.pfhero");if(DK()?!col:!hero)return;
   const html=homeCard(),sig=html.length+html.slice(-60),placed=old&&(col?old.parentElement===col&&!old.nextElementSibling:old.previousElementSibling===hero);
   if(old&&placed&&old.dataset.h===sig)return;if(old)old.remove();
@@ -20816,6 +20829,16 @@ html.clin[data-theme="dark"]{--ins-okbg:#123a35}
 @keyframes insin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 #app>.insidn{margin:16px 4px 0}
 @media (prefers-reduced-motion:reduce){#app .insidea.insin .insidone{animation:none}}
+/* v603: before the first entry */
+#app .insz-d{display:block;height:10px;border-radius:999px;border:1.5px dashed #c6d0de;background:var(--bg,#f5f6f8);box-sizing:border-box;flex:1 1 auto;min-width:40px}
+#app .insz-d.big{height:18px;width:100%}
+@media (prefers-color-scheme:dark){html.clin:not([data-theme="light"]) #app .insz-d{border-color:#3a4d6b;background:#1b2b45}}
+html.clin[data-theme="dark"] #app .insz-d{border-color:#3a4d6b;background:#1b2b45}
+#app .insz-rows{display:flex;flex-direction:column;gap:12px}
+#app .insz-r{display:flex;align-items:center;gap:12px;font-size:15px;line-height:1.4;color:var(--mute)}#app .insz-r>span:first-child{flex:0 0 130px;min-width:0}#app .insz-r b{font-weight:600;min-width:28px;text-align:right;font-variant-numeric:tabular-nums}
+#app .insz-t{margin:0}
+#app .insz-hero{box-shadow:var(--sh2,0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06))!important;align-items:flex-start}#app .insz-hero .inssub{margin:-6px 0 0}
+@media (max-width:360px){#app .insz-r>span:first-child{flex-basis:96px}}
 @media (prefers-reduced-motion:reduce){.insseg,.instr>i,.insmt>i,#app .insper>button{transition:none!important}}
 `;document.head.appendChild(st);
 }catch(e){console.error("v571 insights",e)}})();
@@ -23514,6 +23537,111 @@ html.clin[data-theme="dark"]{--pzall-tr:#2a4266;--pzall-fill:#e8f1ff;--pzall-cnt
 .pzach-ys{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;margin-top:14px;padding:0 16px;border:0;border-radius:14px;background:var(--cta,#0a1f3d);color:var(--cta-ink,#fff);font:600 15px/1.2 Inter,system-ui,sans-serif;cursor:pointer;text-align:left}
 @media (prefers-reduced-motion:reduce){.pzring.anim .seg.c,.pzring.anim .halo,.pzring.anim .tick{animation:none!important}.pzring.anim .seg.c{stroke:#0a1f3d}}`;document.head.appendChild(st);
 })();
+
+/* ---------- v603: before the first entry (owner's brief, 7 Dec 2026 18:43; boards "Portfolio: before the first entry",
+   "CPD log: before the first entry" and "Insights: before the first entry"). Portfolio only.
+   Someone who hasn't logged anything yet (no entries, and never had: S.achInit is set at the first entry and kept with
+   the account) sees what each place will hold instead of empty charts. Nothing is made up: flat month pills, dashed
+   outlines and zeros. The moment an entry is saved everything is the usual page, with the usual save reward. If every
+   entry is later deleted the pages show zeros, not these; only the CPD log's own empty card comes back.
+   - Portfolio home: the CPD log card ("Log your first piece of CPD", 12 flat month pills, Add entry and Add a photo
+     side by side, no See all); Achievements, the First entry medal still to earn; Insights, an outline (pz_ins.js);
+     the list tiles say "Nothing saved yet" and "No references yet" (pz_lists.js).
+   - CPD log: one raised card (Nothing logged yet, Add entry, Add a photo) and "What counts as CPD?"; the figures,
+     search, order, Tags and the swipe hint wait for the first entry. Import stays, as a quiet line.
+   - Insights: outline cards (pz_ins.js). ---------- */
+(function(){try{
+ if(window.PZ_ONLY!=="portfolio")return;
+ const A=()=>document.getElementById("app");
+ const DK=()=>{try{return matchMedia("(min-width:1024px)").matches}catch(e){return false}};
+ const all=()=>{try{return cpdAll()}catch(e){return (S.cpd||[])}};
+ /* nothing logged, ever */
+ /* (Fable review) S.pzLogged, kept with the account, is set the first time an entry is seen, however it came (an
+    import, a preceptorship meeting, an account from before the rewards' own record, S.achInit, began) */
+ window.pzNoEntries=function(){try{return !all().length&&!S.achInit&&S.pzLogged!==1}catch(e){return false}};
+ function mark(){try{if(S.pzLogged!==1&&all().length){S.pzLogged=1;save()}}catch(e){}}
+ const MONL=["J","F","M","A","M","J","J","A","S","O","N","D"],MON3=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+ const pills=()=>{const now=new Date();return `<div class="pzem-mo" aria-hidden="true">`+Array.from({length:12},(z,k)=>`<span><i></i><em>${(DK()?MON3:MONL)[(now.getMonth()-11+k+24)%12]}</em></span>`).join("")+`</div>`};
+ const BTNS=()=>`<div class="pfh-a"><button class="go" onclick="cpdNew()">+ Add entry</button><label class="opt phb pfh-ph">📷 Add a photo<input type="file" accept="image/*" capture="environment" onchange="cpdSnap(this.files)"></label></div>`;
+
+ /* ---------- Portfolio home: the CPD log card ---------- */
+ {const ph0=pfHero;pfHero=function(){if(!window.pzNoEntries())return ph0.apply(this,arguments);
+  return `<div class="nvfl pfhero nvc pzem-h"><div class="pfc-h pzcardh"><h2 class="pfc-t pzcardt">CPD log</h2></div><div class="pzem-in"><p class="pzem-big">Log your first piece of CPD</p><p class="pzem-tx">It takes about a minute. A course, an in-service, something you read or a supervision session all count.</p></div>${pills()}${BTNS()}</div>`}}
+
+ /* ---------- Portfolio home: Achievements, the first medal to earn ---------- */
+ function achCard(){if(!window.pzAch||!pzAch.DEF||!pzAch.DEF.cfirst)return "";
+  return `<section class="pzach-st pzem-ach" id="pzachst" aria-labelledby="pzachst-h"><div class="pzach-sth pzcardh"><h2 id="pzachst-h" class="pzcardt">Achievements</h2></div><div class="pzem-am">${pzAch.medal(pzAch.DEF.cfirst,{s:76,next:true,pc:0})}<div><b>First entry</b><small class="pzem-to">1 entry to go</small><p>Your first medal is one entry away.</p></div></div></section>`}
+ function homeFix(a){const old=document.getElementById("pzachst");
+  if(!window.pzNoEntries()){if(old&&old.classList.contains("pzem-ach"))old.remove();return}
+  if(old&&!old.classList.contains("pzem-ach"))old.remove();if(document.querySelector("#pzachst.pzem-ach"))return;const h=achCard();if(!h)return;
+  const hero=a.querySelector(":scope>.pfhero");if(!hero)return;
+  if(DK()){let w=a.querySelector(":scope>.pzcol1");if(!w){w=document.createElement("div");w.className="pzcol1";hero.after(w)}w.insertAdjacentHTML("afterbegin",h)}
+  else{const c2=a.querySelector(":scope>.pzcol2");if(c2)c2.insertAdjacentHTML("afterend",h);else{const tools=[...a.querySelectorAll(".sec,h2,.mgh")].find(x=>/^Your tools/.test(x.textContent.trim()));if(tools)tools.insertAdjacentHTML("beforebegin",h);else a.insertAdjacentHTML("beforeend",h)}}}
+
+ /* ---------- the CPD log: its own empty card (whenever nothing is in it) ---------- */
+ const CHIPS=["A course or study day","An in-service","Something you read","Supervision","Teaching others","Reflecting on a case","A conference","Feedback from a colleague"];
+ const DOC='<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v11a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2zM14 3v5h5"/></svg>';
+ function logFix(a){if(all().length)return;const L=a.querySelector(".dk2:not(.hcs):not(.duo)>.dkl")||a;if(L.querySelector(":scope>.pzemt"))return;
+  /* the controls (Add entry, Add a photo) move into the card; the rest waits for the first entry */
+  const ad=L.querySelector(".pzlc .cpa2")||L.querySelector(":scope>.cpa2");let btns=ad;
+  if(!btns){const go=[...L.querySelectorAll(":scope>button.go")].find(b=>b.getAttribute("onclick")==="cpdNew()"),ph=L.querySelector(":scope>label.phb");if(go||ph){btns=document.createElement("div");btns.className="cpa2";if(go)btns.appendChild(go);if(ph)btns.appendChild(ph)}}
+  const imp=[...L.querySelectorAll("button.opt")].find(b=>b.getAttribute("onclick")==="imOpen()");
+  const note=[...L.querySelectorAll(":scope>.note")].find(n=>/^Nothing logged yet/.test(n.textContent.trim()));
+  const pzlc=L.querySelector(":scope>.pzlc");
+  const w=document.createElement("div");w.className="pzemt";
+  w.innerHTML=`<section class="s2card pzem-c pzem-r" aria-labelledby="pzem-lh"><span class="pzem-ic" aria-hidden="true">${DOC}</span><div><h2 id="pzem-lh" class="pzem-big pzem-22">Nothing logged yet</h2><p class="pzem-tx">Everything you log lands here, newest first, with its reflection and evidence, ready for your audit pack.</p></div><div class="pzem-bt"></div></section>`+
+   `<section class="s2card pzem-c" aria-labelledby="pzem-wh"><h2 id="pzem-wh" class="pzem-h2">What counts as CPD?</h2><p class="pzem-tx">More than you might think. Any of these, and anything else you learnt from:</p><ul class="pzem-chips">${CHIPS.map(c=>`<li>${c}</li>`).join("")}</ul><p class="pzem-tx">Not sure which type it is? Log it anyway. You can change it later.</p>${imp?`<p class="pzem-tx pzem-im">Already keep a CPD log in a spreadsheet? <button type="button" class="lnk" onclick="imOpen()">Import it</button></p>`:""}</section>`;
+  const band=L.querySelector(":scope>.pzlh")||L.querySelector(":scope>.nvband");
+  if(pzlc)pzlc.before(w);else if(band)band.after(w);else if(btns&&btns.parentElement===L)btns.before(w);else L.prepend(w);
+  if(btns)w.querySelector(".pzem-bt").appendChild(btns);
+  if(pzlc&&!pzlc.querySelector("button,input,label"))pzlc.remove();
+  if(imp)imp.remove();if(note)note.remove();
+  /* (Fable review) the Inbox and Capture's introduction, when there are any, come first */
+  ["#pzdr","#pzc2in"].forEach(q=>{const x=L.querySelector(q);if(x&&x.parentElement===L&&w.compareDocumentPosition(x)&Node.DOCUMENT_POSITION_FOLLOWING)w.before(x)})}
+
+ /* ---------- after each draw ---------- */
+ {const h0=home;home=function(){mark();const r=h0.apply(this,arguments);try{const a=A();if(a&&typeof tab!=="undefined"&&tab==="cpd"){if(pf==="home")homeFix(a);if(pf==="cpd"&&cp.v==="list")logFix(a)}}catch(e){console.error("pz empty",e)}return r}}
+ try{matchMedia("(min-width:1024px)").addEventListener("change",()=>{try{if(tab==="cpd"&&(pf==="home"||pf==="cpd"))home()}catch(e){}})}catch(e){}
+
+ const st=document.createElement("style");st.id="pzempty";st.textContent=`
+#app .pzem-big{margin:0;font-size:19px;line-height:1.3;font-weight:700;color:var(--ink)}
+#app .pzem-big.pzem-22{font-size:22px;letter-spacing:-.01em}
+#app .pzem-tx{margin:0;font-size:15px;line-height:1.5;color:var(--mute,#4a6285)}
+#app .pzem-in{display:flex;flex-direction:column;gap:6px}
+#app .pzem-mo{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;margin:4px 0}
+#app .pzem-mo i{display:block;height:8px;border-radius:999px;background:var(--pzem-pill,#e6ebf3)}
+#app .pzem-mo em{display:block;margin-top:8px;text-align:center;font-style:normal;font-size:13px;font-weight:600;color:var(--pzem-mlab,#566a88)}
+html.clin{--pzem-pill:#e6ebf3;--pzem-mlab:#566a88;--pzem-chip:#f5f6f8;--pzem-dash:#c6d0de}
+@media (prefers-color-scheme:dark){html.clin:not([data-theme="light"]){--pzem-pill:#2a4266;--pzem-mlab:#a9b8cf;--pzem-chip:#081426;--pzem-dash:#3a4d6b}}
+html.clin[data-theme="dark"]{--pzem-pill:#2a4266;--pzem-mlab:#a9b8cf;--pzem-chip:#081426;--pzem-dash:#3a4d6b}
+#app .pzem-h .pfh-a{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#app .pzem-h .pfh-a>*{width:100%!important;min-width:0!important;margin:0!important;box-sizing:border-box}
+html.pzhm #app>.pfhero.pzem-h>.pfh-a>*{height:50px!important;min-height:50px;font-size:17px!important;justify-content:center}
+html.pzhm #app>.pfhero.pzem-h{row-gap:16px}
+#app .pzem-h .pfh-a>.go{order:0!important}#app .pzem-h .pfh-a>.pfh-ph{order:1!important}
+/* Achievements before the first entry */
+#app .pzem-ach .pzach-sth{margin-bottom:12px}
+#app .pzem-am{display:flex;align-items:center;gap:16px}#app .pzem-am b{display:block;font-size:17px;font-weight:700;color:var(--ink)}
+#app .pzem-am .pzem-to{display:block;margin-top:2px;font-size:15px;font-weight:600;color:var(--pri,#1a6bff)}
+#app .pzem-am p{margin:4px 0 0;font-size:15px;line-height:1.5;color:var(--mute,#4a6285)}
+/* the CPD log before anything is in it */
+#app .pzemt{display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px;margin:16px 0 0;width:100%;box-sizing:border-box}
+#app .pzem-c{flex:999 1 400px;min-width:0;display:flex;flex-direction:column;gap:14px;margin:0!important;padding:22px 20px;text-align:left;box-sizing:border-box}
+#app .pzem-r{flex:1 1 420px;max-width:520px;gap:16px;box-shadow:var(--sh2,0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06))!important}
+#app .pzem-r h2{margin:0}#app .pzem-r .pzem-tx{margin-top:6px}
+#app .pzem-ic{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--soft,#f4f7fb);color:var(--ink)}
+#app .pzem-bt>.cpa2{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+#app .pzem-bt>.cpa2>*{width:100%!important;min-width:0;margin:0!important;box-sizing:border-box}
+#app .pzem-h2{margin:0;font-size:22px;line-height:1.25;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+#app .pzem-c .pzem-h2+.pzem-tx{margin-top:-6px}
+#app .pzem-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+#app .pzem-chips li{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border-radius:999px;background:var(--pzem-chip);border:1px solid var(--line,#dce4f0);font-size:14px;line-height:1.3;color:var(--ink);box-sizing:border-box}
+#app .pzem-im .lnk{padding:0;margin:0;width:auto;min-height:0;display:inline;text-decoration:underline;font:inherit;color:var(--blue,#1a6bff);background:none;border:0;cursor:pointer}
+@media (max-width:1023px){#app .pzem-r{max-width:none}}
+@media (max-width:360px){#app .pzem-bt>.cpa2,#app .pzem-h .pfh-a{grid-template-columns:minmax(0,1fr)!important}}
+@media (max-width:260px){#app .pzem-mo{gap:2px}#app .pzem-mo em{font-size:11px}#app .pzem-am{flex-direction:column;align-items:flex-start}#app .pzem-am .pzmd{--s:56px!important}#app .pzem-ach .pzcardt{overflow-wrap:anywhere}}
+`;document.head.appendChild(st);
+}catch(e){console.error("v603 empty",e)}})();
 
 /* ===================== v596: one type scale for headings (owner 4 Dec 2026, 20:30) =====================
    The scale itself is window.PZ_SCALE (patches/patch553a.py, so the Claude version has it too). Loaded last, this
