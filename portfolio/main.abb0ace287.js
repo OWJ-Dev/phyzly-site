@@ -8210,7 +8210,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v603";let rpCtx=null,rpCat=null;
+ const RP_VER="v604";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -21046,14 +21046,15 @@ html.clin[data-theme="dark"] #app .insz-d{border-color:#3a4d6b;background:#1b2b4
 @keyframes pzaiturn{to{--pzai:360deg}}
 @keyframes pzaitw{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.55);opacity:.55}}
 @keyframes pzaiwi{from{opacity:0;filter:blur(6px)}to{opacity:1;filter:none}}
-#app .pzai,.pzaiw{position:relative;isolation:isolate;--pzfill:var(--card,#fff)}
+#app .pzai,.pzaiw,#app .pzrtx.pzair{position:relative;isolation:isolate;--pzfill:var(--card,#fff)}
+#app .pzrtx.pzair{border-color:transparent!important}
 #app .pzai{background:transparent!important;border-color:transparent!important;overflow:visible!important}
-#app .pzai::after,#app .pzai::before,.pzaiw::after,.pzaiw::before{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;animation:pzaiturn 9s linear infinite}
-#app .pzai::after,.pzaiw::after{z-index:-1;border:1.5px solid transparent;background:linear-gradient(var(--pzfill),var(--pzfill)) padding-box,conic-gradient(from var(--pzai),${RING}) border-box}
-#app .pzai::before,.pzaiw::before{z-index:-2;background:conic-gradient(from var(--pzai),${RING});filter:blur(12px);opacity:0;transition:opacity .45s ease}
+#app .pzai::after,#app .pzai::before,.pzaiw::after,.pzaiw::before,#app .pzrtx.pzair::after,#app .pzrtx.pzair::before{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;animation:pzaiturn 9s linear infinite}
+#app .pzai::after,.pzaiw::after,#app .pzrtx.pzair::after{z-index:-1;border:1.5px solid transparent;background:linear-gradient(var(--pzfill),var(--pzfill)) padding-box,conic-gradient(from var(--pzai),${RING}) border-box}
+#app .pzai::before,.pzaiw::before,#app .pzrtx.pzair::before{z-index:-2;background:conic-gradient(from var(--pzai),${RING});filter:blur(12px);opacity:0;transition:opacity .45s ease}
 #app .pzai:hover::before,#app .pzai:focus-visible::before{opacity:.3}
-#app .pzai.pzrun::after,#app .pzai.pzrun::before,.pzaiw.pzrun::after,.pzaiw.pzrun::before{animation-duration:1.8s}
-#app .pzai.pzrun::before,.pzaiw.pzrun::before{opacity:.5}
+#app .pzai.pzrun::after,#app .pzai.pzrun::before,.pzaiw.pzrun::after,.pzaiw.pzrun::before,#app .pzrtx.pzair.pzrun::after,#app .pzrtx.pzair.pzrun::before{animation-duration:1.8s}
+#app .pzai.pzrun::before,.pzaiw.pzrun::before,#app .pzrtx.pzair.pzrun::before{opacity:.5}
 #app .pzai.pzrun{cursor:progress}
 #app .pzai.pzlock::after,#app .pzai.pzlock::before{animation:none;--pzai:200deg}
 #app .pzai.pzlock::before,#app .pzai.pzlock:hover::before,#app .pzai.pzlock:focus-visible::before{opacity:0}
@@ -21086,9 +21087,9 @@ html.clin[data-theme="dark"] #app .insz-d{border-color:#3a4d6b;background:#1b2b4
 #app .pzchip:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:2px}
 #app .pzchip .pzaisr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #app .aib.pzai{border-radius:14px}
-@media (prefers-reduced-motion:reduce){#app .pzai::after,#app .pzai::before,.pzaiw::after,.pzaiw::before,.pzrun .pzaisp path,#app .pzchip.pzin,.pzaiov .pzw{animation:none!important}
- #app .pzai.pzrun::before,.pzaiw.pzrun::before{opacity:.35}#app .pzai::before{transition:none}}
-@media (forced-colors:active){#app .pzai,.pzaiw>textarea,.pzaiw>input{border-color:ButtonText!important}#app .pzai::after,#app .pzai::before,.pzaiw::after,.pzaiw::before{display:none}}`;document.head.appendChild(st)})();
+@media (prefers-reduced-motion:reduce){#app .pzai::after,#app .pzai::before,.pzaiw::after,.pzaiw::before,#app .pzrtx.pzair::after,#app .pzrtx.pzair::before,.pzrun .pzaisp path,#app .pzchip.pzin,.pzaiov .pzw{animation:none!important}
+ #app .pzai.pzrun::before,.pzaiw.pzrun::before,#app .pzrtx.pzair.pzrun::before{opacity:.35}#app .pzai::before{transition:none}}
+@media (forced-colors:active){#app .pzai,.pzaiw>textarea,.pzaiw>input,#app .pzrtx.pzair{border-color:ButtonText!important}#app .pzai::after,#app .pzai::before,.pzaiw::after,.pzaiw::before,#app .pzrtx.pzair::after,#app .pzrtx.pzair::before{display:none}}`;document.head.appendChild(st)})();
 
  /* ---------- state: what the AI last did on this screen (not saved with the entry) ---------- */
  const AD={ph:null,aq:null,hist:null,stmt:null};let ANIM=[];
@@ -21135,7 +21136,7 @@ html.clin[data-theme="dark"] #app .insz-d{border-color:#3a4d6b;background:#1b2b4
   const cur=prev?null:phSnap(),before=prev||cur,F=fwOf(cf),t0=toast;toast=function(){};try{cfAiUse()}catch(e){console.error("ai",e)}finally{toast=t0}
   cf.ai=null;AD.ph={cf:me,snap:before,patient:!!r.patient};ANIM=[];let i=0;
   if(String(cf.t||"")!==String(before.t||""))ANIM.push({id:"cf-t",from:pre(before.t,cf.t),at:0});
-  F.f.forEach(x=>{const a=String(before.r[x[0]]||""),b=String((cf.r||{})[x[0]]||"");if(a!==b)ANIM.push({id:"cf-"+x[0],from:pre(a,b),at:(++i)*120})});
+  F.f.forEach(x=>{const a=String(before.r[x[0]]||""),b=String((cf.r||{})[x[0]]||"");if(a!==b)ANIM.push({id:"cf-"+x[0],from:pre(a,b),at:(++i)*120,old:a})});
   say(MSG.ph);cfRe();foc("ph")}
  /* possible patient details: the warning first, and the person chooses whether to use the draft (as before) */
  window.pzAiPhUse=function(){try{if(cf&&cf.ai&&cf.ai.res)phApply(cf)}catch(e){console.error("ai",e)}};
@@ -21233,13 +21234,20 @@ html.clin[data-theme="dark"] #app .insz-d{border-color:#3a4d6b;background:#1b2b4
 
  /* ---------- after each draw: rings on the fields being filled, prompts above their boxes, words arriving ---------- */
  function wrap(el,run){if(!el)return null;let w=el.parentElement;if(w&&w.classList.contains("pzaiw")){w.classList.toggle("pzrun",!!run);return w}
+  /* v604: a reflection box that is a formatting editor: the ring goes on the editor itself, which is never moved (moving
+     it would lose the caret, and the keyboard on a phone) */
+  const box=el.classList.contains("pzrtta")?document.getElementById("pzrtx-"+el.id.slice(3)):null;
+  if(box&&box.isConnected){box.classList.add("pzair");box.classList.toggle("pzrun",!!run);return box}
   const cs=getComputedStyle(el),had=document.activeElement===el,s0=had?[el.selectionStart,el.selectionEnd]:null;w=document.createElement("div");w.className="pzaiw"+(run?" pzrun":"");
   w.style.borderRadius=cs.borderRadius;w.style.margin=cs.margin;w.style.width=el.offsetWidth+"px";w.style.maxWidth="100%";
   el.parentNode.insertBefore(w,el);w.appendChild(el);
   if(had)try{el.focus({preventScroll:true});el.setSelectionRange(s0[0],s0[1])}catch(e){}return w}
- function unwrap(w){if(!w||!w.parentNode)return;const el=w.querySelector(":scope>textarea,:scope>input");
-  if(el){const had=document.activeElement===el,s0=had?[el.selectionStart,el.selectionEnd]:null;w.parentNode.insertBefore(el,w);
-   if(had)try{el.focus({preventScroll:true});el.setSelectionRange(s0[0],s0[1])}catch(e){}}w.remove()}
+ /* v604 (owner, 7 Dec 2026 22:12, screenshots): everything else in the wrapper comes out with the field (the reflection
+    editor and the type tile could be put in it by other layers, and went with it) */
+ function unwrap(w){if(w&&w.classList&&w.classList.contains("pzrtx")){w.classList.remove("pzair","pzrun","pzanim");return}if(!w||!w.parentNode)return;const el=w.querySelector(":scope>textarea,:scope>input");
+  const had=!!el&&document.activeElement===el,s0=had?[el.selectionStart,el.selectionEnd]:null;
+  [...w.children].forEach(c=>{if(!c.classList.contains("pzaiov"))w.parentNode.insertBefore(c,w)});
+  if(had)try{el.focus({preventScroll:true});el.setSelectionRange(s0[0],s0[1])}catch(e){}w.remove()}
  function busyFields(){const ids=[];try{
   if(typeof cf!=="undefined"&&cf&&document.getElementById("cf-t")){const F=fwOf(cf);
    if(cf.ai&&(cf.ai.busy||(cf.ai.res&&!cf.ai.hold))){ids.push("cf-t");F.f.forEach(x=>ids.push("cf-"+x[0]))}
@@ -21255,7 +21263,18 @@ html.clin[data-theme="dark"] #app .insz-d{border-color:#3a4d6b;background:#1b2b4
    g.innerHTML=by[k].map(q=>`<button type="button" class="pzchip${fresh&&!QUIET()?" pzin":""}" data-q="${q.i}" style="animation-delay:${(n++)*140}ms" onclick="pzAiChip(${q.i})">${esc(q.q)}<span class="pzaisr"> Adds this question to the box.</span></button>`).join("");
    anchor.parentNode.insertBefore(g,anchor)})}catch(e){console.error("ai",e)}}
  /* words arrive one by one, from a 6px blur, 55ms apart; those out of view are there at once */
- function words(a){const el=document.getElementById(a.id);if(!el)return;const v=el.value,from=Math.min(a.from,v.length);if(from>=v.length)return;
+ /* v604: a reflection box is a formatting editor (pz_rt), with its plain text box hidden: the new paragraphs and points
+    come in from a blur, one after another, inside the editor; the ring goes round the editor */
+ function edWords(a){const k=a.id.slice(3),box=document.getElementById("pzrtx-"+k),pm=box&&box.querySelector(".pzrtpm");if(!pm)return;
+  const old=String(a.old||"").replace(/[\s•*-]+/g," ").trim().toLowerCase();
+  const blocks=[...pm.querySelectorAll(":scope>p,:scope>ul>li,:scope>ol>li,:scope>h1,:scope>h2,:scope>h3,:scope>blockquote")].filter(b=>{const t=b.textContent.replace(/\s+/g," ").trim().toLowerCase();return t&&!(old&&old.includes(t))});
+  if(!blocks.length)return;const w=wrap(document.getElementById(a.id),true);if(w)w.classList.add("pzanim");
+  const vh=window.innerHeight||800;let i=0;
+  blocks.forEach(b=>{const y=b.getBoundingClientRect();if(y.bottom<0||y.top>vh)return;try{b.animate([{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0)"}],{duration:700,delay:a.at+(i++)*140,easing:"ease",fill:"backwards"})}catch(e){}});
+  if(w)setTimeout(()=>{w.classList.remove("pzanim","pzrun");unwrap(w)},a.at+i*140+760)}
+ function words(a){const el=document.getElementById(a.id);if(!el)return;
+  if(el.tagName==="TEXTAREA"&&(el.classList.contains("pzrtta")||document.getElementById("pzrtx-"+a.id.slice(3))))return edWords(a);
+  const v=el.value,from=Math.min(a.from,v.length);if(from>=v.length)return;
   const w=wrap(el,true);if(!w)return;w.classList.add("pzanim");const cs=getComputedStyle(el),ov=document.createElement("div");ov.className="pzaiov"+(el.tagName==="INPUT"?" pzone":"");ov.setAttribute("aria-hidden","true");
   const bl=parseFloat(cs.borderLeftWidth)||0,br=parseFloat(cs.borderRightWidth)||0,sb=Math.max(0,el.offsetWidth-el.clientWidth-bl-br);
   ["fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textAlign","tabSize"].forEach(p=>ov.style[p]=cs[p]);
@@ -21271,6 +21290,7 @@ html.clin[data-theme="dark"] #app .insz-d{border-color:#3a4d6b;background:#1b2b4
   el.addEventListener("input",end);el.addEventListener("keydown",end);tm=setTimeout(end,a.at+i*55+760)}
  function post(){try{defs();
   const want=new Set(busyFields());document.querySelectorAll(".pzaiw").forEach(w=>{const el=w.querySelector(":scope>textarea,:scope>input");if(!w.classList.contains("pzanim")&&(!el||!want.has(el.id)))unwrap(w)});
+  document.querySelectorAll("#app .pzrtx.pzair").forEach(b=>{if(!b.classList.contains("pzanim")&&!want.has("cf-"+b.id.slice(6)))unwrap(b)});
   want.forEach(id=>wrap(document.getElementById(id),true));
   chips();
   /* SWOC: the card that waits for suggestions takes the working ring */
@@ -21278,8 +21298,10 @@ html.clin[data-theme="dark"] #app .insz-d{border-color:#3a4d6b;background:#1b2b4
   /* any other way to start the SWOC suggestions (Try again after an error) */
   document.querySelectorAll('#app button[onclick="grSugGo()"]:not(.pzai)').forEach(b=>{b.classList.add("pzai");b.setAttribute("aria-description","Uses AI");if(!b.classList.contains("aibtn"))b.classList.add("pzc");b.insertAdjacentHTML("afterbegin",SPK(20))});
   if(ANIM.length){const L=ANIM;ANIM=[];if(!QUIET())L.forEach(words)}}catch(e){console.error("ai",e)}}
- {const c0=cfRe;cfRe=function(){const r=c0.apply(this,arguments);post();return r}}
- {const h0=home;home=function(){const r=h0.apply(this,arguments);post();return r}}
+ /* v604: after every other layer has drawn (the reflection editors, the type tile), not in between */
+ let postQ=false;const later=()=>{if(postQ)return;postQ=true;queueMicrotask(()=>{postQ=false;post()})};
+ {const c0=cfRe;cfRe=function(){const r=c0.apply(this,arguments);later();return r}}
+ {const h0=home;home=function(){const r=h0.apply(this,arguments);later();return r}}
  /* a new entry, or leaving the form, ends the photo and prompt "done" states */
  {const n0=cpdNew;cpdNew=function(){AD.ph=null;AD.aq=null;ANIM=[];return n0.apply(this,arguments)}}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",defs);else defs();
