@@ -8210,7 +8210,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v609";let rpCtx=null,rpCat=null;
+ const RP_VER="v610";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -10709,8 +10709,8 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
     fr:[{w:1500,act:()=>oncTick("sat:1:0")},{w:1100,act:()=>oncTick("sat:1:1")}]},
    {ch:"On call",g:"onc",rr:1,pre:()=>{if(!oc.sc)oncPick("sat");oncGo(4)},s:()=>{const h=[...document.querySelectorAll("#app .sec")].find(x=>/SBAR/.test(x.textContent));if(!h)return document.querySelector("#app .ock");const o=[h];let n=h.nextElementSibling;while(n&&n.matches(".note")&&o.length<5){o.push(n);n=n.nextElementSibling}return o},pos:"top",t:"Escalate and document",d:()=>"The last step builds your SBAR handover for the medical team. Use your notes to fill it in, then document."},
    {ch:"Portfolio",g:"cpd",pre:()=>{CPDRESET();ONCRESET();pf="home";cp.v="list";home();window.scrollTo(0,0)},s:".nvfl.nvlist",t:"Portfolio",d:pfD},
-   {ch:"Portfolio",g:"cpd",rr:1,pre:async()=>{CPDRESET();if(pf!=="cpd"){await tapOn(()=>[...document.querySelectorAll("#app .nvlist button")].find(b=>/CPD log/.test(b.textContent)))}pf="cpd";cp.v="list";home();window.scrollTo(0,0)},s:()=>[document.querySelector("#app .go"),document.querySelector("#app .phb")].filter(Boolean),t:"CPD log",d:()=>"Add an entry, or snap a photo of a certificate or your notes and fill in the details later."},
-   {ch:"Portfolio",g:"cpd",rr:1,pre:async()=>{if(!window._obCf){await tapOn(()=>[...document.querySelectorAll("#app .go")].find(b=>/Add entry/.test(b.textContent)));cpdNew();window._obCf=1}},s:()=>{const t=document.getElementById("cf-t");return t?[t.previousElementSibling,t,t.nextElementSibling,document.querySelector("#app .cfhmw")].filter(Boolean):[]},t:"Add an entry",d:()=>"Give it a title, the date and how long it took. Never include patient details.",
+   {ch:"Portfolio",g:"cpd",rr:1,pre:async()=>{CPDRESET();if(pf!=="cpd"){await tapOn(()=>[...document.querySelectorAll("#app .nvlist button")].find(b=>/CPD log/.test(b.textContent)))}pf="cpd";cp.v="list";home();window.scrollTo(0,0)},s:()=>{const q=document.getElementById("qaplus");if(window.PZ_QADD&&q&&!q.hidden)return [q];return [document.querySelector("#app .go"),document.querySelector("#app .phb")].filter(Boolean)},t:"CPD log",d:()=>window.PZ_QADD?"Use + at the bottom right to add an entry, or to snap a photo of a certificate or your notes and fill in the details later.":"Add an entry, or snap a photo of a certificate or your notes and fill in the details later."},
+   {ch:"Portfolio",g:"cpd",rr:1,pre:async()=>{if(!window._obCf){if(!window.PZ_QADD)await tapOn(()=>[...document.querySelectorAll("#app .go")].find(b=>/Add entry/.test(b.textContent)));cpdNew();window._obCf=1}},s:()=>{const t=document.getElementById("cf-t");return t?[t.previousElementSibling,t,t.nextElementSibling,document.querySelector("#app .cfhmw")].filter(Boolean):[]},t:"Add an entry",d:()=>"Give it a title, the date and how long it took. Never include patient details.",
     fr:[{w:900,act:tk=>typeIn("#cf-t","Recognising sepsis on the ward: in-service",tk)}]},
    {ch:"Portfolio",g:"cpd",pre:()=>{if(!window._obCf){cpdNew();window._obCf=1}},s:()=>{const r=document.getElementById("cfr-ty");if(r)return [r];const h=[...document.querySelectorAll("#app .cfl")].find(x=>/^Type/.test(x.textContent.trim()));return h?[h,h.nextElementSibling]:[]},t:"What kind of CPD",d:()=>"Choose the type. It sorts your log and fills in your HCPC audit pack.",
     fr:[{w:1400,act:()=>cfTy("inserv")}]},
@@ -22150,7 +22150,7 @@ html.pzlg #app .dkr>.pzdrhd{margin:-2px 0 12px}
  function intro(){return `<section class="pzdrn pzcapn pzc2in" id="pzc2in" aria-labelledby="pzc2in-h"><button type="button" class="pzcapx" aria-label="Close" onclick="pzCapIntro(0)">${ic(P.x,18)}</button><div class="pzc2r"><span class="pzc2g">${ic(P.tray)}</span><div><h2 id="pzc2in-h">New: send things to Phyzly</h2><p>Forward a certificate or a course email to your own Phyzly address. It goes into your inbox here, ready to log when you are.</p></div></div><div class="pzdrnb"><button type="button" class="go" onclick="pzCapIntro(1)">Set it up</button><button type="button" class="pzc2tx" onclick="pzCapIntro(0)">Not now</button></div></section>`}
  window.pzCapIntro=function(go){S.capIntro=1;save();try{if(go&&typeof cf!=="undefined"&&cf&&cp.v==="form")return}catch(e){}const c=document.getElementById("pzc2in");if(c)c.remove();
   if(go){try{pzCapOpen()}catch(e){}return}
-  say("Closed. Capture from anywhere is in Profile.");setTimeout(()=>{const h=document.querySelector("#app .dkl .pzlc button")||document.querySelector("#app>.cpa2 button")||document.querySelector("#app h1");if(h){if(h.tagName==="H1")h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}},60)};
+  say("Closed. Capture from anywhere is in Profile.");setTimeout(()=>{const h=[document.querySelector("#app .dkl .pzlc button"),document.querySelector("#app>.cpa2 button"),document.getElementById("qaplus")].find(b=>b&&b.getClientRects().length)||document.querySelector("#app h1");if(h){if(h.tagName==="H1")h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}},60)};
  function placeIntro(){const a=A();if(!a)return;const here=tab==="cpd"&&pf==="cpd"&&(cp.v==="list"||!!a.querySelector(".dkr"));
   const old=document.getElementById("pzc2in");if(!here||!introOk()||document.getElementById("pzdr")){if(old)old.remove();return}
   if(old)return;const at=a.querySelector(".dkl>.pzlc")||a.querySelector(":scope>.cpa2");if(!at)return;at.insertAdjacentHTML("afterend",intro());
@@ -23867,6 +23867,8 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
  /* V: {st, from ("log", "home", "entry"), route ("rec" or "type"), text, flags, ...}; null when closed */
  let V=null,REC=null,FOC=null,TXA=null;
  window.pzVoice=()=>V;
+ /* v610: Quick add (+) asks whether to offer Talk it through, and whether it's locked */
+ window.pzVoiceAvail=()=>{try{return {on:visible(),lock:locked()}}catch(e){return {on:false,lock:false}}};
  window.pzVoiceOpen=function(from){if(!visible())return;try{vCheck(true)}catch(e){}if(locked()){try{pzAiPlus()}catch(e){}return}
   FOC=document.activeElement;const fr=from||"log";
   if(fr==="entry"){if(typeof cf==="undefined"||!cf)return;V={st:"intro",from:"entry",go:newGo()};draw();return}
@@ -25157,6 +25159,293 @@ html.clin body #app .cftyr>.pzvwhy{padding:0 16px}
 @media (prefers-reduced-motion:no-preference){#app .prtls .prtr{animation:prIn .28s ease-out both}@keyframes prIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
 html[data-theme="dark"] #app .bd.prsoon,html[data-theme="dark"] #app .prlk2,html[data-theme="dark"] #app .prlnk,html[data-theme="dark"] #app .prearl,html[data-theme="dark"] #app .pradd{color:#5ca3ff}html[data-theme="dark"] #app .prtn.n-rv.n-past{border-color:#f2b35b}html[data-theme="dark"] #app .prtick{background:#123a35}
 @media (prefers-color-scheme:dark){html.clin:not([data-theme="light"]) #app .bd.prsoon,html.clin:not([data-theme="light"]) #app .prlk2,html.clin:not([data-theme="light"]) #app .prlnk,html.clin:not([data-theme="light"]) #app .prearl,html.clin:not([data-theme="light"]) #app .pradd{color:#5ca3ff}html.clin:not([data-theme="light"]) #app .prtn.n-rv.n-past{border-color:#f2b35b}html.clin:not([data-theme="light"]) #app .prtick{background:#123a35}}
+`;document.head.appendChild(st);
+})();
+
+/* ---------- v610: Quick add (+), the phone CPD log's header figures and its shortcut row (owner's brief "Header
+   figures, shortcut row and quick add (+)", 8 Dec 2026 17:59; boards: phone canvas "Header: what sits over the melt"
+   board C and "Quick add (+) in the bar"; computer canvas "Quick add (+)"). Portfolio only, behind PZ_QADD.
+   - Phone CPD log: the three figures sit on the navy in the Portfolio home style (no white card); the melt starts about
+     10px under them and runs about 66px; "Add reflections" and "Reading list · N" are one row of two pills whose top
+     third overlaps the end of the melt.
+   - Quick add: a 64px navy + beside the tab bar (phone) or fixed at the bottom right of the content block (computer).
+     It opens a menu of Add entry, Add a photo and, where it's released, Talk it through. Each choice opens the existing
+     flow; when that flow ends, you're back on the page you started from. Computer keys: N, P, T.
+   - The in-page Add entry / Add a photo buttons on the CPD log and Portfolio home go (the empty pages keep theirs).
+   ---------- */
+(function(){
+ if(window.PZ_ONLY!=="portfolio"||!window.PZ_QADD)return;
+ const R=document.documentElement;
+ const DK=()=>{try{return matchMedia("(min-width:1024px)").matches}catch(e){return false}};
+ const RMo=()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}};
+ const E=s=>esc(String(s==null?"":s));
+ R.classList.add("pzqa");
+
+ /* ---------- 1 and 2: the phone CPD log ---------- */
+ const CHV='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+ function logPhone(a){if(DK()||!(tab==="cpd"&&pf==="cpd"&&(!cp.v||cp.v==="list"))||typeof cf!=="undefined"&&cf)return;
+  let all=[];try{all=cpdAll().filter(e=>e&&e.id)}catch(e){}if(!all.length)return;
+  const band=a.querySelector(":scope>.nvband");if(!band)return;
+  /* the figures join the header */
+  const st=a.querySelector(":scope>.nvfl.nvst")||a.querySelector(":scope>.nvst");
+  if(st&&st.parentElement!==band){band.appendChild(st)}
+  const fig=band.querySelector(":scope>.nvst");if(fig){fig.classList.add("qafig");band.classList.add("qaband");
+   /* "Need a reflection": the light amber above zero, white at zero */
+   fig.querySelectorAll(":scope>div,:scope>.pzst").forEach(c=>{const b=c.querySelector("b"),sp=c.querySelector("span");if(b&&sp&&/Need a reflection/.test(sp.textContent))b.classList.toggle("qaam",+b.textContent>0)})}
+  /* the shortcut row */
+  let todo=0;try{todo=all.filter(e=>!cpHas(e)).length}catch(e){}
+  let rd=0;try{rd=rdAll().length}catch(e){}
+  const nf=!!cp.nf;
+  const want=(todo&&!nf?"r":"")+"|"+rd;
+  let row=a.querySelector(":scope>.qarow");
+  if(row&&row.dataset.k!==want){row.remove();row=null}
+  if(!row){row=document.createElement("div");row.className="qarow";row.dataset.k=want;row.setAttribute("role","group");row.setAttribute("aria-label","Shortcuts");
+   row.innerHTML=(todo&&!nf?`<button type="button" class="qapl card qarf" id="qarf" onclick="cpNfOn()" aria-label="Add reflections: ${todo} ${todo===1?"entry needs":"entries need"} one"><span>Add reflections</span>${CHV}</button>`:"")+
+    `<button type="button" class="qapl card qard${todo&&!nf?"":" qafull"}" id="qard" onclick="rdOpen('cpd')" aria-label="${rd?`Reading list, ${rd} to read`:"Reading list"}"><span>${rd?"Reading list · "+rd:"Reading list"}</span>${CHV}</button>`}
+  if(row.previousElementSibling!==band)band.after(row);
+  /* with large text, the two pills stack rather than cut a label short */
+  if(row.children.length>1){row.classList.remove("qastack");if([...row.querySelectorAll(".qapl>span")].some(x=>x.scrollWidth>x.clientWidth+1))row.classList.add("qastack")}
+  /* the old rows they replace */
+  a.querySelectorAll(":scope>#cprm,:scope>#cprd").forEach(x=>x.remove())}
+
+ /* ---------- 3 and 4: Quick add ---------- */
+ const IC={
+  plus:'<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
+  lock:'<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>',
+  pen:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>',
+  cam:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M4 9h3l1.5-2h4.5M20 13v6H4V9M15.5 14a3.5 3.5 0 11-7 0 3.5 3.5 0 017 0z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>SPK</svg>',
+  mic:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M11 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a6 6 0 0012 0M11 17v4M8 21h6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>SPK</svg>'};
+ const SPK='<path d="M18.5 2.5c.35 2.2 1.3 3.15 3.5 3.5-2.2.35-3.15 1.3-3.5 3.5-.35-2.2-1.3-3.15-3.5-3.5 2.2-.35 3.15-1.3 3.5-3.5z" fill="url(#qaaig)" transform="translate(1 -0.5)"/>';
+ const W=document.createElement("div");W.id="qaw";W.innerHTML=`<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><linearGradient id="qaaig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b57"/><stop offset=".5" stop-color="#b07cf0"/><stop offset="1" stop-color="#1a6bff"/></linearGradient></defs></svg>`+
+  `<div class="qascrim" id="qascrim" hidden></div><div class="qamenu" id="qamenu" role="menu" aria-label="Add to your CPD" hidden></div><div class="qahalo" id="qahalo" aria-hidden="true" hidden></div>`+
+  `<button type="button" class="qaplus" id="qaplus" aria-label="Add to your CPD" aria-haspopup="menu" aria-expanded="false" aria-controls="qamenu" hidden>${IC.plus}</button>`+
+  `<input type="file" id="qafile" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px">`;
+ const mount=()=>{if(!W.isConnected&&document.body)document.body.appendChild(W)};
+ if(document.body)mount();else document.addEventListener("DOMContentLoaded",mount);
+ const $=id=>document.getElementById(id);
+ let open=false,QA=null;   /* QA: where a flow started {tab, pf, pe, cpv, meSub, y}, and what it has seen since */
+
+ /* what's on offer: Talk it through only where it's released for this account */
+ function items(){const v=window.pzVoiceAvail?pzVoiceAvail():{on:false},ai=(()=>{try{return typeof pzAiOn==="function"&&!!pzAiOn()}catch(e){return false}})();
+  const L=[];
+  if(v.on)L.push({k:"t",t:"Talk it through",s:"Reflect out loud",ic:IC.mic.replace("SPK",SPK),ai:1,lock:!!v.lock});
+  L.push({k:"p",t:"Add a photo",s:"A certificate or your notes",ic:ai?IC.cam.replace("SPK",SPK):IC.cam.replace("SPK",""),ai:ai?1:0,lock:false});
+  L.push({k:"n",t:"Add entry",s:"Type it in",ic:IC.pen,ai:0,lock:false});
+  return L}
+ function drawMenu(){const m=$("qamenu"),L=items(),n=L.length,dk=DK();
+  m.innerHTML=L.map((x,i)=>`<button type="button" role="menuitem" class="qami${x.ai?" qaai":""}${x.lock?" qalock":""}" data-qa="${x.k}" style="--i:${n-1-i}"${dk?` aria-keyshortcuts="${x.k.toUpperCase()}"`:""}${x.ai?` aria-description="${x.lock?"Uses AI. Comes with Phyzly Plus":x.k==="t"?"Uses AI to write out and sort what you say":"Uses AI to draft the entry from your photo"}"`:""}><span class="qai">${x.ic}</span><span class="qat"><b>${E(x.t)}</b><small>${E(x.s)}</small></span>${x.lock?`<span class="qalk">${IC.lock}</span><span class="qapls">PLUS</span>`:""}${dk?`<kbd aria-hidden="true">${x.k.toUpperCase()}</kbd>`:""}</button>`).join("");
+  m.dataset.n=n}
+
+ /* ---------- when the + shows ---------- */
+ const vis=el=>!!el&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=="hidden";
+ const typing=()=>{const f=document.activeElement;if(!f||f===document.body)return false;if(f.isContentEditable)return true;
+  if(f.tagName==="TEXTAREA"||f.tagName==="SELECT")return true;if(f.tagName==="INPUT")return !/^(button|checkbox|radio|range|submit|reset|file|color|image)$/i.test(f.type||"text");return f.getAttribute&&f.getAttribute("role")==="textbox"};
+ function dialogOpen(keys){const sel='[role="dialog"],[role="alertdialog"],[aria-modal="true"],#pzvc,#pzmc,#pzad,.pzshs,#twov,#obtr,.sheet.on,.shb.on,#pzsheet';
+  return [...document.querySelectorAll(sel)].some(d=>!W.contains(d)&&vis(d)&&!d.closest("[hidden]")&&(keys||!d.closest("#obtr")))}
+ function formOpen(){try{if(typeof cf!=="undefined"&&cf&&cp.v==="form")return true;if(cp&&/^(import|export)$/.test(cp.v||"")&&tab==="cpd"&&pf==="cpd")return true;if(typeof pe!=="undefined"&&pe&&(pe.f||pe.v==="setup"||pe.v==="new"||pe.v==="so"))return true}catch(e){}
+  /* any other form: a visible Save button on the page, or a side panel with a form in it */
+  const a=document.getElementById("app");if(!a)return false;
+  if([...a.querySelectorAll("button.go,button.qasave")].some(b=>/^\s*Save\b/.test(b.textContent||"")&&vis(b)))return true;
+  if(a.querySelector(".dk2.duo")&&vis(a.querySelector(".dk2.duo")))return true;
+  return false}
+ function navShown(){const n=document.getElementById("nav");return !!n&&getComputedStyle(n).display!=="none"&&n.getClientRects().length>0}
+ function want(noType){try{if(!(window.PZ&&PZ.on&&PZ.user&&S.acct&&!S.acct.guest))return false}catch(e){return false}
+  if(!navShown())return false;if(document.getElementById("app")&&document.getElementById("app").classList.contains("obpg"))return false;
+  if(open)return true;
+  if(formOpen()||dialogOpen())return false;
+  if(!noType&&!DK()&&typing())return false;
+  try{if(window.pzVoice&&pzVoice())return false}catch(e){}
+  return true}
+ function place(){const p=$("qaplus");if(!p||p.hidden)return;const h=$("qahalo");
+  if(DK()){const a=document.getElementById("app"),r=a?a.getBoundingClientRect():null;
+   /* 32px in from the content block's right edge (the block is 1200px at most); "right" is measured from whatever the
+      fixed + is placed against, so find that edge from where the + is now */
+   const cur=parseFloat(W.style.getPropertyValue("--qar"))||parseFloat(getComputedStyle(p).right)||32,pr=p.getBoundingClientRect().right,cb=pr+cur;
+   const right=r?Math.max(32,Math.round(cb-(r.right-32))):32;
+   if(Math.abs(right-cur)>.5||!W.style.getPropertyValue("--qar"))W.style.setProperty("--qar",right+"px");W.style.setProperty("--qab","28px")}
+  else{const n=document.getElementById("nav"),r=n&&n.getBoundingClientRect();const b=r&&r.height?Math.round(innerHeight-r.bottom+(r.height-64)/2):26;W.style.setProperty("--qar","16px");W.style.setProperty("--qab",Math.max(8,b)+"px")}
+  if(h)h.hidden=!DK()}
+ let shown=null,barOn=null;
+ function sync(){if(!W.isConnected)mount();const p=$("qaplus");if(!p)return;const w=want(),b=w||want(true);
+  if(w!==shown){shown=w;p.hidden=!w;if(!w&&open)close(true);$("qahalo").hidden=!w||!DK()}
+  /* the tab bar narrows beside it (phone) and keeps that shape while the keyboard is up; its highlight is measured again */
+  if(b!==barOn){barOn=b;R.classList.toggle("pzqaon",b);if(!DK())try{window.dispatchEvent(new Event("resize"))}catch(e){}}
+  if(w)place();if(QA){const o=settle();if(o&&apply(o))home()}}
+ window.pzQaSync=sync;
+
+ /* ---------- open and close ---------- */
+ let hist=false,goingBack=false,keepY=null,afterBack=null;
+ function inert(on){["app","nav"].forEach(id=>{const el=document.getElementById(id);if(!el)return;if(on){if(!el.hasAttribute("inert")){el.setAttribute("inert","");el.dataset.qainert="1"}}else if(el.dataset.qainert){el.removeAttribute("inert");delete el.dataset.qainert}})}
+ function openMenu(){if(open)return;drawMenu();open=true;const p=$("qaplus"),m=$("qamenu"),s=$("qascrim");
+  W.classList.add("open");W.classList.toggle("rm",RMo());s.hidden=false;m.hidden=false;inert(true);p.setAttribute("aria-expanded","true");p.setAttribute("aria-label","Close");R.classList.add("pzqaopen");
+  try{history.pushState(Object.assign({},history.state||{},{pzqa:1}),"");hist=true}catch(e){hist=false}
+  const L=[...m.querySelectorAll('[role="menuitem"]')];const f=L[L.length-1];if(f)setTimeout(()=>{try{f.focus({preventScroll:true})}catch(e){}},30)}
+ function close(quiet,fromPop,then){if(!open){if(then)then();return}open=false;const p=$("qaplus"),m=$("qamenu"),s=$("qascrim");
+  W.classList.remove("open");inert(false);p.setAttribute("aria-expanded","false");p.setAttribute("aria-label","Add to your CPD");R.classList.remove("pzqaopen");
+  const done=()=>{if(open)return;m.hidden=true;s.hidden=true;W.classList.remove("closing")};
+  if(RMo()||quiet)done();else{W.classList.add("closing");setTimeout(done,180)}
+  if(hist&&!fromPop){hist=false;goingBack=true;keepY=then?null:window.scrollY;afterBack=then||null;
+   try{history.back()}catch(e){goingBack=false}
+   if(then){setTimeout(()=>{if(afterBack===then){afterBack=null;goingBack=false;then()}},350)}}
+  else{hist=false;if(then)then()}
+  if(!quiet&&!p.hidden)try{p.focus({preventScroll:true})}catch(e){}}
+ window.pzQaOpen=()=>{sync();if(!$("qaplus").hidden)openMenu()};window.pzQaClose=()=>close();
+ /* the back gesture closes it, and nothing else sees that Back */
+ window.addEventListener("popstate",e=>{if(goingBack){goingBack=false;e.stopImmediatePropagation();const y=keepY;keepY=null;const t=afterBack;afterBack=null;if(t){try{t()}catch(er){console.error("qa",er)}return}if(y!=null)requestAnimationFrame(()=>{try{if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y)}catch(er){}});return}if(open){hist=false;close(false,true);e.stopImmediatePropagation()}},true);
+
+ /* ---------- the choices: each opens the existing flow, and remembers where you were ---------- */
+ /* QA.ph: "start" (asked for, not open yet), "snap" (photos chosen, being read), "form" (a new entry's form is open),
+    "voice" (Talk it through is open). Kept in memory only. */
+ function mark(k){try{QA={k,tab,pf,pe:typeof pe!=="undefined"?pe:null,cpv:cp.v,meSub:window.meSub,y:window.scrollY,ph:"start",at:Date.now()}}catch(e){QA=null}}
+ const voFrom=()=>{try{return pf==="home"&&tab==="cpd"?"home":"log"}catch(e){return "log"}};
+ const newForm=()=>{try{if(typeof cf==="undefined"||!cf||cp.v!=="form")return false;return !(cf.id&&cpdAll().some(e=>e&&e.id===cf.id))}catch(e){return false}};
+ function go(k){const L=items(),x=L.find(i=>i.k===k);if(!x)return;
+  if(x.lock){close(true);try{pzAiPlus()}catch(e){}return}
+  if(k==="p"){const f=$("qafile");f.value="";close(true);mark("p");try{f.click()}catch(e){QA=null}return}
+  mark(k);if(QA)QA.pend=true;
+  close(true,false,()=>{if(QA)QA.pend=false;
+   /* the page changes after the menu's Back, outside the tap, so the usual leaving fade is asked for here */
+   const lv=()=>{try{window.pzPageLeave&&pzPageLeave()}catch(e){}};
+   if(k==="n"){lv();try{cpdNew()}catch(e){console.error("qa",e)}if(QA&&QA.k==="n"&&!newForm())QA=null;   /* a paywall, say */
+    /* a new form starts at the top (twice: the browser puts the old page's scroll back just after the menu's Back) */
+    if(newForm()){const top=()=>{try{if(newForm())window.scrollTo(0,0)}catch(e){}};top();requestAnimationFrame(()=>requestAnimationFrame(top));setTimeout(top,120)}}
+   else if(k==="t"){wrapFin();if(DK()&&!(pf==="cpd"&&cp.v==="list"))lv();try{pzVoiceOpen(voFrom())}catch(e){console.error("qa",e)}if(QA&&QA.k==="t"){if(window.pzVoice&&pzVoice())QA.ph="voice";else if(!newForm())QA=null}
+    /* a computer moves to the CPD log for it: that page starts at the top too */
+    if(QA&&!atStart(QA)){const top=()=>{try{window.scrollTo(0,0)}catch(e){}};requestAnimationFrame(()=>requestAnimationFrame(top));setTimeout(top,120)}}
+   sync()})}
+ W.addEventListener("change",e=>{if(e.target&&e.target.id==="qafile"){const fs=e.target.files;if(fs&&fs.length){if(QA&&QA.k==="p"){QA.ph="snap";QA.sa=Date.now()}try{cpdSnap(fs)}catch(er){console.error("qa",er)}}else QA=null;sync()}});
+ {const f=W.querySelector("#qafile");if(f)f.addEventListener("cancel",()=>{if(QA&&QA.k==="p"&&QA.ph==="start")QA=null})}
+ W.addEventListener("click",e=>{const t=e.target;if(!t||!t.closest)return;
+  if(t.closest("#qaplus")){open?close():openMenu();return}
+  if(t.closest("#qascrim")){close();return}
+  const it=t.closest('#qamenu [role="menuitem"]');if(it)go(it.dataset.qa)});
+ /* swipe down closes it (phone) */
+ let ty=null;W.addEventListener("touchstart",e=>{if(open&&e.touches.length===1)ty=e.touches[0].clientY},{passive:true});
+ W.addEventListener("touchmove",e=>{if(ty!=null&&open&&e.touches[0].clientY-ty>60){ty=null;close()}},{passive:true});
+ W.addEventListener("touchend",()=>{ty=null},{passive:true});
+ /* the menu's keys: arrows move, Home and End, Tab stays inside, Escape closes */
+ W.addEventListener("keydown",e=>{if(!open)return;const L=[...$("qamenu").querySelectorAll('[role="menuitem"]')],p=$("qaplus"),i=L.indexOf(document.activeElement);
+  if(e.key==="Escape"){e.preventDefault();e.stopPropagation();close();return}
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(!L.length)return;let j=i<0?L.length-1:i+(e.key==="ArrowDown"?1:-1);j=(j+L.length)%L.length;L[j].focus();return}
+  if(e.key==="Home"){e.preventDefault();L[0]&&L[0].focus();return}if(e.key==="End"){e.preventDefault();L[L.length-1]&&L[L.length-1].focus();return}
+  if(e.key==="Tab"){e.preventDefault();const ring=L.concat([p]);let j=ring.indexOf(document.activeElement);j=(j+(e.shiftKey?-1:1)+ring.length)%ring.length;ring[j].focus();return}});
+ /* computer keys: N, P and T, only when nothing is being typed and nothing is open */
+ document.addEventListener("keydown",e=>{if(e.defaultPrevented||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+  if(open&&e.key==="Escape"){e.preventDefault();close();return}
+  const k=String(e.key||"").toLowerCase();if(!/^[npt]$/.test(k))return;if(!DK())return;if(typing())return;
+  sync();const p=$("qaplus");if(!p||p.hidden)return;if(!open&&(dialogOpen(true)||formOpen()))return;
+  if(!items().some(x=>x.k===k))return;e.preventDefault();go(k)});
+
+ /* ---------- after the flow: back where you started ---------- */
+ const same=o=>o&&o.tab==="cpd"&&o.pf==="cpd"&&(!o.cpv||o.cpv==="list");
+ const onLog=()=>{try{return tab==="cpd"&&pf==="cpd"&&(!cp.v||cp.v==="list")&&!(typeof cf!=="undefined"&&cf)}catch(e){return false}};
+ const atStart=o=>{try{return o.tab===tab&&o.pf===pf&&(o.cpv||"list")===(cp.v||"list")}catch(e){return false}};
+ let finishing=false;   /* Talk it through is handing its reflection to the New entry form */
+ function wrapFin(){const f0=window.pzVoiceFinish;if(!f0||f0.qa)return;const f=function(){finishing=true;try{return f0.apply(this,arguments)}finally{finishing=false;try{settle()}catch(e){}}};f.qa=1;window.pzVoiceFinish=f}
+ wrapFin();document.addEventListener("DOMContentLoaded",wrapFin);
+ /* where the flow stands; gives back the start when it has just ended on the CPD log */
+ function settle(){if(!QA||QA.pend)return null;let o=null;
+  try{if(Date.now()-QA.at>30*60*1000){QA=null;return null}
+   const vo=!!(window.pzVoice&&pzVoice()),fm=typeof cf!=="undefined"&&!!cf&&cp.v==="form";
+   if(vo){if(QA.k==="t")QA.ph="voice";return null}
+   if(fm){if(newForm())QA.ph="form";else if(QA.ph!=="form")QA=null;return null}   /* editing another entry: not this flow */
+   if(finishing)return null;
+   if(QA.ph==="form"||QA.ph==="voice"){const q=QA;QA=null;if(onLog()&&!same(q))o=q;return o}   /* saved or cancelled */
+   if(QA.ph==="snap"){if(Date.now()-QA.sa>60000)QA=null;return null}
+   if(QA.k!=="p"||!atStart(QA))QA=null   /* the flow never opened, or you went somewhere else */
+  }catch(e){QA=null}
+  return o}
+ function apply(o){try{tab=o.tab;pf=o.pf;if(typeof pe!=="undefined")pe=o.pe;cp.v=o.cpv||"list";window.meSub=o.meSub;return true}catch(e){return false}}
+ {const h0=home;home=function(){
+   let ret=null;try{ret=settle();if(ret&&!apply(ret))ret=null}catch(e){ret=null}
+   const r=h0.apply(this,arguments);
+   if(ret){const y=ret.y||0;setTimeout(()=>{try{window.scrollTo(0,y)}catch(e){}},0)}
+   try{const a=document.getElementById("app");if(a)logPhone(a)}catch(e){console.error("qa log",e)}
+   try{sync()}catch(e){}
+   return r}}
+ /* "Show all" in Add reflections puts focus back on the pill that opened it */
+ try{if(typeof cpNfOff==="function"){const n0=cpNfOff;cpNfOff=function(){const r=n0.apply(this,arguments);setTimeout(()=>{const b=$("qarf");if(b&&b.isConnected)try{b.focus({preventScroll:true})}catch(e){}},90);return r}}}catch(e){}
+ /* things that change whether it shows without a redraw */
+ ["focusin","focusout","resize","scroll"].forEach(ev=>window.addEventListener(ev,()=>{requestAnimationFrame(()=>{try{sync()}catch(e){}})},{passive:true}));
+ try{visualViewport&&visualViewport.addEventListener("resize",()=>{try{sync()}catch(e){}})}catch(e){}
+ setInterval(()=>{if(document.hidden)return;try{sync()}catch(e){}},400);
+ /* the phone CPD log is redrawn by other layers after ours: put the header and row back when they do */
+ try{const mo=new MutationObserver(()=>{try{const a=document.getElementById("app");if(a&&!DK()&&tab==="cpd"&&pf==="cpd"&&(!cp.v||cp.v==="list")){const b=a.querySelector(":scope>.nvband");if(b&&(!b.querySelector(":scope>.nvst.qafig")&&a.querySelector(":scope>.nvst")||!a.querySelector(":scope>.qarow")||b.nextElementSibling&&!b.nextElementSibling.classList.contains("qarow")))logPhone(a)}}catch(e){}});
+  const go2=()=>{const a=document.getElementById("app");if(a)mo.observe(a,{childList:true})};if(document.getElementById("app"))go2();else document.addEventListener("DOMContentLoaded",go2)}catch(e){}
+
+ /* ---------- the look (style guide: Quick add, header figures, shortcut row) ---------- */
+ const st=document.createElement("style");st.id="pzquick";st.textContent=`
+/* 5: the in-page add buttons go; the empty pages keep theirs */
+html.pzqa #app>.cpa2,html.pzqa #app .dkl>.pzlc .cpa2,html.pzqa #app .pfhero:not(.pzem-h) .pfh-a{display:none!important}
+/* 1: the phone CPD log's figures on the navy, Portfolio home style */
+@media (max-width:1023.98px){
+html.clin.nvc.pzqa body #app>:is(.nvband,.nvhd).qaband,html.clin.nvc.pzqa body #app>:is(.nvband,.nvhd).nvq.qaband{padding-bottom:76px!important}
+html.pzqa #app>.nvband>.nvst.qafig{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 0!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;min-height:0!important;position:relative;z-index:1}
+html.pzqa #app>.nvband>.nvst.qafig>*{display:block;padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;text-align:left;color:#fff;font:inherit;min-width:0}
+html.pzqa #app>.nvband>.nvst.qafig>*+*{border-left:0!important}
+html.pzqa #app>.nvband>.nvst.qafig b{display:block;font-size:22px!important;line-height:1.25!important;font-weight:700!important;color:#fff!important;letter-spacing:0}
+html.pzqa #app>.nvband>.nvst.qafig b.qaam{color:#ffc56b!important}
+html.pzqa #app>.nvband>.nvst.qafig span{display:block;margin-top:2px;font-size:13px!important;line-height:1.45!important;color:#b8c4d6!important;font-weight:400!important}
+/* 2: the shortcut row, its top third over the end of the melt */
+html.pzqa #app>.qarow{position:relative;z-index:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:-16px 0 12px!important;padding:0!important;background:none!important}
+html.pzqa #app>.qarow .qapl{display:flex;align-items:center;justify-content:space-between;gap:8px;height:48px;min-height:48px;margin:0;padding:0 14px 0 16px;border-radius:16px;border:0;background:var(--card,#fff);box-shadow:0 1px 3px rgba(10,31,61,.07),0 6px 16px rgba(10,31,61,.08);font-family:inherit;font-size:15px!important;font-weight:600!important;line-height:1.2!important;color:var(--ink,#0a1f3d);cursor:pointer;min-width:0;text-align:left}
+html.pzqa #app>.qarow .qapl>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.pzqa #app>.qarow .qapl>svg{flex:none;opacity:.9}
+html.pzqa #app>.qarow .qarf{color:#9a5b00}
+html.pzqa #app>.qarow .qafull{grid-column:1/-1}
+@media (max-width:359.98px){html.pzqa #app>.qarow{grid-template-columns:minmax(0,1fr)}}
+html.pzqa #app>.qarow.qastack{grid-template-columns:minmax(0,1fr)}
+html.pzqa #app>.qarow .qapl:focus-visible{outline:3px solid #1a6bff;outline-offset:2px}
+html.pzqa #app>.qarow .qapl:active{transform:scale(.98)}
+/* 3: the tab bar narrows beside the + */
+html.pzqa.pzqaon #nav{right:92px!important}
+}
+html[data-theme="dark"].pzqa #app>.qarow .qarf{color:#f2b35b}
+@media (prefers-color-scheme:dark){html.clin:not([data-theme="light"]).pzqa #app>.qarow .qarf{color:#f2b35b}}
+/* the + */
+#qaw{--qar:16px;--qab:26px;--qa-plus:#0a1f3d;--qa-plus-ink:#fff;--qa-card:#fff;--qa-line:#dce4f0;--qa-ink:#0a1f3d;--qa-mute:#4a6285;--qa-tile:#eef2f8;--qa-soft:#f5f6f8;--qa-halo:rgba(245,246,248,.5);--qa-halo2:rgba(245,246,248,.85);--qa-halo0:rgba(245,246,248,0);--qa-focus:#1a6bff;--qa-pill:#0a1f3d;--qa-pill-ink:#fff}
+html[data-theme="dark"] #qaw{--qa-plus:#5ca3ff;--qa-plus-ink:#04122a;--qa-card:#0e2748;--qa-line:#1c3f6e;--qa-ink:#e8f1ff;--qa-mute:#8faed6;--qa-tile:#1a3354;--qa-soft:#0b1f3a;--qa-halo:rgba(8,20,38,.5);--qa-halo2:rgba(8,20,38,.85);--qa-halo0:rgba(8,20,38,0);--qa-focus:#8fb4ff;--qa-pill:#5ca3ff;--qa-pill-ink:#04122a}
+@media (prefers-color-scheme:dark){html.clin:not([data-theme="light"]) #qaw{--qa-plus:#5ca3ff;--qa-plus-ink:#04122a;--qa-card:#0e2748;--qa-line:#1c3f6e;--qa-ink:#e8f1ff;--qa-mute:#8faed6;--qa-tile:#1a3354;--qa-soft:#0b1f3a;--qa-halo:rgba(8,20,38,.5);--qa-halo2:rgba(8,20,38,.85);--qa-halo0:rgba(8,20,38,0);--qa-focus:#8fb4ff;--qa-pill:#5ca3ff;--qa-pill-ink:#04122a}}
+#qaw .qaplus{position:fixed;right:var(--qar);bottom:var(--qab);z-index:92;width:64px;height:64px;margin:0;padding:0;border:0;border-radius:50%;background:var(--qa-plus);color:var(--qa-plus-ink);display:grid;place-items:center;cursor:pointer;
+ box-shadow:0 10px 24px rgba(10,31,61,.35),inset 0 1px 0 rgba(255,255,255,.2);transition:background .3s ease,color .3s ease,transform .2s ease;-webkit-tap-highlight-color:transparent}
+#qaw .qaplus[hidden]{display:none}
+#qaw .qaplus svg{transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
+#qaw .qaplus:active{transform:scale(.94)}
+#qaw .qaplus:focus-visible{outline:3px solid var(--qa-focus);outline-offset:3px}
+#qaw.open .qaplus{background:var(--qa-card);color:var(--qa-ink)}
+#qaw.open .qaplus svg{transform:rotate(45deg)}
+#qaw .qascrim{position:fixed;inset:0;z-index:90;background:rgba(10,31,61,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:qaf .35s ease both}
+#qaw .qascrim[hidden],#qaw .qamenu[hidden],#qaw .qahalo[hidden]{display:none}
+#qaw .qamenu{position:fixed;z-index:91;right:var(--qar);bottom:calc(var(--qab) + 80px);display:flex;flex-direction:column;align-items:flex-end;gap:12px;margin:0;padding:0}
+#qaw .qami{position:relative;isolation:isolate;display:flex;align-items:center;gap:12px;height:62px;width:272px;max-width:calc(100vw - 32px);margin:0;padding:0 20px 0 12px;border-radius:999px;border:1px solid var(--qa-line);background:var(--qa-card);
+ text-align:left;font-family:inherit;color:var(--qa-ink);cursor:pointer;box-shadow:0 14px 32px rgba(3,12,28,.32);animation:qain .55s cubic-bezier(.3,1.3,.5,1) both;animation-delay:calc(var(--i) * 60ms)}
+#qaw .qami:focus-visible{outline:3px solid var(--qa-focus);outline-offset:3px}
+#qaw .qai{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--qa-tile);color:var(--qa-ink)}
+#qaw .qat{flex:1;min-width:0}#qaw .qat b{display:block;font-size:17px;line-height:1.25;font-weight:600;color:var(--qa-ink)}#qaw .qat small{display:block;font-size:13px;line-height:1.3;color:var(--qa-mute)}
+#qaw .qalk{flex:none;display:grid;place-items:center;color:var(--qa-mute)}
+#qaw .qapls{flex:none;padding:2px 8px;border-radius:999px;background:var(--qa-pill);color:var(--qa-pill-ink);font-size:11px;font-weight:700;letter-spacing:.06em}
+#qaw kbd{margin-left:auto;flex:none;min-width:24px;height:24px;padding:0 6px;border-radius:6px;border:1px solid var(--qa-line);background:var(--qa-soft);font:600 12px/22px Inter,system-ui,sans-serif;color:var(--qa-mute);text-align:center;box-sizing:border-box}
+@property --qaai{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes qaspin{to{--qaai:360deg}}
+#qaw .qami.qaai{border-color:transparent;background:transparent}
+#qaw .qami.qaai::after{content:"";position:absolute;inset:-1px;border-radius:inherit;z-index:-1;border:1.5px solid transparent;background:linear-gradient(var(--qa-card),var(--qa-card)) padding-box,conic-gradient(from var(--qaai),#ff6b57,#ff8a65 10%,#b07cf0 32%,#1a6bff 56%,#22b0e6 76%,#ff6b57) border-box;animation:qaspin 9s linear infinite;pointer-events:none}
+#qaw .qami.qalock::after{animation:none;--qaai:200deg}
+@keyframes qaf{from{opacity:0}to{opacity:1}}
+@keyframes qain{from{opacity:0;transform:translateY(26px) scale(.9)}to{opacity:1;transform:none}}
+#qaw.closing .qascrim,#qaw.closing .qamenu{opacity:0;transition:opacity .18s ease}
+/* computer: the light scrim, wider pills with their keys, the frosted patch */
+@media (min-width:1024px){
+#qaw .qascrim{background:rgba(10,31,61,.24);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+#qaw .qami{width:312px}
+#qaw .qahalo{position:fixed;z-index:89;right:calc(var(--qar) - 40px);bottom:calc(var(--qab) - 40px);width:144px;height:144px;border-radius:50%;pointer-events:none;background:var(--qa-halo);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);-webkit-mask-image:radial-gradient(closest-side,#000 48%,transparent 100%);mask-image:radial-gradient(closest-side,#000 48%,transparent 100%)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#qaw .qahalo{background:radial-gradient(closest-side,var(--qa-halo2),var(--qa-halo0))}}
+html.pzqaopen #qaw .qahalo{opacity:0}
+}
+/* Reduce Motion: fade only */
+#qaw.rm .qami{animation:qaf .2s ease both!important;animation-delay:0s!important}
+#qaw.rm .qaplus svg{transition:none!important}#qaw.rm.open .qaplus svg{transform:rotate(45deg)}
+@media (prefers-reduced-motion:reduce){#qaw .qami{animation:qaf .2s ease both!important;animation-delay:0s!important}#qaw .qaplus svg,#qaw .qaplus{transition:none!important}#qaw .qami.qaai::after{animation:none}}
+@media (forced-colors:active){#qaw .qaplus,#qaw .qami{border:2px solid ButtonText}#qaw .qami.qaai::after{display:none}}
 `;document.head.appendChild(st);
 })();
 
