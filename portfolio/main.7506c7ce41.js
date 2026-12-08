@@ -8210,7 +8210,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v605";let rpCtx=null,rpCat=null;
+ const RP_VER="v606";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -14860,7 +14860,7 @@ pfHero=function(){const all=cpdAll().filter(e=>e&&e.id).slice().sort((a,b)=>Stri
   const narrow=innerWidth<600,br=bar&&bar.querySelector(".brand"),trb=bar&&bar.querySelector(".tr");
   if(bar){const bl=bar.getBoundingClientRect(),Rr=trb?Math.round(bl.right-trb.getBoundingClientRect().left+8):56,L=narrow||!br||!br.getClientRects().length?56:Math.round(br.getBoundingClientRect().right-bl.left+8),w=Math.max(L,Rr);geo={tl:narrow?Rr:w,tr:narrow?Rr:w,narrow,rb:Math.round(bl.bottom)}}
   sp(R,"--nvl",nl+"px");sp(R,"--nvs",Math.round(s)+"px");sp(R,"--nvm",m+"px");sp(R,"--nvh",Math.round(s+m)+"px");sp(tte,"--nvtl",geo.tl+"px");sp(tte,"--nvtr",geo.tr+"px");
-  const h1=band.querySelector("h1"),rb=bar?(geo.rb||60):0;let ct=9e9;if(innerWidth<1024){if(sf&&nx)ct=nx.getBoundingClientRect().top+window.scrollY}else{const zs=[],ts=tte.firstChild.getBoundingClientRect();if(ts.width)zs.push([ts.left-12,ts.right+12]);if(trb){const r=trb.getBoundingClientRect();zs.push([r.left-12,r.right+12])}const cs=new Set([nx,nx&&nx.nextElementSibling,...[...A.querySelectorAll(".dk2>.dkr>*")].slice(0,3)].filter(Boolean));cs.forEach(c=>{const r=c.getBoundingClientRect();if(!r.height||!zs.some(([a,b])=>r.right>a&&r.left<b)||!surface(c))return;ct=Math.min(ct,r.top+window.scrollY)})}lth=Math.round(Math.min(s+.65*m-rb,ct-rb+14));hk=[...band.children].filter(c=>c!==bar&&!c.contains(bar)).map(c=>[c,c.getBoundingClientRect().top+window.scrollY-shift]);hb=h1?Math.round(h1.getBoundingClientRect().bottom+window.scrollY-shift):0;sub=!!band.querySelector(":scope>.lnk,:scope>.bkl,:scope>*>.lnk,:scope>*>.bkl");
+  const h1=band.querySelector("h1"),rb=bar?(geo.rb||60):0;let ct=9e9;if(innerWidth<1024){if(sf&&nx)ct=nx.getBoundingClientRect().top+window.scrollY}else{const zs=[],ts=tte.firstChild.getBoundingClientRect();if(ts.width)zs.push([ts.left-12,ts.right+12]);if(trb){const r=trb.getBoundingClientRect();zs.push([r.left-12,r.right+12])}const cs=new Set([nx,nx&&nx.nextElementSibling,...[...A.querySelectorAll(".dk2>.dkr>*")].slice(0,3)].filter(Boolean));cs.forEach(c=>{const r=c.getBoundingClientRect();if(!r.height||!zs.some(([a,b])=>r.right>a&&r.left<b)||!surface(c))return;ct=Math.min(ct,r.top+window.scrollY)})}lth=Math.round(Math.min(s+.65*m-rb,ct-rb+14));const dty=c=>{const m=/translateY\((-?[\d.]+)px\)/.exec(c&&c.style&&c.style.transform||"");return m?+m[1]:0};hk=[...band.children].filter(c=>c!==bar&&!c.contains(bar)).map(c=>[c,c.getBoundingClientRect().top+window.scrollY-dty(c)]);{const hc=h1?[...band.children].find(c=>c.contains(h1)):null;hb=h1?Math.round(h1.getBoundingClientRect().bottom+window.scrollY-dty(hc)):0}sub=!!band.querySelector(":scope>.lnk,:scope>.bkl,:scope>*>.lnk,:scope>*>.bkl");
   scroll()}
  /* v559: no bar. Light content behind the top row turns the wordmark and circles light and brings in the soft edge;
     below a tab's main page the small title shows once the large one has gone */
@@ -23092,7 +23092,7 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
   const allRow=dk?"":(()=>{const every=allList(c).flatMap(g=>g.L);return `<button type="button" class="s2card pzall-row" id="pzallrow" onclick="pzAchAll(1)"><span><b>All medals</b><small>${every.filter(x=>x.on).length} of ${every.length} earned, and what each one takes</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`})();
   const all2=dk&&view==="all";
   const sw=dk?`<div class="pzach-sw" role="group" aria-label="View"><button type="button" data-v="earned" class="${all2?"":"on"}" aria-pressed="${!all2}" onclick="pzAchView('earned')">Earned</button><button type="button" data-v="all" class="${all2?"on":""}" aria-pressed="${all2}" onclick="pzAchView('all')">All medals</button></div>`:"";
-  return `<div class="nvband nvsubpg pzsub pzachband"><button class="lnk bkl" onclick="pzAchBack()">‹ Profile</button><h1>Achievements</h1><p class="tag">${all2?"Every medal in Phyzly. Select one to see what it takes.":`Every medal you've earned for your CPD. ${dk?"Select":"Tap"} one to look closer.`}</p>${sw}${dk?figs(c):""}</div>`+
+  return `<div class="nvband nvsubpg pzsub pzachband"><button class="lnk bkl" onclick="pzAchBack()">‹ ${E2(backLab())}</button><h1>Achievements</h1><p class="tag">${all2?"Every medal in Phyzly. Select one to see what it takes.":`Every medal you've earned for your CPD. ${dk?"Select":"Tap"} one to look closer.`}</p>${sw}${dk?figs(c):""}</div>`+
    (all2?allBody(c):`<div class="pzach${dk?" dk":""}"><div class="pzach-c">${left.replace("<!--allrow-->",allRow)}</div><div class="pzach-c">${right}</div></div>`)}
  /* ---------- v602: All medals (owner's brief, 7 Dec 2026 18:43; mock-up "All medals" on the "Insights, empty states,
     all medals" canvas page). Every medal in Phyzly, earned or not, and what each one takes: a phone opens it from a row
@@ -23154,9 +23154,26 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
  /* the phone's page, and the computer's switch */
  window.pzAchAll=function(on){window.meSubAll=!!on;flt="all";home();window.scrollTo(0,0);setTimeout(()=>{const r=!on&&document.getElementById("pzallrow");if(r){try{r.focus({preventScroll:true});r.scrollIntoView({block:"center"})}catch(e){}return}const h=document.querySelector("#app .nvband h1");if(h){h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}},60)};
  window.pzAchView=function(v){if(!["earned","all"].includes(v)||v===view)return;view=v;flt="all";const y=window.scrollY;home();window.scrollTo(0,y);setTimeout(()=>{const b=document.querySelector(`#app .pzach-sw button[data-v="${v}"]`);if(b)try{b.focus({preventScroll:true})}catch(e){}},30)};
- window.pzAchOpen=function(){try{window.meSubAll=false;view="earned";flt="all";document.querySelectorAll(".pzpill").forEach(x=>x.remove());tab="me";window.meSub="Achievements";home();window.scrollTo(0,0)}catch(e){}
+ /* v606 (owner, 8 Dec 2026 00:32): Back goes to the page Achievements was opened from (Portfolio home, Insights, the
+    CPD log...), where you were on it, rather than always to Profile. Opened from Profile, it goes back to Profile as before. */
+ let from=null;
+ const backLab=()=>{if(!from)return "Profile";const t=String(from.h||"").replace(/\s+/g," ").trim();return t&&t.length<=24?t:"Back"};
+ window.pzAchOpen=function(){try{
+   from=null;try{const sub=tab==="me"&&window.meSub&&window.meSub!=="Achievements"?String(window.meSub):"";
+    if(tab!=="me"||sub){const h=document.querySelector("#app .nvband h1,#app h1"),a=document.activeElement;let open="";try{if(tab==="cpd"&&typeof pf!=="undefined"&&pf==="cpd"&&window.pzDeskState)open=pzDeskState().openId||""}catch(e){}
+     from={tab,pf:typeof pf!=="undefined"?pf:null,sub,open,y:window.scrollY,h:h?(h.getAttribute("aria-label")||h.textContent):"",id:a&&a!==document.body&&a.id&&document.getElementById("app").contains(a)?a.id:""}}}catch(e){from=null}
+   window.meSubAll=false;view="earned";flt="all";document.querySelectorAll(".pzpill").forEach(x=>x.remove());tab="me";window.meSub="Achievements";home();window.scrollTo(0,0)}catch(e){}
   setTimeout(()=>{const h=document.querySelector("#app .nvband h1");if(h){h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}},60)};
- window.pzAchBack=function(){window.meSub=null;window.meSubAll=false;view="earned";flt="all";meScreen();window.scrollTo(0,0);setTimeout(()=>{const b=document.getElementById("pzachrow");if(b)try{b.focus({preventScroll:true})}catch(e){}},60)};
+ window.pzAchBack=function(){window.meSub=null;window.meSubAll=false;view="earned";flt="all";const f=from;from=null;
+  if(f){try{tab=f.tab;if(f.pf!=null)pf=f.pf;if(f.sub)window.meSub=f.sub;home();if(f.open&&window.pzOpen&&DK())try{pzOpen(f.open,true)}catch(e){}window.scrollTo(0,f.y||0);
+    setTimeout(()=>{const b=(f.id&&document.getElementById(f.id))||document.querySelector('#app [onclick^="pzAchOpen"]');const v=b&&b.getBoundingClientRect();
+     if(b&&v.bottom>0&&v.top<innerHeight)try{b.focus({preventScroll:true})}catch(e){}},60);return}catch(e){}}
+  meScreen();window.scrollTo(0,0);setTimeout(()=>{const b=document.getElementById("pzachrow");if(b)try{b.focus({preventScroll:true})}catch(e){}},60)};
+ /* leaving Achievements any other way (the tab bar, a link) forgets where it was opened from */
+ try{if(typeof navGo==="function"){const n0=navGo;navGo=function(){from=null;return n0.apply(this,arguments)}}}catch(e){}
+ /* and any page that isn't Achievements (or its All medals page) */
+ {const h0=home;home=function(){const r=h0.apply(this,arguments);try{if(from&&!(tab==="me"&&window.meSub==="Achievements"))from=null}catch(e){}return r}}
+ window.pzAchFrom=()=>from;
  window.pzAchYear=function(p){const L=earnedList("y").filter(x=>x.p===p);const sh=document.querySelector("#app .pzach");if(!sh)return;
   sheet(`<h2 id="pzad-t" tabindex="-1">CPD year ${E2(p)}</h2>${L.length?`<div class="pzach-g" style="--per:3">${L.map(x=>medBtn(x,72)).join("")}</div>`:`<p class="pzad-e">No medals that year.</p>`}${window.pzAchStory?`<button type="button" class="pzach-ys" onclick="pzAchStory(${+String(p).slice(0,4)},false,pzAch.opener());pzAchShut(true)"><span>Your CPD year ${E2(p)}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`:""}<button type="button" class="pzmc-go dk" onclick="pzAchShut()">Done</button>`)};
  /* a medal up close */
@@ -23685,6 +23702,97 @@ html.pzhm #app>.pfhero.pzem-h{row-gap:16px}
 @media (max-width:260px){#app .pzem-mo{gap:2px}#app .pzem-mo em{font-size:11px}#app .pzem-am{flex-direction:column;align-items:flex-start}#app .pzem-am .pzmd{--s:56px!important}#app .pzem-ach .pzcardt{overflow-wrap:anywhere}}
 `;document.head.appendChild(st);
 }catch(e){console.error("v603 empty",e)}})();
+
+/* ---------- v606: placements in Career history (owner, 8 Dec 2026 00:32: "Be able to add placements that you've been
+   on to career history"). Qualified people and apprentices can add the student placements they've been on, next to
+   their rotations or posts: "Add a placement" on Career history, and "What was it?" (Rotation, Placement, Post) on the
+   form for a past entry. A placement is kept as "placement" on the entry (S.about.hist[].w, which the account already
+   keeps), so its page, its PDF and the career history PDF call it a placement. Choosing Placement sets "You were" to
+   Student (Apprentice for apprentices) unless a student or apprentice stage is already chosen. A row in the list says
+   "Placement" (or Rotation, Post) when it isn't the kind your role normally has. Nothing new is stored or sent.
+   Portfolio only. ---------- */
+(()=>{if(typeof crPage!=="function"||typeof crEdNew!=="function"||typeof crEdHtml!=="function"||typeof crEdSave!=="function")return;
+ const KINDS=[["rotation","Rotation"],["placement","Placement"],["post","Post"]];
+ const kindLbl=w=>(KINDS.find(k=>k[0]===w)||[0,""])[1];
+ const stuSt=()=>S.role==="app"?"app":"stu";
+ /* what an entry is: as saved, or (older entries) a placement when you were a student, otherwise your role's word */
+ const kindOf=e=>e&&["rotation","placement","post"].includes(e.w)?e.w:e&&e.st==="stu"?"placement":crWord();
+ window.crKindOf=kindOf;
+ const n0=crEdNew;crEdNew=function(k,w){const r=n0.apply(this,arguments);try{if(k==="e"&&crEd&&crEd.d){const W=["rotation","placement","post"].includes(w)?w:crWord();crEd.d.w=W;
+   if(W==="placement"&&!["stu","app"].includes(crEd.d.st))crEd.d.st=stuSt();abRe()}}catch(e){}return r};
+ const o0=crEdOpen;crEdOpen=function(k,id){const r=o0.apply(this,arguments);try{if(k==="e"&&crEd&&crEd.d&&crEd.id===id){const src=crH().find(x=>x.id===id);crEd.d.w=kindOf(src);abRe()}}catch(e){}return r};
+ /* choosing the kind: Placement brings "You were" to Student (or Apprentice); leaving Placement takes a student stage
+    back to where you are now */
+ window.crKind=function(w){const E=crEd;if(!E||E.k!=="e"||!["rotation","placement","post"].includes(w))return;const d=E.d;
+  const g=id=>document.getElementById(id);if(g("cr-ex"))d.ax=g("cr-ex").value;if(g("cr-ef"))d.f=g("cr-ef").value;if(g("cr-et"))d.t=g("cr-et").value;if(g("cr-eo"))d.o=g("cr-eo").value;if(g("cr-eu"))d.u=g("cr-eu").value;if(g("cr-es"))d.st=g("cr-es").value;
+  const was=d.w;d.w=w;if(w==="placement"&&!["stu","app"].includes(d.st))d.st=stuSt();else if(was==="placement"&&w!=="placement"&&(d.st==="stu"||(d.st==="app"&&S.role!=="app")))d.st=(()=>{const s=abStage();return s&&s!=="stu"?s:"5"})();
+  abRe();setTimeout(()=>{const b=document.querySelector(`#crkind button[data-w="${w}"]`);if(b)try{b.focus({preventScroll:true})}catch(e){}},30)};
+ const h0=crEdHtml;crEdHtml=function(){let h=h0.apply(this,arguments);try{const E=crEd;if(!E||E.k!=="e")return h;const w=E.d.w||crWord();
+   const t=E.id?"Edit":w==="placement"?"Add a placement":"Add a past "+w;
+   h=h.replace(/<div class="crft">[^<]*<\/div>/,`<div class="crft">${esc(t)}</div>`+
+    `<div class="cfl" id="crkl">What was it?</div><div class="chipw crkind" id="crkind" role="group" aria-labelledby="crkl">${KINDS.map(([k,n])=>`<button type="button" class="chipb${w===k?" on":""}" aria-pressed="${w===k}" data-w="${k}" onclick="crKind('${k}')">${n}</button>`).join("")}</div>`)}catch(e){}return h};
+ const s0=crEdSave;crEdSave=function(){const E=crEd;const before=new Set(crH().map(x=>x.id));const r=s0.apply(this,arguments);
+  try{if(E&&E.k==="e"&&crEd===null){const x=E.id?crH().find(z=>z.id===E.id):crH().find(z=>!before.has(z.id));const w=E.d.w;if(x&&["rotation","placement","post"].includes(w)&&x.w!==w){x.w=w;abSave();abRe()}}}catch(e){}return r};
+ const p0=crPage;crPage=function(){let h=p0.apply(this,arguments);try{const W=crWord();
+   if(W!=="placement")h=h.replace(/(<button class="opt" onclick="crEdNew\('e'\)">[^<]*<\/button>)/,`$1<button class="opt" onclick="crEdNew('e','placement')">Add a placement</button>`);
+   /* say what a row is when it isn't the kind your role normally has */
+   const H=crH();h=h.replace(/(onclick="(?:crRot|crEdOpen)\((?:'e',)?'([a-z0-9]+)'\)"><span class="mtx"><span class="mlb">[^<]*<\/span><span class="crd">)/g,(m,a,id)=>{const e=H.find(x=>x.id===id),k=kindOf(e);return e&&k!==W?a+esc(kindLbl(k))+" · ":a})}catch(e){}return h};
+ try{const s=document.createElement("style");s.id="pzcareer";s.textContent=`#app .crkind{margin-bottom:2px}`;document.head.appendChild(s)}catch(e){}
+})();
+
+/* ---------- v606: a back button in the top row once you've scrolled (owner, 8 Dec 2026 00:32). On a phone, a page
+   below a tab's main page has its back link ("‹ Portfolio") under the wordmark, and it scrolls away with the title.
+   Once the large title has gone and the small title shows in the top row (the wordmark goes then), a 44px glass circle
+   with a back arrow takes the wordmark's place on the left, made like the circles on the right. It does what the page's
+   back link does, and says where it goes ("Back to Portfolio"). It fades in and out with the small title (no movement
+   under Reduce Motion). Only links that go back (they start with ‹) get one, never a form's Cancel.
+   Phones and tablets (under 1024px wide; on a tablet the wordmark makes way too). Not while a form within the page is
+   open (Career history's add or edit), which has its own Save and Cancel. Portfolio only. ---------- */
+(()=>{try{const R=document.documentElement,A=document.getElementById("app");if(!A)return;
+ const b=document.createElement("button");b.type="button";b.id="nvbk";b.className="nvbk";b.setAttribute("aria-label","Back");b.tabIndex=-1;
+ b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+ /* first in reading order, before the page, as it sits top left */
+ document.body.insertBefore(b,A);
+ /* the page's back link: in the header band (not a panel's), starting with ‹ */
+ const link=()=>{const band=[...A.querySelectorAll(".nvband,.nvhd")].find(x=>!x.closest(".dkr")&&!x.hidden&&!x.closest("[hidden]"));if(!band)return null;
+  const L=[...band.querySelectorAll(":scope>.lnk,:scope>.bkl,:scope>*>.lnk,:scope>*>.bkl")].find(x=>/^\s*‹/.test(x.textContent||"")&&x.getClientRects().length);return L||null};
+ const where=l=>String(l.textContent||"").replace(/^\s*‹\s*/,"").replace(/\s+/g," ").trim();
+ /* a form open within the page (Career history's add or edit) has its own Save and Cancel: no back button over it */
+ const formOpen=()=>{try{return typeof crEd!=="undefined"&&!!crEd}catch(e){return false}};
+ let on=false;
+ function chk(){try{const l=link(),want=!!(l&&R.classList.contains("nvc")&&R.classList.contains("nvtton")&&innerWidth<1024&&!document.querySelector('[aria-modal="true"],.ifbg,#pzad')&&!formOpen());
+  if(want){const w=where(l),lab=w?"Back to "+w:"Back";if(b.getAttribute("aria-label")!==lab)b.setAttribute("aria-label",lab);
+   const br=A.querySelector(".top:not(.dkr .top) .brand");const x=br&&br.getClientRects().length?Math.round(br.getBoundingClientRect().left):16;b.style.left=Math.max(8,x)+"px"}
+  if(want!==on){on=want;b.classList.toggle("on",on);R.classList.toggle("pzbkon",on);b.tabIndex=on?0:-1;if(on)b.removeAttribute("aria-hidden");else b.setAttribute("aria-hidden","true")}}catch(e){}}
+ b.setAttribute("aria-hidden","true");
+ b.addEventListener("click",()=>{const l=link();if(!l)return;const kb=document.activeElement===b;l.click();
+  /* keyboard: focus lands on the new page's title, as a back link does */
+  if(kb)setTimeout(()=>{const h=A.querySelector(".nvband h1,h1");if(h&&document.activeElement===document.body){h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}},120)});
+ new MutationObserver(chk).observe(R,{attributes:true,attributeFilter:["class"]});
+ let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;chk()})}).observe(A,{childList:true,subtree:true});
+ /* a sheet or dialog opening over the page (they're added to the body) */
+ new MutationObserver(chk).observe(document.body,{childList:true});
+ window.addEventListener("resize",chk);window.addEventListener("scroll",()=>{if(on||R.classList.contains("nvtton"))chk()},{passive:true});
+ window.pzBackChk=chk;
+ const st=document.createElement("style");st.id="pzback";st.textContent=`
+#nvbk{display:none}
+html.clin.nvc #nvbk{display:flex;position:fixed;z-index:67;top:calc(env(safe-area-inset-top,0px) + 8px);left:16px;width:44px;height:44px;margin:0;padding:0;align-items:center;justify-content:center;border-radius:999px;cursor:pointer;
+ background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px rgba(4,12,26,.18);color:#fff;
+ -webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
+ opacity:0;visibility:hidden;transform:translateX(-4px);pointer-events:none;
+ transition:opacity .3s ease,transform .3s ease,visibility 0s linear .3s,background-color .6s ease,border-color .6s ease,box-shadow .6s ease,color .6s ease}
+html.clin.nvc #nvbk.on{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .3s ease,transform .3s ease,visibility 0s,background-color .6s ease,border-color .6s ease,box-shadow .6s ease,color .6s ease}
+html.clin.nvc #nvbk:active{transform:scale(.92)}
+html.clin.nvc.nvlt #nvbk{background:var(--gbtn);border-color:var(--gbtnb);box-shadow:var(--gbtns);color:var(--wmink)}
+html.clin.nvc #nvbk:focus-visible{outline:2px solid #8fb4ff;outline-offset:2px}
+html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
+@media (min-width:1024px){html.clin.nvc #nvbk{display:none}}
+@media (min-width:600px) and (max-width:1023px){html.clin.nvc.nvtton.pzbkon body #app .top:not(.dkr .top) .brand{opacity:0!important;transition:opacity .3s ease}}
+@media (hover:hover){html.clin.nvc #nvbk.on:hover{background:rgba(255,255,255,.22)}html.clin.nvc.nvlt #nvbk.on:hover{filter:brightness(.97)}}
+@media (prefers-reduced-motion:reduce){html.clin.nvc #nvbk{transform:none;transition:opacity .2s ease,visibility 0s linear .2s,background-color .6s ease,border-color .6s ease,box-shadow .6s ease,color .6s ease}html.clin.nvc #nvbk.on{transform:none;transition:opacity .2s ease,visibility 0s,background-color .6s ease,border-color .6s ease,box-shadow .6s ease,color .6s ease}html.clin.nvc #nvbk:active{transform:none}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){html.clin.nvc #nvbk{background:var(--band,#0a1f3d);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}html.clin.nvc.nvlt #nvbk{background:var(--card);border-color:var(--line);box-shadow:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html.clin.nvc #nvbk{background:var(--band,#0a1f3d);box-shadow:none}html.clin.nvc.nvlt #nvbk{background:var(--card);border-color:var(--line);box-shadow:none}}
+`;document.head.appendChild(st);chk()}catch(e){console.error("v606 back",e)}})();
 
 /* ===================== v596: one type scale for headings (owner 4 Dec 2026, 20:30) =====================
    The scale itself is window.PZ_SCALE (patches/patch553a.py, so the Claude version has it too). Loaded last, this
