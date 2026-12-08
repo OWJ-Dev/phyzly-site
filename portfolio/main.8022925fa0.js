@@ -8210,7 +8210,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v604";let rpCtx=null,rpCat=null;
+ const RP_VER="v605";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -21071,6 +21071,7 @@ html.clin[data-theme="dark"] #app .insz-d{border-color:#3a4d6b;background:#1b2b4
 :root[data-theme="dark"] #app .pzplus{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #app .pzplus{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}}
 #app .pzaidn{display:flex;gap:8px;align-items:flex-start;margin:8px 0 0;font-size:13px;line-height:1.45;color:var(--mute)}
+#app .pzaidn.pzaidn2{margin:0 0 12px}
 #app .pzaidn .pzaisp{margin-top:1px}
 #app .pzaidn .lnk{display:inline;min-height:0;padding:0;margin:0 0 0 2px;font:600 13px/1.45 inherit;color:var(--blue,#1a6bff);background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 #app .pzaiwt{margin:6px 0 0}
@@ -21137,7 +21138,26 @@ html.clin[data-theme="dark"] #app .insz-d{border-color:#3a4d6b;background:#1b2b4
   cf.ai=null;AD.ph={cf:me,snap:before,patient:!!r.patient};ANIM=[];let i=0;
   if(String(cf.t||"")!==String(before.t||""))ANIM.push({id:"cf-t",from:pre(before.t,cf.t),at:0});
   F.f.forEach(x=>{const a=String(before.r[x[0]]||""),b=String((cf.r||{})[x[0]]||"");if(a!==b)ANIM.push({id:"cf-"+x[0],from:pre(a,b),at:(++i)*120,old:a})});
-  say(MSG.ph);cfRe();foc("ph")}
+  say(MSG.ph);cfRe();if(!jump())foc("ph")}
+ /* v605 (owner, 7 Dec 2026 23:06): the page goes up to where the draft lands (the first reflection box it filled, or
+    the title), so its words are seen arriving; not when that's already in view */
+ function jump(){try{const a=ANIM.find(x=>x.id!=="cf-t")||ANIM[0];if(!a)return false;const k=a.id.slice(3);
+  const t=document.getElementById("pzrtl-"+k)||document.querySelector(`#app label[for="${a.id}"]`)||document.getElementById(a.id);if(!t)return false;
+  const box=document.getElementById("pzrtx-"+k)||document.getElementById(a.id)||t,dk=!!(window.matchMedia&&matchMedia("(min-width:1024px)").matches);
+  /* (Fable review) on a computer the form scrolls inside its own column: only that moves, not the page */
+  const d=t.closest(".dkr"),r=t.getBoundingClientRect(),rb=box.getBoundingClientRect(),top0=d?d.getBoundingClientRect().top:0,vh=d?d.getBoundingClientRect().bottom:(window.innerHeight||800),top=d?top0+24:(dk?24:150);
+  ANIM.forEach(x=>x.go=1);
+  /* already in view: the label below the header, and the box's top part on screen */
+  if(r.top>=top&&(rb.bottom<=vh||r.top<=top+(vh-top)*.45))return false;
+  /* the "Filled in" line and Undo where the draft landed (the one by the button is out of view now); focus goes to
+     its Undo, so the page doesn't spring back to the button for keyboard users */
+  t.insertAdjacentHTML("beforebegin",done("ph",MSG.ph).replace('data-dn="ph"','data-dn="ph2"').replace('class="pzaidn"','class="pzaidn pzaidn2"'));
+  const ln=document.querySelector('#app [data-dn="ph2"]')||t,y=ln.getBoundingClientRect().top,how=QUIET()?"auto":"smooth";
+  if(d)d.scrollTo({top:d.scrollTop+y-top,behavior:how});else window.scrollTo({top:window.scrollY+y-top,behavior:how});
+  /* (after the page has moved: focusing it mid-way lets the app's keep-focus-in-view pull the page short) */
+  /* (and not if they've already moved on: typing into a box keeps its caret) */
+  setTimeout(()=>{const f=document.activeElement;if(f&&f!==document.body&&!(f.closest&&f.closest('[data-ai="ph"]')))return;const u=document.querySelector('#app [data-dn="ph2"] .lnk');if(u)try{u.focus({preventScroll:true})}catch(e){}},how==="smooth"?700:40);
+  return true}catch(e){return false}}
  /* possible patient details: the warning first, and the person chooses whether to use the draft (as before) */
  window.pzAiPhUse=function(){try{if(cf&&cf.ai&&cf.ai.res)phApply(cf)}catch(e){console.error("ai",e)}};
 
@@ -21269,8 +21289,9 @@ html.clin[data-theme="dark"] #app .insz-d{border-color:#3a4d6b;background:#1b2b4
   const old=String(a.old||"").replace(/[\s•*-]+/g," ").trim().toLowerCase();
   const blocks=[...pm.querySelectorAll(":scope>p,:scope>ul>li,:scope>ol>li,:scope>h1,:scope>h2,:scope>h3,:scope>blockquote")].filter(b=>{const t=b.textContent.replace(/\s+/g," ").trim().toLowerCase();return t&&!(old&&old.includes(t))});
   if(!blocks.length)return;const w=wrap(document.getElementById(a.id),true);if(w)w.classList.add("pzanim");
-  const vh=window.innerHeight||800;let i=0;
-  blocks.forEach(b=>{const y=b.getBoundingClientRect();if(y.bottom<0||y.top>vh)return;try{b.animate([{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0)"}],{duration:700,delay:a.at+(i++)*140,easing:"ease",fill:"backwards"})}catch(e){}});
+  const vh=window.innerHeight||800,bt=box.getBoundingClientRect().top;let i=0;
+  /* (v605: after the page has gone up to the box, what will be in view is measured from the top of the box) */
+  blocks.forEach(b=>{const y=b.getBoundingClientRect();if(a.go?(y.top-bt>vh*.7):(y.bottom<0||y.top>vh))return;try{b.animate([{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0)"}],{duration:700,delay:a.at+(i++)*140,easing:"ease",fill:"backwards"})}catch(e){}});
   if(w)setTimeout(()=>{w.classList.remove("pzanim","pzrun");unwrap(w)},a.at+i*140+760)}
  function words(a){const el=document.getElementById(a.id);if(!el)return;
   if(el.tagName==="TEXTAREA"&&(el.classList.contains("pzrtta")||document.getElementById("pzrtx-"+a.id.slice(3))))return edWords(a);
