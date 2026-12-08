@@ -8210,7 +8210,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v606";let rpCtx=null,rpCat=null;
+ const RP_VER="v608";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -21431,7 +21431,10 @@ html.clin[data-theme="dark"] #app .insz-d{border-color:#3a4d6b;background:#1b2b4
  const sbOk=()=>{try{return !!(window.PZ&&PZ.on&&PZ.sb&&PZ.user&&PZ.user.id&&S.acct&&!S.acct.guest)}catch(e){return false}};
  let busy=false,again=false,tmr=0;
  function soon(){clearTimeout(tmr);tmr=setTimeout(dsync,600)}
- const rowOf=d=>({id:d.id,src:d.src,title:String(d.t||"").slice(0,200),body:d.b&&typeof d.b==="object"?d.b:{},opened_at:d.op||nowI()});
+ /* v607 (Talk it through): what was said (cf.vt, for "Show what you said") stays on this device with the draft and is
+    never sent up; it goes when the entry is saved or the draft deleted */
+ const noVt=b=>{if(!b||typeof b!=="object")return {};if(!(b.cf&&typeof b.cf==="object"&&"vt" in b.cf))return b;const c=Object.assign({},b.cf);delete c.vt;return Object.assign({},b,{cf:c})};
+ const rowOf=d=>({id:d.id,src:d.src,title:String(d.t||"").slice(0,200),body:noVt(d.b),opened_at:d.op||nowI()});
  const fromRow=r=>({id:String(r.id),src:String(r.src||"entry"),t:String(r.title||""),b:r.body&&typeof r.body==="object"?r.body:{},cap:r.captured_at||nowI(),op:r.opened_at||r.captured_at||nowI()});
  /* did the last try reach the account? (false: the card says the drafts are on this device only for now) */
  let upOk=true;
@@ -21462,7 +21465,7 @@ html.clin[data-theme="dark"] #app .insz-d{border-color:#3a4d6b;background:#1b2b4
    const pend2=SY().pend,srv=(q.data||[]).filter(r=>r&&r.id&&(!r.user_id||r.user_id===uid)).map(fromRow),keep=[];
    srv.forEach(d=>{if(pend2[d.id]==="del")return;const loc=byId(d.id);
     if(loc&&(pend2[d.id]==="put"||pend2[d.id]==="open")){if(d.cap)loc.cap=d.cap;keep.push(loc);return}
-    if(loc&&loc.v)d.v=loc.v;keep.push(d)});
+    if(loc&&loc.v)d.v=loc.v;try{const lv=loc&&loc.b&&loc.b.cf&&loc.b.cf.vt;if(lv&&d.b&&d.b.cf&&typeof d.b.cf==="object"&&!d.b.cf.vt)d.b.cf.vt=lv}catch(e){}keep.push(d)});
    L().forEach(d=>{if(pend2[d.id]==="put"&&!keep.some(x=>x.id===d.id))keep.push(d)});
    /* not opened for 90 days: hidden here; the account's daily job removes it and its files (checking nothing uses them) */
    const keep2=keep.filter(d=>!(ago(d.op||d.cap)>=KEEP&&!pend2[d.id]));
@@ -23793,6 +23796,839 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){html.clin.nvc #nvbk{background:var(--band,#0a1f3d);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}html.clin.nvc.nvlt #nvbk{background:var(--card);border-color:var(--line);box-shadow:none}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html.clin.nvc #nvbk{background:var(--band,#0a1f3d);box-shadow:none}html.clin.nvc.nvlt #nvbk{background:var(--card);border-color:var(--line);box-shadow:none}}
 `;document.head.appendChild(st);chk()}catch(e){console.error("v606 back",e)}})();
+
+/* ---------- v607: Talk it through (owner's brief, 8 Dec 2026 00:56; Claude Design boards "Talk it through (voice
+   reflection)" on both canvases). The user reflects out loud (or types); Phyzly writes it out, checks it for patient
+   details, then sorts the user's own words under the headings of one of the app's reflection models. The AI only sorts:
+   it never adds anything that wasn't said, and every sentence it returns is checked against the sentences it came from
+   (here, and on the server). A heading nobody talked about stays empty.
+   - Starts from: the CPD log and Portfolio home (Add entry full width, then Add a photo | Talk it through), and the
+     entry form's reflection (beside Ask me questions to reflect on), where it fills only that entry's reflection.
+   - Phone: full screen. Computer: the CPD log's right column (from the entry form, a dialog).
+   - Switches: PZ_VOICE shows Talk it through (the typed route), PZ_VOICE_REC adds recording. Both off until Oliver has
+     confirmed the speech-to-text service and the legal wording.
+   - Nothing here is saved on its own: the reflection goes into the normal New entry form, saved or kept as a draft
+     there. The recording only ever lives in this page's memory and is dropped as soon as it has been written out.
+   Portfolio only. ---------- */
+(()=>{try{
+ if(window.PZ_ONLY!=="portfolio")return;
+ const ON=()=>!!window.PZ_VOICE,RECON=()=>!!window.PZ_VOICE_REC;
+ const DKQ=window.matchMedia?matchMedia("(min-width:1024px)"):{matches:false},DK=()=>!!DKQ.matches;
+ const RMQ=window.matchMedia?matchMedia("(prefers-reduced-motion: reduce)"):{matches:false},RM=()=>!!RMQ.matches||(window.__pzNoAnim===true&&!window.__pzAnimOn);
+ const E2=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const A=()=>document.getElementById("app");
+ const say=m=>{try{let r=document.getElementById("pzvlive");if(!r){r=document.createElement("div");r.id="pzvlive";r.setAttribute("role","status");r.setAttribute("aria-live","polite");r.style.cssText="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap";document.body.appendChild(r)}r.textContent="";setTimeout(()=>{r.textContent=m},60)}catch(e){}};
+ const SPK=(n,slate)=>window.pzSparkle?pzSparkle(n,slate):"";
+ const IC={mic:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v4M9 21h6"/></svg>',
+  shield:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.5c0 4.3-2.9 7.7-7 9.5-4.1-1.8-7-5.2-7-9.5V6z"/></svg>',
+  bin:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>',
+  back:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  kb:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg>',
+  tick:'<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  dot:'<span class="pzvdot" aria-hidden="true"></span>'};
+ const MAXS=600,WARNS=540,MINS=10,STUCK=["What happened?","What were you thinking or feeling?","What did you learn?","What will you do differently next time?","How will this change your practice?"];
+ /* the models offered: the app's own, in the order they're suggested when they fit equally well */
+ const MODELS=["wwn","std","gibbs","kolb"];
+ const mName=k=>k==="gibbs"?"Gibbs reflective cycle":k==="kolb"?"Kolb's learning cycle":(FW[k]||{}).n||"";
+ const heads=k=>((FW[k]||{}).f||[]).map(x=>({k:x[0],n:x[1],h:x[2]||""}));
+
+ /* ---------- who can use it: Plus (the AI allowance) or the free plan's 3 goes ---------- */
+ let VS=null,vsAt=0,vsBusy=false,vsUid="";
+ async function vCheck(force){try{if(!(window.PZ&&PZ.on&&PZ.sb&&PZ.user&&PZ.user.id))return;const now=Date.now();if(vsBusy||(!force&&vsUid===PZ.user.id&&now-vsAt<(VS?600000:120000)))return;vsBusy=true;vsAt=now;const uid=PZ.user.id;vsUid=uid;
+   /* at most 15 seconds; a check that fails keeps what was last known for this account (a passing network blip
+      doesn't take the button away), and nothing is shown until the server has once said it's on */
+   const r=await Promise.race([PZ.sb.rpc("voice_status"),new Promise(res=>setTimeout(()=>res(null),15000))]);vsBusy=false;if(PZ.user.id!==uid)return;const d=r&&!r.error&&r.data;
+   if(!d&&VS&&VS.uid===uid){redraw();return}
+   VS=d&&typeof d==="object"&&d.on!==true?{uid,off:true,left:0,agreed:+d.agreed||0,cv:/^voice\d{1,3}t?$/.test(d.cv||"")?d.cv:"voice1",on:/^\d{4}-\d{2}-\d{2}$/.test(d.agreed_on||"")?d.agreed_on:""}:d&&typeof d==="object"?{uid,left:Math.max(0,Math.round(+d.left||0)),total:Math.max(0,Math.round(+d.total||3)),agreed:+d.agreed||0,arec:+d.arec||0,cv:/^voice\d{1,3}$/.test(d.cv||"")?d.cv:"voice1",on:/^\d{4}-\d{2}-\d{2}$/.test(d.agreed_on||"")?d.agreed_on:""}:null;redraw()}catch(e){vsBusy=false}}
+ /* Talk it through's own agreement (Legal chat, 8 Dec 2026, item 1): recorded separately from AI drafting's ("voice1"),
+    for Plus and free alike, withdrawable on its own in Profile */
+ const agreed=()=>!!(VS&&VS.agreed);
+ /* a recording needs the full agreement ("voice1"); one given while recording was switched off ("voice1t") covers typing only */
+ const agreedRec=()=>!!(VS&&VS.arec);
+ const vagKey=()=>{try{return "pzvag:"+PZ.user.id}catch(e){return "pzvag:"}};
+ const vagSet=on=>{try{on?localStorage.setItem(vagKey(),"1"):localStorage.removeItem(vagKey())}catch(e){}};
+ window.pzVoiceCheck=vCheck;
+ const plus=()=>{try{return pzAiOn()}catch(e){return false}};
+ const freeLeft=()=>VS&&window.PZ&&PZ.user&&VS.uid===PZ.user.id?VS.left:null;
+ /* locked: no AI allowance, and the free goes are used up */
+ const locked=()=>!plus()&&freeLeft()===0;
+ const visible=()=>{try{return ON()&&!!(VS&&!VS.off&&window.PZ&&PZ.user&&VS.uid===PZ.user.id)&&!!(window.PZ&&PZ.on&&PZ.user&&S.acct&&!S.acct.guest)}catch(e){return false}};
+
+ /* ---------- the journey ---------- */
+ /* V: {st, from ("log", "home", "entry"), route ("rec" or "type"), text, flags, ...}; null when closed */
+ let V=null,REC=null,FOC=null,TXA=null;
+ window.pzVoice=()=>V;
+ window.pzVoiceOpen=function(from){if(!visible())return;try{vCheck(true)}catch(e){}if(locked()){try{pzAiPlus()}catch(e){}return}
+  FOC=document.activeElement;const fr=from||"log";
+  if(fr==="entry"){if(typeof cf==="undefined"||!cf)return;V={st:"intro",from:"entry",go:newGo()};draw();return}
+  /* a computer opens it beside the log; Portfolio home moves to the log first */
+  if(DK()&&!(typeof pf!=="undefined"&&pf==="cpd"&&cp.v==="list"&&!cf)){try{tab="cpd";pf="cpd";cp.v="list";cf=null}catch(e){}V={st:"intro",from:fr,go:newGo()};home();window.scrollTo(0,0);return}
+  V={st:"intro",from:fr,go:newGo()};draw()};
+ const newGo=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+ function close(quiet){recKill();V=null;const o=document.getElementById("pzvc");if(o)o.remove();document.documentElement.classList.remove("pzvon");
+  if(DK()&&typeof pf!=="undefined"&&pf==="cpd"&&!cf){home()}
+  if(!quiet&&FOC&&FOC.isConnected)try{FOC.focus({preventScroll:true})}catch(e){}FOC=null}
+ window.pzVoiceClose=()=>close();
+ /* inside the CPD log's right column on a computer, or full screen (a dialog) everywhere else */
+ const inPanel=()=>DK()&&V&&V.from!=="entry"&&typeof pf!=="undefined"&&pf==="cpd"&&typeof cp!=="undefined"&&cp.v==="list"&&!(typeof cf!=="undefined"&&cf)&&!!document.querySelector("#app .dk2.pzlog>.dkr");
+ function host(){if(inPanel()){const o=document.getElementById("pzvc");if(o&&!o.classList.contains("pzvin"))o.remove();document.documentElement.classList.remove("pzvon");return document.querySelector("#app .dk2.pzlog>.dkr")}
+  let o=document.getElementById("pzvc");if(o&&o.classList.contains("pzvin"))o=null;if(!o){o=document.createElement("div");o.id="pzvc";document.body.appendChild(o)}document.documentElement.classList.add("pzvon");return o}
+ let drawing=false;
+ let lastSt="";
+ function draw(focus){if(!V||drawing)return;drawing=true;try{const h=host(),pan=inPanel();const html=screen();const sc0=document.querySelector("#pzvc .pzvsc"),y0=sc0&&V.st===lastSt?sc0.scrollTop:0;lastSt=V.st;
+   if(pan){h.innerHTML=`<div class="pzvc pzvin${RM()?" pzvrm":""} st-${V.st}${V.st==="rec"||V.st==="short"?" navy":""}" id="pzvc" role="region" aria-labelledby="pzvch">${html}</div>`;h.setAttribute("aria-label","Talk it through")}
+   else{h.className=`pzvc pzvfs${RM()?" pzvrm":""} st-${V.st}${V.st==="rec"||V.st==="short"?" navy":""}${V.st==="intro"?" sheet":""}${DK()?" pzvdk":" pzvph"}`;h.setAttribute("role","dialog");h.setAttribute("aria-modal","true");h.setAttribute("aria-labelledby","pzvch");h.innerHTML=html}
+   after();if(y0){const s1=document.querySelector("#pzvc .pzvsc");if(s1)s1.scrollTop=y0}if(focus!==false)setTimeout(()=>{const t=document.querySelector(focus||"#pzvc [data-f]")||document.getElementById("pzvch");if(t){if(t.id==="pzvch")t.setAttribute("tabindex","-1");try{t.focus({preventScroll:true})}catch(e){}}},30)}
+  catch(e){console.error("pz voice",e)}finally{drawing=false}}
+ /* after each draw. Phone: the screen opens on the melting navy header like every page (the title, and one short line
+    if there is one), and what's below sits in cards on the page background, never loose on it (owner, 8 Dec 2026). */
+ const CARDY=["pzvflag","pzvtr","pzvchk","pzvms","pzvm","pzvcard"],LONE=["pzverr","pzvfree","pzvhint"];
+ function after(){try{const o=document.getElementById("pzvc");if(!o||!o.classList.contains("pzvph")||o.classList.contains("navy")||o.classList.contains("sheet"))return;
+   const sc=o.querySelector(".pzvsc");if(!sc||sc.querySelector(":scope>.pzvhd"))return;const h=sc.querySelector(":scope>h2:not(.pzvsr)");if(!h)return;
+   const hd=document.createElement("div");hd.className="pzvhd";h.before(hd);hd.appendChild(h);
+   const nx=hd.nextElementSibling;if(nx&&nx.classList.contains("pzvlead")&&nx.textContent.trim().length<=70&&!nx.querySelector("button,a,input"))hd.appendChild(nx);
+   let g=null;[...sc.children].forEach(c=>{if(c===hd)return;if(CARDY.some(k=>c.classList.contains(k))){g=null;return}
+    if(!g&&LONE.some(k=>c.classList.contains(k)))return;if(!g){g=document.createElement("div");g.className="pzvcard";c.before(g)}g.appendChild(c)})}
+  catch(e){console.error("pz voice shape",e)}}
+ function redraw(){if(V)draw(false);else{deco();try{const a=A();if(a&&!visible())profRow(a)}catch(e){}}}
+ /* the computer's right column is drawn by the log: put the journey back after it */
+ {const h0=home;home=function(){const r=h0.apply(this,arguments);try{if(V&&V.from!=="entry"&&DK()&&!inPanel()&&!(typeof pf!=="undefined"&&pf==="cpd"&&typeof cp!=="undefined"&&cp.v==="list"&&!(typeof cf!=="undefined"&&cf))){/* left the log, or something else took the panel: stop (never keep the microphone on with nothing showing) */const was=busyWith();recKill();V=null;document.querySelectorAll("#pzvc").forEach(x=>x.remove());document.documentElement.classList.remove("pzvon");if(was){say("Talk it through was closed.");try{toast("Talk it through was closed")}catch(e){}}}
+   if(V&&inPanel())draw(false);deco()}catch(e){console.error("pz voice home",e)}return r}}
+ try{if(typeof cpdScreen==="function"){const c0=cpdScreen;cpdScreen=function(){const r=c0.apply(this,arguments);try{if(V&&inPanel())draw(false);deco()}catch(e){}return r}}}catch(e){}
+ /* opening an entry on the left while a recording or text is in progress: ask first */
+ try{if(typeof pzOpen==="function"){const o0=pzOpen;window.pzOpen=function(){if(V&&inPanel()&&busyWith()){const a=arguments;ask("Leave Talk it through?","What you've recorded or written here will be lost.","Leave","Stay",()=>{recKill();V=null;o0.apply(window,a)});return}if(V&&inPanel()){V=null}return o0.apply(this,arguments)}}}catch(e){}
+ const busyWith=()=>!!(V&&(V.st==="rec"||V.st==="work"||V.text||V.typed||REC));
+ /* computer: leaving the CPD log some other way (the sidebar, the back link, Add entry, Add a photo) while something is
+    recorded or written: ask first, as opening an entry does */
+ const LEAVE="#nav button,#nav a,.bkl,.phb,.pzvbtn,[onclick*='navGo'],[onclick*='pzlGo'],[onclick*='cpdNew'],[onclick*='cpdEdit'],[onclick*='openSub'],[onclick*='qrOpen'],[onclick*='rpOpen'],[onclick*='pzCapIntro'],[onclick*='pzDrOpen'],[onclick*='pzDrLook'],[onclick*='pzDrHere'],[onclick*='home(']";
+ document.addEventListener("click",e=>{try{if(!V||!DK()||!inPanel()||!busyWith())return;const t=e.target&&e.target.closest&&e.target.closest(LEAVE);
+   if(!t||t.closest("#pzvc"))return;e.preventDefault();e.stopImmediatePropagation();
+   const oc=t.getAttribute("onclick"),tid=t.id,c0=(t.classList&&t.classList[0])||"";
+   ask("Leave Talk it through?","What you've recorded or written here will be lost.","Leave","Stay",()=>{close(true);
+    /* the log may have been drawn again: press the same control on the page as it is now */
+    const u=t.isConnected?t:(tid&&document.getElementById(tid))||(oc&&document.querySelector(`[onclick="${oc.replace(/"/g,'\\"')}"]`))||(t.matches(".phb")&&document.querySelector("#app .phb"))||(c0&&!/^(?:opt|go|lnk)$/.test(c0)&&document.querySelector("#app ."+c0+",#nav ."+c0));try{if(u)u.click()}catch(x){}})}catch(x){}},true);
+
+ /* ---------- each screen ---------- */
+ const top=(bk,bkLab,ttl,right)=>`<div class="pzvtop">${bk?`<button type="button" class="pzvbk" onclick="${bk}">${IC.back}<span>${E2(bkLab)}</span></button>`:"<span></span>"}<span class="pzvttl" aria-hidden="true">${E2(ttl)}</span>${right||"<span class='pzvsp'></span>"}</div>`;
+ function screen(){const s=V.st;
+  if(s==="intro")return intro();if(s==="rec")return recH();if(s==="short")return recH();if(s==="work")return workH();if(s==="fail")return failH();
+  if(s==="type")return typeH();if(s==="check")return checkH();if(s==="model")return modelH();if(s==="sorting")return sortingH();if(s==="draft")return draftH();if(s==="replace")return replaceH();if(s==="agree")return agreeH();if(s==="nomic")return nomicH();return ""}
+ function intro(){const fl=freeLeft(),free=!plus()&&fl!=null;
+  return `<div class="pzvscrim" onclick="pzVoiceClose()"></div><div class="pzvsh"><div class="pzrw-grab" aria-hidden="true"></div><button type="button" class="pzvx" aria-label="Close" onclick="pzVoiceClose()">✕</button>`+
+   `<h2 id="pzvch">Talk it through</h2><p class="pzvlead">Reflect out loud, at your own pace. Phyzly writes it out and sorts it into a reflection model for you.</p>`+
+   `<div class="pzvirow"><span class="pzvgly">${IC.mic}</span><span>Talk naturally: what happened, what you learnt and what you’ll do next. Order doesn’t matter.</span></div>`+
+   `<div class="pzvirow"><span class="pzvgly">${IC.shield}</span><span><b>Don’t use names</b> or anything that could identify a patient. Say “the patient”.</span></div>`+
+   (RECON()?`<div class="pzvirow"><span class="pzvgly">${IC.bin}</span><span>Your recording is deleted as soon as it’s written out. Only the words you keep are saved.</span></div>`:"")+
+   (V.err?`<p class="pzverr" role="alert">${E2(V.err)}</p>`:"")+
+   (RECON()?`<button type="button" class="go pzvgo" data-f onclick="pzVoiceGo('rec')">${IC.mic}<span>Start recording</span></button><button type="button" class="lnk pzvalt" onclick="pzVoiceGo('type')">Type or dictate it instead</button>`
+    :`<button type="button" class="go pzvgo" data-f onclick="pzVoiceGo('type')">${IC.kb}<span>Type or dictate it</span></button>`)+
+   (free?`<p class="pzvfree">${fl===1?"1 free go left":fl+" free goes left"}</p>`:"")+`</div>`}
+ function nomicH(){return top("pzVoiceBackIntro()","Back","Talk it through")+`<div class="pzvsc"><h2 id="pzvch">Recording isn’t available</h2><p class="pzvlead" role="alert">${E2(V.why||"This device can’t record here.")}</p></div><div class="pzvbar"><button type="button" class="go" data-f onclick="pzVoiceType()">Type or dictate it instead</button></div>`}
+ /* Talk it through's own agreement first, before anything is recorded or sent */
+ window.pzVoiceGo=function(w){if(!V)return;if(w==="rec"?!agreedRec():!agreed()){V.next=w;V.st="agree";V.ack=false;draw();return}w==="rec"?pzVoiceRec():pzVoiceType()};
+ function agreeH(){return top("pzVoiceBackIntro()","Back","Talk it through")+`<div class="pzvsc"><h2 id="pzvch">Before you talk it through</h2>`+
+   (RECON()?`<p class="pzvlead">Your recording goes to Microsoft’s speech service in the UK (Azure, London) to be written out. Microsoft says it doesn’t keep the recording or the words once it has answered. Phyzly doesn’t keep the recording either.</p><p class="pzvlead"><b>Your recording reaches Microsoft before Phyzly can check the words for patient details, so don’t say anything that could identify a patient.</b></p>`:"")+
+   `<p class="pzvlead">The words you check go to Anthropic, an AI service that processes them in the United States, to be sorted under the headings of a reflection model. Anthropic works for Phyzly under contract and may not use them to train its AI. It says it normally deletes them within 30 days.</p><p class="pzvlead">Nothing is saved in Phyzly until you save the entry.</p>`+
+   `<button type="button" class="pzvchk${V.ack?" on":""}" role="checkbox" aria-checked="${!!V.ack}" onclick="pzVoiceAck()"><i aria-hidden="true">${V.ack?IC.tick:""}</i><span><b>${RECON()?"I agree to Phyzly sending my recording to Microsoft to be written out, and the words I check to Anthropic to be sorted, including anything about my health or anything else sensitive about me that I say.":"I agree to Phyzly sending the words I check to Anthropic to be sorted, including anything about my health or anything else sensitive about me that I write."}</b><small>You can withdraw it in Profile.</small></span></button>`+
+   (V.err?`<p class="pzverr" role="alert">${E2(V.err)}</p>`:"")+`</div><div class="pzvbar"><button type="button" class="go${V.ack?"":" pzvoff"}" ${V.ack?"":'aria-disabled="true"'} onclick="pzVoiceAgree()">Agree and continue</button><button type="button" class="lnk pzvalt" onclick="pzVoiceClose()">Not now</button></div>`}
+ window.pzVoiceAck=()=>{if(!V)return;V.ack=!V.ack;V.err="";draw("#pzvc .pzvchk")};
+ window.pzVoiceAgree=async function(){if(!V)return;if(!V.ack){V.err="Tick the box to continue. If you’d rather not, choose Not now.";draw("#pzvc .pzvchk");return}const v=V;let ok=false;
+  /* while recording is switched off the tick covers typing only, and is recorded as such ("voice1t") */
+  try{const r=await PZ.sb.rpc("voice_consent_set",{p_v:((VS&&VS.cv)||"voice1").replace(/t$/,"")+(RECON()?"":"t"),p_agree:true});ok=!!(r&&!r.error&&r.data&&r.data.ok===true)}catch(e){}
+  if(V!==v)return;if(!ok){v.err="That didn’t save. Check your connection and try again.";draw();return}
+  if(VS){VS.agreed=1;if(RECON())VS.arec=1;VS.on=isoD(new Date())}vagSet(true);
+  v.err="";const w=v.next;v.next=null;if(w==="sort"){v.st="check";sortNow();return}if(w==="tx"&&v.blob){v.st="work";v.wk=0;draw(false);transcribe();return}w==="rec"?pzVoiceRec():pzVoiceType()};
+ window.pzVoiceBackIntro=()=>{if(!V)return;V.st="intro";V.err="";draw()};
+ window.pzVoiceType=function(){if(!V)return;recKill();V.route="type";V.st="type";draw("#pzvtx")};
+ function typeH(){return top(V.from==="entry"?"pzVoiceClose()":"pzVoiceBackIntro()",V.from==="entry"?"Your entry":V.text?"Back":"CPD log","Talk it through")+
+  `<div class="pzvsc"><h2 id="pzvch">Say it or type it, however it comes out</h2><p class="pzvlead">Don’t worry about order or headings. Phyzly sorts it into a reflection model afterwards.</p>`+
+  `<label class="pzvsr" for="pzvtx">What you want to reflect on</label><textarea id="pzvtx" class="cin pzvtx" rows="10" maxlength="12000" oninput="pzVoiceTyping(this.value)">${E2(V.typed||"")}</textarea>`+
+  `<p class="pzvtip">${IC.kb}<span>Tap the microphone on your keyboard to dictate instead of typing.</span></p><p class="pzvtip">${IC.shield}<span>No names. Say “the patient” or “a colleague”.</span></p>`+(V.err?`<p class="pzverr" role="alert">${E2(V.err)}</p>`:"")+`</div>`+
+  `<div class="pzvbar"><button type="button" class="go" onclick="pzVoiceTyped()">Continue</button></div>`}
+ window.pzVoiceTyping=v=>{if(!V)return;V.typed=v;if(V.err&&V.st==="type"){V.err="";const e=document.querySelector("#pzvc .pzverr");if(e)e.remove()}};
+ window.pzVoiceTyped=function(){if(!V)return;const t=String(V.typed||"").trim();if(t.split(/\s+/).filter(Boolean).length<5){V.err="Write a little more first: a few sentences about what happened and what you learnt.";draw("#pzvtx");return}
+  V.err="";if(V.more){mergeMore(t);return}V.text=t;V.orig=null;V.secs=0;startCheck()};
+
+ /* ---------- recording ---------- */
+ window.pzVoiceRec=async function(more){if(!V)return;V.err="";if(!more)V.route="rec";
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)){V.st="nomic";V.why="This browser can’t record audio. You can type or dictate it instead.";draw();return}
+  let stream=null;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}})}
+  catch(e){V.st="nomic";V.why=e&&(e.name==="NotAllowedError"||e.name==="SecurityError")?"Phyzly can’t use the microphone. You can allow it in your browser’s settings, or type or dictate it instead.":"The microphone couldn’t be started. You can type or dictate it instead.";draw();return}
+  if(!V){stream.getTracks().forEach(t=>t.stop());return}
+  const types=["audio/webm;codecs=opus","audio/mp4","audio/ogg;codecs=opus","audio/webm","audio/aac"],mime=types.find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}})||"";
+  let mr=null;try{mr=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:32000}:undefined)}catch(e){stream.getTracks().forEach(t=>t.stop());V.st="nomic";V.why="Recording isn’t supported here. You can type or dictate it instead.";draw();return}
+  REC={stream,mr,mime:mr.mimeType||mime||"audio/webm",chunks:[],acc:0,t0:Date.now(),run:true,warned:false,stuck:0,raf:0,lock:null,ac:null,an:null,more:!!more};
+  mr.ondataavailable=e=>{if(e.data&&e.data.size&&REC&&REC.mr===mr)REC.chunks.push(e.data)};
+  try{mr.start(1000)}catch(e){recKill();V.st="nomic";V.why="Recording couldn’t start. You can type or dictate it instead.";draw();return}
+  try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){const ac=new AC(),src=ac.createMediaStreamSource(stream),an=ac.createAnalyser();an.fftSize=1024;src.connect(an);REC.ac=ac;REC.an=an}}catch(e){}
+  /* the microphone taken away (a call on an iPhone): carry on with what's recorded; muted for a moment: pause */
+  stream.getTracks().forEach(t=>{t.addEventListener("ended",()=>{if(REC&&REC.stream===stream&&!REC.fin){if(secs()>=1)finish();else{recKill();if(V){V.st="intro";V.err="The recording stopped. Try again.";draw()}}}});t.addEventListener("mute",()=>{if(REC&&REC.stream===stream&&REC.run)recPause(true)})});
+  wake(true);V.st="rec";V.more=!!more;draw("#pzvdone");tick();say("Recording")};
+ const secs=()=>REC?Math.floor((REC.acc+(REC.run?Date.now()-REC.t0:0))/1000):0;
+ const clk=n=>Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
+ function recH(){const n=secs(),run=REC&&REC.run,short=V.st==="short";
+  return `<div class="pzvtop"><button type="button" class="pzvbk pzvcx" onclick="pzVoiceCancel()"><span>Cancel</span></button><span class="pzvttl" aria-hidden="true">Talk it through</span><span class="pzvsp"></span></div>`+
+   `<div class="pzvsc pzvrec"><h2 id="pzvch" class="pzvsr">Recording</h2><p class="pzvst" id="pzvst">${IC.dot}<span>${run?"Recording":"Paused"}</span></p><p class="pzvclk" id="pzvclk" aria-hidden="true">${clk(n)}</p>`+
+   `<div class="pzvwave" aria-hidden="true">${RM()?`<span class="pzvlvl"><i id="pzvlvl"></i></span>`:`<canvas id="pzvcan" width="560" height="120"></canvas>`}</div>`+
+   `<p class="pzvhint">Take your time. Pause whenever you need to think.</p><p class="pzvwarn" id="pzvwarn">${n>=WARNS?"1 minute left":""}</p>`+
+   `<div class="pzvstuck"><p class="pzvsk">If you get stuck</p><p class="pzvsq" id="pzvsq">${E2(STUCK[(REC?REC.stuck:0)%STUCK.length])}</p></div>`+
+   `<p class="pzvnn">${IC.shield}<span><b>Don’t use names</b> or anything that could identify a patient. Say “the patient”.</span></p>`+
+   (short?`<div class="pzvshort" role="alertdialog" aria-labelledby="pzvsh"><p id="pzvsh"><b>That was very short. Record a little more?</b></p><div class="pzvrow2"><button type="button" class="opt" data-f onclick="pzVoiceResume()">Resume</button><button type="button" class="go" onclick="pzVoiceDone(true)">Continue anyway</button></div></div>`:"")+
+   (V.cx?`<div class="pzvshort" role="alertdialog" aria-labelledby="pzvcxh"><p id="pzvcxh"><b>Discard this recording?</b></p><div class="pzvrow2"><button type="button" class="opt" data-f onclick="pzVoiceCancelNo()">Keep recording</button><button type="button" class="go pzvbad" onclick="pzVoiceCancelYes()">Discard</button></div></div>`:"")+
+   `</div><div class="pzvbar pzvrbar"><button type="button" class="opt pzvpz" onclick="${run?"pzVoicePause()":"pzVoiceResume()"}">${run?"Pause":"Resume"}</button><button type="button" class="go pzvdn" id="pzvdone" onclick="pzVoiceDone()">Done</button></div>`}
+ function tick(){if(!REC)return;cancelAnimationFrame(REC.raf);let last=-1,lastStuck=-1;const loop=()=>{if(!REC||!V||(V.st!=="rec"&&V.st!=="short"))return;const n=secs();
+   if(n!==last){last=n;const c=document.getElementById("pzvclk");if(c)c.textContent=clk(n);
+    if(n>=WARNS&&!REC.warned){REC.warned=true;const w=document.getElementById("pzvwarn");if(w)w.textContent="1 minute left";say("1 minute left")}
+    if(n>=MAXS&&REC.run){finish();return}
+    const k=Math.floor(n/45);if(k!==lastStuck){lastStuck=k;REC.stuck=k;const q=document.getElementById("pzvsq");if(q&&q.textContent!==STUCK[k%STUCK.length]){q.textContent=STUCK[k%STUCK.length];if(!RM())try{q.animate([{opacity:0,filter:"blur(4px)"},{opacity:1,filter:"none"}],{duration:500})}catch(e){}}}}
+   wave();REC.raf=requestAnimationFrame(loop)};loop()}
+ let wbuf=null;
+ function wave(){if(!REC||!REC.an)return;const an=REC.an;if(!wbuf||wbuf.length!==an.fftSize)wbuf=new Uint8Array(an.fftSize);an.getByteTimeDomainData(wbuf);let pk=0;for(let i=0;i<wbuf.length;i++)pk=Math.max(pk,Math.abs(wbuf[i]-128));const lv=REC.run?Math.min(1,pk/64):0;
+  const lb=document.getElementById("pzvlvl");if(lb){lb.style.width=Math.round(8+lv*92)+"%";return}
+  const c=document.getElementById("pzvcan");if(!c)return;const x=c.getContext("2d"),W=c.width,H=c.height,N=40,bw=4,gap=(W-N*bw)/(N-1);REC.hist=REC.hist||new Array(N).fill(0);if(REC.run){REC.hist.push(lv);REC.hist.shift()}
+  x.clearRect(0,0,W,H);x.fillStyle=getComputedStyle(c).color||"#fff";REC.hist.forEach((v,i)=>{const h=Math.max(6,v*H*.95);x.beginPath();const X=i*(bw+gap),Y=(H-h)/2;if(x.roundRect)x.roundRect(X,Y,bw,h,2);else x.rect(X,Y,bw,h);x.fill()})}
+ async function wake(on){try{if(on&&navigator.wakeLock&&REC&&(!REC.lock||REC.lock.released)){REC.lock=await navigator.wakeLock.request("screen")}else if(!on&&REC&&REC.lock){await REC.lock.release();REC.lock=null}}catch(e){}}
+ function recPause(auto){if(!REC||!REC.run)return;REC.acc+=Date.now()-REC.t0;REC.run=false;try{REC.mr.pause()}catch(e){}if(V&&V.st==="rec"){draw(false);const b=document.querySelector("#pzvc .pzvpz");if(b&&!auto)try{b.focus({preventScroll:true})}catch(e){}}say("Paused")}
+ window.pzVoicePause=()=>recPause(false);
+ window.pzVoiceResume=function(){if(!REC)return;if(V.st==="short")V.st="rec";if(!REC.run){if(REC.mr.state==="inactive"){finish();return}REC.t0=Date.now();REC.run=true;try{REC.mr.resume()}catch(e){}wake(true)}draw("#pzvc .pzvpz");tick();say("Recording")};
+ /* a call coming in, or the app going to the background: pause and keep what's recorded */
+ document.addEventListener("visibilitychange",()=>{if(document.hidden&&REC&&REC.run)recPause(true)});
+ window.pzVoiceCancel=function(){if(!V)return;if(!REC||secs()<1){recKill();if(V.more){V.st="draft";V.more=false;draw();return}V.st="intro";draw();return}recPause(true);V.cx=true;draw()};
+ window.pzVoiceCancelNo=()=>{if(!V)return;V.cx=false;pzVoiceResume()};
+ window.pzVoiceCancelYes=()=>{if(!V)return;V.cx=false;const more=V.more;recKill();if(more){V.more=false;V.st="draft";draw();return}V.st="intro";draw();say("Recording discarded")};
+ window.pzVoiceDone=function(anyway){if(!REC)return;if(!anyway&&secs()<MINS){recPause(true);V.st="short";draw();return}finish()};
+ function finish(){if(!REC||REC.fin)return;const R=REC;R.fin=true;if(R.run){R.acc+=Date.now()-R.t0;R.run=false}const n=Math.floor(R.acc/1000);
+  const go=()=>{const blob=new Blob(R.chunks,{type:R.mime});recKill();if(!V)return;V.blob=blob;V.secs=(V.more?(V.secs||0):0)+n;V.segSecs=n;V.st="work";V.wk=0;draw(false);transcribe()};
+  try{if(R.mr.state!=="inactive"){R.mr.addEventListener("stop",go,{once:true});R.mr.stop()}else go()}catch(e){go()}}
+ /* everything to do with the microphone stops, and the recording goes */
+ function recKill(){if(TXA){try{TXA.abort()}catch(e){}TXA=null}const R=REC;REC=null;if(!R)return;try{cancelAnimationFrame(R.raf)}catch(e){}try{if(R.mr&&R.mr.state!=="inactive")R.mr.stop()}catch(e){}try{R.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{if(R.ac)R.ac.close()}catch(e){}try{if(R.lock)R.lock.release()}catch(e){}R.chunks=[]}
+
+ /* ---------- writing it out ---------- */
+ /* the speech-to-text request: the audio goes to the "voice" server function (backend/functions/voice), which passes it
+    to the speech-to-text service in the UK, deletes it and returns the words. Tests replace window.pzVoiceTx. */
+ /* an iPhone records AAC in an MP4 box, which the speech-to-text service may not take: it's turned into 16 kHz mono WAV here
+    first (on the device; nothing is kept) */
+ async function toWav(blob){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return blob;let ac=null;try{ac=new AC({sampleRate:16000})}catch(e){ac=new AC()}try{const buf=await ac.decodeAudioData(await blob.arrayBuffer());const R=16000,n=Math.ceil(buf.duration*R);
+   const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;let d;if(OC){const oc=new OC(1,n,R),src=oc.createBufferSource();src.buffer=buf;src.connect(oc.destination);src.start();d=(await oc.startRendering()).getChannelData(0)}else{d=buf.getChannelData(0)}
+   const rate=OC?R:buf.sampleRate,out=new DataView(new ArrayBuffer(44+d.length*2)),w=(o,s)=>{for(let i=0;i<s.length;i++)out.setUint8(o+i,s.charCodeAt(i))};
+   w(0,"RIFF");out.setUint32(4,36+d.length*2,true);w(8,"WAVE");w(12,"fmt ");out.setUint32(16,16,true);out.setUint16(20,1,true);out.setUint16(22,1,true);out.setUint32(24,rate,true);out.setUint32(28,rate*2,true);out.setUint16(32,2,true);out.setUint16(34,16,true);w(36,"data");out.setUint32(40,d.length*2,true);
+   for(let i=0;i<d.length;i++){const v=Math.max(-1,Math.min(1,d[i]));out.setInt16(44+i*2,v<0?v*32768:v*32767,true)}return new Blob([out.buffer],{type:"audio/wav"})}catch(e){return blob}finally{try{ac.close()}catch(e){}}}
+ window.pzVoiceTx=window.pzVoiceTx||async function(blob,signal){if(/mp4|aac|m4a/i.test(blob.type||""))blob=await toWav(blob);let r=null;try{r=await PZ.sb.functions.invoke("voice",{body:blob,headers:{"Content-Type":blob.type||"application/octet-stream","x-pz-secs":String(V&&V.segSecs||0),"x-pz-go":String(V&&V.go||"")},region:"eu-west-2",signal,timeout:150000})}catch(e){throw {code:signal&&signal.aborted?"aborted":"network"}}
+  let j=r&&r.data;if(r&&r.error){j=null;try{const c=r.error.context;if(c&&typeof c.json==="function")j=await c.json()}catch(e){}}if(typeof j==="string")try{j=JSON.parse(j)}catch(e){j=null}
+  if(!j||j.ok!==true||typeof j.text!=="string")throw {code:j&&j.why||"empty"};return {text:j.text,deleted:j.deleted===true}};
+ function workH(){const L=["Writing out what you said","Checking for patient details","Deleting your recording"];
+  return top("","","Talk it through")+`<div class="pzvsc pzvwk"><h2 id="pzvch">Writing it out</h2><ul class="pzvwl" role="list">${L.map((t,i)=>`<li class="${V.wk>i?"on":V.wk===i?"now":""}"><span class="pzvwi" aria-hidden="true">${V.wk>i?IC.tick:""}</span><span>${t}</span><span class="pzvsr">${V.wk>i?", done":V.wk===i?", in progress":""}</span></li>`).join("")}</ul>`+
+   (V.wk>=3?`<p class="pzvkept" role="status">Only the words are kept. Nobody can listen back to your recording, including you.</p>`:"")+`</div>`}
+ function failH(){return top("","","Talk it through")+`<div class="pzvsc"><h2 id="pzvch">We couldn’t write that out. Try again?</h2><p class="pzvlead">Your recording is still on this device. It goes if you leave.</p></div><div class="pzvbar"><div class="pzvrow2"><button type="button" class="opt" onclick="pzVoiceDrop()">Leave</button><button type="button" class="go" data-f onclick="pzVoiceRetry()">Try again</button></div><button type="button" class="lnk pzvalt" onclick="pzVoiceDrop(1)">Type or dictate it instead</button></div>`}
+ window.pzVoiceRetry=()=>{if(!V||!V.blob)return;V.st="work";V.wk=0;draw(false);transcribe()};
+ window.pzVoiceDrop=type=>{if(!V)return;V.blob=null;if(type){V.route="type";V.st="type";draw("#pzvtx");return}if(V.more){V.more=false;V.st="draft";draw();return}close()};
+ async function transcribe(){const v=V;let res=null;const ac=window.AbortController?new AbortController():null;TXA=ac;try{res=await window.pzVoiceTx(v.blob,ac&&ac.signal);if(TXA===ac)TXA=null}catch(e){if(TXA===ac)TXA=null;if(V!==v||(e&&e.code==="aborted"))return;
+   if(e&&e.code==="consent"){if(VS)VS.arec=0;v.next="tx";v.st="agree";v.ack=false;v.err="";draw();return}
+   if(e&&(e.code==="free"||e.code==="day"||e.code==="off")){v.blob=null;v.st=v.more?"draft":"intro";v.more=false;v.err=e.code==="free"?"You’ve used your free goes of Talk it through.":e.code==="day"?"That’s as many recordings as can be written out today. You can type or dictate it instead.":"Talk it through isn’t available just now.";draw();say(v.err);return}
+   v.st="fail";draw();say("We couldn’t write that out.");return}
+  if(V!==v)return;const text=String(res.text||"").replace(/\s+/g," ").trim();
+  /* the recording goes now, whatever happened */
+  v.blob=null;v.wk=1;draw(false);say("Written out. Checking for patient details.");
+  await pause(RM()?0:500);if(V!==v)return;v.wk=2;draw(false);await pause(RM()?0:500);if(V!==v)return;v.wk=3;draw(false);say("Recording deleted. Only the words are kept.");
+  await pause(1400);if(V!==v)return;
+  if(!text){v.st=v.more?"draft":"intro";v.more=false;v.err="Nothing could be written out from that recording. Try again, a little closer to the microphone.";draw();return}
+  if(v.more){mergeMore(text);return}v.text=text;startCheck()}
+ const pause=ms=>new Promise(r=>setTimeout(r,ms));
+
+ /* ---------- patient details (v607 review: wider, with fewer false alarms; read-through and the tick still decide) ---------- */
+ const TITLE="(?:Mr|Mrs|Ms|Miss|Mx|Master|Mister|Missus|Dr|Doctor|Prof|Professor|Sister|Nurse|Sr)";
+ const STAFF=/^(?:dr|doctor|prof|professor|sister|nurse|sr)$/i;
+ const MONTHS="January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec";
+ const NUMW="one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty(?:[ -](?:one|two|three|four|five|six|seven|eight|nine))?|thirty(?:[ -](?:one|two|three|four|five|six|seven|eight|nine))?|forty";
+ /* common first names in the UK (a name on its own, even at the start of a sentence) */
+ const FIRST=new Set(("john james david michael robert william richard thomas christopher daniel paul mark george stephen andrew peter edward kevin brian anthony steven matthew joseph ian alan gary martin simon neil graham keith colin barry derek trevor nigel adrian philip roger raymond terry dennis frank harry jack oliver charlie henry alfie leo arthur freddie noah oscar archie theo jacob isaac lucas joshua ryan liam connor callum jamie scott sean patrick dylan nathan ben benjamin sam samuel tom alex max luke adam jake owen lewis harvey toby elliot reece kieran dean wayne darren craig lee carl shaun stuart fraser hamish rhys gareth dafydd emyr gethin iwan geraint huw aled dai bryn "+
+  "mary patricia jennifer linda elizabeth barbara susan jessica sarah karen nancy lisa margaret betty sandra ashley dorothy kimberly emily donna michelle carol amanda melissa deborah stephanie rebecca laura sharon cynthia kathleen amy shirley angela helen anna brenda pamela nicole emma samantha katherine christine debra rachel catherine carolyn janet ruth maria heather diane virginia julie joyce victoria olivia kelly christina lauren joan evelyn judith megan cheryl andrea hannah martha jacqueline frances gloria ann anne jean alice kathryn jane doris julia grace denise amber marilyn beverly danielle theresa sophia marie diana brittany natalie isabella charlotte rose alexis kayla sophie ella mia ava lily freya isla poppy evie millie ruby florence willow ivy phoebe sienna daisy harriet esme lucy chloe holly zoe abigail bethany jade georgia molly leah ellie eleanor maisie imogen niamh siobhan aoife ffion cerys seren bethan sian nia carys rhian eira glenys gwen enid edna ethel vera irene mavis maureen brenda pauline sheila gillian jill wendy hazel valerie yvonne lynne tracey tracy joanne nicola claire kerry gemma stacey leanne kirsty").split(" "));
+ /* words that look like names but aren't (places, teams, clinical terms, the app's own words) */
+ const NOTNAME=new Set(("i i'm i'd i've i'll monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december nhs hcpc csp ahp mdt icu itu hdu ed ae gp ot slt salt copd cf msk ics uk england wales scotland ireland band ward bay bed room phyzly christmas easter covid trust parkinson parkinson's alzheimer alzheimer's crohn crohn's guillain huntington's achilles colles gibbs kolb rolfe borg glasgow waterlow barthel berg tinetti oxford lund browder trendelenburg lachman mcmurray phalen tinel spurling romberg babinski epley valsalva").split(" "));
+ function scan(T,ignore){const out=[];const add=(s,e,kind,rep)=>{while(e>s&&/[\s,]/.test(T[e-1]))e--;if(e<=s)return;if(out.some(f=>s<f.e&&e>f.s))return;const txt=T.slice(s,e);if(ignore&&ignore.has(txt.toLowerCase()))return;out.push({s,e,txt,kind,rep})};let m;
+  const NM="[A-Z][a-zA-Z'’\\-]+";const roleBefore=s=>/(colleague|physio|physiotherapist|nurse|doctor|consultant|registrar|sister|senior|supervisor|preceptor|manager|team lead|band \d|\bot\b|therapist|hca|student)\s*,?\s*$/i.test(T.slice(Math.max(0,s-30),s));
+  /* names with a title (any case, spelt out or not) */
+  const ci=w=>w.replace(/[a-z]/gi,c=>`[${c.toLowerCase()}${c.toUpperCase()}]`);
+  let R=new RegExp(`\\b(${TITLE.replace(/\w+/g,ci)})\\.?\\s+(${NM}(?:\\s+${NM})?)`,"g");while((m=R.exec(T)))add(m.index,m.index+m[0].length,"name",STAFF.test(m[1])||roleBefore(m.index)?"a colleague":"the patient");
+  R=/\b(mr|mrs|ms|miss|mister|missus|dr|doctor|nurse|sister)\.?\s+(?!(?:was|is|said|and|the|a|had|has|who|came|told|asked|did|will|would|on|in|at|to|for|with|from)\b)([a-z][a-z'’\-]{1,})/g;while((m=R.exec(T)))add(m.index,m.index+m[0].length,"name",STAFF.test(m[1])||roleBefore(m.index)?"a colleague":"the patient");
+  /* "called Dave", "named Mrs Smith", "her name was Jo" */
+  R=/\b(?:called|named|(?:his|her|their) name (?:is|was))\s+([A-Za-z][a-z'’\-]+(?:\s+[A-Z][a-z'’\-]+)?)/g;while((m=R.exec(T))){if(NOTNAME.has(m[1].toLowerCase())||/^(?:the|a|an|it|in|on|me|him|her|them|back|up|out)$/i.test(m[1]))continue;add(m.index,m.index+m[0].length,"name","")}
+  /* a first name (with a surname after it, if there is one), anywhere in a sentence */
+  R=new RegExp(NM,"g");while((m=R.exec(T))){const w=m[0].replace(/['’]s$/,"").toLowerCase();if(!FIRST.has(w)||NOTNAME.has(w))continue;if(/\bSt\.?\s+$/.test(T.slice(Math.max(0,m.index-5),m.index))||/\b(?:the\s+)?John\s+$/.test(T.slice(Math.max(0,m.index-9),m.index))&&w==="radcliffe")continue;if(w==="john"&&/^\s+Radcliffe\b/.test(T.slice(m.index+m[0].length)))continue;let e=m.index+m[0].length;
+   if(!/['’]s$/.test(m[0])){const sn=new RegExp(`^\\s+(${NM})`).exec(T.slice(e));if(sn&&!NOTNAME.has(sn[1].replace(/['’]s$/,"").toLowerCase())&&!/^(?:The|And|But|So|Then|On|In|At|To|From|For|With|Today|Yesterday)$/.test(sn[1]))e+=sn[0].length}
+   add(m.index,e,"name",roleBefore(m.index)?"":"the patient");R.lastIndex=Math.max(R.lastIndex,e)}
+  /* bed, bay, side room and ward (a number, a number word or a letter; or a ward's name), with the word leading into it */
+  const WNOT="(?!(?:The|This|That|Our|My|His|Her|Their|A|An|On|In|At|To|Same|Next|Other|Busy|Whole|Medical|Surgical|Acute)\\b)";
+  const PL=`(?:(?:[Bb]ed|[Bb]ay|[Cc]ubicle|[Ss]ide\\s?[Rr]oom|[Rr]oom)\\s*(?:\\d+[a-z]?|${NUMW}|[A-H])\\b|[Ww]ard\\s*(?:\\d+[a-z]?\\b|(?:${NUMW})\\b|[A-H]\\b|(?!(?:Sister|Manager|Round|Clerk|Staff|Team)\\b)[A-Z][a-z]+\\b)|${WNOT}(?:[A-Z][a-z]+\\s+){1,2}(?:[A-H]\\s+)?[Ww]ard\\b)`;
+  R=new RegExp(`\\b(?:(?:in|on|at)\\s+)?${PL}(?:\\s*,?\\s*(?:(?:in|on|at)\\s+)?${PL})*`,"g");
+  while((m=R.exec(T))){const x=m[0];add(m.index,m.index+x.length,"place",/^(?:in|on|at)\s/i.test(x)?"on the ward":"the ward")}
+  /* a named hospital becomes "the hospital" */
+  R=/\b(?:(?:[A-Z][a-z]+|St\.?|Royal|General|University|District|Community)\s+){1,4}(?:Hospital|Infirmary|Medical Centre|Health Centre|Surgery|Hospice)\b/g;while((m=R.exec(T))){
+   /* "General Surgery", "Day Surgery", "On Plastic Surgery": a specialty, not a GP surgery */
+   if(/Surgery$/.test(m[0])){const w=m[0].split(/\s+/).slice(0,-1).filter(x=>!/^(?:On|In|At|To|From|The|A|An|My|Our|Into)$/.test(x));if(!w.length||w.every(x=>/^(?:General|Day|Plastic|Plastics|Minor|Major|Cardiac|Cardiothoracic|Vascular|Orthopaedic|Dental|Eye|Hand|Spinal|Neuro|Breast|Colorectal|Upper|Lower|GI|Elective|Emergency|Bariatric|Paediatric|Keyhole|Robotic|Thoracic|Hip|Knee|Spine|Foot|Ankle|Shoulder|Back)$/.test(x)))continue}
+   add(m.index,m.index+m[0].length,"place","the hospital")}
+  /* (v607, owner 8 Dec; review) places without "Hospital", when they read as a place: "at St Thomas'", "from the Royal
+     Free", "at Kettering General", "back at KGH", a few well-known names, and a named clinic, care home or unit ("the
+     Brampton Unit"; not the Stroke Unit or the Fracture Clinic: the kind of service doesn't identify anyone) */
+  const PRE="(?:at|in|to|from|into|on|over\\s+to|back\\s+at)\\s+(?:the\\s+)?",preRep=x=>{const q=/^(at|in|to|from|into|on|over\s+to|back\s+at)\s/i.exec(x);return q?q[1]+" the hospital":"the hospital"};
+  R=/\b(?:(?:at|in|to|from|into|on)\s+(?:the\s+)?)?St\.?\s+[A-Z][a-z]+(?:['’]s|s['’]|['’])?(?=[\s,.;!?]|$)(?!\s+(?:Hospital|Infirmary|Day|Ambulance|Respiratory|Questionnaire|John's|wort|Wort)\b)/g;while((m=R.exec(T))){if(/St\.?\s+John['’]?s?\s+[Ww]ort/.test(T.slice(m.index,m.index+m[0].length+6)))continue;add(m.index,m.index+m[0].length,"place",preRep(m[0]))}
+  R=new RegExp(`\\b${PRE}Royal\\s+[A-Z][a-z]+(?:\\s+[A-Z][a-z]+)?\\b`,"g");while((m=R.exec(T))){const x=m[0],after=T.slice(m.index+x.length,m.index+x.length+12);if(/Royal\s+(?:College|Society|Mail|Navy|Air|Family|Marines?|British|Institution|Academy|Household|Highness|Hospital)\b/.test(x)||/^\s+(?:Manual|Guidelines?|Hospital|Infirmary)\b/.test(after))continue;add(m.index,m.index+x.length,"place",preRep(x))}
+  R=new RegExp(`\\b${PRE}[A-Z][a-z]+(?:\\s+[A-Z][a-z]+)?\\s+General\\b(?!\\s+(?:Hospital|Infirmary|Practice|Medicine|Medical|Surgery|Surgeon|Council|Manager))`,"g");while((m=R.exec(T))){if(/\b(?:Attorney|Secretary|Surgeon|Director|The|A|An|My|Our)\s+General$/.test(m[0]))continue;add(m.index,m.index+m[0].length,"place",preRep(m[0]))}
+  R=new RegExp(`\\b${PRE}(?!NHS\\b)[A-Z]{2,4}H\\b`,"g");while((m=R.exec(T)))add(m.index,m.index+m[0].length,"place",preRep(m[0]));
+  R=/\b(?:(?:at|in|to|from|into|on)\s+)?(?:the\s+)?(?:Addenbrooke['’]s|Guy['’]s|Barts|John Radcliffe|Royal Marsden(?!\s+Manual)|Llandough|Morriston|Whiston|QE|QMC|UHW|UHCW|QEHB|JR)\b/g;while((m=R.exec(T)))add(m.index,m.index+m[0].length,"place",preRep(m[0]));
+  const GENU=new Set("intensive critical coronary cardiac stroke acute medical surgical assessment emergency day renal burns spinal neonatal maternity high dependency rehabilitation rehab respiratory orthopaedic orthopaedics trauma elderly frailty children's paediatric discharge admissions observation endoscopy dialysis oncology haematology cancer pain community mental memory falls physio physiotherapy outpatient outpatients education training simulation learning skills research health leisure sports fracture hand therapy chest vestibular musculoskeletal msk long covid hydrotherapy amputee pulmonary back neuro neurology neurological orthotics podiatry wheelchair lymphoedema continence pelvic women's men's sleep weight diabetes diabetic eye ent dental fertility antenatal postnatal virtual telephone video walk-in urgent minor injuries injury vascular plastics plastic hepatology gastro gastroenterology cardiology rheumatology dermatology urology gynaecology ophthalmology audiology speech language occupational dietetics nutrition infection isolation recovery theatre theatres day-case my our their his her your this that these those the a an after before today yesterday tomorrow every each another new old same next first last any some".split(" "));
+  R=/\b(?:the\s+)?((?:[A-Z][a-z'’\-]+\s+){1,3})(Clinic|Unit|Care Home|Nursing Home|Rehabilitation Centre|Rehab Centre|Centre)\b/g;while((m=R.exec(T))){const w=m[1].trim().split(/\s+/);if(w.some(x=>GENU.has(x.toLowerCase())))continue;const k=m[2].toLowerCase();add(m.index,m.index+m[0].length,"place",k.includes("home")?"the care home":k==="unit"?"the unit":k==="clinic"?"the clinic":"the centre")}
+  /* NHS and hospital numbers, phone numbers (the whole clause goes) */
+  const N=pzAiNorm(T);R=new RegExp(PZ_AI_NHS.source,"g");while((m=R.exec(N)))add(m.index,m.index+m[0].length,"num","");
+  R=/\b(?:NHS|hospital|unit|MRN|patient|case)\s*(?:number|no\.?|num)\s*(?:is|was|of)?\s*[:#]?\s*[A-Z]{0,3}\s?\d[\d\s]{3,}\d\b|\b[A-Z]{1,3}\d{6,9}\b/gi;while((m=R.exec(T)))add(m.index,m.index+m[0].length,"num","");
+  R=/(?:\+44\s?|\b0)(?:\d[\s-]?){9,10}\b/g;while((m=R.exec(T)))add(m.index,m.index+m[0].length,"num","");
+  /* dates of birth, written or said */
+  const DAY=`(?:the\\s+)?\\d{1,2}(?:st|nd|rd|th)?(?:\\s+of)?`;
+  R=new RegExp(`\\b(?:DOB|D\\.O\\.B\\.?|date of birth|birthday|born)(?:\\s+(?:is|was|on|in))?\\s*[:\\-]?\\s*(?:${DAY}\\s+(?:${MONTHS})(?:,?\\s+(?:19|20)\\d{2})?|\\d{1,2}[\\/.\\-]\\d{1,2}[\\/.\\-](?:19|20)?\\d{2}|(?:${MONTHS})\\s+(?:19|20)\\d{2}|(?:19|20)\\d{2})`,"gi");while((m=R.exec(T)))add(m.index,m.index+m[0].length,"num","");
+  R=/\b\d{1,2}[\/.]\d{1,2}[\/.](?:19|20)\d{2}\b/g;while((m=R.exec(T)))add(m.index,m.index+m[0].length,"num","");
+  R=/\b(?:aged?\s+)?(?:9\d|1[01]\d)[\s-]?(?:year|yr)s?[\s-]?old\b/gi;while((m=R.exec(T)))add(m.index,m.index+m[0].length,"num","");
+  /* postcodes and street addresses */
+  R=new RegExp(PZ_AI_PC.source,"gi");while((m=R.exec(T))){if(/^[A-Z]/.test(m[0])&&/[a-z]{2}$/.test(m[0]))continue;add(m.index,m.index+m[0].length,"num","")}
+  R=/\b\d{1,4}[a-z]?\s+(?:[A-Z][a-z]+\s+){1,3}(?:Road|Rd|Street|St|Avenue|Ave|Lane|Close|Drive|Way|Crescent|Court|Gardens|Place|Terrace|Grove|Walk|Hill|Row|Square|Mews)\b/g;while((m=R.exec(T)))add(m.index,m.index+m[0].length,"num","");
+  /* an exact date in the same sentence as a named place (a hospital, ward, clinic, home or street) */
+  R=/[^.!?\n]+[.!?]?/g;while((m=R.exec(T))){const sn=m[0];if(!/\b[A-Z][a-z]+\s+(?:Hospital|Infirmary|Clinic|Centre|Center|Surgery|Ward|Unit|House|Home|Road|Street|Lane)\b/.test(sn))continue;
+   const DT=new RegExp(`\\b(?:on\\s+)?(?:${DAY}\\s+(?:${MONTHS})(?:\\s+(?:19|20)\\d{2})?|(?:${MONTHS})\\s+(?:the\\s+)?\\d{1,2}(?:st|nd|rd|th)?|\\d{1,2}\\/\\d{1,2}(?:\\/(?:19|20)?\\d{2})?)\\b`,"gi");let d;while((d=DT.exec(sn)))add(m.index+d.index,m.index+d.index+d[0].length,"place","")}
+  return out.sort((a,b)=>a.s-b.s).map((f,i)=>Object.assign(f,{id:"f"+i}))}
+ /* the clause around a number or a date of birth: it goes whole ("His NHS number is …" says nothing without the number) */
+ function clause(T,f){if(f.kind!=="num")return f;let s=f.s,e=f.e;while(s>0&&!/[.!?;\n]/.test(T[s-1])&&!(T[s-1]===","&&/\s/.test(T[s]||"")))s--;while(e<T.length&&!/[.!?;\n,]/.test(T[e])&&!/^\s(?:and|but|so|because|then)\s/i.test(T.slice(e,e+10)))e++;
+  const whole=(s===0||/[.!?\n]/.test(T[s-1]))&&(e>=T.length||/[.!?\n]/.test(T[e]));if(whole&&e<T.length)e++;return Object.assign({},f,{s,e,whole})}
+ /* take a flagged part out, or put "the patient" (or "a colleague", "the hospital") in its place, keeping the sentence tidy */
+ function apply(T,f0){const f=clause(T,f0),before=T.slice(0,f.s),after=T.slice(f.e);let rep=f.rep;
+  if(rep){const poss=/['’]s$/.test(f.txt)?"’s":"";const sent=/(^|[.!?]\s+)$/.test(before)||!before.trim();if(sent)rep=rep.charAt(0).toUpperCase()+rep.slice(1);
+   let b=before;if(/\bthe\s+$/i.test(b)&&/^the /i.test(rep))b=b.replace(/\bthe\s+$/i,"");return b+rep+poss+after}
+  let b=before.replace(/[ \t]+$/,""),a=after.replace(/^[ \t]+/,"");if(/^[,;]/.test(a)&&(/[,;(]$/.test(b)||!b||/[.!?]$/.test(b)))a=a.slice(1).replace(/^[ \t]+/,"");
+  if(/[.!?]$/.test(b)||!b)a=a.charAt(0).toUpperCase()+a.slice(1);
+  return (b&&a&&!/^[.,;:!?)]/.test(a)?b+" "+a:b+a).replace(/\s+([.,;:!?])/g,"$1").replace(/,\s*\./g,".").replace(/ {2,}/g," ").trim()}
+ function startCheck(){V.ignore=V.ignore||new Set();V.flags=scan(V.text,V.ignore);V.flag0=V.flags.length;V.sorted=null;V.tick=false;V.st="check";V.res=null;draw();
+  say(V.flags.length?`${V.flags.length===1?"1 thing might":V.flags.length+" things might"} identify a patient.`:"Nothing flagged. Read it through before you carry on.")}
+ function marked(T,F){let o="",i=0;F.forEach(f=>{o+=E2(T.slice(i,f.s))+`<mark class="pzvmk" data-fid="${f.id}">${E2(T.slice(f.s,f.e))}</mark>`;i=f.e});return o+E2(T.slice(i))}
+ const fLine=f=>f.rep?`“${E2(f.txt)}” becomes “${E2(f.rep)}”`:`“${E2(f.txt)}” is taken out`;
+ function checkH(){const F=V.flags||[],n=F.length,ok=!n&&V.tick,typed=V.route==="type";
+  const flagCard=n?`<div class="pzvflag" role="group" aria-labelledby="pzvfh"><p class="pzvfh" id="pzvfh">${IC.shield}<b>${n===1?"1 thing might":n===2?"2 things might":n+" things might"} identify a patient</b></p><p class="pzvfp">A CPD portfolio can’t hold these, so swap them out before you carry on.</p>`+
+    F.map(f=>`<div class="pzvfr"><span>${fLine(f)}</span><button type="button" class="opt pzvfb" onclick="pzVoiceFix('${f.id}')">${f.rep?"Replace":"Remove"}</button><button type="button" class="lnk pzvnot1" aria-label="Not a patient detail: ${E2(f.txt)}" onclick="pzVoiceNotOne('${f.id}')">Not a patient detail</button></div>`).join("")+
+    (n>1?`<button type="button" class="go pzvfall" onclick="pzVoiceFixAll()">${F.every(f=>!f.rep)?(n===2?"Remove both":"Remove all"):(n===2?"Replace both":"Replace all")}</button>`:"")+
+    `<button type="button" class="lnk pzvnot" onclick="pzVoiceNot()">These aren’t patient details</button></div>`
+   :V.flag0?`<p class="pzvok" role="status">${IC.tick}<span>Sorted. Read the rest through before you carry on.</span> <button type="button" class="lnk" onclick="pzVoiceUndoFix()">Undo</button></p>`
+   :`<p class="pzvok pzvok0" role="status"><span>Nothing flagged. Read it through before you carry on.</span></p>`;
+  const hint=n?"Sort out the highlighted details first.":!V.tick?"Tick the patient details check to carry on.":"";
+  return top("pzVoiceAgain()",typed?"Back":"Record again","Check")+`<div class="pzvsc"><h2 id="pzvch">Check what you said</h2><p class="pzvlead">${DK()?"Click":"Tap"} the text to fix anything that was ${typed?"wrong":"misheard"}.${typed?"":" Your recording has been deleted."}</p>`+flagCard+
+   `<div class="pzvtr"><p class="pzvtrk">${typed?"What you wrote":"What you said"}${!typed&&V.secs?" · "+(V.secs<60?V.secs+" sec":Math.floor(V.secs/60)+" min "+(V.secs%60?String(V.secs%60):"")).trim():""}</p><div class="pzvtt" id="pzvtt" contenteditable="${plainOk()?"plaintext-only":"true"}" role="textbox" aria-multiline="true" aria-label="${typed?"What you wrote":"What you said"}" spellcheck="true" oninput="pzVoiceEdit(this)" onblur="pzVoiceBlur()">${marked(V.text,F)}</div></div>`+
+   `<button type="button" class="pzvchk${V.tick?" on":""}" role="checkbox" aria-checked="${!!V.tick}" aria-describedby="pzvchkd" onclick="pzVoiceTick()"><i aria-hidden="true">${V.tick?IC.tick:""}</i><span><b>There are no patient-identifiable details in this entry</b><small id="pzvchkd">Names, dates of birth, NHS or hospital numbers, addresses, or photos of a patient.</small></span></button></div>`+
+   (V.sortErr?`<p class="pzverr pzvserr" role="alert">${E2(V.sortErr)}</p>`:"")+
+   `<div class="pzvbar"><button type="button" class="go${ok?"":" pzvoff"}" ${ok?"":'aria-disabled="true"'} aria-describedby="pzvhint" onclick="pzVoiceCheckGo()">Continue</button><p class="pzvhint2" id="pzvhint" role="status">${hint}</p></div>`}
+ const plainOk=()=>{try{const d=document.createElement("div");d.contentEditable="plaintext-only";return d.contentEditable==="plaintext-only"}catch(e){return false}};
+ let edT=0;
+ /* the words as they are on the screen now, and the flags for them (before anything acts on them) */
+ function resync(){const el=document.getElementById("pzvtt");if(V&&el&&V.st==="check"){const t=String(el.innerText||"").replace(/\u00a0/g," ").replace(/\n{3,}/g,"\n\n").trim();if(t!==V.text){V.text=t;V.tick=false}}if(V&&V.st==="check")V.flags=scan(V.text,V.ignore)}
+ window.pzVoiceEdit=function(el){if(!V)return;V.text=String(el.innerText||"").replace(/\u00a0/g," ").replace(/\n{3,}/g,"\n\n").trim();
+  /* a change after the tick: tick again once it's been read */
+  if(V.tick){V.tick=false;const c=document.querySelector("#pzvc .pzvchk");if(c){c.classList.remove("on");c.setAttribute("aria-checked","false");const i=c.querySelector("i");if(i)i.innerHTML=""}const g=document.querySelector("#pzvc .pzvbar .go");if(g){g.classList.add("pzvoff");g.setAttribute("aria-disabled","true")}}
+  clearTimeout(edT);edT=setTimeout(()=>{if(!V||V.st!=="check")return;const F=scan(V.text,V.ignore);const was=(V.flags||[]).map(f=>f.txt).join("|");V.flags=F;if(F.length>V.flag0)V.flag0=F.length;
+   if(F.map(f=>f.txt).join("|")!==was){/* the list and the button change; the text being typed stays as it is */const sc=document.querySelector("#pzvc .pzvsc"),y=sc?sc.scrollTop:0;const sel=caret(el);draw(false);const n=document.getElementById("pzvtt");if(n){putCaret(n,sel);try{n.focus({preventScroll:true})}catch(e){}}const sc2=document.querySelector("#pzvc .pzvsc");if(sc2)sc2.scrollTop=y}},700)};
+ window.pzVoiceBlur=function(){};
+ function caret(el){try{const s=getSelection();if(!s.rangeCount)return null;const r=s.getRangeAt(0),p=r.cloneRange();p.selectNodeContents(el);p.setEnd(r.endContainer,r.endOffset);return p.toString().length}catch(e){return null}}
+ function putCaret(el,n){if(n==null)return;try{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let k=n,t;while((t=w.nextNode())){if(k<=t.length){const r=document.createRange();r.setStart(t,k);r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r);return}k-=t.length}}catch(e){}}
+ function fix(ids){resync();const F=(V.flags||[]).filter(f=>ids.includes(f.id)).sort((a,b)=>b.s-a.s);if(!F.length)return;V.undo={text:V.text,flags:V.flags,ignore:new Set(V.ignore)};let T=V.text;F.forEach(f=>{T=apply(T,f)});V.text=T;V.flags=scan(T,V.ignore);draw("#pzvc .pzvfb, #pzvc .pzvok .lnk, #pzvtt");
+  say(V.flags.length?`${V.flags.length} left to sort.`:"Sorted. Read the rest through before you carry on.")}
+ window.pzVoiceFix=id=>fix([id]);
+ window.pzVoiceFixAll=()=>fix((V.flags||[]).map(f=>f.id));
+ window.pzVoiceNotOne=function(id){if(!V)return;resync();const f=(V.flags||[]).find(x=>x.id===id);if(!f)return;V.undo={text:V.text,flags:V.flags,ignore:new Set(V.ignore)};V.ignore.add(f.txt.toLowerCase());V.flags=scan(V.text,V.ignore);draw("#pzvc .pzvfb, #pzvc .pzvok .lnk");say(V.flags.length?`${V.flags.length} left to sort.`:"Sorted. Read the rest through before you carry on.")};
+ window.pzVoiceNot=function(){resync();if(!V)return;V.undo={text:V.text,flags:V.flags,ignore:new Set(V.ignore)};(V.flags||[]).forEach(f=>V.ignore.add(f.txt.toLowerCase()));V.flags=[];draw("#pzvc .pzvok .lnk");say("Sorted. Read the rest through before you carry on.")};
+ window.pzVoiceUndoFix=function(){if(!V||!V.undo)return;V.text=V.undo.text;V.ignore=V.undo.ignore;V.flags=scan(V.text,V.ignore);V.undo=null;draw("#pzvc .pzvfb");say("Undone.")};
+ window.pzVoiceTick=function(){if(!V)return;V.tick=!V.tick;draw("#pzvc .pzvchk")};
+ window.pzVoiceAgain=function(){if(!V)return;
+  /* checking a part added with Record more: going back leaves the reflection as it was */
+  if(V.isMore){ask("Leave out the new part?","What you just added won’t be used.","Leave it out","Cancel",()=>{V.text=V.keep.text;V.tick=V.keep.tick;V.flags=[];V.keep=null;V.isMore=false;V.more=false;V.st="draft";draw()});return}
+  ask(V.route==="type"?"Go back and edit?":"Record again?",V.route==="type"?"Your text stays as it is now.":"What was written out from this recording will be lost.",V.route==="type"?"Back":"Record again","Cancel",()=>{if(V.route==="type"){V.typed=V.text;V.st="type";draw("#pzvtx");return}V.text="";V.flags=[];V.secs=0;V.res=null;V.st="intro";draw()})};
+ window.pzVoiceCheckGo=function(){if(!V)return;clearTimeout(edT);const was=(V.flags||[]).map(f=>f.txt).join("|");resync();if((V.flags||[]).map(f=>f.txt).join("|")!==was||!V.tick){if(V.flags.length>V.flag0)V.flag0=V.flags.length;draw(false)}const n=(V.flags||[]).length;if(n||!V.tick){const h=document.getElementById("pzvhint");if(h){h.textContent="";setTimeout(()=>{h.textContent=n?"Sort out the highlighted details first.":"Tick the patient details check to carry on."},30)}
+   if(n){const b=document.querySelector("#pzvc .pzvfb");if(b)try{b.focus()}catch(e){}}else{const b=document.querySelector("#pzvc .pzvchk");if(b)try{b.focus()}catch(e){}}return}
+  /* only the checked words go on: what was first written out isn't kept anywhere */
+  V.undo=null;
+  if(!agreed()){V.next="sort";V.st="agree";V.ack=false;draw();return}
+  sortNow()};
+
+ /* ---------- sorting into a model ---------- */
+ /* sentences, numbered: what the AI may use, and what every box is checked against */
+ function split(T){const x=String(T||"").replace(/\s+/g," ").trim();if(!x)return [];const out=[];let st=0;
+  const ABBR=/\b(?:Dr|Mr|Mrs|Ms|Prof|Sr|St|e\.g|i\.e|etc|vs|approx|no)\.$/i;
+  for(let i=0;i<x.length;i++){const c=x[i];if(!/[.!?]/.test(c))continue;let j=i;while(j+1<x.length&&/[.!?"”’)]/.test(x[j+1]))j++;
+   if(c==="."&&/\d/.test(x[i-1]||"")&&/\d/.test(x[i+1]||""))continue;if(c==="."&&ABBR.test(x.slice(Math.max(0,i-6),i+1)))continue;if(j+1<x.length&&x[j+1]!==" ")continue;
+   out.push(x.slice(st,j+1).trim());st=j+1;i=j}
+  if(st<x.length&&x.slice(st).trim())out.push(x.slice(st).trim());return out.filter(Boolean).map((t,i)=>({i:i+1,t}))}
+ window.pzVoiceSort=window.pzVoiceSort||async function(input){
+  /* (Legal chat, item 1) not through pzAiCall, which asks for AI drafting's agreement: Talk it through has its own, checked
+     on the server for Plus and free alike */
+  let r=null;try{r=await PZ.sb.functions.invoke("ai",{body:{task:"voice_sort",input},region:"eu-west-2"})}catch(e){throw {code:"network"}}
+  let j=r&&r.data;if(r&&r.error){j=null;try{const c=r.error.context;if(c&&typeof c.json==="function")j=await c.json()}catch(e){}}if(typeof j==="string")try{j=JSON.parse(j)}catch(e){j=null}
+  if(j&&typeof j.vleft==="number"&&VS)VS.left=Math.max(0,Math.round(j.vleft));
+  try{if(j&&typeof j.left==="number"&&typeof pzAiSt!=="undefined"&&pzAiSt)pzAiSt.left=Math.max(0,Math.round(j.left))}catch(e){}
+  if(!j||j.ok!==true||!j.result)throw {code:j&&j.why||"empty"};return j.result};
+ function sortingH(){return top("","","Talk it through")+`<div class="pzvsc pzvwk"><h2 id="pzvch">Sorting it into a reflection model</h2><p class="pzvlead" role="status">${SPK(16,true)} Putting your own words under each model’s headings. Usually a few seconds.</p></div>`}
+ async function sortNow(more){const v=V;v.sent=split(v.text);if(!v.sent.length)return;v.st="sorting";draw(false);
+  const today=isoD(new Date());let res=null;
+  try{res=await window.pzVoiceSort({sentences:v.sent,models:v.from==="entry"&&v.fw0?[v.fw0]:MODELS,today,go:v.go,entry:v.from==="entry",types:CPT.filter(x=>x[0]!=="app").map(x=>x[0])})}
+  catch(e){if(V!==v)return;if(e&&e.code==="consent"){if(VS)VS.agreed=0;v.next="sort";v.st="agree";v.ack=false;v.err="";draw();return}v.st="check";v.sortErr=e&&e.code==="pid"?"Something in it looks like an NHS number. Take it out, then try again.":e&&e.code==="consent"?"Talk it through needs your agreement first.":e&&e.code==="limit"?"You’ve used this month’s AI requests. They start again on the 1st.":e&&e.code==="free"?"You’ve used your free goes of Talk it through.":"Phyzly couldn’t sort that just now. Try again in a moment.";draw();return}
+  if(V!==v)return;v.res=clean(res,v.sent);v.sortErr="";
+  if(!plus()&&VS&&res&&typeof res.vleft==="number")VS.left=Math.max(0,Math.round(res.vleft));
+  const best=pick(v.res);v.pick=best;v.mode="tidy";v.ed={};v.st=v.from==="entry"&&v.fw0?"draft":"model";if(v.st==="draft")v.model=v.fw0;draw()}
+ /* the checks every box goes through: sentences it names must exist, and every number, name and term in a tidied
+    sentence must be in the sentences it came from; if not, that box is shown word for word */
+ /* small grammar words a tidy may add or drop. Negations, modals, units and numbers aren't here: each must have been said */
+ const STOP=new Set("a an the and or but so to of in on at for with by from as is are was were be been being it its it's this that these those i i'm i'd i've i'll me my we our you your he she they them their his her there here then than do did does done have has had having just also very really quite about into over under after before when while because if what which who whom how why where up out down off again more most some any all each other such only own same too s t".split(" "));
+ const NEG=/\b(?:not|no|never|none|nothing|nobody|neither|nor|without|cannot)\b|n['’]t\b/i;
+ const toks=t=>String(t||"").toLowerCase().replace(/[’']/g,"'").match(/[a-z0-9][a-z0-9'\-]*/g)||[];
+ const stem=w=>w.replace(/'s$/,"").replace(/(ies)$/,"y").replace(/(ing|ed|es|s|ly)$/,"");
+ function supported(t,src,title){const S2=new Set();toks(src).forEach(w=>{S2.add(w);S2.add(stem(w))});const nums=src.match(/\d+(?:[.,:]\d+)?/g)||[];
+  for(const n of (t.match(/\d+(?:[.,:]\d+)?/g)||[]))if(!nums.includes(n))return false;
+  for(const w of toks(t)){if(STOP.has(w)||w.length<2)continue;if(S2.has(w)||S2.has(stem(w)))continue;return false}
+  if(!title&&NEG.test(src)&&!NEG.test(t))return false;
+  for(const w of (t.match(/(?<=\S\s+)[A-Z][a-zA-Z'’\-]+/g)||[]))if(!new RegExp("\\b"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b").test(src))return false;
+  return true}
+ function clean(res,sent){const ids=new Set(sent.map(s=>s.i)),byI=new Map(sent.map(s=>[s.i,s.t])),out={models:{},title:"",ty:"",date:null,mins:null};const M=res&&res.models||{};
+  MODELS.concat([V&&V.fw0].filter(Boolean)).forEach(k=>{if(!FW[k]||out.models[k])return;const m=M[k]||{},used=new Set(),F={};let bad=0;
+   heads(k).forEach(h=>{const L=Array.isArray(m.fields&&m.fields[h.k])?m.fields[h.k]:[];const ok=[],src=[];let fine=true;
+    L.forEach(x=>{const ss=(Array.isArray(x&&x.src)?x.src:[]).map(n=>+n).filter(n=>ids.has(n)&&!used.has(n));if(!ss.length)return;ss.forEach(n=>{used.add(n);src.push(n)});
+     const t=String(x&&x.t||"").replace(/\s+/g," ").trim();const st=ss.map(n=>byI.get(n)).join(" ");if(!t||t.length>st.length*1.4+40||!supported(t,st))fine=false;ok.push(t)});
+    src.sort((a,b)=>a-b);if(!fine&&src.length)bad++;F[h.k]={src,tidy:src.length&&fine?ok.join(" "):"",word:src.map(n=>byI.get(n)).join(" ")}});
+   out.models[k]={F,left:sent.map(s=>s.i).filter(n=>!used.has(n)),forced:Math.max(0,+m.forced||0),fit:String(m.fit||"").slice(0,200),bad}});
+  /* a title only from words that were said; a type from the app's list; a date or time only if it was said */
+  const all=sent.map(s=>s.t).join(" ");const t=String(res&&res.title||"").replace(/\s+/g," ").trim().slice(0,80);if(t&&supported(t,all,true))out.title=t;
+  if(res&&CPT.some(x=>x[0]===res.type&&x[0]!=="app"))out.ty=res.type;
+  const ds=String(res&&res.date_said||"").trim();if(ds&&all.toLowerCase().includes(ds.toLowerCase())){const d=dateOf(ds);if(d)out.date={d,said:ds}}
+  const ms=String(res&&res.time_said||"").trim();if(ms&&all.toLowerCase().includes(ms.toLowerCase())){const n=minsOf(ms);if(n)out.mins={m:n,said:ms}}
+  return out}
+ /* "today", "yesterday", "last Tuesday", "on Monday", "3 December" */
+ function dateOf(s){const t=s.toLowerCase(),d=new Date();d.setHours(12,0,0,0);const DAYS=["sunday","monday","tuesday","wednesday","thursday","friday","saturday"];
+  if(/\b(today|this morning|this afternoon|this evening|tonight)\b/.test(t))return isoD(d);if(/\b(yesterday|last night)\b/.test(t)){d.setDate(d.getDate()-1);return isoD(d)}
+  if(/\b(next|this|coming|tomorrow)\b/.test(t))return "";
+  const w=DAYS.findIndex(x=>t.includes(x));if(w>=0){let k=(d.getDay()-w+7)%7;if(k===0)k=7;if(/\blast\b/.test(t)&&k<2)k+=7;d.setDate(d.getDate()-k);return isoD(d)}
+  const m=new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(${MONTHS})\\b`,"i").exec(s);if(m){const mi=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"].indexOf(m[2].slice(0,3).toLowerCase());if(mi>=0){const x=new Date(d.getFullYear(),mi,+m[1],12);if(x>d)x.setFullYear(x.getFullYear()-1);return isoD(x)}}
+  return ""}
+ /* a length of time said out loud: "an hour", "half an hour", "two and a half hours", "45 minutes" */
+ function minsOf(s){const U={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,fifteen:15,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,ninety:90};
+  const num=w=>{w=String(w||"").trim();if(/^\d+(?:\.\d+)?$/.test(w))return +w;if(U[w]!=null)return U[w];const m=/^(twenty|thirty|forty|fifty)[\s-](one|two|three|four|five|six|seven|eight|nine)$/.exec(w);return m?U[m[1]]+U[m[2]]:null};
+  let t=s.toLowerCase().replace(/[’']/g,"'").replace(/^(?:about|around|roughly|nearly|almost|just over|just under|over|under|for|it took|took)\s+/,"").replace(/\s+(?:or so|long)$/,"").trim();
+  let m;const N="(\\d+(?:\\.\\d+)?|[a-z]+(?:[\\s-][a-z]+)?)";
+  if(/^half an hour$/.test(t))return 30;if(/^(?:a )?quarter of an hour$/.test(t))return 15;if(/^three quarters of an hour$/.test(t))return 45;
+  if((m=new RegExp(`^${N} and a half hours?$`).exec(t))){const n=num(m[1]);return n?Math.round((n+.5)*60):0}
+  if((m=new RegExp(`^(an|one|a) hour and a half$`).exec(t)))return 90;
+  if((m=new RegExp(`^${N} hours?(?: and)? ${N} (?:minutes?|mins?)$`).exec(t))){const h=num(m[1]),mi=num(m[2]);return h!=null&&mi!=null?Math.round(h*60+mi):0}
+  if((m=new RegExp(`^${N} hours?$`).exec(t))){const n=num(m[1]);return n?Math.round(n*60):0}
+  if((m=new RegExp(`^${N} (?:minutes?|mins?)$`).exec(t))){const n=num(m[1]);return n&&n<=1440?Math.round(n):0}
+  return 0}
+ /* the suggestion: most of its headings covered, then fewest forced fits, then the usual order */
+ function pick(R){let best=null,bs=-1;MODELS.forEach((k,i)=>{const m=R.models[k];if(!m)return;const H=heads(k),c=H.filter(h=>m.F[h.k].src.length).length,sc=c/H.length*100-m.forced*5-i*.01-(c<2?50:0);if(sc>bs){bs=sc;best=k}});return best||"wwn"}
+ const cover=(R,k)=>{const H=heads(k),m=R.models[k];return {c:H.filter(h=>m&&m.F[h.k].src.length).length,n:H.length,gaps:H.filter(h=>!(m&&m.F[h.k].src.length))}};
+ const lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
+ function fitTxt(k){const R=V.res,{c,n,gaps}=cover(R,k),m=R.models[k];if(!c)return "Nothing you said fits these headings.";
+  if(!gaps.length)return m.fit&&!/\b(add|added|invent)/i.test(m.fit)?m.fit:"Everything you said fits under its headings.";
+  const g=gaps.map(h=>h.h?`${lc(h.h.replace(/[?.]+$/,""))} (${h.n})`:h.n);return `You didn’t talk about ${g.length>1?g.slice(0,-1).join(", ")+" or "+g[g.length-1]:g[0]}, so ${g.length>1?"those parts":"that part"} would be left for you to add.`}
+ function modelH(){const R=V.res;
+  return top("pzVoiceToCheck()","Back","Model")+`<div class="pzvsc"><h2 id="pzvch">Pick a reflection model</h2><p class="pzvlead">Phyzly sorts your words under the model’s headings. It never adds anything you didn’t say.</p>`+
+   `<div class="pzvms" role="radiogroup" aria-labelledby="pzvch">${MODELS.filter(k=>R.models[k]).map(k=>{const {c,n}=cover(R,k),on=V.pick===k,sug=k===pick(R);
+    return `<button type="button" class="pzvm${on?" on":""}" role="radio" aria-checked="${on}" onclick="pzVoicePick('${k}')"><b>${E2(mName(k))}</b>${sug?`<span class="pzvsug">${SPK(12)}Suggested</span>`:""}<span class="pzvcov"><span class="pzvbarx" aria-hidden="true"><i style="width:${Math.round(c/n*100)}%"></i></span><span>${c} of ${n} parts covered</span></span><small>${E2(fitTxt(k))}</small></button>`}).join("")}</div></div>`+
+   `<div class="pzvbar"><button type="button" class="go" onclick="pzVoiceUse()">Use this model</button></div>`}
+ window.pzVoiceToCheck=()=>{if(!V)return;V.st="check";draw()};
+ window.pzVoicePick=k=>{if(!V||!V.res||!V.res.models[k])return;V.pick=k;draw(`#pzvc .pzvm[aria-checked="true"]`)};
+ window.pzVoiceUse=()=>{if(!V)return;V.model=V.pick;V.ed=V.ed||{};V.open={};V.st="draft";draw()};
+
+ /* ---------- your reflection ---------- */
+ const boxTxt=(k,h)=>{const f=V.res.models[k].F[h.k],e=V.ed[k+":"+h.k];if(e!=null)return e;return V.mode==="word"||!f.tidy?f.word:f.tidy};
+ function draftH(){const k=V.model,R=V.res,m=R.models[k],H=heads(k),dk=DK(),left=m.left.map(n=>V.sent.find(s=>s.i===n)).filter(Boolean),sel=V.selBox||"";
+  const srcOf=new Map();H.forEach(h=>m.F[h.k].src.forEach(n=>srcOf.set(n,h.k)));
+  const boxes=H.map(h=>{const f=m.F[h.k],has=f.src.length,id="pzvb-"+h.k,open=!!(V.open&&V.open[h.k]);
+   return `<div class="pzvbx${sel===h.k?" sel":""}" data-k="${h.k}"><label class="pzvbh" for="${id}">${E2(h.n)}${h.h?`<span class="pzvsr">: ${E2(h.h)}</span>`:""}</label>`+
+    (has?`<textarea id="${id}" class="cin pzvta" rows="3" onfocus="pzVoiceSel('${h.k}')" oninput="pzVoiceBox('${h.k}',this.value)">${E2(boxTxt(k,h))}</textarea>`+(f.tidy||V.mode==="word"?"":`<p class="pzvww">Shown word for word: the tidied version didn’t match what you said closely enough.</p>`)+
+      (dk?"":`<button type="button" class="lnk pzvsw" aria-expanded="${open}" aria-controls="pzvq-${h.k}" onclick="pzVoiceSrc('${h.k}')">${open?"Hide what you said":"Show what you said"}</button><div class="pzvq" id="pzvq-${h.k}"${open?"":" hidden"}>${f.src.map(n=>`<p>“${E2(V.sent.find(s=>s.i===n).t)}”</p>`).join("")}</div>`)
+     :`<textarea id="${id}" class="cin pzvta pzvempty" rows="3" placeholder="${E2(h.h||"")}" aria-describedby="pzve-${h.k}" onfocus="pzVoiceSel('${h.k}')" oninput="pzVoiceBox('${h.k}',this.value)">${E2(V.ed[k+":"+h.k]||"")}</textarea><p class="pzve" id="pzve-${h.k}">You didn’t talk about this, so it’s been left empty. Type it here, or ${V.route==="type"?"add a little more":"record a little more"}.</p><button type="button" class="opt pzvmore" onclick="pzVoiceMore()">${V.route==="type"?"Add more":IC.mic+"<span>Record more</span>"}</button>`)+`</div>`}).join("");
+  const lo=left.length?`<div class="pzvleft"><p>Left out: ${left.length===1?"1 sentence that wasn’t":left.length+" sentences that weren’t"} part of the reflection. <button type="button" class="lnk" aria-expanded="${!!V.showLeft}" onclick="pzVoiceLeft()">${V.showLeft?"Hide":left.length===1?"Show it":"Show them"}</button></p>${V.showLeft?left.map(s=>`<p class="pzvlq">“${E2(s.t)}”</p>`).join(""):""}</div>`:"";
+  const tr=dk?`<div class="pzvside" aria-label="What you said"><p class="pzvtrk">What you said</p><p class="pzvsrc">${V.sent.map(s=>{const b=srcOf.get(s.i);return `<span class="${!b?"un":sel&&b===sel?"hl":""}" data-i="${s.i}">${E2(s.t)}</span> `}).join("")}</p><p class="pzvleg"><span class="hl">Highlighted</span>: the box you’re in. <span class="un">Grey</span>: not used.</p></div>`:"";
+  return top(V.from==="entry"&&V.fw0?"pzVoiceToCheck()":"pzVoiceToModel()",V.from==="entry"&&V.fw0?"Check":"Model","Your reflection")+`<div class="pzvsc"><h2 id="pzvch">${E2(mName(k))}</h2>`+
+   `<div class="pzvmrow"><div class="pzvseg" role="group" aria-label="How it reads"><button type="button" class="${V.mode==="tidy"?"on":""}" aria-pressed="${V.mode==="tidy"}" onclick="pzVoiceMode('tidy')">Tidied</button><button type="button" class="${V.mode==="word"?"on":""}" aria-pressed="${V.mode==="word"}" onclick="pzVoiceMode('word')">Word for word</button></div>${V.from==="entry"&&V.fw0?"":`<button type="button" class="lnk pzvchg" onclick="pzVoiceToModel()">Change model</button>`}</div>`+
+   `<div class="pzvdr${dk?" two":""}"><div class="pzvbs">${boxes}${lo}<p class="pzaidn pzvai">${SPK(16,true)}<span>Sorted with AI from what you said. Nothing has been added, and gaps are left as gaps. Check it reads right.</span></p></div>${tr}</div></div>`+
+   `<div class="pzvbar"><button type="button" class="go" onclick="pzVoiceFinish()">Use this reflection</button></div>`}
+ window.pzVoiceToModel=()=>{if(!V)return;V.st="model";V.pick=V.model||V.pick;draw()};
+ window.pzVoiceMode=m=>{if(!V||V.mode===m)return;V.mode=m;draw(`#pzvc .pzvseg [aria-pressed="true"]`);say(m==="word"?"Word for word":"Tidied")};
+ /* an edit stays as typed in both Tidied and Word for word */
+ window.pzVoiceBox=(k,v)=>{if(V)V.ed[V.model+":"+k]=v};
+ window.pzVoiceSrc=k=>{if(!V)return;V.open=V.open||{};V.open[k]=!V.open[k];draw(`#pzvc .pzvbx[data-k="${k}"] .pzvsw`)};
+ window.pzVoiceLeft=()=>{if(!V)return;V.showLeft=!V.showLeft;draw("#pzvc .pzvleft .lnk")};
+ window.pzVoiceSel=k=>{if(!V||!DK()||V.selBox===k)return;V.selBox=k;document.querySelectorAll("#pzvc .pzvbx").forEach(b=>b.classList.toggle("sel",b.dataset.k===k));
+  const m=V.res.models[V.model],S1=new Set(m.F[k].src);document.querySelectorAll("#pzvc .pzvsrc span[data-i]").forEach(s=>{const i=+s.dataset.i;if(!s.classList.contains("un"))s.classList.toggle("hl",S1.has(i))});
+  const f=document.querySelector("#pzvc .pzvsrc span.hl");if(f)try{f.scrollIntoView({block:"nearest"})}catch(e){}};
+ /* Record more (or Add more): the new part is checked on its own, then fills only the empty boxes */
+ window.pzVoiceMore=function(){if(!V)return;V.more=true;if(V.route==="type"){V.typed="";V.st="type";draw("#pzvtx");return}pzVoiceRec(true)};
+ function mergeMore(t){const v=V;v.moreText=t;v.mflags=scan(t,v.ignore);v.st="checkmore";
+  /* the same check screen, for the new part */
+  v.keep={text:v.text,flags:v.flags,tick:v.tick};v.text=t;v.flags=v.mflags;v.flag0=v.flags.length;v.tick=false;v.st="check";v.isMore=true;draw()}
+ {const g0=window.pzVoiceCheckGo;window.pzVoiceCheckGo=function(){if(!V||!V.isMore)return g0();const n=(V.flags||[]).length;if(n||!V.tick)return g0();
+   const add=V.text,v=V;v.isMore=false;v.more=false;v.text=(v.keep.text+" "+add).trim();v.tick=v.keep.tick;v.flags=[];v.keep=null;moreSort(add)}}
+ async function moreSort(add){const v=V,k=v.model,m=v.res.models[k],empty=heads(k).filter(h=>!m.F[h.k].src.length&&!(v.ed[k+":"+h.k]||"").trim()).map(h=>h.k);
+  const base=v.sent.length,ns=split(add).map((s,j)=>({i:base+j+1,t:s.t}));v.sent=v.sent.concat(ns);v.st="sorting";draw(false);let res=null;
+  try{res=await window.pzVoiceSort({sentences:ns,models:[k],only:empty,today:isoD(new Date()),go:v.go,more:true,types:[]})}catch(e){if(V!==v)return;v.st="draft";v.sortErr="Phyzly couldn’t sort the new part just now.";draw();return}
+  if(V!==v)return;const r=clean(res,v.sent).models[k];
+  empty.forEach(hk=>{if(r&&r.F[hk]&&r.F[hk].src.length)m.F[hk]=r.F[hk]});const used=new Set();heads(k).forEach(h=>m.F[h.k].src.forEach(n=>used.add(n)));m.left=v.sent.map(s=>s.i).filter(n=>!used.has(n));
+  /* the other models keep the new part too, under Left out, so changing model doesn't lose it */
+  Object.keys(v.res.models).forEach(k2=>{if(k2===k)return;const m2=v.res.models[k2];ns.forEach(x=>{if(!m2.left.includes(x.i))m2.left.push(x.i)})});
+  v.st="draft";draw();say("Added to the empty headings.")}
+
+ /* ---------- the entry ---------- */
+ /* what was said, kept with the form (and so with a draft) for "Show what you said": only the sentences each heading
+    came from, never the rest. The entry itself never keeps it (cpdSave saves only the entry's own fields), and a draft
+    takes it with it when it's deleted (brief section 8). */
+ function vtOf(k){const m=V&&V.res&&V.res.models[k];if(!m)return null;const s={};heads(k).forEach(h=>{const src=(m.F[h.k]&&m.F[h.k].src)||[];const t=src.map(n=>(V.sent.find(x=>x.i===n)||{}).t).filter(Boolean);if(t.length)s[h.k]=t});return Object.keys(s).length?{fw:k,s}:null}
+ window.pzVoiceFinish=function(){if(!V)return;const k=V.model,H=heads(k),r={};H.forEach(h=>{r[h.k]=String(boxTxt(k,h)||"").trim()});const R=V.res;
+  if(V.from==="entry"){if(typeof cf==="undefined"||!cf){close();return}const had=cf.r&&Object.values(cf.r).some(x=>String(x||"").replace(/<[^>]*>/g,"").trim());
+   if(had&&!V.how){V.st="replace";V.rr=r;draw();return}putR(r,V.how);return}
+  const v=V,vt=vtOf(k);Object.keys(vOpen).forEach(x=>delete vOpen[x]);close(true);cpdNew();cf.fw=k;cf.r=r;cf.vz={};if(vt)cf.vt=vt;
+  if(R.title){cf.t=R.title;cf.vz.t=1}if(R.ty){cf.ty=R.ty;cf.vz.ty=1}if(R.date){cf.d=R.date.d;cf.vz.d=R.date.said}if(R.mins){cf.m=R.mins.m;cf.vz.m=R.mins.said}else{cf.m=0;cf.vz.nom=1}
+  cf.vfrom=1;tab="cpd";pf="cpd";cp.v="form";home();window.scrollTo(0,0);
+  noteF=true;try{formDeco()}catch(e){}};
+ function replaceH(){return top("pzVoiceToDraft()","Back","Your entry")+`<div class="pzvsc"><h2 id="pzvch">Your reflection already has some text</h2><p class="pzvlead">Put what you said in its place, or add it below what’s there?</p></div><div class="pzvbar pzvcol"><button type="button" class="go" data-f onclick="pzVoiceHow('add')">Add below it</button><button type="button" class="opt" onclick="pzVoiceHow('rep')">Replace what’s there</button></div>`}
+ window.pzVoiceToDraft=()=>{if(!V)return;V.st="draft";draw()};
+ window.pzVoiceHow=h=>{if(!V)return;V.how=h;putR(V.rr,h)};
+ function putR(r,how){const k=V.model,vt=vtOf(k);Object.keys(vOpen).forEach(x=>delete vOpen[x]);close(true);if(typeof cf==="undefined"||!cf)return;if(vt)cf.vt=vt;else delete cf.vt;
+  if(how==="rep"){cf.fw=k;cf.r={};heads(k).forEach(h=>{cf.r[h.k]=""})}
+  else if(cf.fw!==k){const was=cf.r||{};const keep=Object.values(was).map(x=>String(x||"").trim()).filter(Boolean);cf.fw=k;cf.r={};heads(k).forEach(h=>{cf.r[h.k]=""});if(how==="add"&&keep.length){const h0=heads(k)[0].k;cf.r[h0]=keep.join("\n\n")}}
+  heads(k).forEach(h=>{const nv=String(r[h.k]||"").trim();if(!nv)return;const old=String(cf.r[h.k]||"").trim();cf.r[h.k]=how==="add"&&old?old+"\n\n"+nv:nv});
+  try{cfRe()}catch(e){home()}say("Your reflection has been filled in from what you said.");
+  setTimeout(()=>{const b=document.querySelector('#app [data-ai="vc"]');if(b)try{b.focus({preventScroll:true})}catch(e){}},60)}
+ /* the form: where it came from, and the suggested fields */
+ let fdT=0,fdN=0,noteF=false;const vOpen={};
+ function srcDeco(root){const T=cf.vt;root.querySelectorAll(".pzvfs2").forEach(x=>{if(!T||cf.fw!==T.fw||!T.s[x.dataset.k])x.remove()});if(!T||cf.fw!==T.fw)return;
+  Object.keys(T.s).forEach(k=>{const box=root.querySelector("#cf-"+k);if(!box)return;let at=box;while(at.nextElementSibling&&at.nextElementSibling.matches(".pzrtx,.cfwc,.pzrtbar,.pzrtf"))at=at.nextElementSibling;
+   let w=root.querySelector(`.pzvfs2[data-k="${k}"]`);const op=!!vOpen[k];
+   if(!w){w=document.createElement("div");w.className="pzvfs2";w.dataset.k=k;w.innerHTML=`<button type="button" class="lnk pzvsw" aria-expanded="false" aria-controls="pzvfq-${k}" onclick="pzVoiceFSrc('${k}')"></button><div class="pzvq" id="pzvfq-${k}" hidden>${T.s[k].map(t=>`<p>“${E2(t)}”</p>`).join("")}</div>`}
+   if(at.nextElementSibling!==w)at.insertAdjacentElement("afterend",w);
+   const b=w.querySelector("button"),q=w.querySelector(".pzvq");b.textContent=op?"Hide what you said":"Show what you said";b.setAttribute("aria-expanded",String(op));q.hidden=!op})}
+ window.pzVoiceFSrc=k=>{vOpen[k]=!vOpen[k];const a=A();if(a)try{srcDeco(DK()&&a.querySelector(".dkr")?a.querySelector(".dkr"):a)}catch(e){}};
+ function formDeco(){if(typeof cf==="undefined"||!cf||!(cf.vfrom||cf.vt)||cp.v!=="form"){fdN=0;clearTimeout(fdT);return}const a=A();if(!a)return;
+  if(!cf.vfrom){try{srcDeco(DK()&&a.querySelector(".dkr")?a.querySelector(".dkr"):a)}catch(e){}return}
+  /* phone: wait until the page has put the first fields in their card (the header layer does that just after the form
+     is drawn); anything added to the page before then splits the card (owner, 8 Dec 2026: the form lost its card) */
+  if(!DK()&&!a.querySelector(".cftyr #cf-t")&&fdN<20){clearTimeout(fdT);fdN++;fdT=setTimeout(()=>fdBase(),100);return}fdN=0;const root=DK()&&a.querySelector(".dkr")?a.querySelector(".dkr"):a;
+  /* at the top of the form's first card (not on the navy header) */
+  if(!root.querySelector(".pzvnote")){let c=root.querySelector('label[for="cf-t"]')||root.querySelector("#cf-t");while(c&&c!==root&&(c.matches("label,span,input")||getComputedStyle(c).backgroundColor.replace(/\s/g,"")==="rgba(0,0,0,0)"))c=c.parentElement;
+   const n=document.createElement("p");n.className="pzvnote";n.innerHTML=`${SPK(16,true)}<span>From what you said. Nothing is saved until you press Save entry.</span>`;
+   if(c&&c!==root){if(parseFloat(getComputedStyle(c).paddingLeft)<8)n.classList.add("pzvnin");c.insertBefore(n,c.firstChild)}else{let x=root.querySelector('label[for="cf-t"]')||root.querySelector("#cf-t");while(x&&x.parentElement&&x.parentElement!==root)x=x.parentElement;if(x&&x.parentElement===root){if(x.matches("label,input,span,.cfl"))root.insertBefore(n,x);else x.insertBefore(n,x.firstChild)}}}
+  if(noteF){const t=root.querySelector(".pzvnote");if(t){noteF=false;const fo=()=>{const n=document.querySelector("#app .pzvnote");if(n)try{n.setAttribute("tabindex","-1");n.focus({preventScroll:true})}catch(e){}};fo();
+   /* the page may redraw parts of the form just after: if focus has fallen back to the page, put it on the note again */
+   setTimeout(()=>{const ae=document.activeElement;if(!ae||ae===document.body)fo()},350)}}
+  srcDeco(root);
+  const Z=cf.vz||{};
+  const why=(el,key,txt,at,inside)=>{if(!el)return;el.classList.add("pzvsg");let p=root.querySelector(`.pzvwhy[data-for="${key}"]`);if(!p){p=document.createElement("p");p.className="pzvwhy";p.dataset.for=key;p.innerHTML=`<span class="pzvsug">${SPK(12)}Suggested</span> ${E2(txt)}`}
+   const t=at||el;if(inside){if(t.lastElementChild!==p)t.appendChild(p)}else if(t.nextElementSibling!==p)t.insertAdjacentElement("afterend",p)};
+  const ti=root.querySelector("#cf-t");if(ti&&Z.t&&ti.value===cf.t)why(ti,"t","From what you talked about",ti.closest(".pzaiw")||ti);
+  const ty=root.querySelector("#cfr-ty,.pztyb");if(ty&&Z.ty&&cf.ty)why(ty,"ty","A suggestion. Change it if it isn’t right.",root.querySelector("#pztyf")||ty,!!root.querySelector("#pztyf"));
+  const dd=root.querySelector("#cf-d");if(dd&&Z.d&&dd.value===cf.d)why(dd,"d",`You said “${Z.d}”`,dd.closest(".cr")||dd);
+  const hm=root.querySelector("#cf-m");const hw=hm&&(hm.closest(".cfhm,.cr,.pztm,.tmw")||hm.parentElement);
+  if(hw&&Z.m&&+cf.m)why(hw,"m",`You said “${Z.m}”`);
+  /* no time said: the boxes stay empty, and say why */
+  if(hw&&Z.nom&&!(+cf.m)){root.querySelectorAll("#cf-h,#cf-m").forEach(x=>{if(x!==document.activeElement&&(x.value==="0"||x.value==="00"))x.value=""});
+   if(!root.querySelector(".pzvnom")){const p=document.createElement("p");p.className="pzvwhy pzvnom";p.textContent="You didn’t say how long it took. Phyzly never guesses hours.";hw.insertAdjacentElement("afterend",p)}}
+  /* Keep as draft in place of Cancel (the drafts inbox, with its usual rules) */
+  const cx=root.querySelector("button.cfcx")||[...root.querySelectorAll("button")].find(b=>b.textContent.trim()==="Cancel"&&b.closest(".pzsave,.cfbar,[class*=save]"));
+  if(cx&&typeof pzDrAskKeep==="function"&&!cx.dataset.pzv){cx.dataset.pzv="1";cx.textContent="Keep as draft";cx.setAttribute("onclick","pzDrAskKeep()")}}
+ /* ---------- the buttons where it starts ---------- */
+ const bt=(where)=>{const lk=locked(),fl=freeLeft();return `<button type="button" class="opt pzc pzai pzvbtn${lk?" pzlock":""}" data-ai="vc" aria-description="${lk?"Uses AI. Comes with Phyzly Plus":"Uses AI to write out and sort what you say"}" onclick="${lk?"pzAiPlus()":`pzVoiceOpen('${where}')`}">${IC.mic.replace('width="20" height="20"','width="18" height="18"')}${SPK(12)}<span class="pzail">Talk it through</span>${lk?'<span class="pzplus">PLUS</span>':""}</button>`};
+ function deco(){try{if(ON()&&window.PZ&&PZ.on&&PZ.user&&S.acct&&!S.acct.guest)vCheck(false)}catch(e){}if(!visible())return;const a=A();if(!a)return;try{profRow(a)}catch(e){}
+  /* the CPD log and Portfolio home: Add entry full width, then Add a photo and Talk it through side by side */
+  a.querySelectorAll('button[onclick="cpdNew()"]').forEach(add=>{const ph=add.parentElement&&[...add.parentElement.children].find(x=>x.matches&&x.matches("label.phb,button.phb")&&/cpdSnap/.test(x.innerHTML+x.getAttribute("onclick")));
+   if(!ph||ph.closest(".pzv2"))return;add.classList.add("pzvadd");if(add.parentElement)add.parentElement.classList.add("pzvcolp");const row=document.createElement("div");row.className="pzv2";ph.before(row);row.appendChild(ph);const sm=ph.querySelector("small");if(sm){ph.setAttribute("aria-description",sm.textContent.trim());sm.classList.add("pzvsr")}
+   row.insertAdjacentHTML("beforeend",bt(typeof pf!=="undefined"&&pf==="home"?"home":"log"))});
+  a.querySelectorAll(".pzv2 .pzvbtn").forEach(b=>{const lk=locked();if(b.classList.contains("pzlock")!==lk){const t=document.createElement("template");t.innerHTML=bt(typeof pf!=="undefined"&&pf==="home"?"home":"log");b.replaceWith(t.content.firstChild)}});
+  /* the entry form: beside Ask me questions to reflect on */
+  if(typeof cf!=="undefined"&&cf&&typeof cp!=="undefined"&&cp.v==="form"&&!a.querySelector('[data-ai="vc"]:not(.pzv2 *)')){const fwH=FW[cf.fw]||FW.std;
+   if(!["sup","pm","otj"].includes(cf.fw)){const aq=a.querySelector('[data-ai="aq"]');const t=document.createElement("template");t.innerHTML=bt("entry");const b=t.content.firstChild;b.classList.add("pzvfbtn");
+    if(aq){const w=aq.closest(".pzvaq")||(()=>{const w=document.createElement("div");w.className="pzvaq";aq.before(w);w.appendChild(aq);return w})();w.appendChild(b)}
+    else{const f=a.querySelector(`#cf-${fwH.f[0][0]},[id^="cf-r-"],.pzrtx`);const w=f&&(f.closest(".pzrtw,.pzaiw")||f);if(w&&w.parentElement){const d=document.createElement("div");d.className="pzvaq";d.appendChild(b);const lb=w.previousElementSibling&&w.previousElementSibling.matches("label,.cfl")?w.previousElementSibling:w;lb.before(d)}}}}
+  formDeco()}
+ /* Profile: Talk it through's agreement, withdrawable on its own (Legal chat, 8 Dec 2026, item 1). Shown once agreed. */
+ const longD=d=>{try{return new Date(d+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}catch(e){return d}};
+ function profRow(a){const old=a.querySelector("#pzvprow");const want=typeof tab!=="undefined"&&tab==="me"&&!window.meSub&&VS&&VS.agreed&&window.PZ&&PZ.user&&VS.uid===PZ.user.id;
+  if(!want){if(old)old.remove();return}if(old)return;
+  const rows=[...a.querySelectorAll("button.mrow")];const at=a.querySelector("#pzcelrow")||rows.find(b=>/S\.hap=|^mute\(\)/.test(b.getAttribute("onclick")||""))||rows[rows.length-1];if(!at)return;
+  const b=document.createElement("button");b.type="button";b.className="mrow";b.id="pzvprow";b.setAttribute("onclick","pzVoiceUnagree()");
+  const sub=VS.on?`Agreed on ${longD(VS.on)}. Tap to withdraw.`:"Agreed. Tap to withdraw.";
+  b.innerHTML=`<span class="msq" style="background:var(--tint,#eaf1ff);color:var(--blue,#1a6bff)" aria-hidden="true">${IC.mic}</span><span class="mtx"><span class="mlb">Talk it through</span><small>${E2(sub)}</small></span><span class="mval">Agreed</span><span class="mchv" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>`;
+  b.setAttribute("aria-label",`Talk it through, agreed. ${sub}`);at.after(b)}
+ window.pzVoiceUnagree=function(){ask("Withdraw your agreement for Talk it through?","You’ll be asked again before you next use it. Anything already sent isn’t recalled: Microsoft and Anthropic handle it as the Privacy policy says.","Withdraw","Cancel",async()=>{let ok=false;
+   try{const r=await PZ.sb.rpc("voice_consent_set",{p_v:(VS&&VS.cv)||"voice1",p_agree:false});ok=!!(r&&!r.error&&r.data&&r.data.ok===true)}catch(e){}
+   if(!ok){try{toast("That didn’t save. Check your connection and try again.")}catch(e){}return}
+   if(VS){VS.agreed=0;VS.arec=0;VS.on=""}vagSet(false);const a=A();if(a)profRow(a);say("Agreement for Talk it through withdrawn.");try{toast("Agreement withdrawn")}catch(e){}})};
+ {const hm=home;home=function(){const r=hm.apply(this,arguments);try{if(typeof tab!=="undefined"&&tab==="me"&&!visible()){let had=false;try{had=localStorage.getItem(vagKey())==="1"}catch(e){}
+   if(had||(VS&&VS.agreed)){vCheck(false);const a=A();if(a)profRow(a)}}}catch(e){}return r}}
+ window.pzVoiceDeco=deco;
+ /* other layers move parts of the form after it's drawn: look again once they have */
+ const fdBase=formDeco;
+ {const d0=formDeco;formDeco=function(){d0();setTimeout(()=>{try{d0()}catch(e){}},0)}}
+ /* the Privacy policy, "What's stored on your device" (Phyzly Legal chat, item 8, 8 Dec 2026): only while Talk it through
+    is on. The "last updated" date changes when it goes live, not before. */
+ try{if(typeof pzlPrivacy==="function"){const pv0=pzlPrivacy;pzlPrivacy=function(){const h=pv0.apply(this,arguments);if(!ON())return h;
+   return h.replace(/(<div class="pzlh"[^>]*>What['’]s stored on your device<\/div><p>[\s\S]*?)(<\/p>)/,(m,a,c)=>a+" If you use Talk it through, the sentences each part of your entry came from stay on this device until you save or cancel the entry, or delete the draft. This copy stays on this device; we don't keep one."+c)}}}catch(e){}
+ /* the Privacy policy and Terms for Talk it through (Phyzly Legal chat, 8 Dec 2026 10:42, item 6), only while it is on.
+    The "last updated" dates change when it goes live, not before. */
+ const VP={
+  collect:`<div class="pzls" role="heading" aria-level="3">If you use Talk it through</div><p>Talk it through is offered on some accounts. You talk through a reflection, or type it, and Phyzly sorts your own words under the headings of a reflection model. It's used only when you start it, and only after you agree.</p><ul><li>If you record, your recording goes to Microsoft's speech service in the UK (London) to be written out. Microsoft says it doesn't keep the recording or the words once it has answered. We don't keep the recording either: it's held on your device and, for that one request, in our server's memory, and deleted as soon as it's written out, whether that worked or not. Nobody can listen back to it, including you. If you type instead, nothing is recorded.</li><li>Your recording reaches Microsoft before Phyzly can check the words for patient details, so don't say anything that could identify a patient.</li><li>Phyzly then checks the words on your device for details that could identify a patient, and you check them too. Only the words you've checked are sent on, as numbered sentences, to the AI service (Anthropic, in the United States) to be sorted. Nothing else in your portfolio is sent.</li><li>Nothing is saved in your portfolio until you save the entry or keep it as a draft. The sentences each part of your entry came from stay on your device (see What's stored on your device).</li><li>We keep a count of the free goes you've used, the number and length of recordings written out and the number of sorts each day, a short record of each go (a random number, whether it was a free go and whether it finished), and the date you agreed to Talk it through and the date you withdrew if you do. If AI drafting is on for your account, each go also counts as one AI request.</li></ul>`,
+  ms:`<div class="pzlr"><b>Microsoft</b><div><span>What it does:</span> Writes out recordings for Talk it through</div><div><span>What it holds:</span> Nothing once it has answered</div><div><span>Where:</span> UK (London)</div></div>`,
+  /* proposed for the Legal chat (v607 round 3, not on its list; the independent review found them): the short version, the
+     sensitive information paragraph, the lawful bases, the database provider's row and technical records, account
+     deletion */
+  short:`<li>If you use Talk it through, your recording goes to Microsoft's speech service in the UK to be written out, and the words you check go to the same AI service to be sorted. We don't keep the recording.</li>`,
+  sens:` Talk it through has its own agreement, asked before you first use it, for your recording and the words you check, including anything sensitive about yourself that you say. You can withdraw it at any time from Profile.`,
+  basis:`<div class="pzlr"><b>Writing out your recording and sorting your words with Talk it through</b><div><span>What we use:</span> Your recording, which we don't keep, and the words you check</div><div><span>Our lawful basis:</span> Contract: it is part of the service, and happens only when you start it and agree. For anything it says about your own health, or anything else sensitive about you: your explicit consent, which you can withdraw at any time</div></div><div class="pzlr"><b>Counting Talk it through goes</b><div><span>What we use:</span> The free goes you've used, the number and length of recordings and the number of sorts each day for two days, and a short record of each go for a day</div><div><span>Our lawful basis:</span> Legitimate interests: keeping Talk it through within fair limits and its cost under control</div></div>`,
+  right:`<li>withdraw your agreement to Talk it through at any time, from Profile, Talk it through. Withdrawing doesn't recall what has already been sent;</li>`,
+  keep:`<li><b>Talk it through:</b> we don't keep your recording. The number and length of recordings written out, and the number of sorts, each day: 2 days. A record of each go: 1 day. The count of free goes you've used, and the dates you agreed or withdrew: until you delete your account. The AI service's copies of the words you sent to be sorted: as for AI drafting.</li>`};
+ try{if(typeof pzlPrivacy==="function"){const pv1=pzlPrivacy;pzlPrivacy=function(){let h=pv1.apply(this,arguments);if(!ON())return h;
+   /* What we collect: after AI drafting's part (or before Find details, or Your inbox) */
+   const at=["If you use Find details on a reference</div>","Your inbox</div>"].map(k=>h.indexOf(k)).find(i=>i>0);
+   if(at){const st=h.lastIndexOf("<div",at);h=h.slice(0,st)+VP.collect+h.slice(st)}
+   /* the companies: after Anthropic */
+   h=h.replace(/(<div class="pzlr"><b>Anthropic<\/b>[\s\S]*?<\/div><\/div>)/,(m)=>m+VP.ms);
+   /* your rights: before the AI drafting line, or at the end of the list */
+   if(h.includes("<li>withdraw your agreement to sending anything sensitive"))h=h.replace("<li>withdraw your agreement to sending anything sensitive",VP.right+"<li>withdraw your agreement to sending anything sensitive");
+   else h=h.replace(/(withdraw consent to news emails[^<]*)\.<\/li><\/ul>/,"$1;</li>"+VP.right.replace(";</li>",".</li>")+"</ul>");
+   /* how long we keep it: after AI drafting */
+   h=h.replace(/(<li><b>AI drafting:<\/b>[\s\S]*?<\/li>)/,(m)=>m+VP.keep);
+   if(window.PZ_VOICE_DATE)h=h.replace(/(<p class="tag">Last updated )[^<]*(<\/p>)/,"$1"+window.PZ_VOICE_DATE+"$2");
+   /* proposed (round 3) */
+   h=h.replace(/(<li>If you use AI drafting, what you choose to send for a draft goes to an AI service that works for us, to write that draft\. It isn't used to train AI\.<\/li>)/,(m)=>m+VP.short);
+   h=h.replace("You can withdraw it at any time from How AI drafting works.</p>","You can withdraw it at any time from How AI drafting works."+VP.sens+"</p>");
+   h=h.replace(/(<div class="pzlr"><b>Counting the AI requests you've used<\/b>[\s\S]*?<\/div><\/div>)/,(m)=>m+VP.basis);
+   h=h.replace("It also passes AI drafting requests on to the AI service, without keeping what you send","It also passes AI drafting requests on to the AI service, without keeping what you send, and, for Talk it through, recordings to the speech service and the words you check to the AI service, without keeping them");
+   h=h.replace("For AI drafting it also records the kind of draft and how it ended, never what you sent or the draft.","For AI drafting it also records the kind of draft and how it ended, never what you sent or the draft. For Talk it through it records how each request ended, its size and its length, never the recording or the words.");
+   h=h.replace("and the AI service's copies of anything you sent for a draft, which go within 30 days","and the AI service's copies of anything you sent for a draft or to be sorted, which go within 30 days");
+   return h}}}catch(e){}
+ try{if(typeof pzlTerms==="function"){const tm0=pzlTerms;pzlTerms=function(){let h=tm0.apply(this,arguments);if(!ON())return h;
+   h=h.replace("questions to help you reflect, and SWOC points suggested from feedback you've typed in or been sent through a link.","questions to help you reflect, SWOC points suggested from feedback you've typed in or been sent through a link, and, with Talk it through, your own words, spoken or typed, sorted under the headings of a reflection model.");
+   h=h.replace(/(<p>This section applies from [^<]*<\/p>)/,"$1<p>This applies from when you first use Talk it through.</p>");
+   if(window.PZ_VOICE_DATE)h=h.replace(/(<p class="tag">Last updated )[^<]*(<\/p>)/,"$1"+window.PZ_VOICE_DATE+"$2");
+   /* proposed (round 3): Talk it through is on free accounts too, without AI drafting */
+   h=h.replace("<p>If AI drafting is on for your account, you can ask Phyzly","<p>If AI drafting or Talk it through is on for your account, you can ask Phyzly");
+   return h}}}catch(e){}
+ /* (Legal chat, 8 Dec 2026) Talk it through has its own agreement and wording, so "How AI drafting works" doesn't describe
+    it */
+ /* from the form: remember the model in use, so the reflection fills that one */
+ {const o0=window.pzVoiceOpen;window.pzVoiceOpen=function(from){o0(from);if(V&&V.from==="entry"&&typeof cf!=="undefined"&&cf){V.fw0=FW[cf.fw]&&!["sup","pm","otj"].includes(cf.fw)?cf.fw:"std"}}}
+
+ /* ---------- a question over the journey ---------- */
+ function ask(h,p,yes,no,go){document.querySelectorAll("#pzvask").forEach(x=>x.remove());const d=document.createElement("div");d.id="pzvask";d.className="pzvask";d.setAttribute("role","alertdialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","pzvaskh");d.setAttribute("aria-describedby","pzvaskp");
+  d.innerHTML=`<div class="pzvaskb"><h2 id="pzvaskh">${E2(h)}</h2><p id="pzvaskp">${E2(p)}</p><div class="pzvrow2"><button type="button" class="opt" id="pzvaskn">${E2(no)}</button><button type="button" class="go pzvbad" id="pzvasky">${E2(yes)}</button></div></div>`;document.body.appendChild(d);
+  const f=document.activeElement,shut=()=>{d.remove();if(f&&f.isConnected)try{f.focus({preventScroll:true})}catch(e){}};d.querySelector("#pzvaskn").onclick=shut;d.querySelector("#pzvasky").onclick=()=>{d.remove();go()};
+  d.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();shut()}});setTimeout(()=>{const b=d.querySelector("#pzvaskn");if(b)b.focus()},20)}
+ /* Escape and Tab inside the full-screen journey */
+ document.addEventListener("keydown",e=>{const o=document.getElementById("pzvc");if(!V||!o||document.getElementById("pzvask")||o.classList.contains("pzvin"))return;
+  if(e.key==="Escape"){e.preventDefault();if(V.st==="rec"||V.st==="short")pzVoiceCancel();else if(busyWith())ask("Leave Talk it through?","What you’ve recorded or written here will be lost.","Leave","Stay",()=>close());else close();return}
+  if(e.key==="Tab"){const L=[...o.querySelectorAll("button,textarea,[contenteditable],input,[tabindex='0']")].filter(x=>!x.disabled&&x.getClientRects().length);if(!L.length)return;const a0=L[0],z=L[L.length-1];if(e.shiftKey&&document.activeElement===a0){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a0.focus()}}},true);
+ window.addEventListener("pagehide",()=>{recKill()});
+ /* for the tests: move the recording clock on, and see whether a recording is held */
+ window.pzVoiceScan=t=>scan(String(t),new Set()).map(f=>[f.txt,f.kind,f.rep]);window.pzVoiceFixAllTxt=t=>{let T=String(t),F=scan(T,new Set());F.sort((a,b)=>b.s-a.s).forEach(f=>{T=apply(T,f)});return T};
+ window.pzVoiceParse={mins:t=>minsOf(t),date:t=>dateOf(t),ok:(t,src)=>supported(t,src),split:t=>split(t).map(x=>x.t)};
+ window.pzVoiceSkip=ms=>{if(REC)REC.acc+=+ms||0};window.pzVoiceHeld=()=>({rec:!!REC,blob:!!(V&&V.blob),secs:secs(),live:!!(REC&&REC.stream&&REC.stream.getTracks().some(t=>t.readyState==="live"))});
+
+ /* ---------- the look ---------- */
+ const st=document.createElement("style");st.id="pzvoice";st.textContent=`
+#app .pzvcolp{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;height:auto!important;--pzvbh:52px}
+@media (min-width:1024px){#app .pzvcolp{--pzvbh:44px}}
+#app .pzvcolp>.pzv2{height:auto!important;min-height:0!important;margin:0!important}
+#app .pzvcolp>.pzvadd,#app .pzvcolp>.pzv2>*{height:var(--pzvbh)!important;min-height:var(--pzvbh)!important}
+#app .pzvadd{display:flex;width:100%!important;max-width:none!important;flex:none!important;justify-content:center;align-items:center;border-radius:999px!important;min-height:52px}
+#app .pzv2>.phb small{display:none}
+#app .pzv2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+#app .pzvcolp>.pzv2{margin-top:0!important;padding:0!important;order:1!important}
+#app .pzvcolp>.pzvadd{order:0!important}
+:root:root body #app .pzvcolp>.pzv2{padding:0!important}
+.pzvc.st-short .pzvbar{display:none}
+#app .pzv2>.phb{margin:0!important;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+#app .pzv2>.pzvbtn{margin:0!important;min-height:48px;width:100%}
+#app .pzvbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600}
+#app .pzvbtn>svg:first-child{flex:none}
+#app .pzvbtn .pzaisp{margin-left:-8px;margin-top:-10px}
+#app .pzvaq{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+#app .pzvaq>.pzai{flex:1 1 180px}
+#app .pzvaq>.pzvfbtn{flex:0 1 auto;margin-top:16px!important}
+.pzvsr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html.pzvon{overflow:hidden}
+html.pzvon #pzaiq,html.pzvon #pzaip{z-index:210!important}
+.pzvc{--vb:var(--bg,#f5f6f8);--vk:var(--card,#fff);--vi:var(--ink,#0a1f3d);--vm:var(--mute,#4a6285);--vl:var(--line,#dce4f0);color:var(--vi);font-family:inherit}
+.pzvc.pzvfs{position:fixed;inset:0;z-index:200;background:var(--vb);display:flex;flex-direction:column;overflow:hidden}
+.pzvc.pzvfs.sheet{background:rgba(10,31,61,.42);justify-content:flex-end}
+.pzvc.pzvfs.sheet.pzvdk{justify-content:center;align-items:center}
+.pzvscrim{position:absolute;inset:0}
+.pzvsh{position:relative;background:var(--vk);border-radius:28px 28px 0 0;padding:10px 22px calc(26px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:16px;max-height:92vh;overflow:auto;box-shadow:0 -10px 40px rgba(10,31,61,.18)}
+.pzvc.pzvdk .pzvsh,.pzvc.pzvin .pzvsh{border-radius:20px;max-width:480px;width:100%;padding:24px 28px}
+.pzvc.pzvin .pzvscrim,.pzvc.pzvin .pzrw-grab{display:none}
+.pzvc.pzvin .pzvsh{box-shadow:none;max-width:none;max-height:none}
+.pzvsh h2,.pzvc h2{margin:0;font-size:24px;line-height:1.2;font-weight:800;letter-spacing:-.01em;color:var(--vi)}
+.pzvlead{margin:0;font-size:16px;line-height:1.5;color:var(--vm)}
+.pzvx{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:999px;border:1px solid var(--vl);background:var(--vk);color:var(--vi);font-size:16px;cursor:pointer}
+.pzvirow{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45;color:var(--vi)}
+.pzvirow b{font-weight:600}
+.pzvgly{flex:none;width:36px;height:36px;border-radius:11px;background:var(--tint,#eaf1ff);color:var(--blue,#1a6bff);display:grid;place-items:center}
+.pzvc .go,.pzvc .opt{min-height:48px;border-radius:999px;font-weight:700;font-size:16px;margin:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;cursor:pointer}
+.pzvc .pzvgo{min-height:52px;font-size:17px}
+.pzvalt{align-self:center;min-height:44px;font-weight:600;font-size:15px;color:var(--blue,#1a6bff)}
+.pzvfree{margin:-6px 0 0;text-align:center;font-size:13px;color:var(--vm)}
+.pzverr{margin:0;font-size:15px;color:var(--bad,#c0392b)}
+.pzvtop{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 6px;min-height:56px}
+.pzvc.pzvin .pzvtop{padding:18px 24px 4px}
+.pzvbk{justify-self:start;display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 6px 0 0;border:0;background:none;color:var(--blue,#1a6bff);font:inherit;font-size:16px;font-weight:500;cursor:pointer}
+.pzvttl{font-weight:700;font-size:16px;text-align:center;white-space:nowrap}
+.pzvsc{flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px 16px 24px;display:flex;flex-direction:column;gap:16px}
+.pzvc.pzvin .pzvsc{padding:8px 24px 24px;overflow:visible}
+.pzvbar{flex:none;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--vb) 92%,transparent);border-top:1px solid var(--vl);display:flex;flex-direction:column;gap:6px}
+.pzvc.pzvin .pzvbar{position:sticky;bottom:0;border-radius:0 0 20px 20px;padding:14px 24px 18px;background:var(--vk)}
+.pzvc.pzvin{background:var(--vk);border-radius:20px;box-shadow:var(--shadow-raised,0 10px 30px rgba(10,31,61,.1));display:flex;flex-direction:column;min-height:560px}
+.pzvc.pzvin.st-intro{background:transparent;box-shadow:none}
+.pzvc.pzvin.st-intro .pzvsh{background:var(--vk);box-shadow:var(--shadow-raised,0 10px 30px rgba(10,31,61,.1))}
+/* phone: the melting navy header (STYLE.md, Page headers) and cards on bg */
+.pzvc.pzvph:not(.navy):not(.sheet) .pzvtop{background:var(--band,#0a1f3d);color:#fff}
+.pzvc.pzvph:not(.navy):not(.sheet) .pzvbk{color:#b8c4d6}
+.pzvc.pzvph:not(.navy):not(.sheet) .pzvsc{padding-top:0;gap:16px}
+.pzvc.pzvph .pzvhd{position:relative;z-index:0;margin:0 -16px;padding:4px 16px 8px;background:var(--band,#0a1f3d);color:#fff;display:flex;flex-direction:column;gap:8px}
+.pzvc.pzvph .pzvhd::after{content:"";position:absolute;left:0;right:0;top:100%;height:150px;z-index:-1;pointer-events:none;background:linear-gradient(180deg,var(--band,#0a1f3d) 0,var(--melt1,#143057) 28px,var(--melt2,#2c4a78) 56px,var(--melt3,#6f8db7) 88px,var(--melt4,#c3d2e6) 120px,var(--bg,#f5f6f8) 150px)}
+.pzvc.pzvph .pzvhd h2{font-size:34px!important;line-height:1.12!important;font-weight:800;letter-spacing:-.02em;color:#fff}
+.pzvc.pzvph .pzvhd .pzvlead{font-size:17px;color:#b8c4d6}
+.pzvc.pzvph .pzvsc>:not(.pzvhd){position:relative;z-index:1}
+.pzvcard{background:var(--vk);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow-card,0 1px 3px rgba(10,31,61,.07))}
+.pzvc.pzvph .pzvhd+*{box-shadow:var(--shadow-raised,0 10px 30px rgba(10,31,61,.12))}
+.pzvc.pzvph .pzvhd+.pzvms{box-shadow:none}.pzvc.pzvph .pzvhd+.pzvms>:first-child{box-shadow:var(--shadow-raised,0 10px 30px rgba(10,31,61,.12))}
+.pzvc.pzvph .pzvcard .pzvlead{color:var(--vi)}
+.pzvc.pzvph .pzvcard .pzvchk,.pzvc.pzvph .pzvcard .pzvtr{box-shadow:none}
+/* computer, opened from inside an entry (or a narrow window): a dialog over the page, not a whole plain page
+   (STYLE.md, A panel beside a page: navy at 42% behind it; title-2 for its title) */
+.pzvc.pzvfs.pzvdk:not(.sheet){inset:5vh max(24px,calc(50% - 400px));border-radius:20px;overflow:hidden;background:var(--vk);box-shadow:0 0 0 100vmax rgba(10,31,61,.42),0 24px 60px rgba(10,31,61,.28)}
+.pzvc.pzvfs.pzvdk:not(.sheet):not(.navy) .pzvbar{background:var(--vk)}
+.pzvc.pzvfs.pzvdk:not(.sheet):not(.navy) .pzvsc{padding:8px 28px 24px}.pzvc.pzvfs.pzvdk:not(.sheet) .pzvtop{padding:16px 28px 4px}.pzvc.pzvfs.pzvdk:not(.sheet) .pzvbar{padding:14px 28px 18px}
+.pzvc.pzvfs.pzvdk:not(.sheet):not(.navy) h2{font-size:22px;font-weight:700;letter-spacing:-.02em}
+/* computer: the journey is the panel's content, like New entry (no card inside the card) */
+.pzvc.pzvin:not(.st-intro){background:transparent;box-shadow:none;border-radius:0;min-height:0}
+.pzvc.pzvin .pzvtop{padding:2px 0 4px}.pzvc.pzvin .pzvsc{padding:8px 0 24px}.pzvc.pzvin .pzvbar{padding:14px 0 4px}
+.pzvrow2,.pzvbar.pzvrow2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pzvcol{gap:10px}
+/* recording */
+.pzvc.navy{--vb:#0a1f3d;--vi:#fff;--vm:#b8c4d6;--vl:rgba(255,255,255,.14);background:radial-gradient(120% 70% at 50% 30%,#123a7a 0%,#0a1f3d 60%)!important;color:#fff}
+.pzvc.navy .pzvbk{color:#d6e0ee}
+.pzvc.navy .pzvbar{background:transparent;border-top:0}
+.pzvrec{align-items:center;text-align:center;justify-content:center;gap:14px}
+.pzvst{margin:0;display:inline-flex;align-items:center;gap:8px;font-size:16px;color:#d6e0ee}
+.pzvdot{width:9px;height:9px;border-radius:50%;background:#ff6b57;box-shadow:0 0 0 0 rgba(255,107,87,.6);animation:pzvpulse 1.6s ease-out infinite}
+@keyframes pzvpulse{0%{box-shadow:0 0 0 0 rgba(255,107,87,.55)}100%{box-shadow:0 0 0 10px rgba(255,107,87,0)}}
+.pzvclk{margin:0;font-size:64px;line-height:1;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pzvwave{width:100%;max-width:420px;height:96px;display:grid;place-items:center;color:#fff}
+.pzvwave canvas{width:100%;height:96px;color:#fff}
+.pzvlvl{display:block;width:100%;height:10px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden}.pzvlvl i{display:block;height:100%;width:8%;background:#fff;border-radius:999px}
+.pzvhint{margin:0;font-size:14px;color:#b8c4d6}
+.pzvwarn{margin:0;min-height:20px;font-size:15px;font-weight:600;color:#ffd3a8}
+.pzvstuck{width:100%;max-width:440px;text-align:left;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px 16px}
+.pzvsk{margin:0 0 2px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#b8c4d6}
+.pzvsq{margin:0;font-size:17px;color:#fff}
+.pzvnn{margin:0;display:flex;gap:8px;align-items:center;font-size:15px;color:#d6e0ee}
+.pzvrbar{display:grid;grid-template-columns:auto 1fr;gap:12px;max-width:460px;width:100%;margin:0 auto}
+.pzvc.navy .pzvpz{background:transparent!important;border:1px solid rgba(255,255,255,.32)!important;color:#fff!important;padding:0 22px}
+.pzvc.navy .pzvdn{background:#fff!important;color:#0a1f3d!important;border:0!important}
+.pzvshort{width:100%;max-width:440px;background:#fff;color:#0a1f3d;border-radius:20px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:10px}
+.pzvshort p{margin:0}
+.pzvshort .opt{background:#fff!important;color:#0a1f3d!important;border:1px solid #dce4f0!important}
+.pzvshort .go{background:#0a1f3d!important;color:#fff!important}
+.pzvc .pzvbad,.pzvask .pzvbad{background:var(--bad,#c0392b)!important;border-color:var(--bad,#c0392b)!important;color:#fff!important}
+/* working */
+.pzvwk{justify-content:center}
+.pzvc.pzvph .pzvwk{justify-content:flex-start}
+html.clin body #app .cftyr>.pzvwhy{padding:0 16px}
+.pzvwl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.pzvwl li{display:flex;gap:12px;align-items:center;font-size:17px;color:var(--vm)}
+.pzvwl li.on,.pzvwl li.now{color:var(--vi)}
+.pzvwi{width:28px;height:28px;border-radius:50%;border:2px solid var(--vl);display:grid;place-items:center;flex:none;transition:background-color .3s,border-color .3s}
+.pzvwl li.on .pzvwi{background:var(--ok,#16813f);border-color:var(--ok,#16813f);color:#fff}
+.pzvwl li.now .pzvwi{border-color:var(--blue,#1a6bff);border-top-color:transparent;animation:pzvspin .9s linear infinite}
+@keyframes pzvspin{to{transform:rotate(360deg)}}
+.pzvkept{margin:0;font-size:15px;color:var(--vm)}
+/* check */
+.pzvflag{background:#fff7e8;border:1px solid #f2d9a6;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px;color:#0a1f3d}
+.pzvfh{margin:0;display:flex;gap:8px;align-items:center;font-size:17px}.pzvfh svg{color:#a86400}
+.pzvfp{margin:0;font-size:15px;color:#4a6285}
+.pzvfr{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid #f2d9a6;padding-top:10px;font-size:15px}
+.pzvc .pzvfb{width:auto;min-height:44px;padding:0 16px;flex:none;background:#fff;font-size:15px}
+.pzvc .pzvfall{width:auto;align-self:flex-start;padding:0 20px;font-size:15px}
+.pzvnot{align-self:flex-start;min-height:44px;font-weight:600;color:var(--blue,#1a6bff)}
+.pzvok{margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:15px;color:var(--ok,#16813f);font-weight:600}
+.pzvok.pzvok0{color:var(--vi);font-weight:500}
+.pzvok .lnk{min-height:44px;font-weight:600}
+.pzvtr{background:var(--vk);border-radius:20px;padding:16px;box-shadow:0 1px 3px rgba(10,31,61,.07)}
+.pzvtrk{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--vm)}
+.pzvtt{font-size:17px;line-height:1.6;outline:none;white-space:pre-wrap;min-height:120px;border-radius:8px}
+.pzvtt:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,var(--blue,#1a6bff) 30%,transparent)}
+.pzvmk{background:#ffe4b8;color:#0a1f3d;border-radius:4px;padding:0 2px;box-shadow:inset 0 -2px 0 #e0a030}
+.pzvchk{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--vk);border:1px solid var(--vl);border-radius:16px;padding:14px 16px;cursor:pointer;color:var(--vi);font:inherit}
+.pzvchk i{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--vm);display:grid;place-items:center;font-style:normal}
+.pzvchk.on i{background:var(--navy,#0a1f3d);border-color:var(--navy,#0a1f3d);color:#fff}
+.pzvchk b{display:block;font-weight:600;font-size:16px}.pzvchk small{display:block;color:var(--vm);font-size:14px;margin-top:2px}
+.pzvc .go.pzvoff{background:#c6d0de!important;border-color:#c6d0de!important;color:#fff!important;cursor:default}
+.pzvhint2{margin:0;min-height:18px;text-align:center;font-size:13px;color:var(--vm)}
+/* models */
+.pzvms{display:flex;flex-direction:column;gap:12px}
+.pzvm{text-align:left;width:100%;background:var(--vk);border:1px solid var(--vl);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px;cursor:pointer;color:var(--vi);font:inherit}
+.pzvm.on{border:2px solid var(--navy,#0a1f3d);padding:15px}
+.pzvm b{font-size:17px}.pzvm small{font-size:15px;line-height:1.45;color:var(--vm)}
+.pzvsug{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:999px;background:#fff;border:1px solid #d9d0fb;font-size:12px;font-weight:600;color:#5a43c2;white-space:nowrap;align-self:flex-start}
+.pzvcov{display:flex;align-items:center;gap:10px;font-size:15px}
+.pzvbarx{width:120px;height:6px;border-radius:999px;background:var(--vl);overflow:hidden;flex:none}.pzvbarx i{display:block;height:100%;background:var(--navy,#0a1f3d);border-radius:999px}
+/* your reflection */
+.pzvmrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pzvseg{display:inline-flex;padding:3px;border-radius:999px;background:var(--soft,#eef2f8)}
+.pzvseg button{min-height:44px;padding:0 16px;border-radius:999px;border:0;background:transparent;font:inherit;font-size:15px;font-weight:600;color:var(--vm);cursor:pointer}
+.pzvseg button.on{background:var(--vk);color:var(--vi);box-shadow:0 1px 3px rgba(10,31,61,.12)}
+.pzvchg{min-height:44px;font-weight:600;color:var(--blue,#1a6bff)}
+.pzvdr.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
+.pzvbs{display:flex;flex-direction:column;gap:18px;min-width:0}
+.pzvbx{display:flex;flex-direction:column;gap:6px}
+.pzvbh{font-weight:700;font-size:16px}
+.pzvc .pzvta{width:100%;min-height:96px;font-size:16px;line-height:1.5;margin:0;resize:vertical}
+.pzvbx.sel .pzvta{box-shadow:0 0 0 3px color-mix(in srgb,var(--blue,#1a6bff) 22%,transparent)}
+.pzvc .pzvempty{border-style:dashed}
+.pzve,.pzvww{margin:0;font-size:14px;color:var(--vm)}
+.pzvc .pzvmore{width:auto;align-self:flex-start;min-height:44px;padding:0 16px;font-size:15px}
+.pzvsw{align-self:flex-start;min-height:44px;font-weight:600;color:var(--blue,#1a6bff)}
+.pzvq{border-left:3px solid var(--vl);padding:2px 0 2px 12px}.pzvq p{margin:0 0 6px;font-size:15px;color:var(--vm);font-style:italic}
+.pzvleft p{margin:0;font-size:15px;color:var(--vm)}.pzvleft .lnk{min-height:44px;font-weight:600}
+.pzvlq{font-style:italic;padding-left:12px;border-left:3px solid var(--vl);margin-top:6px!important}
+.pzvai{margin:0}
+.pzvside{position:sticky;top:16px;background:var(--soft,#eef2f8);border-radius:16px;padding:16px;max-height:70vh;overflow:auto}
+.pzvsrc{margin:0;font-size:15px;line-height:1.6}
+.pzvsrc span.un{color:#8a9bb3}
+.pzvsrc span.hl{background:color-mix(in srgb,var(--blue,#1a6bff) 16%,transparent);border-radius:4px;box-shadow:0 0 0 2px color-mix(in srgb,var(--blue,#1a6bff) 16%,transparent)}
+.pzvleg{margin:10px 0 0;font-size:13px;color:var(--vm)}.pzvleg .hl{background:color-mix(in srgb,var(--blue,#1a6bff) 16%,transparent);border-radius:4px;padding:0 3px}.pzvleg .un{color:#8a9bb3}
+/* typing */
+.pzvc .pzvtx{width:100%;min-height:260px;font-size:17px;line-height:1.55;margin:0;resize:vertical}
+.pzvtip{margin:0;display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--vm)}.pzvtip svg{flex:none;margin-top:2px}
+/* the form */
+#app .pzvnote.pzvnin{padding:16px 16px 0}
+#app .pzvfs2{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}
+#app .pzvfs2 .pzvsw{align-self:flex-start;min-height:44px;padding:0;border:0;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--blue,#1a6bff);cursor:pointer}
+#app .pzvfs2 .pzvq{border-left:3px solid var(--line);padding:2px 0 2px 12px}#app .pzvfs2 .pzvq p{margin:0 0 6px;font-size:15px;color:var(--mute);font-style:italic}
+#app .pzvnote{display:flex;gap:8px;align-items:flex-start;margin:0 0 12px;font-size:15px;color:var(--mute)}
+#app .pzvsg{background:#f6f3ff!important;border-color:#d9d0fb!important}
+#app .pzvwhy{margin:6px 0 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+/* questions */
+.pzvask{position:fixed;inset:0;z-index:220;background:rgba(10,31,61,.42);display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:1024px){.pzvask{align-items:center}}
+.pzvaskb{background:var(--card,#fff);color:var(--ink,#0a1f3d);border-radius:24px 24px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom,0px));width:100%;max-width:520px;display:flex;flex-direction:column;gap:12px}
+@media (min-width:1024px){.pzvaskb{border-radius:20px}}
+.pzvaskb h2{margin:0;font-size:20px}.pzvaskb p{margin:0;color:var(--mute)}
+.pzvaskb .opt,.pzvaskb .go{min-height:48px;margin:0;border-radius:999px;font-weight:700}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pzvflag{background:#2a2213;border-color:#5a4520;color:#f3e6cf}:root:not([data-theme="light"]) .pzvfp{color:#d8c7a6}:root:not([data-theme="light"]) .pzvfr{border-color:#5a4520}:root:not([data-theme="light"]) .pzvmk{background:#6b4a10;color:#fff}:root:not([data-theme="light"]) #app .pzvsg{background:#221d3a!important;border-color:#4b3f84!important}:root:not([data-theme="light"]) .pzvsug{background:#221d3a;border-color:#4b3f84;color:#cfc4ff}:root:not([data-theme="light"]) .pzvc .pzvfb{background:transparent}}
+:root[data-theme="dark"] .pzvflag{background:#2a2213;border-color:#5a4520;color:#f3e6cf}:root[data-theme="dark"] .pzvfp{color:#d8c7a6}:root[data-theme="dark"] .pzvfr{border-color:#5a4520}:root[data-theme="dark"] .pzvmk{background:#6b4a10;color:#fff}:root[data-theme="dark"] #app .pzvsg{background:#221d3a!important;border-color:#4b3f84!important}:root[data-theme="dark"] .pzvsug{background:#221d3a;border-color:#4b3f84;color:#cfc4ff}
+.pzvrm .pzvdot{animation:none}.pzvrm .pzvwl li.now .pzvwi{animation:none;border-top-color:var(--blue,#1a6bff)}
+@media (prefers-reduced-motion:reduce){.pzvdot{animation:none}.pzvwl li.now .pzvwi{animation:none;border-top-color:var(--blue,#1a6bff)}}
+@media (forced-colors:active){.pzvmk{forced-color-adjust:none;background:Mark;color:MarkText}}
+`;document.head.appendChild(st);
+}catch(e){console.error("v607 voice",e)}})();
 
 /* ===================== v596: one type scale for headings (owner 4 Dec 2026, 20:30) =====================
    The scale itself is window.PZ_SCALE (patches/patch553a.py, so the Claude version has it too). Loaded last, this
