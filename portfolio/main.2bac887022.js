@@ -2476,7 +2476,7 @@ function portHome(){
  let ps="Set up";if(P&&P.start){const d=daysTo(P.start);ps=d>0?"Starts "+dFmt(P.start,{day:"numeric",month:"short"}):"Month "+Math.min(P.len,Math.floor(-d/30.44)+1)+" of "+P.len}
  const card=(ic,t,s,go)=>`<button class="opt" onclick="${go}"><div class="row"><b>${ic} ${t}</b><span>${s}</span></div></button>`;
  app.innerHTML=head()+tabs()+`<h1 style="font-size:1.6rem;margin:6px 0 2px">Portfolio</h1><p class="tag" style="margin:0 0 10px">Your learning, competencies and career in one place.</p>`+
- card("📒","CPD log",n+(n===1?" entry":" entries"),"pf='cpd';cp.v='list';home()")+(showPlc()?card("🏥","Placements",esc((()=>{const L=plcL(),n=L.find(x=>plcStat(x)==="now"),u=L.filter(x=>plcStat(x)==="up").sort((a,b)=>a.st.localeCompare(b.st))[0];return n?"Day "+(1-daysTo(n.st)):u?"Starts in "+daysTo(u.st)+" days":fmtHr(plcTot())+"h logged"})()),"pl.stg=null;openPlc('list')"):"")+(showPre()?card("🧭","Preceptorship",esc(ps),"pf='pre';pe=null;home();window.scrollTo(0,0)"):"")+(S.qualAt&&!showPlc()&&(plcL().length||(S.otj||[]).length||Object.keys(S.ksb||{}).length)?`<div class="sec">Pre-registration record</div>`+(plcL().length?card("🏥","Placements",fmtHr(plcTot())+"h logged","pl.stg=null;openPlc('list')"):"")+(!showApp()&&((S.otj||[]).length||Object.keys(S.ksb||{}).length)?card("🧾","Off-the-job log and KSBs","kept","pf='otj';kz=null;home()"):""):"")+card("✅","Competencies",ind+" of "+cs.length,"pf='comp';cmf=null;home()")+(showApp()?card("🧾","Off-the-job log and KSBs",esc(fmtH(otjEnt(isoD(new Date()).slice(0,7)).reduce((a,e)=>a+(e.m||0),0)))+" this month","pf='otj';kz=null;home()"):"")+
+ card("📒","CPD log",n+(n===1?" entry":" entries"),"pf='cpd';cp.v='list';home()")+(showPlc()?card("🏥","Placements",esc((()=>{const L=plcL(),n=L.find(x=>plcStat(x)==="now"),u=L.filter(x=>plcStat(x)==="up").sort((a,b)=>a.st.localeCompare(b.st))[0];return n?"Day "+(1-daysTo(n.st)):u?"Starts in "+daysTo(u.st)+" days":fmtHr(plcTot())+"h logged"})()),"pl.stg=null;openPlc('list')"):"")+(showPre()?card("🧭","Preceptorship",esc(window.preTileS?preTileS(ps):ps),"pf='pre';pe=null;home();window.scrollTo(0,0)"):"")+(S.qualAt&&!showPlc()&&(plcL().length||(S.otj||[]).length||Object.keys(S.ksb||{}).length)?`<div class="sec">Pre-registration record</div>`+(plcL().length?card("🏥","Placements",fmtHr(plcTot())+"h logged","pl.stg=null;openPlc('list')"):"")+(!showApp()&&((S.otj||[]).length||Object.keys(S.ksb||{}).length)?card("🧾","Off-the-job log and KSBs","kept","pf='otj';kz=null;home()"):""):"")+card("✅","Competencies",ind+" of "+cs.length,"pf='comp';cmf=null;home()")+(showApp()?card("🧾","Off-the-job log and KSBs",esc(fmtH(otjEnt(isoD(new Date()).slice(0,7)).reduce((a,e)=>a+(e.m||0),0)))+" this month","pf='otj';kz=null;home()"):"")+
  (showHc()?`<div class="sec">Registration</div>`+card("🛡️","HCPC audit pack",(()=>{const H=S.hc;const go=!!H&&!!(H.setUp||String(H.name||"").trim()||String(H.hist||"").trim()||String(H.stmt||"").trim()||(H.pick||[]).length||Object.keys(H.ev||{}).length||H.reg||String(H.no||"").trim());if(!go)return "Start";const C=hcChecks();return C.every(c=>c[0])?"Ready":"In progress"})(),"hcLand()"):"")+(showIv()?`<div class="sec">Career</div>`+card("💼","Interview prep",esc(ivPortSt()),"openIv()"):"")+`${card("📄","Appraisals",esc(apPortAl()||apPortN()),"apHome()","Prepare for each appraisal or PADR, and keep a record of them")}<button class="opt" style="text-align:center;margin-top:14px" ${n||P||Object.keys(V).length?"":"disabled"} onclick="cp.x='all';cp.v='export';pf='cpd';home()">Export everything</button><div class="note">Your own tracker. Your trust's records are the official ones, and sign-off has to come from a supervisor.</div><p class="tag">${showApp()&&showPre()&&showIv()?"":"Looking for "+[showApp()?"":"the off-the-job log",showPre()?"":"preceptorship",showIv()?"":"interview prep"].filter(Boolean).join(" or ")+"? Turn it on in Profile, under Portfolio tools."}</p><p class="tag">Saved on this device only. Export a copy now and then.</p>`;
 }
 /* preceptorship */
@@ -2527,7 +2527,7 @@ function preprDel(){const f=pe.f;if(!f.del){f.del=true;if(armTap(/^Remove precep
 function preIndUse(){const h=(S.pre.ms||{}).w1;if(!DAYRX.test(h||""))return;const was=S.pre.start,L=preL().map(x=>Object.assign({},x));S.pre.start=h;L.forEach(x=>{if(x.f===was)x.f=h});prePut(L);delete S.pre.indNo;save();cfRe()}
 function preIndKeep(){S.pre.indNo=(S.pre.ms||{}).w1;save();cfRe()}
 function preScreen(){
- const P=S.pre;if(!P||!P.start||(pe&&pe.v==="setup"))return preSetup();if(pe&&pe.v==="mt")return preMtForm();if(pe&&pe.v==="pr"&&pe.f)return preprForm();if(pe&&pe.v==="rv"&&pe.f)return preRvForm();
+ const P=S.pre;if(!P||!P.start||(pe&&pe.v==="setup"))return preSetup();if(pe&&pe.v==="mt")return preMtForm();if(pe&&pe.v==="pr"&&pe.f)return preprForm();if(pe&&pe.v==="rv"&&pe.f)return preRvForm();if(typeof window.preMain==="function"&&window.preMain())return;
  const d=daysTo(P.start),tot=P.len*30.44,el=Math.max(0,Math.min(tot,-d)),pct=Math.round(100*el/tot),mo=d>0?0:Math.min(P.len,Math.floor(-d/30.44)+1);
  const pts=preReviewPts(P.len),ms=P.ms||{},mt=(P.mt||[]).slice().sort((a,b)=>b.d.localeCompare(a.d)),open=[];mt.forEach(m=>(m.ac||[]).forEach(a=>{if(!a.done)open.push([m,a])}));
  let h=head()+tabs()+bk("pf='home';home()","Portfolio")+`<h1 style="font-size:1.6rem;margin:6px 0 2px">Preceptorship</h1><p class="tag" style="margin:0 0 8px">${d>0?"Starts "+esc(dFmt(P.start)):"Started "+esc(dFmt(P.start))+" · Month "+mo+" of "+P.len} · <button class="lnk" style="padding:0;font-size:inherit;text-decoration:underline" onclick="pe={v:'setup'};home()">Change</button>`+
@@ -8210,7 +8210,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v608";let rpCtx=null,rpCat=null;
+ const RP_VER="v609";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -10598,7 +10598,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
   function obOth(){app.innerHTML=bk("welcome()")+hd("Which best describes you?",window.PZ_ONLY==="portfolio"?"It goes in your Profile, and you can change it later.":"It helps us suggest where to start, and shows us who Phyzly is helping.")+OTHS.map(([k,n,d])=>opt(`S.oth='${k}';save();welcome('start')`,"",n,d,0,S.oth===k)).join("")}
   const whyBack=()=>S.role==="stu"||S.role==="app"?(S.yr&&!crsFirst()?"cov":"course"):S.role==="sta"||S.role==="rot"?"band":S.role==="oth"?"oth":"";
   const TOOLS=[["hc","HCPC audit pack","Build your CPD profile if you're picked for audit.",()=>showHc()||S.role==="sta",v=>S.hcTools=v],
-   ["pre","Preceptorship","Goals, meetings and competencies for your first year.",()=>showPre(),v=>S.preTools=v],
+   ["pre","Preceptorship","Reviews, meetings and goals for your preceptorship.",()=>showPre(),v=>S.preTools=v],
    ["plc","Placements","Dates, hours and sign-offs for each placement.",()=>showPlc(),v=>S.plcTools=v],
    ["app","Apprenticeship tools","Off-the-job hours and your apprenticeship log.",()=>showApp(),v=>S.appTools=v],
    ["iv","Interview prep","Band 5 and band 6 interviews: questions, prioritisation and presentations.",()=>showIv(),v=>S.ivTools=v]];
@@ -10723,7 +10723,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
     fr:[{w:2200,act:()=>grTab("sw"),c:"SWOC: where you're strong, where you're growing, and what could help or get in the way."},{w:2600,act:()=>grTab("pl"),c:"Goals: what you want to work on next."},{w:2600,act:()=>grTab("ap"),c:"Action plan: the steps of all your goals in one list, ticked off as you go."},{w:2400,act:()=>grTab("fb"),c:"Together they're your development plan, and what an appraisal asks for."}]},
    {ch:"Portfolio",g:"cpd",rr:1,pre:()=>{CPDRESET();apHome()},s:()=>{const b=document.getElementById("apstart")||document.getElementById("apcont");if(!b)return[];const o=[b],n=b.nextElementSibling;if(n&&n.matches("p.tag"))o.push(n);return o},pos:"top",t:"Appraisals",d:()=>"Set up each appraisal, write your notes on the year, and keep a record of every one you finish."},
    {ch:"Portfolio",g:"cpd",rr:1,on:()=>showHc(),pre:()=>{CPDRESET();openHc()},s:()=>{const h=document.querySelector("#app .sec");if(!h)return[];const o=[h];let n=h.nextElementSibling;while(n&&!n.matches(".sec")&&o.length<4){o.push(n);n=n.nextElementSibling}return o},pos:"top",t:"HCPC audit pack",d:()=>"If you're picked for HCPC audit, this puts your CPD profile together: your summary of practice, your activities, how they meet the standards, and your evidence."},
-   {ch:"Portfolio",g:"cpd",rr:1,on:()=>showPre(),pre:()=>{CPDRESET();tab="cpd";pf="home";cp.v="list";home();window.scrollTo(0,0)},s:()=>[...document.querySelectorAll("#app button")].find(b=>/^Preceptorship/.test((b.textContent||"").trim()))||[],t:"Preceptorship",d:()=>"Your review points, meetings with your preceptor and goals for your first year."},
+   {ch:"Portfolio",g:"cpd",rr:1,on:()=>showPre(),pre:()=>{CPDRESET();tab="cpd";pf="home";cp.v="list";home();window.scrollTo(0,0)},s:()=>[...document.querySelectorAll("#app button")].find(b=>/^Preceptorship/.test((b.textContent||"").trim()))||[],t:"Preceptorship",d:()=>"Your review points, meetings with your preceptor and goals for your preceptorship."},
    {ch:"Portfolio",g:"cpd",rr:1,pre:()=>{CPDRESET();tab="cpd";pf="cpd";cp.x="cpd";cp.v="list";home();window.scrollTo(0,0)},s:()=>{const m=document.getElementById("cpmore");if(m)return [m];return [...document.querySelectorAll("#app button")].filter(b=>/^(Export my log|Import existing)/.test(b.textContent.trim()))},t:"Export and import",d:()=>"Export your log to share it or keep a copy, or bring in CPD you've kept elsewhere, from Excel, a CSV file or a pasted table. Both are in this menu."},
    {ch:"Quick ref",g:"cpd",on:()=>window.PZ_ONLY==="portfolio",pre:()=>{CPDRESET();pf="home";cp.v="list";home();window.scrollTo(0,0)},s:".tr .icb:not(.sq)",t:"Quick ref",d:()=>"Dermatomes, myotomes, reflexes, scales and medicines, at the top of every screen."},
    {ch:"Friends",g:"friends",pre:()=>{CPDRESET()},s:()=>{const b=document.querySelector(".fdbox button");return (b&&b.parentElement)||document.querySelector("#app .nvfl")},t:"Friends",d:()=>"Optional. Follow friends, swap fives and see the leaderboard."+(S.feedOn==null?" Nothing about you is shared until you say yes here.":" Turn sharing on or off in Profile.")},
@@ -12788,7 +12788,7 @@ function portHome(){
  let ps="Set up";if(P&&P.start){const d=daysTo(P.start);ps=d>0?"Starts "+dFmt(P.start,{day:"numeric",month:"short"}):"Month "+Math.min(P.len,Math.floor(-d/30.44)+1)+" of "+P.len}
  const card=(ic,t,s,go,d)=>`<button class="opt" onclick="${go};window.scrollTo(0,0)"><div class="row"><b>${ic} ${t}</b><span>${s}</span></div>${d?`<small style="color:var(--mute)">${d}</small>`:""}</button>`;
  const hcSt=(()=>{const H=S.hc;const go=!!H&&!!(H.setUp||String(H.name||"").trim()||String(H.hist||"").trim()||String(H.stmt||"").trim()||(H.pick||[]).length||Object.keys(H.ev||{}).length||H.reg||String(H.no||"").trim());if(!go)return "Start";const C=hcChecks();return C.every(c=>c[0])?"Ready":"In progress"})();
- const tools=(showPre()?card("🧭","Preceptorship",esc(ps),"pf='pre';pe=null;home();window.scrollTo(0,0)","Review points, meetings and goals for your first year"):"")+
+ const tools=(showPre()?card("🧭","Preceptorship",esc(window.preTileS?preTileS(ps):ps),"pf='pre';pe=null;home();window.scrollTo(0,0)",(window.preTileD?preTileD():"Review points, meetings and goals for your first year")):"")+
   (showPlc()?card("🏥","Placements",esc((()=>{const L=plcL(),n=L.find(x=>plcStat(x)==="now"),u=L.filter(x=>plcStat(x)==="up").sort((a,b)=>a.st.localeCompare(b.st))[0];return n?"Day "+(1-daysTo(n.st)):u?"Starts in "+daysTo(u.st)+" days":fmtHr(plcTot())+"h logged"})()),"pl.stg=null;openPlc('list')","Dates, hours and sign-offs"):"")+
   (showApp()?card("🧾","Off-the-job log",esc(fmtH(otjEnt(isoD(new Date()).slice(0,7)).reduce((a,e)=>a+(e.m||0),0)))+" this month","pf='otj';kz=null;home()","Your apprenticeship hours and KSBs"):"")+
   (!web?card("✅","Competencies",ind+" of "+cs.length,"pf='comp';cmf=null;home()","Rate yourself and link evidence"):"")+
@@ -22949,7 +22949,7 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
  const ctxFor=(d,p)=>d.sc==="m"&&/^\d{4}-\d{2}$/.test(p)?ctx(p<today().slice(0,7)?monLast(p):null):d.sc==="y"&&/^\d{4}\//.test(p)?ctx(+p.slice(0,4)<cyOf(today())?`${+p.slice(0,4)+1}-03-31`:null):ctx();
 
  /* ---------- the milestones: [id, scope (m month, y CPD year, c career), size, number, label, title, line, test, progress] ---------- */
- const IC={pen:"M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",cal:"M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",pil:"M5 20V9M10 20V9M14 20V9M19 20V9M3 9l9-5 9 5M3 20h18",tick:"M5 12.5l4.5 4.5L19 7"};
+ const IC={pen:"M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",cal:"M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",pil:"M5 20V9M10 20V9M14 20V9M19 20V9M3 9l9-5 9 5M3 20h18",tick:"M5 12.5l4.5 4.5L19 7",flag:"M6 21V4M6 4h11l-2.5 4 2.5 4H6"};
  const H=n=>n===1?"1 hour":`${n} hours`;
  const M=[
   ["mweeks","m",2,null,"MONTH","Every week of the month",c=>`Every week of ${MON[+c.ym.slice(5)-1]} has an entry or a leave week.`,c=>c.mAll,c=>[c.mDone,c.mw.length],IC.cal],
@@ -22965,7 +22965,10 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
   ["cfrefl","c",3,null,"REFLECTION","First reflection",c=>"Reflecting is what turns an activity into learning.",c=>c.rAll>=1,c=>[c.rAll,1],IC.pen],
   ...[[100,3],[250,4],[500,4],[1000,5]].map(([n,s])=>[`ch${n}`,"c",s,n.toLocaleString("en-GB"),"HOURS",`${n.toLocaleString("en-GB")} hours of CPD`,c=>`${n.toLocaleString("en-GB")} hours of learning in your CPD log.`,c=>c.hAll>=n,c=>[Math.floor(c.hAll),n],null]),
   ...[[100,3],[250,4],[500,5]].map(([n,s])=>[`ce${n}`,"c",s,String(n),"ENTRIES",`${n} entries`,c=>`${n} entries in your CPD log.`,c=>c.E.length>=n,c=>[c.E.length,n],null]),
-  ...[[1,3],[2,4],[5,5],[10,5]].map(([n,s])=>[`cy${n}`,"c",s,String(n),n===1?"YEAR":"YEARS",`${n===1?"1 year":n+" years"} with Phyzly`,c=>`${n===1?"A year":n+" years"} of keeping your CPD in Phyzly.`,c=>c.years>=n,c=>[c.mons,n*12],null])];
+  ...[[1,3],[2,4],[5,5],[10,5]].map(([n,s])=>[`cy${n}`,"c",s,String(n),n===1?"YEAR":"YEARS",`${n===1?"1 year":n+" years"} with Phyzly`,c=>`${n===1?"A year":n+" years"} of keeping your CPD in Phyzly.`,c=>c.years>=n,c=>[c.mons,n*12],null]),
+  /* v609 (owner's brief 8 Dec 2026, section 13): earned once, when a preceptorship becomes complete (layers/pz_pre2.js gives
+     it; it is never worked out from the CPD log, so its test is always false here) */
+  ...(window.PZ_PRE2?[["cpre","c",4,null,"PRECEPTORSHIP","Preceptorship complete",c=>{const v=(S.ach||{})["cpre|"]||{};let d="";try{d=new Date(String(v.at).slice(0,10)+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}catch(e){}return `You finished your ${+v.ln?v.ln+"-month ":""}preceptorship${d&&d!=="Invalid Date"?" on "+d:""}.`},c=>false,c=>{try{return window.pzPreProg?pzPreProg():[0,1]}catch(e){return [0,1]}},IC.flag]]:[])];
  const DEF=Object.fromEntries(M.map(m=>[m[0],{id:m[0],sc:m[1],sz:m[2],num:m[3],lab:m[4],title:m[5],line:m[6],test:m[7],prog:m[8],ic:m[9]}]));
  const period=(d,c)=>d.sc==="m"?c.ym:d.sc==="y"?cyLab(c.cy):"";
  const ACH=()=>{if(!S.ach||typeof S.ach!=="object")S.ach={};return S.ach};
@@ -22992,12 +22995,16 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
    localStorage.setItem(k,JSON.stringify(A));if(add)save()}catch(e){}}
  const countOf=id=>Object.keys(ACH()).filter(k=>k.split("|")[0]===id).length;
  const lastOf=id=>Object.entries(ACH()).filter(([k])=>k.split("|")[0]===id).sort((a,b)=>String(b[1].at).localeCompare(String(a[1].at)))[0];
- window.pzAch={opener:()=>shFocus,sheet:(h,c)=>sheet(h,c),medal:(d,o)=>medal(d,o),DEF,ctx,fresh,count:countOf,today,MON,cyOf,cyLab,fmtD,weeksIn,weekState:()=>{const d=weekState();return w=>w<=pfMon(today())&&d(w)},ENT,reflOk,words,yRange:p=>{const y=+String(p).slice(0,4);return `April ${y} to March ${y+1}`}};
+ window.pzAch={/* v609: the preceptorship medal is given by pz_pre2.js: grant() quietly (with the "New medal" pill, or nothing), celebrate() full screen */
+  grant:(id,at,extra)=>{const d=DEF[id];if(!d)return false;const k=key(id,"");if(ACH()[k])return false;ACH()[k]=Object.assign({},extra||{},{at:DAYRX.test(String(at||""))&&at<=today()?at:today()});save();keep();return true},
+  has:id=>!!ACH()[key(id,"")],
+  celebrate:(id,o)=>{o=o||{};const d0=DEF[id];if(!d0)return;const d=o.sz?Object.assign({},d0,{sz:o.sz}):d0;if(quiet()){if(!o.sz){queue([{d:d0,k:key(id,"")}]);setTimeout(smallPill,600)}return}big({d,p:"",c:ctx(),at:(ACH()[key(id,"")]||{}).at||today(),noShare:!!o.sz})},
+  opener:()=>shFocus,sheet:(h,c)=>sheet(h,c),medal:(d,o)=>medal(d,o),DEF,ctx,fresh,count:countOf,today,MON,cyOf,cyLab,fmtD,weeksIn,weekState:()=>{const d=weekState();return w=>w<=pfMon(today())&&d(w)},ENT,reflOk,words,yRange:p=>{const y=+String(p).slice(0,4);return `April ${y} to March ${y+1}`}};
 
  /* ---------- the medal ---------- */
  const FIN=["navy","navy","navy","coral","silver","gold"];
  function medal(d,o){o=o||{};const s=o.s||84,f=o.next?"next":FIN[d.sz]||"navy",n=o.n||0,yr=o.yr||"";
-  const face=d.ic&&!d.num?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d.ic}"/></svg><i class="l">${E2(d.lab)}</i>`:`<i class="n${/^1/.test(String(d.num||""))?" n1":""}${String(d.num||"").length>=4?" n4":""}">${E2(d.num||"")}</i><i class="l">${E2(d.lab)}</i>`;
+  const face=d.ic&&!d.num?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d.ic}"/></svg><i class="l${String(d.lab||"").length>=10?" lg":""}">${E2(d.lab)}</i>`:`<i class="n${/^1/.test(String(d.num||""))?" n1":""}${String(d.num||"").length>=4?" n4":""}">${E2(d.num||"")}</i><i class="l">${E2(d.lab)}</i>`;
   const ring=o.next?`<svg class="pr" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="none" stroke="#e6ebf3" style="stroke:var(--pzall-tr,#e6ebf3)" stroke-width="1.5"/><circle class="fg" pathLength="100" cx="18" cy="18" r="17" fill="none" stroke="#1a6bff" stroke-width="1.5" stroke-linecap="round" style="--to:${100-Math.round((o.pc||0)*100)}"/></svg>`:"";
   return `<span class="pzmd ${f}${s<72?" sm":""}${o.cls?" "+o.cls:""}" style="--s:${s}px" aria-hidden="true">${ring}<span class="mdf">${face}${yr?`<i class="y">${E2(yr)}</i>`:""}${o.next?"":`<span class="sh"></span>`}</span>${n>1?`<span class="rep">×${n}</span>`:""}</span>`}
  /* v595 (owner 16:10, "make the medal spin smooth"): a coin that turns in 3D. Opacity on a 3D element flattens it, so
@@ -23045,7 +23052,7 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
   const cols=d.sz>=5?["#f2cc79","#ffffff","#ffe7ab"]:["#ff6b57","#1a6bff","#ffffff"];
   w.innerHTML=`<div class="pzmc-melt" aria-hidden="true"></div><div class="pzmc-glow" aria-hidden="true"></div><div class="pzmc-in">${spinOpen()}${coin(d,{s:184,yr:d.sc==="y"?x.p:"",dl:1.1,at:(x.at||(ACH()[key(d.id,x.p)]||{}).at||today())})}<span class="pzmc-b" aria-hidden="true">${Array.from({length:dots},(z,i)=>`<i style="--a:${Math.round(360*i/dots)}deg;--c:${cols[i%cols.length]};--r:${110+((i*37)%60)}px"></i>`).join("")}</span>${spinClose()}`+
    `<p class="pzmc-k pzmw" style="--d:1.9s">MILESTONE</p><h2 id="pzmc-t" class="pzmw" style="--d:2.05s" tabindex="-1">${E2(d.title)}</h2><p class="pzmc-l pzmw" style="--d:2.2s">${E2(d.line(x.c))}</p>`+
-   `<div class="pzmc-bt pzmw" style="--d:2.6s">${window.pzAchShare?`<button type="button" class="pzmc-sh" onclick="pzAchShare('${d.id}','${E2(x.p)}')">Share</button>`:""}<button type="button" class="pzmc-go" onclick="pzAchClose()">Continue</button></div><p class="pzsr">Milestone: ${E2(d.title)}</p></div>`;
+   `<div class="pzmc-bt pzmw" style="--d:2.6s">${window.pzAchShare&&!x.noShare?`<button type="button" class="pzmc-sh" onclick="pzAchShare('${d.id}','${E2(x.p)}')">Share</button>`:""}<button type="button" class="pzmc-go" onclick="pzAchClose()">Continue</button></div><p class="pzsr">Milestone: ${E2(d.title)}</p></div>`;
   document.body.appendChild(w);try{if((typeof hapOn!=="function"||hapOn())&&/Android/i.test(navigator.userAgent)&&navigator.vibrate)navigator.vibrate([20,60,30,60,40])}catch(e){}
   setTimeout(()=>{const t=w.querySelector(".pzmc-go")||document.getElementById("pzmc-t");try{(document.getElementById("pzmc-t")).focus({preventScroll:true})}catch(e){}},80)}
  /* the medal spins again when tapped; with Reduce Motion it's just a picture */
@@ -23072,7 +23079,7 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
 
  /* ---------- the cabinet ---------- */
  const earnedList=sc=>Object.entries(ACH()).map(([k,v])=>{const [id,p]=k.split("|");return {d:DEF[id],p,at:v.at}}).filter(x=>x.d&&(!sc||x.d.sc===sc));
- function nextUp(c){c=c||ctx();return M.map(m=>DEF[m[0]]).filter(d=>!ACH()[key(d.id,period(d,c))]&&!(d.id==="yaudit"&&countOf("yaudit"))&&!(/^cy/.test(d.id)&&(+String(d.num)*12-c.mons)>12))   /* v602: years with Phyzly only in their last 12 months (they only need waiting); the audit pack is earned once */.map(d=>{let pr=[0,1];try{pr=d.prog(c)}catch(e){}return {d,have:pr[0],need:pr[1],pc:Math.max(0,Math.min(.99,pr[0]/pr[1]))}}).filter(x=>x.pc>=.25&&x.d.sz>=2).sort((a,b)=>b.pc-a.pc).slice(0,3)}
+ function nextUp(c){c=c||ctx();return M.map(m=>DEF[m[0]]).filter(d=>d.id!=="cpre"&&!ACH()[key(d.id,period(d,c))]&&!(d.id==="yaudit"&&countOf("yaudit"))&&!(/^cy/.test(d.id)&&(+String(d.num)*12-c.mons)>12))   /* v602: years with Phyzly only in their last 12 months (they only need waiting); the audit pack is earned once */.map(d=>{let pr=[0,1];try{pr=d.prog(c)}catch(e){}return {d,have:pr[0],need:pr[1],pc:Math.max(0,Math.min(.99,pr[0]/pr[1]))}}).filter(x=>x.pc>=.25&&x.d.sz>=2).sort((a,b)=>b.pc-a.pc).slice(0,3)}
  const togo=x=>{const n=Math.max(0,x.need-x.have);return x.d.lab==="HOURS"?`${n} ${n===1?"hour":"hours"} to go`:x.d.lab==="WEEKS"?`${n} ${n===1?"week":"weeks"} to go`:/^cy/.test(x.d.id)?`${n} ${n===1?"month":"months"} to go`:x.d.id==="yaudit"?`${n} ${n===1?"step":"steps"} to go`:`${n} to go`};
  const medBtn=(x,s,sm)=>{const n=countOf(x.d.id),per=x.d.sc==="y"?`, CPD year ${x.p}`:x.d.sc==="m"?`, ${fmtP(x.p)}`:"",lab=`${x.d.title}${per}, earned ${fmtD(x.at)}${x.d.sc!=="c"&&n>1?`, earned ${n} times`:""}`;
   return `<button type="button" class="pzachm" onclick="pzAchShow('${x.d.id}','${E2(x.p)}')" aria-label="${E2(lab)}">${medal(x.d,{s,n:x.d.sc==="c"?0:n,yr:x.d.sc==="y"?x.p:""})}<b>${E2(x.d.title)}</b><small>${E2(sm||fmtD(x.at))}</small></button>`};
@@ -23103,14 +23110,14 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
     A summary card (how many earned, a bar, All | Earned | To earn), then Career, This CPD year and Every month in a fixed
     order (on a computer, This month with its ring on the right). A medal not earned yet shows in the Next up style with
     what's done so far, and opens a sheet (phone) or dialog (computer) on what it takes. Progress is Next up's own. ---------- */
- const ORD={c:["cfirst","cfrefl","ch100","ch250","ch500","ch1000","ce100","ce250","ce500","cy1","cy2","cy5","cy10"],
+ const ORD={c:["cfirst","cfrefl","ch100","ch250","ch500","ch1000","ce100","ce250","ce500","cy1","cy2","cy5","cy10","cpre"],
   y:["yh10","yh25","yh50","yh100","yw12","yw26","ywall","yr10","yr25","yr50","ypill","yaudit"],m:["mweeks","mrefl4","mfirst"]};
  const GRP={c:["Career","CAREER"],y:["This CPD year","CPD YEAR"],m:["Every month","EVERY MONTH"]};
  /* what each one takes, in one line */
  const TAKES=d=>{const n=+String(d.num||"").replace(/,/g,"")||0;
   return ({cfirst:"Log your first CPD entry.",cfrefl:"Write your first reflection of 40 words or more.",ywall:"Log something in every week of the CPD year, each within 14 days of its date. Leave weeks count.",
    ypill:"Cover all four pillars of practice in one CPD year: clinical practice, education, leadership and research.",yaudit:"Finish every step of your HCPC audit pack.",
-   mweeks:"Log something in every week of a month, each within 14 days of its date. Leave weeks count.",mrefl4:"Write 4 reflections of 40 words or more in one month.",mfirst:"Log your first entry of a month."})[d.id]||
+   cpre:"Finish your preceptorship: log the last of your review points.",mweeks:"Log something in every week of a month, each within 14 days of its date. Leave weeks count.",mrefl4:"Write 4 reflections of 40 words or more in one month.",mfirst:"Log your first entry of a month."})[d.id]||
    (/^ch/.test(d.id)?`Log ${n.toLocaleString("en-GB")} hours of CPD in all.`:/^ce/.test(d.id)?`Log ${n} entries in your CPD log.`:/^cy/.test(d.id)?`Keep your CPD in Phyzly for ${n===1?"a year":n+" years"}.`:
     /^yh/.test(d.id)?`Log ${n} hours of CPD in one CPD year, April to March.`:/^yw/.test(d.id)?`Log something in ${n} weeks in a row in one CPD year, each within 14 days of its date. Leave weeks count.`:/^yr/.test(d.id)?`Write ${n} reflections of 40 words or more in one CPD year.`:"")};
  const FINW=["navy","navy","navy","coral","silver","gold"];
@@ -23119,6 +23126,7 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
  const pl=(n,w,ws)=>`${n.toLocaleString("en-GB")} ${n===1?w:(ws||w+"s")}`;
  function progTxt(d,x){const {have,need}=x,N=need.toLocaleString("en-GB"),H=have.toLocaleString("en-GB"),left=Math.max(0,need-have);
   if(d.id==="cfirst"||d.id==="mfirst")return "1 entry to go";if(d.id==="cfrefl")return "1 reflection to go";
+  if(d.id==="cpre")return `${H} of ${N} review points done`;
   if(/^cy/.test(d.id))return left<=12?`${pl(left,"month")} to go`:`${H} of ${N} months`;
   const u=d.id==="yaudit"?"steps":d.id==="mweeks"?"weeks":d.id==="ypill"?"pillars":d.lab==="HOURS"?"hours":d.lab==="ENTRIES"?"entries":d.lab==="WEEKS"?"weeks":d.lab==="REFLECTIONS"?"reflections":"";
   return `${H} of ${N}${u?" "+u:""}`}
@@ -23131,7 +23139,7 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
    if(g==="y"&&d.id!=="yaudit"){p=cy;const v=ACH()[key(d.id,p)];at=v&&v.at;n=countOf(d.id)}
    else{const l=lastOf(d.id);if(l){p=l[0].split("|")[1];at=l[1].at}n=countOf(d.id)}
    if(!/^[\d\/-]*$/.test(p)){p="";at=null}   /* (a period is digits, - and /; anything else isn't one of ours) */
-   const x={d,p,at,n,on:!!at};if(!x.on){Object.assign(x,prog(d,c))}return x})}))}
+   const x={d,p,at,n,on:!!at};if(!x.on){Object.assign(x,prog(d,c))}return x}).filter(x=>x.on||x.d.id!=="cpre"||(()=>{try{return showPre()}catch(e){return false}})())}))}   /* v609: Preceptorship complete is only "to earn" while the Preceptorship tool is on */
  function tile(x,s,c){const d=x.d;
   if(x.on){const sm=d.sc==="m"?(x.p===c.ym?fmtD(x.at):`Last: ${MON[+x.p.slice(5)-1]}`):fmtD(x.at);return medBtn({d,p:x.p,at:x.at},s,sm)}
   const t=progTxt(d,x),lab=`${d.title}, not earned yet, ${t}`;
@@ -23255,6 +23263,7 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
    sits right of centre: a number starting with 1 moves left a little. */
 .pzmd .n.n1{transform:translateX(-.03em)}
 .pzmd .l{display:block;margin-top:calc(var(--s)*.045);font-weight:700;letter-spacing:.12em;padding-left:.12em;font-size:calc(var(--s)*.078);opacity:.85}
+.pzmd .l.lg{font-size:calc(var(--s)*.056);letter-spacing:.07em;padding-left:.07em}
 .pzmd .y{display:block;margin-top:calc(var(--s)*.04);font-weight:600;font-size:calc(var(--s)*.07);opacity:.7}
 .pzmd .mdf svg{width:calc(var(--s)*.36);height:calc(var(--s)*.36)}
 .pzmd.coral{background:conic-gradient(#ff6b57,#ffab9c,#ff6b57,#e0503c,#ff6b57)}
@@ -23505,7 +23514,7 @@ html.clin[data-theme="dark"]{--pzall-tr:#2a4266;--pzall-fill:#e8f1ff;--pzall-cnt
   const r=R*.87,f=g.createRadialGradient(cx-r*.3,cy-r*.44,0,cx,cy,r*1.05);f.addColorStop(0,fc[0]);f.addColorStop(.6,fc[1]);f.addColorStop(1,fc[2]);g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fillStyle=f;g.fill();
   g.strokeStyle="rgba(255,255,255,.22)";g.lineWidth=R*.016;g.stroke();g.fillStyle=fc[3];g.textAlign="center";
   if(d.num){g.font=`800 ${R*(String(d.num).length>=4?.47:.64)}px ${FONT}`;g.textBaseline="alphabetic";g.fillText(d.num,cx-(/^1/.test(String(d.num))?R*.64*.03:0),cy+R*.14)}else{g.lineWidth=R*.05;g.strokeStyle=fc[3];g.lineCap="round";g.lineJoin="round";try{const p=new Path2D(d.ic||"");g.save();g.translate(cx-R*.36,cy-R*.5);g.scale(R*.72/24,R*.72/24);g.lineWidth=1.75;g.stroke(p);g.restore()}catch(e){}}
-  g.globalAlpha=.85;g.font=`700 ${R*.15}px ${FONT}`;g.fillText(d.lab.split("").join(String.fromCharCode(8202)),cx,cy+R*(d.num?.36:.4));g.globalAlpha=.7;if(yr){g.font=`600 ${R*.13}px ${FONT}`;g.fillText(yr,cx,cy+R*.56)}g.globalAlpha=1}
+  g.globalAlpha=.85;g.font=`700 ${R*(d.lab.length>=10?.105:.15)}px ${FONT}`;g.fillText(d.lab.split("").join(String.fromCharCode(8202)),cx,cy+R*(d.num?.36:.4));g.globalAlpha=.7;if(yr){g.font=`600 ${R*.13}px ${FONT}`;g.fillText(yr,cx,cy+R*.56)}g.globalAlpha=1}
  function lines(g,t,x,y,max,lh){const w=String(t).split(" ");let l="",n=0;w.forEach(word=>{const tr=l?l+" "+word:word;if(g.measureText(tr).width>max&&l){g.fillText(l,x,y+n*lh);n++;l=word}else l=tr});if(l)g.fillText(l,x,y+n*lh);return n+1}
  function medalCard(id,p,at){const d=P.DEF[id];if(!d)return null;const W=1080,H=1080,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");ground(g,W,H);
   wordmark(g,80,128,64);medalOn(g,d,W/2,430,210,d.sc==="y"?p:"");
@@ -24629,6 +24638,527 @@ html.clin body #app .cftyr>.pzvwhy{padding:0 16px}
 @media (forced-colors:active){.pzvmk{forced-color-adjust:none;background:Mark;color:MarkText}}
 `;document.head.appendChild(st);
 }catch(e){console.error("v607 voice",e)}})();
+
+/* ---------- v609: the Preceptorship redesign (owner's brief 8 Dec 2026 12:24, sections 0 to 13). Portfolio only,
+   behind PZ_PRE2 (patch566a). Mock-ups: "Preceptorship redesign" on both Claude Design canvases.
+   - One rule: a review point is done when it has a held date (S.pre.ms), and logging a review is one save: the meeting
+     is linked as that review's meeting (S.pre.rm[review] = meeting id), the held date is the meeting date.
+   - Moving existing data (once per preceptorship, S.pre.mg): marked held with linked meetings, the one closest to the
+     held date becomes the review meeting; not marked held but a meeting linked, it's done on the earliest linked
+     meeting's date. Nothing is deleted. S.pre.mg keeps what changed, so pzPreUnmig() can put it back.
+   - The page: the milestone track in the header, Next step (one button), To do, Your programme (one timeline with
+     filters), My goals, More. On a computer: Next step and Your programme on the left, the rest on the right.
+   - One Log a meeting form ("What was this meeting?"), one Edit my programme screen (also the first setup).
+   - Finished: a completion card, the "Preceptorship complete" medal (once ever, layers/pz_ach.js), the large
+     celebration the first time.
+   The old page's layers (the calm passes, the review sheet, "Mark as held") find nothing of theirs here and stand
+   down. Exports, earlier preceptorships, sessions, goals and sign-off links are the existing code. ---------- */
+(function(){
+ if(window.PZ_ONLY!=="portfolio"||!window.PZ_PRE2)return;
+ if(typeof preScreen!=="function"||typeof preRv!=="function"||typeof preRvL!=="function")return;
+ const E=s=>esc(String(s==null?"":s));
+ const today=()=>isoD(new Date());
+ const DK=()=>{try{return matchMedia("(min-width:1024px)").matches}catch(e){return false}};
+ const RM=()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}};
+ const addD=(d,n)=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);return isoD(x)};
+ const dDiff=(a,b)=>Math.round((Date.parse(a+"T12:00:00")-Date.parse(b+"T12:00:00"))/864e5);
+ /* dates as in the mock-ups: "24 Nov" this year, "24 Feb 2027" another year; "Thu 17 Dec" for a meeting */
+ const dS=d=>{try{const y=d.slice(0,4)!==today().slice(0,4);return dFmt(d,y?{day:"numeric",month:"short",year:"numeric"}:{day:"numeric",month:"short"})}catch(e){return d}};
+ const dW=d=>{try{const y=Math.abs(dDiff(d,today()))>180;return dFmt(d,y?{weekday:"short",day:"numeric",month:"short",year:"numeric"}:{weekday:"short",day:"numeric",month:"short"}).replace(",","")}catch(e){return d}};
+ const dDM=d=>dFmt(d,{day:"numeric",month:"short"});
+ const low=n=>/^[A-Z][a-z]/.test(n)?n.charAt(0).toLowerCase()+n.slice(1):n;
+ const plain=n=>String(n||"").replace(/\s*\(first week\)\s*$/i,"");
+ const first=()=>{const c=preCur();return c&&c.n?String(c.n).trim().split(/\s+/)[0]:""};
+ const CHV='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+ const TICK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+ const FLAG='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4M6 4h11l-2.5 4 2.5 4H6"/></svg>';
+ const PLUS='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+ const SHLD='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>';
+ const LINK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>';
+
+ /* ---------- section 10: the 4-week review is suggested at start + 28 days (not a calendar month), while its date
+    is still the suggested one and it isn't done ---------- */
+ const w4=x=>x&&!x.fin&&!/^\d{4}-\d{2}-\d{2}$/.test(x.d||"")&&+x.m===1&&(x.id==="m1"||/4.week/i.test(x.n||""));
+ {const r0=preRv;preRv=function(){const L=r0.apply(this,arguments),P=S.pre||{};
+   return L.map(x=>w4(x)&&!(P.ms||{})[x.id]&&DAYRX.test(P.start||"")?Object.assign({},x,{d:addD(P.start,28),sug:1}):x)}}
+ /* the date a review point is suggested for, from a start date and length (for Edit my programme) */
+ const sugD=(r,st,len)=>r.fin?addM(st,len):w4(Object.assign({},r,{d:""}))?addD(st,28):(!(+r.m||0)&&/first week/i.test(r.n||""))?addD(st,7):addM(st,+r.m||0);
+ const sugSet=len=>preReviewPts(len).map(x=>x[0]==="fin"?{id:"fin",n:x[1],fin:1}:{id:x[0],n:x[1],m:x[2]});
+
+ /* ---------- the data ---------- */
+ const MT=()=>(S.pre&&Array.isArray(S.pre.mt)?S.pre.mt:[]).filter(m=>m&&DAYRX.test(String(m.d||"")));
+ const RMAP=()=>{const P=S.pre;if(!P.rm||typeof P.rm!=="object"||Array.isArray(P.rm))P.rm={};return P.rm};
+ const rmOf=id=>{const mid=((S.pre||{}).rm||{})[id];return mid?MT().find(m=>m.id===mid)||null:null};
+ const rmFor=mid=>{const R=(S.pre||{}).rm||{};return Object.keys(R).find(k=>R[k]===mid)||""};
+ const heldOf=id=>{const h=((S.pre||{}).ms||{})[id];return typeof h==="string"&&DAYRX.test(h)?h:""};
+ const isDone=id=>!!((S.pre||{}).ms||{})[id];
+ const rvName=id=>{const x=preRv().find(r=>r.id===id);return x?x.n:""};
+ /* section 6: moving existing data, once per preceptorship */
+ const closest=(id,ln)=>{const hd=heldOf(id);return hd?ln.slice().sort((a,b)=>Math.abs(dDiff(a.d,hd))-Math.abs(dDiff(b.d,hd))||a.d.localeCompare(b.d))[0]:ln[ln.length-1]};
+ /* every redraw (review S3): a held review with a meeting linked to it but no review meeting yet (it came from a device on
+    an older version) gets the closest one, so it never shows "No notes yet" beside its own notes. Nothing changes state. */
+ function link(){const P=S.pre;if(!P||!P.start||!P.mg||P.mg.off||!P.ms)return false;const R=RMAP(),mt=MT(),td=today();let ch=false;
+  Object.keys(P.ms).forEach(id=>{if(!P.ms[id]||(R[id]&&mt.some(m=>m.id===R[id])))return;const ln=mt.filter(m=>m.rv===id&&m.d<=td&&!Object.values(R).includes(m.id)).sort((a,b)=>a.d.localeCompare(b.d));if(!ln.length)return;R[id]=closest(id,ln).id;ch=true});
+  return ch}
+ function mig(){const P=S.pre;if(!P||!P.start||P.mg)return null;P.ms=P.ms&&typeof P.ms==="object"?P.ms:{};const R=RMAP(),mt=MT(),td=today(),chg=[],rmA=[];
+  let L=[];try{L=preRvL()}catch(e){}
+  L.forEach(x=>{if(R[x.id]&&mt.some(m=>m.id===R[x.id]))return;const ln=mt.filter(m=>m.rv===x.id&&m.d<=td).sort((a,b)=>a.d.localeCompare(b.d));if(!ln.length)return;const h=P.ms[x.id];
+   if(h){const pick=closest(x.id,ln);R[x.id]=pick.id;rmA.push([x.id,pick.id])}
+   else{const e=ln[0];P.ms[x.id]=e.d;R[x.id]=e.id;rmA.push([x.id,e.id]);chg.push(x.id)}});
+  const fin=(()=>{try{const s=state();return s.fin}catch(e){return false}})();
+  P.mg={v:1,at:td,n:chg.length,chg,rm:rmA,fin0:fin?1:0};
+  if(fin)P.cel=1;   /* already complete before this release: no celebration on the page (the medal comes with a toast) */
+  return P.mg}
+ /* putting it back: the held dates the move added and the review meetings it chose (anything logged since stays) */
+ window.pzPreUnmig=function(){const P=S.pre,g=P&&P.mg;if(!g||g.off)return 0;const R=RMAP();let n=0;
+  const mine=(g.rm||[]).map(x=>Array.isArray(x)?x:[x,R[x]]);
+  (g.chg||[]).forEach(id=>{const c=mine.find(x=>x[0]===id),m=MT().find(x=>x.id===R[id]);if(c&&R[id]===c[1]&&m&&P.ms&&P.ms[id]===m.d){delete P.ms[id];n++}});
+  mine.forEach(([id,mid])=>{if(R[id]===mid)delete R[id]});P.mg=Object.assign({},g,{off:1});save();try{home()}catch(e){}return n};
+ window.pzPreMig=()=>{const P=S.pre;return P&&P.mg?{changed:P.mg.n,reviews:(P.mg.chg||[]).map(rvName)}:null};
+
+ function state(){const P=S.pre,td=today(),len=P.len||12;let L=[];try{L=preRvL()}catch(e){}
+  const it=L.map(x=>{const due=preDue(x),h=isDone(x.id),hd=heldOf(x.id);const dd=daysTo(due);
+   return {x,id:x.id,n:x.n,due,done:h,hd,at:hd||due,past:!h&&due<td,soon:!h&&due>=td&&dd<=14,m:rmOf(x.id)}});
+  const fin=it.length>0&&it.every(x=>x.done),last=fin?it.slice().sort((a,b)=>a.at.localeCompare(b.at))[it.length-1]:null;
+  const nxL=MT().filter(m=>DAYRX.test(m.nx||"")).sort((a,b)=>b.d.localeCompare(a.d)),nx=nxL[0]&&nxL[0].nx>=td?nxL[0].nx:"";
+  return {P,td,len,L:it,end:addM(P.start,len),fin,finAt:fin?(last.hd||last.due):"",started:P.start<=td,nx}}
+ window.pzPreLen=()=>{try{const P=S.pre;if(P&&P.start&&state().fin)return P.len||12;const x=prePast().slice().reverse().find(x=>{const r=(x.snap&&x.snap.rv)||[];return r.length&&r.every(z=>z.done)});return x?(x.len||12):0}catch(e){return 0}};
+ window.pzPreProg=()=>{try{const P=S.pre;if(!P||!P.start)return [0,4];const s=state();return [s.L.filter(x=>x.done).length,s.L.length||1]}catch(e){return [0,1]}};
+ window.pzPreDone=()=>{try{return !!(S.pre&&S.pre.start&&state().fin)}catch(e){return false}};
+
+ /* ---------- the milestone track (section 2) ---------- */
+ function track(s){const P=s.P,a=Date.parse(P.start+"T12:00:00"),b=Date.parse(s.end+"T12:00:00"),span=Math.max(1,b-a);
+  const pos=d=>Math.max(0,Math.min(100,(Date.parse(d+"T12:00:00")-a)*100/span));
+  const tdp=pos(s.td),fill=s.fin?100:tdp,many=s.L.length>8,gap=many?2.6:6.5;
+  /* dots by date, kept apart */
+  let xs=s.L.map(x=>pos(x.at));for(let i=1;i<xs.length;i++)if(xs[i]-xs[i-1]<gap)xs[i]=xs[i-1]+gap;
+  const over=xs.length?xs[xs.length-1]-100:0;if(over>0){xs=xs.map(v=>v-over);for(let i=xs.length-2;i>=0;i--)if(xs[i+1]-xs[i]<gap)xs[i]=xs[i+1]-gap;xs=xs.map(v=>Math.max(0,v))}
+  const dots=s.L.map((x,i)=>`<span class="prtk-d ${x.done?"on":x.past?"pa":"up"}${many?" sm":""}" style="left:${xs[i].toFixed(2)}%">${x.done&&!many?TICK:""}</span>`).join("");
+  const done=s.L.filter(x=>x.done).length,pa=s.L.filter(x=>x.past);
+  const lab=`${done} of ${s.L.length} review points done.`+(pa.length?" "+pa.map(x=>`The ${low(x.n)} is past its date.`).join(" "):"")+(s.fin?" Your preceptorship is complete.":"");
+  return `<span class="prtk${many?" many":""}" role="img" aria-label="${E(lab)}"><span class="prtk-l"><span class="prtk-f" style="width:${fill.toFixed(2)}%"></span>${dots}${s.fin||!s.started?"":`<span class="prtk-t" style="left:${tdp.toFixed(2)}%"></span>`}</span><span class="prtk-c"><span>${E(dDM(P.start))}</span><span>${E(dFmt(s.end))}</span></span></span>`}
+
+ /* ---------- Next step (section 3) ---------- */
+ const LG=(rv,from)=>`preLog('${E(rv)}','${from||""}')`;
+ function nextStep(s){const P=s.P,fn=first(),nx=s.nx,mt=MT(),td=s.td;
+  if(s.fin)return doneCard(s);
+  const card=(t,pill,txt,btn,go,extra)=>`<section class="prcard prnx" id="prnx" aria-labelledby="prnxt"><p class="prk">NEXT STEP</p><h2 class="prnxt" id="prnxt">${E(t)}${pill||""}</h2>${txt?`<p class="prnxp">${txt}</p>`:""}<button class="go prgo" id="prnxb" onclick="${go}">${E(btn)}</button>${extra||""}${remind(s)}</section>`;
+  const pP=`<span class="bd s">Past date</span>`,pS=`<span class="bd prsoon">Due soon</span>`;
+  const meetS=nx?` Your next meeting${fn?" with "+E(fn):""} is ${E(dW(nx))}.`:"";
+  const open=s.L.filter(x=>!x.done);
+  if(!s.started){const f0=open[0];return card("Starts "+dFmt(P.start),"",f0?`Your first review point is the ${E(low(plain(f0.n)))}, due ${E(dS(f0.due))}.`:"","Log a meeting",LG("",""))}
+  /* just set up: nothing logged yet, and the first review point is the initial meeting */
+  const f0=s.L[0];
+  if(!mt.length&&!s.L.some(x=>x.done)&&f0&&(f0.id==="w1"||/initial/i.test(f0.n)))
+   return card(plain(f0.n),f0.past?pP:f0.soon?pS:"",`Due in your first week, by ${E(dS(f0.due))}. Had it already? Log it with the date it happened.`,"Log the "+low(plain(f0.n)),LG(f0.id,"nx"),`<button class="lnk prlnk" onclick="preEditProg()">My trust does this differently</button>`);
+  const pa=open.find(x=>x.past),so=open.find(x=>x.soon),x=pa||so;
+  if(x)return card(x.n,pa?pP:pS,(pa?`It was due ${E(dS(x.due))}.`:`Due ${E(dS(x.due))}.`)+meetS,"Log the "+low(x.n),LG(x.id,"nx"),`<p class="prsm">Logging it ticks the review off too.</p><button class="lnk prlnk" onclick="${LG("","")}">Log a different meeting</button>`);
+  const nr=open[0];
+  if(nx)return card(`Meet ${fn||"your preceptor"} on ${dW(nx)}`,"",nr?`Your ${E(low(nr.n))} is due ${E(dS(nr.due))}. Nothing else is waiting.`:"Nothing else is waiting.","Log a meeting",LG("",""));
+  if(nr)return card(nr.n,"",`Due ${E(dS(nr.due))}.`,"Log a meeting",LG("",""));
+  return card("Keep logging your meetings","","","Log a meeting",LG("",""))}
+ /* the existing reminder: no meeting for 35 days (14 before the first), as one line */
+ function remind(s){try{if(s.nx||!s.started||s.fin||s.end<s.td)return "";const mt=MT().slice().sort((a,b)=>b.d.localeCompare(a.d)),last=mt[0],since=last?last.d:s.P.start,days=dDiff(s.td,since);
+   if(days<=(last?35:14))return "";return `<p class="prrem" role="status">${last?"Your last meeting was on "+E(dS(last.d))+". Preceptorship meetings are usually at least monthly.":"No meetings logged yet. A first meeting with your preceptor usually happens in your first week."}</p>`}catch(e){return ""}}
+ /* section 8: the completion card */
+ function doneCard(s){const P=s.P,c=preCur(),L=s.L,lastR=L[L.length-1],ses=preSessL(),gm=preGl().filter(g=>g.done).length,mt=MT();
+  let so=null;try{const cf=soConf(lastR.id);if(cf)so={by:cf.nm,d:cf.d};else so=preSo(lastR.id)}catch(e){}
+  const fig=(n,l)=>`<div><b>${n}</b><span>${l}</span></div>`,has=window.pzAch&&pzAch.has&&pzAch.has("cpre");
+  const med=has&&P.medal?`<button class="prmed" onclick="pzAchShow('cpre','')" aria-label="Medal: Preceptorship complete. Open it">${pzAch.medal(pzAch.DEF.cpre,{s:44})}<span><b>Preceptorship complete</b><small>Medal earned ${E(dFmt((S.ach["cpre|"]||{}).at||s.finAt))}</small></span>${CHV}</button>`:"";
+  return `<section class="prcard prfin" id="prnx" aria-labelledby="prfint"><span class="prfin-t" aria-hidden="true">${TICK.replace('width="14" height="14"','width="30" height="30"')}</span><h2 id="prfint">You’ve finished your preceptorship</h2><p class="prfin-d">${E(dFmt(P.start))} to ${E(dFmt(s.finAt>s.end?s.finAt:s.end))}${c?", with "+E(c.n):""}</p>`+
+   `<div class="prfin-f">${fig(L.filter(x=>x.done).length,"reviews")}${fig(mt.length,mt.length===1?"meeting":"meetings")}${fig(ses.length,ses.length===1?"study day":"study days")}${fig(gm,"goals met")}</div>`+
+   `<p class="prfin-s">${so&&so.by?`${SHLD}<span>Final review signed off by ${E(so.by)} on ${E(dS(so.d))}</span>`:`<button class="lnk prlnk" onclick="preLog('${E(lastR.id)}','so')">Add the final sign-off</button>`}</p>${med}`+
+   `<button class="go prgo" id="prnxb" onclick="preXpOpen()">Export my record</button><button class="lnk prlnk" onclick="pe={v:'new',lab:preStageLbl()};home();window.scrollTo(0,0)">Start a new preceptorship</button></section>`}
+
+ /* ---------- Your programme (section 4) ---------- */
+ const preSessL=()=>{try{return preSess()}catch(e){return (S.cpd||[]).filter(e=>e&&e.pre)}};
+ let flt="all",early=false;
+ const cut=(t,n)=>{t=String(t||"").replace(/\s+/g," ").trim();if(t.length<=n)return t;return t.slice(0,n).replace(/\s+\S*$/,"").replace(/[\s,.;:]+$/,"")+"…"};
+ function rows(s){const P=s.P,c=preCur(),out=[],td=s.td;
+  out.push({k:"st",d:P.start,r:0,t:P.start>td?"Preceptorship starts":"Preceptorship started",sub:`${s.len} months${c?", with "+c.n:""}`,node:"flag"});
+  s.L.forEach(x=>{const m=x.m,acts=m?(m.ac||[]).filter(a=>!a.done).length:0;let sub,pill="",cls;
+   if(x.done){let so="";try{const cf=soConf(x.id);if(cf)so="Confirmed by "+cf.nm;else{const o=preSo(x.id);if(o)so="Signed off by "+o.by}}catch(e){}
+    sub=[m&&m.m?fmtH(m.m):"",so||(m&&String(m.n||"").trim()?"Notes logged":"No notes yet")].filter(Boolean).join(" · ");cls="done";if(acts)pill=`<span class="bd s">${acts} ${acts===1?"action":"actions"} open</span>`}
+   else if(x.past){sub="Not logged yet";pill=`<span class="bd s">Past date</span>`;cls="past"}
+   else if(x.soon){sub="Due "+dFmt(x.due);pill=`<span class="bd prsoon">Due soon</span>`;cls="soon"}
+   else{sub="Due "+dFmt(x.due);cls="up"}
+   out.push({k:"rv",d:x.at,r:1,t:x.n,sub,pill,node:"rv "+cls,go:x.done&&m?`preMtEdit('${E(m.id)}')`:LG(x.id,"tl"),id:"prtl-"+x.id})});
+  const rmIds=new Set(Object.values(RMAP()));
+  MT().forEach(m=>{if(rmIds.has(m.id)&&rmFor(m.id)&&isDone(rmFor(m.id)))return;const acts=(m.ac||[]).filter(a=>!a.done).length,ab=m.rv&&rvName(m.rv)?"About the "+low(rvName(m.rv)):"";
+   out.push({k:"mt",d:m.d,r:1,t:"Meeting",sub:[m.m?fmtH(m.m):"",ab,cut(m.n,140)].filter(Boolean).join(" · ")||"No notes yet",pill:acts?`<span class="bd s">${acts} ${acts===1?"action":"actions"} open</span>`:"",node:"mt",go:`preMtEdit('${E(m.id)}')`,id:"prtl-"+m.id,clamp:1})});
+  preSessL().forEach(e=>{const rf=!!(typeof cpHas==="function"&&cpHas(e));out.push({k:"sd",d:e.d,r:1,t:"Study day: "+e.t,sub:[fmtH(e.m||0),rf?"Reflected":""].filter(Boolean).join(" · "),pill:rf||e.pm?"":`<span class="bd s">Add reflection</span>`,node:"sd",go:`cpdEdit('${E(e.id)}','pre')`,id:"prtl-"+e.id})});
+  if(s.nx&&!s.fin)out.push({k:"nx",d:s.nx,r:1,t:"Next meeting",sub:c?"Planned with "+c.n:"Planned",node:"nx",go:`preLog('','',${JSON.stringify(s.nx).replace(/"/g,"&quot;")})`,id:"prtl-nx"});
+  out.push({k:"en",d:s.fin&&s.finAt>s.end?s.finAt:s.end,r:9,t:s.fin?"Preceptorship finished":"Preceptorship ends",node:"flag"});
+  out.sort((a,b)=>a.d.localeCompare(b.d)||(a.k==="en"?1:b.k==="en"?-1:0)||(a.r-b.r));return out}
+ function prog(s){const all=rows(s),td=s.td,F={all:()=>true,rv:r=>r.k==="rv",mt:r=>r.k==="mt"||r.k==="nx",sd:r=>r.k==="sd"}[flt]||(()=>true);
+  let L=all.filter(F);let hid=0;
+  if(flt==="all"&&!early){const past=L.filter(r=>r.d<=td),keep=new Set();const lim=addD(td,-60);past.forEach(r=>{if(r.d>=lim)keep.add(r)});past.slice(-3).forEach(r=>keep.add(r));
+   const shown=L.filter(r=>r.d>td||keep.has(r));hid=L.length-shown.length;L=shown}
+  /* today's marker sits after everything up to today */
+  const ti=L.findIndex(r=>r.d>td&&r.k!=="en"||r.k==="en"&&r.d>td);const at=ti<0?L.length:ti;
+  const row=(r,i,n)=>{const cl=`prtr k-${r.k}${i===0?" first":""}${i===n-1?" last":""}${r.k==="rv"?" rvx":""}`;
+   const nc=r.node.split(" ").map(c=>"n-"+c).join(" ");const node=r.node==="flag"?`<span class="prtn n-flag" aria-hidden="true">${FLAG}</span>`:r.node.indexOf("rv done")===0?`<span class="prtn ${nc}" aria-hidden="true">${TICK}</span>`:`<span class="prtn ${nc}" aria-hidden="true"></span>`;
+   const inner=`<span class="prtd">${E(dDM(r.d))}</span><span class="prtrl">${node}</span><span class="prtb"><span class="prtt">${E(r.t)}</span>${r.sub?`<span class="prts${r.clamp?" prcl":""}">${E(r.sub)}</span>`:""}${r.pill?`<span class="prtp">${r.pill}</span>`:""}</span>`;
+   if(!r.go)return `<div class="${cl}" role="listitem">${inner}</div>`;
+   return `<div class="${cl}" role="listitem"><button class="prtrb" id="${E(r.id||"")}" onclick="${r.go}">${inner}<span class="prtc">${CHV}</span></button></div>`};
+  const n=L.length+(s.fin?0:1);let h="";L.forEach((r,i)=>{if(i===at)h+=todayRow(s,i===0);h+=row(r,i+(i>=at?1:0),n)});if(at===L.length)h+=todayRow(s,false,true);
+  const chips=[["all","All"],["rv","Reviews"],["mt","Meetings"],["sd","Study days"]].map(([k,t])=>`<button class="prchip${flt===k?" on":""}" aria-pressed="${flt===k}" data-k="${k}" onclick="preFlt('${k}')">${t}</button>`).join("");
+  const rvN=s.L.filter(x=>x.done).length,mN=MT().length,sN=preSessL().length;
+  const sum=[`${rvN} of ${s.L.length} ${s.L.length===1?"review":"reviews"} done`,mN?`${mN} ${mN===1?"meeting":"meetings"}`:"",sN?`${sN} ${sN===1?"study day":"study days"}`:""].filter(Boolean).join(" · ");
+  const fresh=!MT().length&&!s.L.some(x=>x.done)&&!Array.isArray(s.P.rv);
+  return `<section class="prsec prprog" aria-labelledby="prprh"><div class="prsh"><h2 id="prprh">Your programme</h2><button class="prlk2" onclick="preEditProg('rv')" aria-label="Edit your programme">Edit</button></div>`+
+   (fresh?`<p class="prhint">These review points are a suggested set. Edit them to match your trust’s programme.</p>`:"")+
+   `<div class="prchips" role="group" aria-label="Show">${chips}</div><div class="prcard prtl">`+
+   (hid?`<button class="prearl" id="prearl" onclick="preEarly()">Show ${hid} earlier</button>`:"")+
+   `<div class="prtls" role="list">${h}</div>`+
+   (s.fin?"":`<div class="prtlb"><button class="opt" onclick="preLog('','')">${PLUS}<span>Meeting</span></button><button class="opt" onclick="preSessAdd()" aria-haspopup="dialog">${PLUS}<span>Study day</span></button></div>`)+
+   `</div><p class="prsum">${E(sum)}</p></section>`}
+ function todayRow(s,isFirst,isLast){if(s.fin)return "";return `<div class="prtr k-td${isFirst?" first":""}${isLast?" last":""}" role="listitem"><span class="prtd"></span><span class="prtrl"><span class="prtn n-td" aria-hidden="true"></span></span><span class="prtb"><span class="prtdy">TODAY · ${E(dDM(s.td).toUpperCase())}</span></span></div>`}
+ window.preFlt=k=>{if(!["all","rv","mt","sd"].includes(k))return;flt=k;early=false;cfRe();setTimeout(()=>{const b=document.querySelector(`#app .prchip[data-k="${k}"]`);if(b)try{b.focus({preventScroll:true})}catch(e){}},0)};
+ window.preEarly=()=>{early=true;cfRe();setTimeout(()=>{const b=document.querySelector("#app .prtls .prtrb");if(b)try{b.focus({preventScroll:true})}catch(e){}},0)};
+ /* + Study day: the existing Add a programme session sheet */
+ window.preSessAdd=function(){let done=new Set();try{done=new Set(preSessL().map(e=>String(e.t).toLowerCase()))}catch(e){}
+  infoSheet(`<h2 style="margin:6px 0 4px;font-size:1.25rem">Add a programme session</h2><p class="tag" style="margin:0 0 8px">Study days and teaching from your preceptorship programme. Each one is saved to your CPD log too, with room for a reflection and a photo of your notes or certificate.</p><div class="chipw prsesl" role="group" aria-label="Programme sessions">${PRES.filter(t=>!done.has(t.toLowerCase())).map(t=>`<button class="chipb" data-close onclick='preSessNew(${JSON.stringify(t)})'>${E(t)}</button>`).join("")}<button class="chipb" data-close onclick="preSessNew('')">+ Other</button></div>`,"Add a programme session")};
+
+ /* ---------- To do, goals, More ---------- */
+ let glOpen=false,howOpen=false;
+ function todo(s){const open=[],dn=[];MT().forEach(m=>(m.ac||[]).forEach(a=>{if(a&&a.t)(a.done?dn:open).push([m,a])}));if(s.fin&&!open.length)return "";
+  open.sort((x,y)=>y[0].d.localeCompare(x[0].d));dn.sort((x,y)=>String(y[1].dn||y[0].d).localeCompare(String(x[1].dn||x[0].d)));
+  const r=(x,on)=>`<button class="ock${on?" on":""} prck" role="checkbox" aria-checked="${on}" onclick="preAct('${E(x[0].id)}','${E(x[1].id)}')"><i>${on?"✓":""}</i><span>${E(x[1].t)}<small>From ${E(dDM(x[0].d))}${on&&x[1].dn?" · done "+E(dDM(x[1].dn)):""}</small></span></button>`;
+  return `<section class="prsec prtodo" aria-labelledby="prtdh"><div class="prsh"><h2 id="prtdh">To do</h2><span class="prshs">From your meetings</span></div><div class="prcard prlist">`+
+   (open.length?open.map(x=>r(x,false)).join(""):`<p class="prempty">Nothing open. Actions you agree in meetings appear here.</p>`)+
+   (dn.length?`<details class="prdn"${preDoneOpen?" open":""} ontoggle="preDoneOpen=this.open"><summary>${CHV}<span>Completed (${dn.length})</span></summary>${dn.map(x=>r(x,true)).join("")}<p class="prempty">Tap one to move it back to open.</p></details>`:"")+`</div></section>`}
+ function goals(s){const G=preGl(),box=`<div class="prgadd" id="prgadd"><input id="pg-t" class="cin" maxlength="160" placeholder="Add a goal" aria-label="New goal" onkeydown="if(event.key==='Enter'){event.preventDefault();preGoalAdd()}"><button class="go" onclick="preGoalAdd()">Add</button></div>`;
+  return `<section class="prsec prgoals" aria-labelledby="prglh"><div class="prsh"><h2 id="prglh">My goals</h2></div><div class="prcard prlist">`+
+   G.map(g=>`<div class="prgoal"><button class="ock${g.done?" on":""} prck" role="checkbox" aria-checked="${!!g.done}" onclick="preGoalT('${E(g.id)}')"><i>${g.done?"✓":""}</i><span>${E(g.t)}${g.by&&!g.done?`<small>By ${E(dFmt(g.by))}</small>`:""}</span></button><button class="prgx" aria-label="Open goal: ${E(g.t)}" onclick="grGlOpen('${E(g.id)}','pre')">${CHV}</button></div>`).join("")+
+   (G.length&&!glOpen?`<button class="pradd" id="prgla" aria-expanded="false" aria-controls="prgadd" onclick="preGlOpen()">+ Add a goal</button>`:box)+
+   `</div><p class="prfoot">${G.length?"Also in your Development plan.":"Goals you add here are also in your Development plan."}</p></section>`}
+ window.preGlOpen=()=>{glOpen=true;cfRe();setTimeout(()=>{const i=document.getElementById("pg-t");if(i)try{i.focus({preventScroll:true})}catch(e){}},0)};
+ /* section 10: the add box closes once a goal is added */
+ {const g0=preGoalAdd;preGoalAdd=function(){const n=preGl().length;const r=g0.apply(this,arguments);if(preGl().length>n){glOpen=false;cfRe();setTimeout(()=>{const b=document.getElementById("prgla");if(b)try{b.focus({preventScroll:true})}catch(e){}},0)}return r}}
+ const STD="In England, the AHP preceptorship standards suggest a meeting of at least an hour each month, and 12 to 36 hours of protected time a year. Your employer's programme may differ.";
+ function more(s){const row=(id,t,sub,go,x)=>`<button class="prrow" id="${id}" onclick="${go}"${x||""}><span><b>${E(t)}</b><small>${E(sub)}</small></span>${CHV}</button>`;
+  return `<section class="prsec prmore2" aria-labelledby="prmh"><div class="prsh"><h2 id="prmh">More</h2></div><div class="prcard prlist">`+
+   row("prm-ed","Edit my programme","Dates, preceptor and review points","preEditProg()")+
+   row("prm-xp","Export my preceptorship record","PDF, Excel or text","preXpOpen()")+
+   `<button class="prrow" id="prhow" aria-expanded="${howOpen}" aria-controls="prhowp" onclick="preHow(this)"><span><b>How often should we meet?</b><small>What the AHP preceptorship standards suggest</small></span>${CHV}</button><div class="prhowp" id="prhowp"${howOpen?"":" hidden"}><p>${E(STD)}</p></div>`+
+   row("prm-new","Start a new preceptorship","This one is kept, under Earlier preceptorships","pe={v:'new',lab:preStageLbl()};home();window.scrollTo(0,0)")+
+   `</div></section>`}
+ window.preHow=b=>{howOpen=!howOpen;b.setAttribute("aria-expanded",String(howOpen));const p=document.getElementById("prhowp");if(p)p.hidden=!howOpen};
+ /* earlier preceptorships, as before (drawn here rather than added after the page) */
+ const hist0=typeof preHistH==="function"?preHistH:null,new0=typeof preNewH==="function"?preNewH:null;
+ preHistH=function(){if(pf==="pre"&&!pe&&S.pre&&S.pre.start)return "";return hist0?hist0.apply(this,arguments):""};
+ preNewH=function(){if(pf==="pre"&&S.pre&&S.pre.start)return "";return new0?new0.apply(this,arguments):""};
+ function earlier(){try{if(!prePast().length||!hist0)return "";return `<section class="prsec prold">${hist0().replace('<div class="sec">Earlier preceptorships</div>','<div class="prsh"><h2>Earlier preceptorships</h2></div>')}</section>`}catch(e){return ""}}
+
+ /* ---------- the page ---------- */
+ function headLine(s){const c=preCur(),d=daysTo(s.P.start),mo=d>0?0:Math.min(s.len,Math.floor(-d/30.44)+1);
+  const who=c?`with <button class="prwho" onclick="preEditProg('pr')">${E(c.n)}</button>`:`<button class="prwho" onclick="preEditProg('pr')">Add your preceptor</button>`;
+  if(s.fin)return `Complete · ${s.len} months${c?` with <button class="prwho" onclick="preEditProg('pr')">${E(c.n)}</button>`:""}`;
+  return (d>0?"Starts "+E(dFmt(s.P.start)):"Month "+mo+" of "+s.len)+" · "+who}
+ function startCheck(P){const h=(P.ms||{}).w1;return DAYRX.test(h||"")&&h<P.start&&P.indNo!==h?`<div class="note prchk" role="status"><b>Start date check.</b> Your initial meeting is marked as held on ${E(dFmt(h))}, before your start date of ${E(dFmt(P.start))}. Use ${E(dFmt(h))} as your start date?<div class="tabs" style="margin-top:8px"><button class="opt" style="text-align:center;margin:0" onclick="preIndKeep()">Keep ${E(dDM(P.start))}</button><button class="go" style="margin:0" onclick="preIndUse()">Use ${E(dDM(h))}</button></div></div>`:""}
+ window.preMain=function(){try{const P=S.pre;if(!P||!P.start||pe)return false;if(mig())save();const s=state();
+   const hd=head()+tabs()+bk("pf='home';home()","Portfolio")+`<h1 style="font-size:1.6rem;margin:6px 0 2px">Preceptorship</h1><p class="tag prhl"><span class="prhlt">${headLine(s)}</span>${track(s)}</p>`;
+   const last=`<p class="prlast">Not an official record. Keep your employer’s preceptorship paperwork up to date too.</p>`;
+   app.innerHTML=hd+startCheck(P)+(DK()?`<div class="prw${s.fin?" prfinw":""}"><div class="prwl">${nextStep(s)}${prog(s)}</div><div class="prwr">${todo(s)}${goals(s)}${earlier()}${more(s)}${last}</div></div>`
+    :nextStep(s)+todo(s)+prog(s)+goals(s)+earlier()+more(s)+last);
+   setTimeout(()=>after(s),0);return true}catch(e){console.error("pre2",e);return false}};
+ /* the track goes into the navy header once it's built; the completion and the medal */
+ function after(s){try{if(s.fin)finish(s)}catch(e){console.error("pre2 fin",e)}}
+
+ /* ---------- section 13: the medal, and the celebration the first time ---------- */
+ function finish(s){const P=S.pre,ach=window.pzAch,first=!P.cel;if(!ach||!ach.grant)return;
+  if(!ach.has("cpre")){if(ach.grant("cpre",s.finAt,{ln:s.len})){P.medal=1;P.cel=1;save();if(first)setTimeout(()=>{try{cfRe()}catch(e){}try{ach.celebrate("cpre")}catch(e){}},RM()?200:500);else try{cfRe()}catch(e){}return}}
+  if(!first)return;P.cel=1;save();if(ach.celebrate)setTimeout(()=>{try{ach.celebrate("cpre",{sz:2})}catch(e){}},RM()?200:500)}
+ /* someone who finished before this release: the medal on their next visit, with a toast and no full screen */
+ function oldDone(){try{const ach=window.pzAch;if(!ach||!ach.grant||ach.has("cpre"))return;const P=S.pre;let at="",ln=0;
+   if(P&&P.start&&P.mg&&P.mg.fin0){const s=state();if(s.fin){at=s.finAt;ln=s.len;P.medal=1}}
+   if(!at)prePast().forEach(x=>{const r=(x.snap&&x.snap.rv)||[];if(r.length&&r.every(z=>z.done)&&!at){at=r.map(z=>z.held||z.due||"").sort().pop()||x.ended||"";ln=x.len||12}});
+   if(at&&ach.grant("cpre",at,{ln})){save();try{toast("New medal: Preceptorship complete")}catch(e){}}}catch(e){}}
+ /* every redraw: move the data once, then check for the medal */
+ try{matchMedia("(min-width:1024px)").addEventListener("change",()=>{try{if(tab==="cpd"&&pf==="pre"&&!pe)cfRe()}catch(e){}})}catch(e){}
+ {const h0=home;home=function(){try{if(typeof pf!=="undefined"&&pf!=="pre")early=false}catch(e){}try{if(S&&S.pre&&S.pre.start&&!S.pre.mg){const g=mig();save();
+   /* say so when the move ticked anything off (a review with a meeting logged for it, never marked as held) */
+   if(g&&g.n)setTimeout(()=>{try{toast(g.n===1?"1 review point is now ticked off: it already had a meeting logged":g.n+" review points are now ticked off: they already had meetings logged")}catch(e){}},900)}if(link())save();if(S&&(S.pre||{}).mg||prePast().length)oldDone()}catch(e){}return h0.apply(this,arguments)}}
+
+ /* ---------- Log a meeting (section 5) ---------- */
+ /* from: "nx" Next step, "tl" a timeline row, "so" the final sign-off; d: a date to start with (the planned next meeting) */
+ window.preLog=function(rv,from,d){const P=S.pre;if(!P)return;const m=rv&&rmOf(rv);if(m)return preMtEdit(m.id,from==="so");
+  const h=rv&&heldOf(rv);pe={v:"mt",f:{id:null,d:h||(DAYRX.test(d||"")?d:today()),n:"",ac:"",rv:rv||"",ph:[],soOpen:from==="so"}};home();window.scrollTo(0,0)};
+ preMtNew=function(rv){return preLog(rv||"","")};
+ {const e0=preMtEdit;preMtEdit=function(id,so){if(so){const r=e0.apply(this,[id]);try{if(pe&&pe.f){pe.f.soOpen=true;home()}}catch(e){}return r}return e0.apply(this,[id])}}
+ function setK(f){if(f.was!==undefined)return;if(!f.id){f.was="";return}const k=rmFor(f.id),m=MT().find(x=>x.id===f.id)||{};f.rv=k&&isDone(k)?k:"";f.was=f.rv;f.about=m.rv&&m.rv!==f.rv?m.rv:""}
+ /* old ways in: a review point opens its meeting, or Log a meeting for it */
+ preMs=function(k){return preLog(k,"tl")};
+ /* reviews to choose from: not done yet (soonest first), plus the one this meeting is already for */
+ function choices(f){const s=state();return s.L.filter(x=>!x.done||x.id===f.rv||x.id===f.was)}
+ preMtForm=function(){
+  setK(pe.f);const f=pe.f,ph=f.ph||[],s=state(),C=choices(f),c=preCur();{const m0=MT().find(x=>x.id===f.id)||{};if(f.nx===undefined)f.nx=m0.nx||"";if(f.wi===undefined)f.wi=m0.id?(m0.wi||""):((c||{}).n||"")}
+  if(f.rv&&!C.some(x=>x.id===f.rv))f.rv="";
+  const k=f.rv,x=C.find(r=>r.id===k);
+  const radio=C.map(r=>`<label class="prro"><input type="radio" name="pm-k" value="${E(r.id)}"${k===r.id?" checked":""} onchange="preMtK(this.value)"><span><b>${E(r.n)}</b><small>${r.done?"Held "+E(dFmt(r.hd||r.due)):(r.past?"Was due ":"Due ")+E(dFmt(r.due))}</small></span></label>`).join("")+
+   `<label class="prro"><input type="radio" name="pm-k" value=""${!k?" checked":""} onchange="preMtK('')"><span><b>A catch-up meeting</b><small>${f.about&&rvName(f.about)?"About the "+E(low(rvName(f.about)))+", not its review meeting":"Not one of your review points"}</small></span></label>`;
+  const back=f.back?"pmBack()":"pe=null;home()",bl=f.keep?"Back to your entry":f.back==="hc"?"Evidence":f.back?"CPD log":"Cancel";
+  app.innerHTML=head()+tabs()+bk(back,bl)+`<h1 style="font-size:1.5rem;margin:6px 0 2px">${f.id?"Edit meeting":"Log a meeting"}</h1><p class="tag prfsub">${f.keep?"Brought over from your CPD entry. Check it, then save.":"One form for every meeting. If it was a review, this ticks it off too."}</p><div class="note"><b>No patient details.</b> Keep notes about your own learning and development.</div>`+(f.err?`<div class="fb bad" role="alert"><b>${E(f.err)}</b></div>`:"")+
+  `<fieldset class="prrg"><legend class="cfl">What was this meeting?</legend><div class="prrgl">${radio}</div></fieldset>`+
+  `<p class="prtick" id="prtick" role="status"${k?"":" hidden"}>${SHLD}<span>${x?`Saving this ticks off the ${E(low(x.n))} on the date below.`:""}</span></p>`+
+  `<div class="cr"><div><label class="cfl" for="pm-d">Date</label><input id="pm-d" class="cin" type="date" value="${E(f.d)}" oninput="pe.f.d=this.value" onchange="pe.f.d=this.value"></div><div><label class="cfl" for="pm-m">Minutes</label><input id="pm-m" class="cin" type="number" inputmode="numeric" min="0" max="1440" placeholder="Optional" value="${E(f.m==null?"":f.m)}" oninput="pe.f.m=this.value"></div></div><p class="tag" style="margin:4px 0 0">This meeting shows in your CPD log too. Add the minutes and they count towards your CPD hours.</p>`+preMtMore(f)+
+  `<label class="cfl" for="pm-n">What did you discuss? <span class="prop">(optional)</span></label><textarea id="pm-n" class="cin" rows="4" maxlength="2000" aria-describedby="pm-nh" oninput="pe.f.n=this.value">${E(f.n)}</textarea><p class="tag" id="pm-nh" style="margin:4px 0 0">Short on time? Save now and add your notes later.</p>`+
+  `<label class="cfl" for="pm-a">Actions agreed <span class="prop">(optional)</span></label><textarea id="pm-a" class="cin" rows="3" maxlength="1500" aria-describedby="pm-ah" oninput="pe.f.ac=this.value">${E(f.ac)}</textarea><p class="tag" id="pm-ah" style="margin:4px 0 0">One per line. Each one shows under To do on your preceptorship page.</p>`+
+  `<div class="cfl">Evidence <span class="prop">(optional)</span></div>`+
+  (ph.length?`<div class="phs">${ph.map(id=>isPdf(id)?`<button class="pht pdt" onclick="phView('${id}')" aria-label="View PDF"><span>📄</span><small data-pn="${id}">PDF</small></button>`:`<button class="pht" onclick="phView('${id}')" aria-label="View photo"><img alt="" data-ph="${id}"></button>`).join("")}</div>`:"")+
+  (ph.length<12?`<div class="tabs"><label class="opt phb">📷 Take photo<input type="file" accept="image/*" capture="environment" onchange="mtPhAdd(this.files)"></label><label class="opt phb">📎 Choose files<input type="file" accept="image/*,application/pdf,.pdf" multiple onchange="mtPhAdd(this.files)"></label></div>`:"")+
+  (f.phMsg?`<p class="tag" role="status">${E(f.phMsg)}</p>`:"")+`<p class="tag" style="margin:4px 0 0">A signed review form, your employer’s paperwork or your notes. Check there are no patient details in the picture.</p>`+
+  `<div id="prsoz"${k?"":" hidden"}>${soBlock(f,k)}</div>`+
+  (f.ask?`<div class="prask" role="alertdialog" aria-labelledby="praskt"><p id="praskt"><b>This will un-tick the ${E(low(rvName(f.ask.rv)||"review"))}. Continue?</b></p><div class="tabs"><button class="opt" onclick="preMtAskNo()">Cancel</button><button class="go" onclick="${f.ask.del?"preMtDel(1)":"preMtSave(1)"}">${f.ask.del?"Yes, delete":"Yes, un-tick it"}</button></div></div>`:"")+
+  `<button class="go" id="prsave" onclick="preMtSave()">${k&&!isDone(k)?"Save and tick off the review":"Save meeting"}</button>`+(f.id?`<button class="opt" style="text-align:center;margin-top:10px;${f.del?"border-color:var(--bad);color:var(--bad)":""}" onclick="preMtDel()">${f.del?"Yes, delete":"Delete meeting"}</button>`:"");
+  setTimeout(()=>{try{phFill()}catch(e){}try{if(f.ask){const b=document.querySelector("#app .prask .opt");if(b)b.focus({preventScroll:true})}else if(f.soOpen&&k){const z=document.getElementById("prsoz");if(z)z.scrollIntoView({block:"center"})}}catch(e){}},0)};
+ /* Sign-off (optional), for a review */
+ function soBlock(f,k){if(!k)return "";const so=(f.so!==undefined?f.so:preSo(k))||{},c=preCur(),op=!!(f.soOpen||so.by);let links="";
+  try{if(soOn()){const any=soConf(k)||soAns(k).length||soWait(k);links=any?String(soPanel(k)).replace(/soAskNow\('[^']*'\)/g,"preMtSoAsk()").replace("This marks it as done on the date above, then makes the link.","This saves the meeting, then makes the link."):`<button class="opt prsob" onclick="preMtSoAsk()">${LINK}<span>Ask ${E(c&&c.n?c.n:"your preceptor")} to confirm by link</span></button>`}}catch(e){}
+  return `<div class="cfl">Sign-off <span class="prop">(optional)</span></div><div class="prso">`+
+   (op?`<label class="cfl" for="pm-sb" style="margin-top:0">Signed off by</label><input id="pm-sb" class="cin" maxlength="60" autocomplete="off" value="${E(so.by||"")}" placeholder="Leave blank if it isn't signed off yet">`+
+     (c&&!so.by?`<button class="lnk prlnk" style="padding:6px 0;display:block" data-n="${E(c.n)}" onclick="document.getElementById('pm-sb').value=this.dataset.n">Use ${E(c.n)}</button>`:"")+
+     `<label class="cfl" for="pm-sd">Signed off on</label><input id="pm-sd" class="cin" type="date" max="${today()}" value="${E(so.d||"")}"><p class="tag" style="margin:4px 0 0">If you leave the date blank, the date of the review is used.</p>`
+    :`<button class="opt prsob" onclick="preMtSoOpen()">Add who signed it off</button>`)+links+
+   `<p class="tag" style="margin:8px 0 0">Add this once your preceptor has signed your employer’s form. Phyzly doesn’t check sign-offs.${(()=>{try{return soOn()?" They don’t need an account to confirm by link.":""}catch(e){return ""}})()}</p></div>`}
+ const rd=()=>{try{mtRead()}catch(e){}const f=pe.f,g=id=>document.getElementById(id);if(g("pm-sb"))f.so={by:g("pm-sb").value,d:g("pm-sd")?g("pm-sd").value:""};const r=document.querySelector('#app input[name="pm-k"]:checked');if(r)f.rv=r.value};
+ window.preMtSoOpen=()=>{rd();pe.f.soOpen=true;cfRe();setTimeout(()=>{const i=document.getElementById("pm-sb");if(i)try{i.focus({preventScroll:true})}catch(e){}},0)};
+ /* choosing in the list: the green line, the button and Sign-off follow, without redrawing what's typed */
+ window.preMtK=function(v){if(!pe||!pe.f)return;rd();pe.f.rv=v;const x=choices(pe.f).find(r=>r.id===v),t=document.getElementById("prtick"),b=document.getElementById("prsave"),z=document.getElementById("prsoz");
+  if(t){t.hidden=!x;const sp=t.querySelector("span");if(sp)sp.textContent=x?`Saving this ticks off the ${low(x.n)} on the date below.`:""}
+  if(b)b.textContent=x&&!isDone(v)?"Save and tick off the review":"Save meeting";
+  if(z){z.hidden=!x;z.innerHTML=soBlock(pe.f,x?v:"")}};
+ window.preMtAskNo=()=>{rd();delete pe.f.ask;pe.f.del=false;cfRe()};
+ window.preMtSoAsk=()=>{rd();pe.f.thenAsk=true;preMtSave()};
+ /* one save: the meeting, and for a review its held date, its review meeting and the sign-off */
+ preMtSave=function(ok){rd();const f=pe.f,P=S.pre,td=today();delete f.err;
+  if(!DAYRX.test(f.d||"")){f.err="Choose a date.";return home()}
+  if(DAYRX.test(f.nx||"")&&f.nx<=f.d){f.err="Choose a next meeting date after this meeting.";return home()}
+  const k=f.rv&&preRv().some(x=>x.id===f.rv)?f.rv:"";
+  if(k&&f.d>td){f.err="A review can't be logged before it happens.";f.thenAsk=false;return home()}
+  const was=f.id?rmFor(f.id):"";
+  {const R0=(P.rm||{})[k];if(k&&isDone(k)&&R0&&R0!==f.id&&MT().some(x=>x.id===R0)){f.err=`The ${low(rvName(k))} already has its meeting. Choose A catch-up meeting, or open that meeting.`;return home()}}
+  if(was&&isDone(was)&&was!==k&&ok!==1){f.ask={rv:was};f.thenAsk=false;return home()}
+  P.mt=P.mt||[];const old=P.mt.find(x=>x.id===f.id),prev=(old&&old.ac)||[];
+  const ac=String(f.ac||"").split("\n").map(s=>s.trim()).filter(Boolean).slice(0,12).map(t=>{const p=prev.find(a=>a.t===t.slice(0,200));const o={id:p?p.id:cpId(),t:t.slice(0,200),done:p?!!p.done:false};if(p&&p.dn)o.dn=p.dn;return o});
+  const m={id:f.id||cpId(),d:f.d,n:String(f.n||"").trim().slice(0,2000),ac};{const mm=Math.max(0,Math.min(1440,Math.round(+f.m||0)));if(mm)m.m=mm}
+  if(k)m.rv=k;else if(f.about&&preRv().some(x=>x.id===f.about))m.rv=f.about;
+  {const wi=String(f.wi||"").replace(/\s+/g," ").trim().slice(0,60);if(wi)m.wi=wi;if(DAYRX.test(f.nx||"")&&f.nx>m.d)m.nx=f.nx}if((f.ph||[]).length)m.ph=f.ph.slice(0,12);
+  (f.phGone||[]).forEach(id=>phDel(id).catch(()=>{}));
+  const R=RMAP();P.ms=P.ms||{};P.so=P.so||{};
+  /* un-ticked (the user said yes): the review it was for is open again */
+  if(was&&was!==k){delete R[was];delete P.ms[was]}
+  let ticked=false;
+  if(k){const before=isDone(k);R[k]=m.id;P.ms[k]=m.d;ticked=!before;
+   if(f.so){const by=String(f.so.by||"").replace(/\s+/g," ").trim().slice(0,60);if(by){const sd=f.so.d;P.so[k]={by,d:DAYRX.test(sd||"")&&sd<=td&&sd>=m.d?sd:m.d}}else delete P.so[k]}
+   else if(P.so[k]&&P.so[k].d<m.d)P.so[k].d=m.d}
+  const i=P.mt.findIndex(x=>x.id===m.id);if(i>=0)P.mt[i]=m;else P.mt.push(m);
+  const keep=f.keep,ask=f.thenAsk&&k;pmAfter(f,m);save();pe=null;
+  if(ask){try{tab="cpd";pf="pre";soAsk(k)}catch(e){home()}return}
+  home();window.scrollTo(0,0);
+  if(!keep)try{toast(ticked?`${rvName(k)} logged and ticked off`:"Meeting saved")}catch(e){}
+  try{hap("ok")}catch(e){}};
+ /* deleting a review's meeting un-ticks it: ask first */
+ {const d0=preMtDel;preMtDel=function(ok){const f=pe&&pe.f;if(!f)return;const was=f.id?rmFor(f.id):"";
+   if(was&&isDone(was)){if(ok!==1){rd();f.ask={rv:was,del:1};return home()}
+    const P=S.pre,R=RMAP();delete R[was];delete (P.ms||{})[was];f.del=true;const keep=f.id;delete f.ask;
+    const r=d0.apply(this,[]);try{toast("Meeting deleted")}catch(e){}return r}
+   return d0.apply(this,arguments)}}
+
+ /* ---------- Edit my programme (section 7), also the first setup ---------- */
+ let stash=null;
+ window.preEditProg=function(sec){pe={v:"setup",sec:sec||""};home();window.scrollTo(0,0)};
+ const sRows=(st,len)=>sugSet(len).map(r=>({id:r.id,n:r.n,m:r.m,fin:r.fin,dt:sugD(r,st,len),sug:1}));
+ function initF(){const P=S.pre&&S.pre.start?S.pre:null;const st=(P&&P.start)||today(),len=(P&&P.len)||12;
+  const rows=P?preRvL().map(x=>({id:x.id,n:x.n,m:x.m,fin:x.fin,dt:preDue(x),sug:!DAYRX.test(x.d||"")||!!x.sug})):sRows(st,len);
+  return {d:st,len,n:"",r:"",o:"",rows,cust:!!(P&&Array.isArray(P.rv)&&P.rv.length)}}
+ /* rows still on their suggested date follow a new start date or length; a default set is rebuilt for a new length */
+ function refit(f){if(!DAYRX.test(f.d||""))return;if(!f.cust){const ms=(S.pre&&S.pre.ms)||{},nw=sRows(f.d,f.len),ids=new Set(nw.map(r=>r.id));
+   const held=f.rows.filter(r=>ms[r.id]&&!ids.has(r.id)).map(r=>Object.assign({},r,{sug:0,dt:heldOf(r.id)||r.dt}));
+   f.rows=nw.concat(held).sort((a,b)=>String(heldOf(a.id)||a.dt).localeCompare(String(heldOf(b.id)||b.dt)));if(held.length)f.cust=true;return}
+  f.rows.forEach(r=>{if(r.sug&&(r.fin||r.m!=null))r.dt=sugD(r,f.d,f.len)})}
+ function rRead(){const f=pe.f;f.rows.forEach((r,i)=>{const n=document.getElementById("rv-n"+i),d=document.getElementById("rv-d"+i);if(n){if(n.value!==r.n)f.cust=true;r.n=n.value}if(d&&d.value&&d.value!==r.dt){r.dt=d.value;r.sug=0;f.cust=true}});
+  const g=id=>document.getElementById(id);if(g("ps-d")&&DAYRX.test(g("ps-d").value))f.d=g("ps-d").value;["n","r","o"].forEach(k=>{if(g("ps-"+k))f[k]=g("ps-"+k).value})}
+ window.preSetLen=n=>{rRead();pe.f.len=n;refit(pe.f);cfRe()};
+ window.preSetD=v=>{if(!DAYRX.test(v||""))return;rRead();pe.f.d=v;refit(pe.f);cfRe()};
+ window.preRvAdd=function(){rRead();const f=pe.f;if(f.rows.length>=20)return;f.rows.push({id:"r"+cpId(),n:"",dt:today(),nw:1});f.cust=true;cfRe();setTimeout(()=>{const e=document.getElementById("rv-n"+(f.rows.length-1));if(e)e.focus()},50)};
+ window.preRvX=function(i){rRead();const r=pe.f.rows[i];if(r){pe.f.gone=(pe.f.gone||[]).concat([r.id])}pe.f.rows.splice(i,1);pe.f.cust=true;cfRe();setTimeout(()=>{const e=document.getElementById("rv-n"+Math.min(i,pe.f.rows.length-1))||document.getElementById("prrvadd");if(e)try{e.focus({preventScroll:true})}catch(x){}},0)};
+ window.preRvReset=function(){rRead();const f=pe.f;if(!f.rst){f.rst=true;cfRe();setTimeout(()=>{const b=document.getElementById("prrst");if(b)b.focus()},0);return}f.rst=false;f.cust=false;refit(f);cfRe()};   /* (a held review point stays: reset never takes a held date away) */
+ preSetup=function(){const P=S.pre&&S.pre.start?S.pre:null;
+  if(!pe||pe.v!=="setup"||!pe.f){const sec=pe&&pe.sec;pe={v:"setup",sec,f:stash||initF()};stash=null}
+  const f=pe.f,cur=preCur(),prev=prePrev(),ms=(P&&P.ms)||{},td=today();
+  const pr=P?((cur?`<button class="prpc" onclick="preprGo('${E(cur.id)}')"><span><b>${E(cur.n)}</b> <span class="bd t">Current</span><small>${E([[cur.r,cur.o].filter(Boolean).join(", "),cur.f?"From "+dFmt(cur.f):""].filter(Boolean).join(" · "))}</small></span>${CHV}</button>`:"")+
+    prev.map(x=>`<button class="prpc prev" onclick="preprGo('${E(x.id)}')"><span><b>${E(x.n)}</b> <span class="bd s">Previous</span><small>${E([[x.r,x.o].filter(Boolean).join(", "),x.f?(x.t?dFmt(x.f)+" to "+dFmt(x.t):"From "+dFmt(x.f)):x.t?"Until "+dFmt(x.t):""].filter(Boolean).join(" · "))}</small></span>${CHV}</button>`).join("")+
+    `<button class="opt prnew" onclick="preprGo('')">${PLUS}<span>${cur?"New preceptor":"Add your preceptor"}</span></button><p class="tag" style="margin:8px 0 0">${cur?`If yours changes, for example after moving trusts, ${E(cur.n)} stays on your record.`:"Name, role and employer."}</p>`)
+   :prFld(f,"ps");
+  const rowH=(r,i)=>{const h=ms[r.id],hd=typeof h==="string"&&DAYRX.test(h)?h:"";
+   return `<div class="prer${h?" held":""}"><label class="sr" for="rv-n${i}">Review point ${i+1} name</label><input id="rv-n${i}" class="cin" maxlength="60" value="${E(r.n)}" placeholder="For example, Rotation 1 review">`+
+    (h?`<span class="prerh" title="Held"><i aria-hidden="true">${TICK}</i><span class="sr">Held on </span>${E(dFmt(hd||r.dt,{day:"2-digit",month:"2-digit",year:"2-digit"}))}</span>`:`<label class="sr" for="rv-d${i}">Date for ${E(r.n||"this review point")}</label><input id="rv-d${i}" class="cin" type="date" value="${E(r.dt||"")}">`)+
+    `<button class="prerx" aria-label="Remove ${E(r.n||"this review point")}" onclick="preRvX(${i})"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`};
+  app.innerHTML=head()+tabs()+bk("preSetBack()",P?"Preceptorship":"Portfolio")+`<h1 style="font-size:1.5rem;margin:6px 0 2px">${P?"Edit my programme":"Set up your preceptorship"}</h1><p class="tag">Dates, preceptor and review points in one place. Set it up the way your trust runs it.</p>`+
+   (f.err?`<div class="fb bad" role="alert"><b>${E(f.err)}</b></div>`:"")+
+   `<section class="prcard pred" id="pred-d" aria-labelledby="predh1"><h2 id="predh1">Dates</h2><label class="cfl" for="ps-d">Start date</label><input id="ps-d" class="cin" type="date" value="${E(f.d)}" onchange="preSetD(this.value)"><div class="cfl" id="pslen">Length in months</div><div class="chipw prlen" role="group" aria-labelledby="pslen">${[6,9,12,18].map(n=>`<button class="chipb${f.len===n?" on":""}" aria-pressed="${f.len===n}" onclick="preSetLen(${n})">${n}</button>`).join("")}</div><p class="tag">Ends ${E(DAYRX.test(f.d)?dFmt(addM(f.d,f.len)):"")}. Use the dates your trust gives you if they differ.</p></section>`+
+   `<section class="prcard pred" id="pred-pr" aria-labelledby="predh2"><h2 id="predh2">Preceptor${P?"":` <span class="prop">(optional)</span>`}</h2>${pr}</section>`+
+   `<section class="prcard pred" id="pred-rv" aria-labelledby="predh3"><h2 id="predh3">Review points</h2><p class="tag" style="margin:0 0 10px">Rename, move, remove or add your own, to match your programme.</p>${f.rows.map(rowH).join("")}`+
+   (f.rows.length<20?`<button class="opt prnew" id="prrvadd" onclick="preRvAdd()">${PLUS}<span>Add a review point</span></button>`:"")+
+   `<button class="lnk prlnk" id="prrst" onclick="preRvReset()"${f.rst?' style="color:var(--bad)"':""}>${f.rst?"Yes, reset to the suggested set":"Reset to the suggested set"}</button></section>`+
+   `<p class="tag">Suggested dates move if you change your start date or length. A date you change stays as you set it. A ticked date is when the review was held.</p><button class="go" onclick="preSave()">Save</button>`;
+  if(pe.sec){const sec=pe.sec;pe.sec="";setTimeout(()=>{const el=document.getElementById(sec==="pr"?"pred-pr":"pred-rv");if(el)try{el.scrollIntoView({block:"start"});const b=el.querySelector("button,input");if(b)b.focus({preventScroll:true})}catch(e){}},60)}};
+ window.preSetBack=()=>{stash=null;const had=!!(S.pre&&S.pre.start);pe=null;if(!had)pf="home";home();window.scrollTo(0,0)};
+ /* the preceptor screens are as they were; what's typed here waits for you */
+ window.preprGo=id=>{rRead();stash=pe.f;if(id)preprEdit(id);else preprNew()};
+ {const f0=preprForm;preprForm=function(){const r=f0.apply(this,arguments);try{const b=document.querySelector('#app button.lnk[onclick^="pe={v:\'setup\'}"]');if(b)b.textContent="‹ Edit my programme"}catch(e){}return r}}
+ preSave=function(){rRead();const f=pe.f;delete f.err;
+  if(!DAYRX.test(f.d)){f.err="Pick a start date.";return home()}
+  if(f.rows.some(r=>!String(r.n||"").trim())){f.err="Give every review point a name, or remove it.";return home()}
+  const ms=(S.pre&&S.pre.ms)||{};if(f.rows.some(r=>!ms[r.id]&&!DAYRX.test(r.dt||""))){f.err="Pick a date for every review point.";return home()}
+  const was=S.pre&&S.pre.start,L0=preL();S.pre=Object.assign({ms:{},mt:[],gl:[]},S.pre||{},{start:f.d,len:f.len});
+  let L=L0.map(x=>Object.assign({},x));if(!was&&String(f.n||"").trim())L=[{n:f.n,r:f.r,o:f.o,f:f.d,t:""}];
+  if(was&&was!==f.d)L.forEach(x=>{if(x.f===was)x.f=f.d});prePut(L);
+  /* review points: the suggested set is kept as "suggested" (it follows the dates), anything changed is stored */
+  const P=S.pre,def=sugSet(f.len),same=!f.cust&&f.rows.length===def.length&&f.rows.every((r,i)=>r.id===def[i].id&&r.n===def[i].n&&r.sug);
+  if(same)delete P.rv;
+  else P.rv=f.rows.slice(0,20).map(r=>{const o={id:r.id,n:String(r.n).trim().slice(0,60)};
+   if(r.sug&&(r.fin||r.m!=null)){if(r.fin)o.fin=1;else o.m=+r.m}else o.d=DAYRX.test(r.dt||"")?r.dt:today();return o});
+  const keep=new Set(preRv().map(x=>x.id));(f.gone||[]).forEach(k=>{if(!keep.has(k)){delete (P.ms||{})[k];if(P.rm)delete P.rm[k]}});
+  if(!was)P.mg={v:1,at:today(),n:0,chg:[],rm:[],fin0:0};
+  save();stash=null;pe=null;home();window.scrollTo(0,0);try{toast(was?"Programme saved":"Preceptorship set up")}catch(e){}};
+ /* the old review points editor now opens Edit my programme */
+ preRvEdit=function(){preEditProg("rv")};
+ preRvForm=function(){pe={v:"setup",sec:"rv"};return preSetup()};
+
+ /* ---------- the home tile (section 10) ---------- */
+ window.preTileS=ps=>{try{if(S.pre&&S.pre.start&&state().fin)return "Complete"}catch(e){}return ps};
+ window.preTileD=()=>{try{const P=S.pre;if(P&&P.start){const s=state(),c=preCur();if(s.fin)return `Preceptorship complete: ${s.len} months${c?" with "+E(c.n):""}`;return `Review points, meetings and goals for your ${s.len}-month preceptorship`}}catch(e){}return "Review points, meetings and goals for your preceptorship"};
+
+ /* ---------- the look (style guide: Preceptorship page, v609) ---------- */
+ const st=document.createElement("style");st.id="pzpre2";st.textContent=`
+#app .prhl{margin:0 0 6px}
+#app .prwho{display:inline-block;margin:-11px -2px;padding:11px 2px;line-height:inherit;border:0;background:none;font:inherit;color:inherit;text-decoration:none;cursor:pointer;min-height:0}
+#app .prwho:hover{text-decoration:underline}#app .prwho:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:4px}
+#app .prhlt{display:block}
+.prtk{display:block;margin:14px 0 2px;max-width:100%}.prtk-l{display:block;position:relative;height:22px;margin:0 9px}
+.prtk-l::before{content:"";position:absolute;left:0;right:0;top:10px;height:3px;border-radius:2px;background:rgba(255,255,255,.22)}
+.prtk-f{position:absolute;left:0;top:10px;height:3px;border-radius:2px;background:#fff}
+.prtk-d{position:absolute;top:2px;width:18px;height:18px;margin-left:-9px;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-style:normal}
+.prtk-d.on{background:#fff;color:var(--band,#0a1f3d)}.prtk-d.on svg{width:11px;height:11px}
+.prtk-d.pa{background:#f5b041;box-shadow:0 0 0 3px rgba(245,176,65,.25)}
+.prtk-d.up{border:2px solid #fff;background:var(--band,#0a1f3d)}
+.prtk-d.sm{width:11px;height:11px;margin-left:-5.5px;top:5.5px}
+.prtk-t{position:absolute;top:0;width:2px;height:22px;margin-left:-1px;border-radius:1px;background:#ff6b57}
+.prtk-c{display:flex;font-weight:400;justify-content:space-between;margin-top:6px;font-size:.8125rem;color:#b8c4d6}
+@media (min-width:1024px){#app .nvband:has(.prtk){position:relative}#app .nvband .prtk{position:absolute;right:0;bottom:4px;width:min(380px,34%);margin:0}#app .nvband .prhl{padding-right:calc(min(380px,34%) + 32px)}}
+@media (min-width:1024px){#app .prw{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);gap:0 24px;align-items:start}#app .prwl,#app .prwr{display:block;min-width:0}
+ #app .dk2.pres .prw{display:block}#app .prwr>.prsec:first-child{margin-top:4px}#app .dk2.pres .prwr{display:none}
+ #app .prtodo{background:var(--card);border-radius:20px;box-shadow:var(--sh1);padding:0;overflow:hidden;margin-top:0}#app .prtodo .prsh{padding:18px 16px 4px;margin:0}#app .prtodo .prcard{box-shadow:none;border-radius:0;margin:0;background:none}}
+@media (min-width:1100px){html.pzo body:has(#nav.show) #app:has(>.prw)>*:not(.dk2){max-width:1100px!important}html.pzo #app>.prw{max-width:1100px!important}}
+#app .prcard{background:var(--card);border-radius:20px;box-shadow:var(--sh1);margin:0 0 8px}
+#app .prnx,#app .prfin{padding:18px 18px 16px;margin:4px 0 8px;position:relative;z-index:1}
+#app .prk{margin:0 0 6px;font-size:.8125rem;font-weight:700;letter-spacing:.08em;color:var(--mute)}
+#app .prnxt{margin:0;font-size:1.375rem;font-weight:700;letter-spacing:-.01em;line-height:1.25;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;text-wrap:balance}
+#app .prnxt .bd{font-size:.8125rem}
+#app .prnxp{margin:8px 0 0;color:var(--mute);font-size:1rem;line-height:1.45}
+#app .prgo{margin:14px 0 0;width:100%}
+#app .prsm{margin:10px 0 0;text-align:center;font-size:.875rem;color:var(--mute)}
+#app .prlnk{display:block;margin:4px auto 0;min-height:44px;padding:0 12px;color:#1a6bff;font-weight:600;text-decoration:none;background:none;border:0;font-size:1rem}
+#app .prlnk:hover{text-decoration:underline}
+#app .prrem{margin:12px 0 0;padding:10px 0 0;border-top:1px solid var(--line);font-size:.9375rem;color:var(--mute)}
+#app .bd.prsoon{background:var(--tint);color:#1a5fe0}
+#app .prsec{margin:22px 0 0}#app .prsh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 4px 10px}
+#app .prsh h2{margin:0;font-size:1.375rem;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+#app .prshs{font-size:.875rem;color:var(--mute)}
+#app .prlk2{background:none;border:0;padding:0 2px;min-height:44px;min-width:44px;color:#1a6bff;font-weight:600;font-size:1rem;text-decoration:none;cursor:pointer}#app .prlk2:hover{text-decoration:underline}
+#app .prhint{margin:-4px 4px 10px;color:var(--mute);font-size:.9375rem}
+#app .prchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+#app .prchip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:.9375rem;cursor:pointer}
+#app .prchip.on{background:var(--cta,#0a1f3d);border-color:var(--cta,#0a1f3d);color:var(--cta-ink,#fff)}
+#app .prtl{padding:4px 0 0;overflow:hidden}
+#app .prearl{display:block;width:100%;min-height:48px;border:0;border-bottom:1px solid var(--line);background:none;color:#1a6bff;font-weight:600;font-size:1rem;cursor:pointer}
+#app .prtls{padding:8px 0}
+#app .prtr{position:relative}
+#app .prtrb{all:unset}
+#app .prtrb,#app .prtr:not(:has(.prtrb)){display:grid;grid-template-columns:58px 28px minmax(0,1fr) 24px;align-items:start;gap:0 8px;width:100%;box-sizing:border-box;padding:8px 12px 8px 14px;min-height:52px;cursor:pointer;text-align:left;font:inherit;color:var(--ink);background:none;border:0;margin:0;border-radius:0}
+#app .prtr:not(:has(.prtrb)){cursor:default}
+#app .prtrb:hover{background:var(--soft)}#app .prtrb:focus-visible{outline:3px solid #1a6bff;outline-offset:-3px;border-radius:12px}
+#app .prtd{font-size:.8125rem;font-weight:600;color:var(--mute);padding-top:3px;white-space:nowrap}
+#app .prtrl{position:relative;align-self:stretch;display:flex;justify-content:center}
+#app .prtrl::before{content:"";position:absolute;left:50%;margin-left:-1px;width:2px;top:-8px;bottom:-8px;background:var(--line)}
+#app .prtr.first .prtrl::before{top:12px}#app .prtr.last .prtrl::before{bottom:calc(100% - 12px)}
+#app .prtn{position:relative;z-index:1;flex:none;align-self:flex-start;box-sizing:border-box;border-radius:50%;margin-top:5px;width:10px;height:10px;background:var(--ink)}
+#app .prtn.n-mt{background:var(--ink)}#app .prtn.n-sd{background:#8a6cf0}#app .prtn.n-nx{background:var(--card);border:2px solid var(--mute)}
+#app .prtn.n-td{width:12px;height:12px;background:#ff6b57;box-shadow:0 0 0 4px rgba(255,107,87,.18);margin-top:6px}
+#app .prtn.n-rv{width:26px;height:26px;margin-top:-1px;border:2px solid var(--mute);background:var(--card)}
+#app .prtn.n-rv.n-past{border-color:#c27c00;box-shadow:0 0 0 3px rgba(245,176,65,.25)}#app .prtn.n-rv.n-soon{border-color:#1a6bff}
+#app .prtn.n-rv.n-done{border:0;background:#16813f;color:#fff;display:flex;align-items:center;justify-content:center}
+#app .prtn.n-flag{width:24px;height:24px;margin-top:-1px;background:var(--soft);color:var(--mute);display:flex;align-items:center;justify-content:center;border:1px solid var(--line)}
+#app .prtb{display:flex;flex-direction:column;min-width:0;padding-bottom:6px}
+#app .prtt{font-size:1.0625rem;font-weight:400;line-height:1.35}#app .prtr.rvx .prtt{font-weight:600}
+#app .prts{font-size:.9375rem;color:var(--mute);line-height:1.4;margin-top:2px}
+#app .prts.prcl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#app .prtp{margin-top:6px}#app .prtp .bd{display:inline-block}
+#app .prtc{color:var(--mute);padding-top:3px;display:flex;justify-content:flex-end}
+#app .prtdy{font-size:.8125rem;font-weight:700;letter-spacing:.06em;color:var(--ink);padding-top:4px;display:flex;align-items:center;gap:10px}
+#app .prtdy::after{content:"";flex:1;height:1px;background:var(--line)}
+#app .prtlb{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 14px 14px;border-top:1px solid var(--line)}
+#app .prtlb .opt{margin:0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:999px;font-weight:600;text-align:center}
+#app .prsum{margin:8px 4px 0;font-size:.875rem;color:var(--mute)}
+#app .prlist{overflow:hidden}
+#app .prlist>.ock,#app .prdn>.ock,#app .prgoal>.ock{margin:0;border:0;border-radius:0;box-shadow:none;background:none;width:100%}
+#app .prlist>*+*,#app .prdn>.ock{border-top:1px solid var(--line)!important}
+#app .prck small{display:block;color:var(--mute);font-size:.875rem;margin-top:2px}
+#app .prgoal{display:flex;align-items:stretch}#app .prgoal>.ock{flex:1;min-width:0}
+#app .prgx{flex:none;width:48px;border:0;background:none;color:var(--mute);display:flex;align-items:center;justify-content:center;cursor:pointer}
+#app .prdn summary{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;cursor:pointer;font-weight:600;list-style:none;color:var(--ink)}
+#app .prdn summary::-webkit-details-marker{display:none}#app .prdn summary svg{transition:transform .2s}#app .prdn[open] summary svg{transform:rotate(90deg)}
+#app .prempty{margin:0;padding:14px 16px;color:var(--mute);font-size:.9375rem}
+#app .pradd{display:block;width:100%;text-align:left;min-height:52px;padding:0 16px;border:0;background:none;color:#1a6bff;font-weight:600;font-size:1rem;cursor:pointer}
+#app .prgadd{display:flex;gap:8px;padding:12px}#app .prgadd .cin{flex:1;margin:0;min-width:0}#app .prgadd .go{margin:0;width:auto;padding:0 18px}
+#app .prfoot{margin:8px 4px 0;font-size:.875rem;color:var(--mute)}
+#app .prrow{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 16px;border:0;background:none;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+#app .prrow>span{flex:1;min-width:0}#app .prrow b{display:block;font-weight:400;font-size:1.0625rem}#app .prrow small{display:block;color:var(--mute);font-size:.875rem;margin-top:2px}#app .prrow>svg{color:var(--mute);flex:none}
+#app .prrow[aria-expanded="true"]>svg{transform:rotate(90deg)}
+#app .prhowp{padding:0 16px 14px;color:var(--mute);font-size:.9375rem;border-top:0!important}#app .prhowp p{margin:0}
+#app .prlast{margin:14px 4px 0;font-size:.875rem;color:var(--mute)}
+#app .prold .opt{margin:0 0 8px}
+#app .prfin{text-align:center}#app .prfin h2{margin:12px 0 4px;font-size:1.375rem;font-weight:700;letter-spacing:-.01em}
+#app .prfin-t{display:inline-flex;width:64px;height:64px;border-radius:50%;background:#16813f;color:#fff;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(22,129,63,.28)}
+#app .prfin-d{margin:0;color:var(--mute)}
+#app .prfin-f{display:grid;grid-template-columns:repeat(4,1fr);margin:14px 0 0;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#app .prfin-f b{display:block;font-size:1.375rem;font-weight:700}#app .prfin-f span{font-size:.8125rem;color:var(--mute)}
+#app .prfin-s{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 0;font-size:.9375rem;color:var(--ink)}#app .prfin-s svg{color:#16813f;flex:none}
+#app .prmed{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:var(--soft);text-align:left;font:inherit;color:var(--ink);cursor:pointer;min-height:60px}
+#app .prmed>span:not(.pzmd){flex:1;min-width:0}#app .prmed b{display:block;font-weight:600}#app .prmed small{display:block;color:var(--mute);font-size:.875rem}#app .prmed>svg{color:var(--mute)}
+#app .prfsub{margin:0 0 10px}
+#app .prop{font-weight:400;color:var(--mute)}
+#app .prrg{border:0;margin:14px 0 0;padding:0;min-width:0}#app .prrg legend{padding:0;margin:0 0 6px}
+#app .prrgl{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#app .prro{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:56px;cursor:pointer;margin:0}
+#app .prro+.prro{border-top:1px solid var(--line)}
+#app .prro input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--cta,#0a1f3d)}
+#app .prro span{display:flex;flex-direction:column;min-width:0}#app .prro b{font-weight:600;font-size:1.0625rem}#app .prro small{color:var(--mute);font-size:.875rem}
+#app .prro:has(input:focus-visible){outline:3px solid #1a6bff;outline-offset:-3px;border-radius:12px}
+#app .prtick{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:12px 14px;border-radius:12px;background:var(--okbg,#e7f5ec);color:var(--ink);font-size:.9375rem}#app .prtick svg{color:#16813f;flex:none}
+#app .prso{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}
+#app .prsob{font-size:1rem;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 8px;min-height:44px;border-radius:999px;font-weight:600}
+#app .prask{margin:14px 0 0;padding:14px;border:2px solid var(--bad);border-radius:14px;background:var(--card)}#app .prask p{margin:0 0 10px}#app .prask .tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}#app .prask .tabs>*{margin:0;text-align:center}
+#app .pred{padding:16px;margin:12px 0}#app .pred h2{margin:0 0 4px;font-size:1.0625rem;font-weight:700}
+#app .prlen .chipb{min-width:48px;min-height:48px;border-radius:999px}
+#app .prlen .chipb.on{background:#1a6bff;border-color:#1a6bff;color:#fff}
+#app .prpc{display:flex;align-items:center;gap:10px;width:100%;padding:8px 0 10px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font:inherit;color:var(--ink);cursor:pointer;min-height:56px;margin:0 0 10px}
+#app .prpc>span{flex:1;min-width:0}#app .prpc b{font-weight:400;font-size:1.125rem;margin-right:8px}#app .prpc small{display:block;color:var(--mute);font-size:.875rem;margin-top:2px}#app .prpc>svg{color:var(--mute);flex:none}
+#app .prnew{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:6px 0 0;min-height:44px;border-radius:999px;font-weight:600}
+#app .prer{display:grid;grid-template-columns:minmax(0,1fr) 128px 44px;gap:8px;align-items:center;margin:0 0 8px}
+#app .prer .cin{margin:0;min-width:0}
+#app .prerh{display:flex;align-items:center;gap:6px;font-size:.9375rem;color:var(--ink);padding:0 6px}#app .prerh i{display:inline-flex;width:20px;height:20px;border-radius:50%;background:#16813f;color:#fff;align-items:center;justify-content:center;font-style:normal}#app .prerh i svg{width:11px;height:11px}
+#app .prerx{width:44px;height:44px;border:0;background:none;color:var(--mute);border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center}#app .prerx:hover{background:var(--soft)}
+@media (min-width:421px){#app .prer.held{grid-template-columns:minmax(0,1fr) auto 44px}}
+@media (max-width:420px){#app .prer{grid-template-columns:minmax(0,1fr) 44px}#app .prer .cin[type=date],#app .prer .prerh{grid-column:1/2;grid-row:2}#app .prer .prerh{padding:2px 4px 6px}#app .prer .prerx{grid-row:1/3;grid-column:2}}
+@media (prefers-reduced-motion:no-preference){#app .prtls .prtr{animation:prIn .28s ease-out both}@keyframes prIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+html[data-theme="dark"] #app .bd.prsoon,html[data-theme="dark"] #app .prlk2,html[data-theme="dark"] #app .prlnk,html[data-theme="dark"] #app .prearl,html[data-theme="dark"] #app .pradd{color:#5ca3ff}html[data-theme="dark"] #app .prtn.n-rv.n-past{border-color:#f2b35b}html[data-theme="dark"] #app .prtick{background:#123a35}
+@media (prefers-color-scheme:dark){html.clin:not([data-theme="light"]) #app .bd.prsoon,html.clin:not([data-theme="light"]) #app .prlk2,html.clin:not([data-theme="light"]) #app .prlnk,html.clin:not([data-theme="light"]) #app .prearl,html.clin:not([data-theme="light"]) #app .pradd{color:#5ca3ff}html.clin:not([data-theme="light"]) #app .prtn.n-rv.n-past{border-color:#f2b35b}html.clin:not([data-theme="light"]) #app .prtick{background:#123a35}}
+`;document.head.appendChild(st);
+})();
 
 /* ===================== v596: one type scale for headings (owner 4 Dec 2026, 20:30) =====================
    The scale itself is window.PZ_SCALE (patches/patch553a.py, so the Claude version has it too). Loaded last, this
