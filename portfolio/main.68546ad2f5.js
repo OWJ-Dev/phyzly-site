@@ -8210,7 +8210,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v611";let rpCtx=null,rpCat=null;
+ const RP_VER="v612";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -23888,13 +23888,13 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
  let lastSt="";
  function draw(focus){if(!V||drawing)return;drawing=true;try{const h=host(),pan=inPanel();const html=screen();const sc0=document.querySelector("#pzvc .pzvsc"),y0=sc0&&V.st===lastSt?sc0.scrollTop:0;lastSt=V.st;
    if(pan){h.innerHTML=`<div class="pzvc pzvin${RM()?" pzvrm":""} st-${V.st}${V.st==="rec"||V.st==="short"?" navy":""}" id="pzvc" role="region" aria-labelledby="pzvch">${html}</div>`;h.setAttribute("aria-label","Talk it through")}
-   else{h.className=`pzvc pzvfs${RM()?" pzvrm":""} st-${V.st}${V.st==="rec"||V.st==="short"?" navy":""}${V.st==="intro"?" sheet":""}${DK()?" pzvdk":" pzvph"}`;h.setAttribute("role","dialog");h.setAttribute("aria-modal","true");h.setAttribute("aria-labelledby","pzvch");h.innerHTML=html}
+   else{h.className=`pzvc pzvfs${RM()?" pzvrm":""} st-${V.st}${V.st==="rec"||V.st==="short"?" navy":""}${V.st==="intro"?" pzvbd":""}${DK()?" pzvdk":" pzvph"}`;h.setAttribute("role","dialog");h.setAttribute("aria-modal","true");h.setAttribute("aria-labelledby","pzvch");h.innerHTML=html}
    after();if(y0){const s1=document.querySelector("#pzvc .pzvsc");if(s1)s1.scrollTop=y0}if(focus!==false)setTimeout(()=>{const t=document.querySelector(focus||"#pzvc [data-f]")||document.getElementById("pzvch");if(t){if(t.id==="pzvch")t.setAttribute("tabindex","-1");try{t.focus({preventScroll:true})}catch(e){}}},30)}
   catch(e){console.error("pz voice",e)}finally{drawing=false}}
  /* after each draw. Phone: the screen opens on the melting navy header like every page (the title, and one short line
     if there is one), and what's below sits in cards on the page background, never loose on it (owner, 8 Dec 2026). */
  const CARDY=["pzvflag","pzvtr","pzvchk","pzvms","pzvm","pzvcard"],LONE=["pzverr","pzvfree","pzvhint"];
- function after(){try{const o=document.getElementById("pzvc");if(!o||!o.classList.contains("pzvph")||o.classList.contains("navy")||o.classList.contains("sheet"))return;
+ function after(){try{const o=document.getElementById("pzvc");if(!o||!o.classList.contains("pzvph")||o.classList.contains("navy")||o.classList.contains("pzvbd"))return;
    const sc=o.querySelector(".pzvsc");if(!sc||sc.querySelector(":scope>.pzvhd"))return;const h=sc.querySelector(":scope>h2:not(.pzvsr)");if(!h)return;
    const hd=document.createElement("div");hd.className="pzvhd";h.before(hd);hd.appendChild(h);
    const nx=hd.nextElementSibling;if(nx&&nx.classList.contains("pzvlead")&&nx.textContent.trim().length<=70&&!nx.querySelector("button,a,input"))hd.appendChild(nx);
@@ -24468,8 +24468,8 @@ html.pzvon{overflow:hidden}
 html.pzvon #pzaiq,html.pzvon #pzaip{z-index:210!important}
 .pzvc{--vb:var(--bg,#f5f6f8);--vk:var(--card,#fff);--vi:var(--ink,#0a1f3d);--vm:var(--mute,#4a6285);--vl:var(--line,#dce4f0);color:var(--vi);font-family:inherit}
 .pzvc.pzvfs{position:fixed;inset:0;z-index:200;background:var(--vb);display:flex;flex-direction:column;overflow:hidden}
-.pzvc.pzvfs.sheet{background:rgba(10,31,61,.42);justify-content:flex-end}
-.pzvc.pzvfs.sheet.pzvdk{justify-content:center;align-items:center}
+.pzvc.pzvfs.pzvbd{background:rgba(10,31,61,.42);justify-content:flex-end}
+.pzvc.pzvfs.pzvbd.pzvdk{justify-content:center;align-items:center}
 .pzvscrim{position:absolute;inset:0}
 .pzvsh{position:relative;background:var(--vk);border-radius:28px 28px 0 0;padding:10px 22px calc(26px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:16px;max-height:92vh;overflow:auto;box-shadow:0 -10px 40px rgba(10,31,61,.18)}
 .pzvc.pzvdk .pzvsh,.pzvc.pzvin .pzvsh{border-radius:20px;max-width:480px;width:100%;padding:24px 28px}
@@ -24498,9 +24498,9 @@ html.pzvon #pzaiq,html.pzvon #pzaip{z-index:210!important}
 .pzvc.pzvin.st-intro{background:transparent;box-shadow:none}
 .pzvc.pzvin.st-intro .pzvsh{background:var(--vk);box-shadow:var(--shadow-raised,0 10px 30px rgba(10,31,61,.1))}
 /* phone: the melting navy header (STYLE.md, Page headers) and cards on bg */
-.pzvc.pzvph:not(.navy):not(.sheet) .pzvtop{background:var(--band,#0a1f3d);color:#fff}
-.pzvc.pzvph:not(.navy):not(.sheet) .pzvbk{color:#b8c4d6}
-.pzvc.pzvph:not(.navy):not(.sheet) .pzvsc{padding-top:0;gap:16px}
+.pzvc.pzvph:not(.navy):not(.pzvbd) .pzvtop{background:var(--band,#0a1f3d);color:#fff}
+.pzvc.pzvph:not(.navy):not(.pzvbd) .pzvbk{color:#b8c4d6}
+.pzvc.pzvph:not(.navy):not(.pzvbd) .pzvsc{padding-top:0;gap:16px}
 .pzvc.pzvph .pzvhd{position:relative;z-index:0;margin:0 -16px;padding:4px 16px 8px;background:var(--band,#0a1f3d);color:#fff;display:flex;flex-direction:column;gap:8px}
 .pzvc.pzvph .pzvhd::after{content:"";position:absolute;left:0;right:0;top:100%;height:150px;z-index:-1;pointer-events:none;background:linear-gradient(180deg,var(--band,#0a1f3d) 0,var(--melt1,#143057) 28px,var(--melt2,#2c4a78) 56px,var(--melt3,#6f8db7) 88px,var(--melt4,#c3d2e6) 120px,var(--bg,#f5f6f8) 150px)}
 .pzvc.pzvph .pzvhd h2{font-size:34px!important;line-height:1.12!important;font-weight:800;letter-spacing:-.02em;color:#fff}
@@ -24513,10 +24513,10 @@ html.pzvon #pzaiq,html.pzvon #pzaip{z-index:210!important}
 .pzvc.pzvph .pzvcard .pzvchk,.pzvc.pzvph .pzvcard .pzvtr{box-shadow:none}
 /* computer, opened from inside an entry (or a narrow window): a dialog over the page, not a whole plain page
    (STYLE.md, A panel beside a page: navy at 42% behind it; title-2 for its title) */
-.pzvc.pzvfs.pzvdk:not(.sheet){inset:5vh max(24px,calc(50% - 400px));border-radius:20px;overflow:hidden;background:var(--vk);box-shadow:0 0 0 100vmax rgba(10,31,61,.42),0 24px 60px rgba(10,31,61,.28)}
-.pzvc.pzvfs.pzvdk:not(.sheet):not(.navy) .pzvbar{background:var(--vk)}
-.pzvc.pzvfs.pzvdk:not(.sheet):not(.navy) .pzvsc{padding:8px 28px 24px}.pzvc.pzvfs.pzvdk:not(.sheet) .pzvtop{padding:16px 28px 4px}.pzvc.pzvfs.pzvdk:not(.sheet) .pzvbar{padding:14px 28px 18px}
-.pzvc.pzvfs.pzvdk:not(.sheet):not(.navy) h2{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.pzvc.pzvfs.pzvdk:not(.pzvbd){inset:5vh max(24px,calc(50% - 400px));border-radius:20px;overflow:hidden;background:var(--vk);box-shadow:0 0 0 100vmax rgba(10,31,61,.42),0 24px 60px rgba(10,31,61,.28)}
+.pzvc.pzvfs.pzvdk:not(.pzvbd):not(.navy) .pzvbar{background:var(--vk)}
+.pzvc.pzvfs.pzvdk:not(.pzvbd):not(.navy) .pzvsc{padding:8px 28px 24px}.pzvc.pzvfs.pzvdk:not(.pzvbd) .pzvtop{padding:16px 28px 4px}.pzvc.pzvfs.pzvdk:not(.pzvbd) .pzvbar{padding:14px 28px 18px}
+.pzvc.pzvfs.pzvdk:not(.pzvbd):not(.navy) h2{font-size:22px;font-weight:700;letter-spacing:-.02em}
 /* computer: the journey is the panel's content, like New entry (no card inside the card) */
 .pzvc.pzvin:not(.st-intro){background:transparent;box-shadow:none;border-radius:0;min-height:0}
 .pzvc.pzvin .pzvtop{padding:2px 0 4px}.pzvc.pzvin .pzvsc{padding:8px 0 24px}.pzvc.pzvin .pzvbar{padding:14px 0 4px}
@@ -25240,7 +25240,7 @@ html[data-theme="dark"] #app .bd.prsoon,html[data-theme="dark"] #app .prlk2,html
  const vis=el=>!!el&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=="hidden";
  const typing=()=>{const f=document.activeElement;if(!f||f===document.body)return false;if(f.isContentEditable)return true;
   if(f.tagName==="TEXTAREA"||f.tagName==="SELECT")return true;if(f.tagName==="INPUT")return !/^(button|checkbox|radio|range|submit|reset|file|color|image)$/i.test(f.type||"text");return f.getAttribute&&f.getAttribute("role")==="textbox"};
- function dialogOpen(keys){const sel='[role="dialog"],[role="alertdialog"],[aria-modal="true"],#pzvc,#pzmc,#pzad,.pzshs,#twov,#obtr,.sheet.on,.shb.on,#pzsheet';
+ function dialogOpen(keys){const sel='[role="dialog"],[role="alertdialog"],[aria-modal="true"],#pzvc,#pzmc,#pzad,.pzshs,#twov,#obtr,.sheet.on,.shb.on,#pzsheet,.achov,.stkov,.cpc,.phv,.ifbg,.rpov';
   return [...document.querySelectorAll(sel)].some(d=>!W.contains(d)&&vis(d)&&!d.closest("[hidden]")&&(keys||!d.closest("#obtr")))}
  function formOpen(){try{if(typeof cf!=="undefined"&&cf&&cp.v==="form")return true;if(cp&&/^(import|export)$/.test(cp.v||"")&&tab==="cpd"&&pf==="cpd")return true;if(typeof pe!=="undefined"&&pe&&(pe.f||pe.v==="setup"||pe.v==="new"||pe.v==="so"))return true}catch(e){}
   /* any other form: a visible Save button on the page, or a side panel with a form in it */
@@ -25265,12 +25265,21 @@ html[data-theme="dark"] #app .bd.prsoon,html[data-theme="dark"] #app .prlk2,html
    if(Math.abs(right-cur)>.5||!W.style.getPropertyValue("--qar"))W.style.setProperty("--qar",right+"px");W.style.setProperty("--qab","28px")}
   else{const n=document.getElementById("nav"),r=n&&n.getBoundingClientRect();const b=r&&r.height?Math.round(innerHeight-r.bottom+(r.height-64)/2):26;W.style.setProperty("--qar","16px");W.style.setProperty("--qab",Math.max(8,b)+"px")}
   if(h)h.hidden=!DK()}
- let shown=null,barOn=null;
+ let shown=null,barOn=null,dkOff=null,dkOn=null,refocus=0;
+ const acct=()=>{try{return !!(window.PZ&&PZ.on&&PZ.user&&S.acct&&!S.acct.guest)}catch(e){return false}};
  function sync(){if(!W.isConnected)mount();const p=$("qaplus");if(!p)return;const w=want(),b=w||want(true);
+  /* v612: with the one dock (phone), the bar hides wherever the + hides (a form, a sheet or dialog, typing, a
+     full-screen flow); signed-out or guest, the + has no place, so the bar keeps its usual rules */
+  {const off=!!window.PZ_DOCK&&!DK()&&!open&&!w&&acct();if(off!==dkOff){dkOff=off;R.classList.toggle("pzdkoff",off)}}
+  /* the fade and the room at the bottom follow the dock actually showing (not signed out, not in a form) */
+  {const on=!!window.PZ_DOCK&&!DK()&&!dkOff&&navShown();if(on!==dkOn){dkOn=on;R.classList.toggle("pzdkon",on)}}
+  /* the app's own dialog check lifts inert whenever something is added to the page: keep it on while the menu is open */
+  if(open)inert(true);
   if(w!==shown){shown=w;p.hidden=!w;if(!w&&open)close(true);$("qahalo").hidden=!w||!DK()}
   /* the tab bar narrows beside it (phone) and keeps that shape while the keyboard is up; its highlight is measured again */
   if(b!==barOn){barOn=b;R.classList.toggle("pzqaon",b);if(!DK())try{window.dispatchEvent(new Event("resize"))}catch(e){}}
-  if(w)place();if(QA){const o=settle();if(o&&apply(o))home()}}
+  if(w)place();if(QA){const o=settle();if(o&&apply(o))home()}
+  if(refocus){const a=document.activeElement;if(Date.now()-refocus>3000)refocus=0;else if(w&&!p.hidden&&(!a||a===document.body||a===document.documentElement)){refocus=0;try{p.focus({preventScroll:true})}catch(e){}}}}
  window.pzQaSync=sync;
 
  /* ---------- open and close ---------- */
@@ -25350,6 +25359,7 @@ html[data-theme="dark"] #app .bd.prsoon,html[data-theme="dark"] #app .prlk2,html
    if(vo){if(QA.k==="t")QA.ph="voice";return null}
    if(fm){if(newForm())QA.ph="form";else if(QA.ph!=="form")QA=null;return null}   /* editing another entry: not this flow */
    if(finishing)return null;
+   if(QA.ph==="voice")refocus=Date.now();   /* v612: Talk it through closed without a form: focus goes back to the + */
    if(QA.ph==="form"||QA.ph==="voice"){const q=QA;QA=null;if(onLog()&&!same(q))o=q;return o}   /* saved or cancelled */
    if(QA.ph==="snap"){if(Date.now()-QA.sa>60000)QA=null;return null}
    if(QA.k!=="p"||!atStart(QA))QA=null   /* the flow never opened, or you went somewhere else */
@@ -25369,6 +25379,8 @@ html[data-theme="dark"] #app .bd.prsoon,html[data-theme="dark"] #app .prlk2,html
  ["focusin","focusout","resize","scroll"].forEach(ev=>window.addEventListener(ev,()=>{requestAnimationFrame(()=>{try{sync()}catch(e){}})},{passive:true}));
  try{visualViewport&&visualViewport.addEventListener("resize",()=>{try{sync()}catch(e){}})}catch(e){}
  setInterval(()=>{if(document.hidden)return;try{sync()}catch(e){}},400);
+ /* v612: a sheet or dialog added to the page hides the dock at once, not at the next tick */
+ try{let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;try{sync()}catch(e){}})}).observe(document.body,{childList:true})}catch(e){}
  /* the phone CPD log is redrawn by other layers after ours: put the header and row back when they do */
  try{const mo=new MutationObserver(()=>{try{const a=document.getElementById("app");if(a&&!DK()&&tab==="cpd"&&pf==="cpd"&&(!cp.v||cp.v==="list")){const b=a.querySelector(":scope>.nvband");if(b&&(!b.querySelector(":scope>.nvst.qafig")&&a.querySelector(":scope>.nvst")||!a.querySelector(":scope>.qarow")||b.nextElementSibling&&!b.nextElementSibling.classList.contains("qarow")))logPhone(a)}}catch(e){}});
   const go2=()=>{const a=document.getElementById("app");if(a)mo.observe(a,{childList:true})};if(document.getElementById("app"))go2();else document.addEventListener("DOMContentLoaded",go2)}catch(e){}
@@ -26271,6 +26283,97 @@ html.pzau #app .nvst.aufig b:not(.a){color:#fff}
 `;document.head.appendChild(st)}
  /* when a pack starts or changes, keep the sections in step */
  {const h0=home;home=function(){try{if(S&&S.hc)migrate()}catch(e){}return h0.apply(this,arguments)}}
+})();
+
+/* ---------- v612 trial: one dock for the tab bar and the + (phone), and the blurred fade behind it (owner's brief
+   "Bottom bar and +: one dock", 9 Dec 2026; phone canvas "Bottom bar and +", board Bar_Fade, Bar_A_Open with the +
+   open). Portfolio only, behind PZ_DOCK, under 1024px (the computer layout is unchanged).
+   - The tab bar (#nav) is moved into the +'s own container (#qaw), which becomes the dock: fixed 16px from each side
+     and 24px above the bottom edge (above the safe area), the bar and the + side by side, 10px apart, both 56px tall.
+     One fixed container, so the two can't move apart, and nothing in it moves with the page or its bounce.
+   - The bar: white at 92% with a background blur and a hairline edge, two equal tabs 48px tall with the label beside
+     the icon (15px/600); the selected one in a pale blue capsule. It never shrinks on scroll.
+   - The bar and the + hide together (pz_quick.js decides when; html.pzdkoff). The fade and the room at the bottom
+     follow the dock actually showing (html.pzdkon), so signed-out pages, forms and onboarding have neither.
+   - Layers: the dock sits at 64, under sheets and the top row; with the + open it rises to 95 (its scrim is inside it).
+   - Behind the dock, a fade across the bottom of the screen: the page blurs and fades into the background colour.
+     It never takes taps. Every page gets room at the bottom for its last row to scroll clear of it.
+   ---------- */
+(function(){
+ if(window.PZ_ONLY!=="portfolio"||!window.PZ_QADD||!window.PZ_DOCK)return;
+ const R=document.documentElement;
+ const DK=()=>{try{return matchMedia("(min-width:1024px)").matches}catch(e){return false}};
+ let fade=null;
+ function adopt(){const W=document.getElementById("qaw"),n=document.getElementById("nav");
+  const ph=!DK();if(R.classList.contains("pzdock")!==ph)R.classList.toggle("pzdock",ph);
+  if(!fade){fade=document.createElement("div");fade.id="pzdfade";fade.setAttribute("aria-hidden","true")}
+  if(document.body&&!fade.isConnected)document.body.appendChild(fade);
+  if(!W||!n)return;
+  if(ph){if(n.parentElement!==W){const p=W.querySelector(":scope>.qaplus");W.insertBefore(n,p||W.firstChild)}}
+  else if(n.parentElement===W){W.before(n)}}
+ window.pzDockAdopt=adopt;
+ const kick=()=>{try{adopt()}catch(e){console.error("dock",e)}};
+ if(document.body)kick();else document.addEventListener("DOMContentLoaded",kick);
+ window.addEventListener("resize",kick);
+ /* the bar is made by the app when it first draws, and the + mounts after: adopt whichever arrives last */
+ try{new MutationObserver(ms=>{for(const m of ms)for(const x of m.addedNodes){if(x.id==="nav"||x.id==="qaw"){kick();return}}}).observe(document.body||R,{childList:true})}catch(e){}
+ setTimeout(kick,0);
+
+ /* keyboard focus is never left under the dock (the app's own check looks for a bar fixed on its own) */
+ let kb=false;document.addEventListener("keydown",e=>{if(e.key==="Tab"||String(e.key).startsWith("Arrow"))kb=true},true);document.addEventListener("pointerdown",()=>{kb=false},true);
+ document.addEventListener("focusin",e=>{if(!kb||!R.classList.contains("pzdock")||R.classList.contains("pzdkoff"))return;const t=e.target,W=document.getElementById("qaw");
+  if(!t||!t.getBoundingClientRect||(W&&W.contains(t))||t.closest("[aria-modal='true'],[role='dialog'],.ifbg"))return;
+  setTimeout(()=>{if(document.activeElement!==t||!W)return;const r=t.getBoundingClientRect(),top=W.getBoundingClientRect().top;if(r.bottom>top-12)window.scrollBy(0,r.bottom-top+20)},0)});
+
+ const css=document.createElement("style");css.id="pzdockcss";css.textContent=`
+html.pzdock{--pzsab:env(safe-area-inset-bottom,0px);--dk-bar:rgba(255,255,255,.92);--dk-edge:rgba(10,31,61,.08);--dk-ink:#4a6285;--dk-on:#1660e8;--dk-cap:#e3ecff;--dk-bg:#f5f6f8;--dk-bg0:rgba(245,246,248,0);--dk-sh:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06);--dk-solid:#ffffff;--dk-line:#dce4f0}
+@media (prefers-color-scheme:dark){html.pzdock:not([data-theme="light"]){--dk-bar:rgba(14,39,72,.92);--dk-edge:rgba(255,255,255,.10);--dk-ink:#8faed6;--dk-on:#5ca3ff;--dk-cap:rgba(92,163,255,.18);--dk-bg:#081426;--dk-bg0:rgba(8,20,38,0);--dk-sh:0 8px 24px rgba(0,0,0,.35);--dk-solid:#0e2748;--dk-line:#1c3f6e}}
+html.pzdock[data-theme="dark"]{--dk-bar:rgba(14,39,72,.92);--dk-edge:rgba(255,255,255,.10);--dk-ink:#8faed6;--dk-on:#5ca3ff;--dk-cap:rgba(92,163,255,.18);--dk-bg:#081426;--dk-bg0:rgba(8,20,38,0);--dk-sh:0 8px 24px rgba(0,0,0,.35);--dk-solid:#0e2748;--dk-line:#1c3f6e}
+/* the dock: one fixed container */
+html.pzdock #qaw{position:fixed;left:16px;right:16px;bottom:calc(24px + var(--pzsab));height:56px;display:flex;align-items:center;gap:10px;z-index:64;pointer-events:none;margin:0;padding:0;transform:none}
+html.pzdock #qaw>*{pointer-events:auto}
+html.pzdock #qaw>#nav{position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;order:1;flex:1 1 auto;min-width:0;width:auto!important;max-width:none!important;height:56px!important;min-height:0!important;margin:0!important;padding:4px!important;box-sizing:border-box;
+ border-radius:999px!important;background:var(--dk-bar)!important;-webkit-backdrop-filter:blur(20px)!important;backdrop-filter:blur(20px)!important;border:1px solid var(--dk-edge)!important;box-shadow:var(--dk-sh)!important;transform:none!important;opacity:1!important;transition:none!important;align-items:stretch;justify-content:stretch}
+html.pzdock #qaw>#nav>:not(.row){display:none!important}
+html.pzdock #qaw>#nav .row{position:relative;display:flex!important;flex:1 1 auto;min-width:0;height:48px;gap:0!important;margin:0!important;padding:0!important;align-items:stretch;justify-content:stretch}
+html.pzdock #qaw>#nav .nb{flex:1 1 0!important;min-width:0;max-width:none!important;height:48px!important;min-height:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:8px!important;padding:0 6px!important;margin:0!important;border-radius:999px!important;
+ font:600 15px/1.1 Inter,-apple-system,system-ui,sans-serif!important;letter-spacing:0!important;color:var(--dk-ink)!important;background:none!important;white-space:nowrap;text-align:left}
+html.pzdock #qaw>#nav .nb i{width:24px!important;height:24px!important;flex:none;display:flex;align-items:center;justify-content:center;background:none!important;border-radius:0!important;transform:none!important;margin:0!important}
+html.pzdock #qaw>#nav .nb.on{color:var(--dk-on)!important}
+html.pzdock #qaw>#nav .nb:focus-visible{outline:2px solid var(--dk-on);outline-offset:-2px}
+html.pzdock #qaw>#nav .nvcap{background:var(--dk-cap)!important;box-shadow:none!important;border-radius:999px!important}
+html.pzdock #qaw>.qaplus{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;order:2;flex:none;width:56px!important;height:56px!important;margin:0!important}
+html.pzdock #qaw>.qaplus[hidden]{display:none!important}
+/* the + open: the dock rises over the top row (its scrim is inside it), and the bar stays in view over the scrim,
+   not tappable (the page and bar are inert too) */
+html.pzdock.pzqaopen #qaw{z-index:95}
+html.pzdock.pzqaopen #qaw>#nav{z-index:91;pointer-events:none!important}
+/* the choices line up with the dock's right edge, 22px above it */
+html.pzdock #qaw .qamenu{right:16px!important;bottom:calc(24px + var(--pzsab) + 78px)!important}
+/* hidden together */
+html.pzdock.pzdkoff #qaw>#nav{visibility:hidden!important}
+/* the fade behind it */
+#pzdfade{display:none}
+html.pzdkon #pzdfade{display:block;position:fixed;left:0;right:0;bottom:0;height:calc(132px + var(--pzsab));z-index:60;pointer-events:none;
+ background:linear-gradient(180deg,var(--dk-bg0) 0,var(--dk-bg) 100%);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+ -webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.6) 40%,#000 75%);mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.6) 40%,#000 75%)}
+/* room for the last row to scroll clear of the fade and the dock */
+html.pzdock body{padding-bottom:0!important}
+html.pzdkon body #app{padding-bottom:calc(140px + var(--pzsab))!important}
+/* the phone's sheets share one shape: rounded top corners only, content padded for the safe area */
+html.pzdock :is(.ifbg .ifsh,.rpov .rpsh,#pzvc.pzvph .pzvsh,#app .pmd.prsheet){border-radius:24px 24px 0 0!important}
+html.pzdock .ifbg .ifsh{padding-bottom:calc(20px + var(--pzsab))!important}
+html.pzdock .rpov .rpsh{padding-bottom:calc(22px + var(--pzsab))!important}
+html.pzdock #pzvc.pzvph .pzvsh{padding-bottom:calc(26px + var(--pzsab))!important}
+/* glass fallback: a solid bar and a plain fade where blur isn't available, or less transparency or more contrast is asked for */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html.pzdock #qaw>#nav{background:var(--dk-solid)!important}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){html.pzdock #qaw>#nav{background:var(--dk-solid)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:var(--dk-line)!important}html.pzdkon #pzdfade{-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* a phone on its side: a shorter fade */
+@media (max-height:480px){html.pzdkon #pzdfade{height:calc(88px + var(--pzsab))}}
+/* very small phones: the gap gives way before a label does */
+@media (max-width:340px){html.pzdock #qaw{gap:6px;left:12px;right:12px}html.pzdock #qaw>#nav .nb{gap:6px!important;padding:0 4px!important}}
+`;
+ (document.head||R).appendChild(css);
 })();
 
 /* ===================== v596: one type scale for headings (owner 4 Dec 2026, 20:30) =====================
