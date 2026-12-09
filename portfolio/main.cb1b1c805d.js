@@ -2352,7 +2352,7 @@ function svToPre(){if(!cf||!preOn())return;const F=fwOf(cf),r=cf.r||{},g=k=>Stri
 function svPreNote(){const v=cf&&cf.sv;if(!v||v.o||svKey(v.k)!=="preceptorship meeting")return "";
  if(preOn())return `<div class="note svp"><b>This belongs with your preceptorship.</b> Recorded there, its actions are tracked and it can link to a review. It still shows in your CPD log.<button class="go" onclick="svToPre()">Record it in Preceptorship</button><small>What you've typed here comes with you.</small></div>`;
  let on=false;try{on=showPre()}catch(e){}
- return `<p class="tag svl">${on?"Set up Preceptorship from your Portfolio to track goals, actions and review dates.":"Doing a preceptorship? Turn it on in Profile, under Portfolio tools, to track goals, actions and review dates."}</p>`}
+ return `<p class="tag svl">${on?"Set up Preceptorship from your Portfolio to track goals, actions and review dates.":"Doing a preceptorship? Turn it on in Settings, under Portfolio, to track goals, actions and review dates."}</p>`}
 (function(){const st=document.createElement("style");st.textContent=`.svp{margin:10px 0 0}.svp .go{margin:10px 0 4px}.svp small{display:block;color:var(--mute);text-align:center}
 .swp .pmr{width:100%}`;document.head.appendChild(st)})();
 function cpdScreen(){
@@ -2477,7 +2477,7 @@ function portHome(){
  const card=(ic,t,s,go)=>`<button class="opt" onclick="${go}"><div class="row"><b>${ic} ${t}</b><span>${s}</span></div></button>`;
  app.innerHTML=head()+tabs()+`<h1 style="font-size:1.6rem;margin:6px 0 2px">Portfolio</h1><p class="tag" style="margin:0 0 10px">Your learning, competencies and career in one place.</p>`+
  card("📒","CPD log",n+(n===1?" entry":" entries"),"pf='cpd';cp.v='list';home()")+(showPlc()?card("🏥","Placements",esc((()=>{const L=plcL(),n=L.find(x=>plcStat(x)==="now"),u=L.filter(x=>plcStat(x)==="up").sort((a,b)=>a.st.localeCompare(b.st))[0];return n?"Day "+(1-daysTo(n.st)):u?"Starts in "+daysTo(u.st)+" days":fmtHr(plcTot())+"h logged"})()),"pl.stg=null;openPlc('list')"):"")+(showPre()?card("🧭","Preceptorship",esc(window.preTileS?preTileS(ps):ps),"pf='pre';pe=null;home();window.scrollTo(0,0)"):"")+(S.qualAt&&!showPlc()&&(plcL().length||(S.otj||[]).length||Object.keys(S.ksb||{}).length)?`<div class="sec">Pre-registration record</div>`+(plcL().length?card("🏥","Placements",fmtHr(plcTot())+"h logged","pl.stg=null;openPlc('list')"):"")+(!showApp()&&((S.otj||[]).length||Object.keys(S.ksb||{}).length)?card("🧾","Off-the-job log and KSBs","kept","pf='otj';kz=null;home()"):""):"")+card("✅","Competencies",ind+" of "+cs.length,"pf='comp';cmf=null;home()")+(showApp()?card("🧾","Off-the-job log and KSBs",esc(fmtH(otjEnt(isoD(new Date()).slice(0,7)).reduce((a,e)=>a+(e.m||0),0)))+" this month","pf='otj';kz=null;home()"):"")+
- (showHc()?`<div class="sec">Registration</div>`+card("🛡️","HCPC audit pack",(()=>{const H=S.hc;const go=!!H&&!!(H.setUp||String(H.name||"").trim()||String(H.hist||"").trim()||String(H.stmt||"").trim()||(H.pick||[]).length||Object.keys(H.ev||{}).length||H.reg||String(H.no||"").trim());if(!go)return "Start";const C=hcChecks();return C.every(c=>c[0])?"Ready":"In progress"})(),"hcLand()"):"")+(showIv()?`<div class="sec">Career</div>`+card("💼","Interview prep",esc(ivPortSt()),"openIv()"):"")+`${card("📄","Appraisals",esc(apPortAl()||apPortN()),"apHome()","Prepare for each appraisal or PADR, and keep a record of them")}<button class="opt" style="text-align:center;margin-top:14px" ${n||P||Object.keys(V).length?"":"disabled"} onclick="cp.x='all';cp.v='export';pf='cpd';home()">Export everything</button><div class="note">Your own tracker. Your trust's records are the official ones, and sign-off has to come from a supervisor.</div><p class="tag">${showApp()&&showPre()&&showIv()?"":"Looking for "+[showApp()?"":"the off-the-job log",showPre()?"":"preceptorship",showIv()?"":"interview prep"].filter(Boolean).join(" or ")+"? Turn it on in Profile, under Portfolio tools."}</p><p class="tag">Saved on this device only. Export a copy now and then.</p>`;
+ (showHc()?`<div class="sec">Registration</div>`+card("🛡️","HCPC audit pack",(()=>{const H=S.hc;const go=!!H&&!!(H.setUp||String(H.name||"").trim()||String(H.hist||"").trim()||String(H.stmt||"").trim()||(H.pick||[]).length||Object.keys(H.ev||{}).length||H.reg||String(H.no||"").trim());if(!go)return "Start";const C=hcChecks();return C.every(c=>c[0])?"Ready":"In progress"})(),"hcLand()"):"")+(showIv()?`<div class="sec">Career</div>`+card("💼","Interview prep",esc(ivPortSt()),"openIv()"):"")+`${card("📄","Appraisals",esc(apPortAl()||apPortN()),"apHome()","Prepare for each appraisal or PADR, and keep a record of them")}<button class="opt" style="text-align:center;margin-top:14px" ${n||P||Object.keys(V).length?"":"disabled"} onclick="cp.x='all';cp.v='export';pf='cpd';home()">Export everything</button><div class="note">Your own tracker. Your trust's records are the official ones, and sign-off has to come from a supervisor.</div><p class="tag">${showApp()&&showPre()&&showIv()?"":"Looking for "+[showApp()?"":"the off-the-job log",showPre()?"":"preceptorship",showIv()?"":"interview prep"].filter(Boolean).join(" or ")+"? Turn it on in Settings, under Portfolio."}</p><p class="tag">Saved on this device only. Export a copy now and then.</p>`;
 }
 /* preceptorship */
 const preReviewPts=L=>{const a=[["w1","Initial meeting (first week)",0],["m1","4-week review",1],["m3","3-month review",3],["m6","6-month review",6],["m9","9-month review",9]].filter(x=>x[2]<L);a.push(["fin","Final review",L]);return a};
@@ -8210,7 +8210,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v613";let rpCtx=null,rpCat=null;
+ const RP_VER="v614";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -10628,7 +10628,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
   window.obTools=function(){const r=S.role,ids=toolsFor(r),key=[r,S.band,S.nq?1:0,S.oth||""].join("|"),W=S.obW||{};wT=W.t||null;wTK=W.k||"";wTouch=W.u||0;
    if(!wT||(key!==wTK&&!wTouch)){wT={};ids.forEach(k=>{wT[k]=obDef(k)})}else ids.forEach(k=>{if(!(k in wT))wT[k]=obDef(k)});wTK=key;S.obW={t:wT,k:wTK,u:wTouch};save();
    const ck=(on,n,d,cl,lock)=>`<button class="ock${on?" on":""}${lock?" oblk":""}" role="checkbox" aria-checked="${on}"${lock?' aria-disabled="true"':""} onclick="${cl}"><i>${on?"✓":""}</i><span><b>${n}</b><br><small style="color:var(--mute)">${d}</small></span></button>`;
-   app.innerHTML=bk(`welcome('${S.obK==="pl"||S.obK==="b5"?"prot":"start"}')`)+hd("Which tools do you want?","Your CPD log is always on. We've ticked the tools that usually fit your role. You can change this any time in Profile.")+
+   app.innerHTML=bk(`welcome('${S.obK==="pl"||S.obK==="b5"?"prot":"start"}')`)+hd("Which tools do you want?","Your CPD log is always on. We've ticked the tools that usually fit your role. You can change this any time in Settings, under Portfolio.")+
     ck(true,"CPD log","Always on: courses, reading, teaching and supervision, with photos and reflections.","",true)+
     ids.map(k=>{const t=TOOLS.find(x=>x[0]===k);return ck(!!wT[k],t[1],t[2],`obWtg('${k}')`)}).join("")+
     `<button class="go" onclick="obTgo()">Continue</button>`};
@@ -10687,9 +10687,9 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
   const clickTxt=(sel,re)=>{const b=[...document.querySelectorAll(sel)].find(x=>re.test(x.textContent));if(b)b.click()};
   const ONCRESET=()=>{try{oc.sc=null;oc.p=0;oc.ck={}}catch(e){}};
   const CPDRESET=()=>{try{if(window._obCf){cf=null;cp.v="list";window._obCf=0}}catch(e){}};
-  const pfD=()=>{if(window.PZ_ONLY==="portfolio")return S.role==="stu"||S.role==="app"?"Your CPD log, with your development plan and appraisals.":"Your CPD log, and tools like Preceptorship and the HCPC audit pack. Choose which tools to show in Profile.";const r=S.role,x=showApp()?", apprenticeship tools":"",y=showPre()?", preceptorship":"",z=showPlc()?", placements":"";
+  const pfD=()=>{if(window.PZ_ONLY==="portfolio")return S.role==="stu"||S.role==="app"?"Your CPD log, with your development plan and appraisals.":"Your CPD log, and tools like Preceptorship and the HCPC audit pack. Choose which tools to show in Settings, under Portfolio.";const r=S.role,x=showApp()?", apprenticeship tools":"",y=showPre()?", preceptorship":"",z=showPlc()?", placements":"";
    const L=[showPre()?"preceptorship":"","competencies",showIv()?"interview prep":"",showApp()?"apprenticeship tools":"",showPlc()?"placements":""].filter(Boolean),ls=L.length>1?L.slice(0,-1).join(", ")+" and "+L[L.length-1]:L[0];
-    return "Your CPD log, with "+ls+(r==="stu"||r==="app"?", ready for your sign-offs and reviews":", and packs for your appraisal"+(showHc()?" and for HCPC audit":""))+". Choose which tools show in Profile."};
+    return "Your CPD log, with "+ls+(r==="stu"||r==="app"?", ready for your sign-offs and reviews":", and packs for your appraisal"+(showHc()?" and for HCPC audit":""))+". Choose which tools show in Settings, under Portfolio."};
   const learnAt=v=>{if(tab!==v&&lv==="map"&&!curPack&&!window.spV&&(tab==="found"||tab==="packs")){const y=window.scrollY;lnGo(v);window.scrollTo({top:y,behavior:"auto"});requestAnimationFrame(()=>window.scrollTo({top:y,behavior:"auto"}));setTimeout(()=>window.scrollTo({top:y,behavior:"auto"}),60)}else if(tab!==v){S.lnView=v;tab=v;curPack=null;lv="map";window.spV=null;home()}else if(lv!=="map"||curPack||window.spV){curPack=null;lv="map";window.spV=null;home()}};
   const TOUR=[
    {ch:"Learn",g:"learn",pre:()=>learnAt("found"),s:".plnw,.nx.plnc",t:"Your plan",d:()=>S.plan?"Built from your answers. Next up is always here: tap it to start your next lesson. Change the plan any time.":"Your plan lives here. Pick one whenever you're ready: a pathway, a placement or a speciality."},
@@ -10718,7 +10718,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
     fr:[{w:1200,act:tk=>typeIn("#cf-l","How to spot early signs of sepsis and when to escalate.",tk)}]},
    {ch:"Portfolio",g:"cpd",pre:()=>{if(!window._obCf){cpdNew();window._obCf=1}},s:()=>{const r=document.getElementById("cfr-ph");if(r)return [r];const h=[...document.querySelectorAll("#app .cfl")].find(x=>/Photos/.test(x.textContent));if(!h)return[];const o=[h];let n=h.nextElementSibling;for(let i=0;i<2&&n;i++){o.push(n);n=n.nextElementSibling}return o},t:"Add a photo",d:()=>"Open Photos and evidence to take a photo of a certificate, agenda or slides, or choose files. It stays on this device."},
    {ch:"Portfolio",g:"cpd",pre:()=>{if(!window._obCf){cpdNew();window._obCf=1}},s:()=>{const b=[...document.querySelectorAll("#app .go")].pop();return b},t:"Save",d:()=>"Save the entry. It goes into your log, counts towards your audit pack and can be exported. This example won't be saved."},
-   {ch:"Portfolio",g:"cpd",rr:1,pre:()=>{CPDRESET();pf="home";cp.v="list";home();window.scrollTo(0,0)},s:()=>{const h=[...document.querySelectorAll("#app .sec")].find(x=>/^Your tools/.test(x.textContent.trim()));if(!h)return[];const o=[h];let n=h.nextElementSibling;while(n&&!n.matches(".sec")&&o.length<4){o.push(n);n=n.nextElementSibling}return o},pos:"top",t:"Your tools",d:()=>"The tools you've chosen sit together on Portfolio. Choose which ones show in Profile."},
+   {ch:"Portfolio",g:"cpd",rr:1,pre:()=>{CPDRESET();pf="home";cp.v="list";home();window.scrollTo(0,0)},s:()=>{const h=[...document.querySelectorAll("#app .sec")].find(x=>/^Your tools/.test(x.textContent.trim()));if(!h)return[];const o=[h];let n=h.nextElementSibling;while(n&&!n.matches(".sec")&&o.length<4){o.push(n);n=n.nextElementSibling}return o},pos:"top",t:"Your tools",d:()=>"The tools you've chosen sit together on Portfolio. Choose which ones show in Settings, under Portfolio."},
    {ch:"Portfolio",g:"cpd",rr:1,pre:()=>{CPDRESET();openGr("fb")},s:()=>{const t=document.querySelector("#app .seg[role=tablist]");if(!t)return[];const o=[t];let n=t.nextElementSibling;while(n&&o.length<3){o.push(n);n=n.nextElementSibling}return o},pos:"top",t:"Feedback",d:()=>"Keep feedback from colleagues, or send them a link so they can write it themselves.",
     fr:[{w:2200,act:()=>grTab("sw"),c:"SWOC: where you're strong, where you're growing, and what could help or get in the way."},{w:2600,act:()=>grTab("pl"),c:"Goals: what you want to work on next."},{w:2600,act:()=>grTab("ap"),c:"Action plan: the steps of all your goals in one list, ticked off as you go."},{w:2400,act:()=>grTab("fb"),c:"Together they're your development plan, and what an appraisal asks for."}]},
    {ch:"Portfolio",g:"cpd",rr:1,pre:()=>{CPDRESET();apHome()},s:()=>{const b=document.getElementById("apstart")||document.getElementById("apcont");if(!b)return[];const o=[b],n=b.nextElementSibling;if(n&&n.matches("p.tag"))o.push(n);return o},pos:"top",t:"Appraisals",d:()=>"Set up each appraisal, write your notes on the year, and keep a record of every one you finish."},
@@ -10730,7 +10730,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    {ch:"Profile",g:"me",s:()=>{const h=[...document.querySelectorAll("#app .mgh")].find(x=>/Learning/.test(x.textContent));return h?h.nextElementSibling:document.querySelector("#app .nvfl")},t:"Profile",d:()=>"Your plan, daily time and role, plus settings and the Classic look. "+(SHORT?"Help has the full tour, with every screen and tool.":"You can take this tour again from Help.")}];
   if(window.PZ_ONLY==="portfolio"){for(let i=TOUR.length-1;i>=0;i--)if(TOUR[i].g!=="cpd"&&TOUR[i].g!=="me")TOUR.splice(i,1);
    /* v505: the Profile step points at About you, with Portfolio wording */
-   const P=TOUR.find(x=>x.g==="me");if(P){P.s=()=>{const h=document.querySelector("#app .abg");return h?[h,h.nextElementSibling].filter(Boolean):(document.querySelector("#app .mgrp")||[])};P.d=()=>"Your details and career history, which Portfolio tools are on, your account and help. "+(SHORT?"Help has the full tour, with every tool.":"You can take this tour again from Help.")}}
+   const P=TOUR.find(x=>x.g==="me");if(P){P.s=()=>{const h=document.querySelector("#pzpf .pzsg1")||document.querySelector("#app .mgrp");return h?[h]:[]};P.d=()=>"Your details, career history and achievements. Settings has your Portfolio tools, reminders, account and help. "+(SHORT?"Settings, under Help, has the full tour, with every tool.":"You can take this tour again from Settings, under Help.")}}
   /* v526d: steps for tools that are switched off aren't counted */
   /* v546 (f2783): after setup, a short tour; Help has the full one */
   {const y=TOUR.find(x=>x.t==="Your plan");if(y)y.on=()=>!!S.plan}
@@ -11162,7 +11162,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    /* v456: a sign-out that was still on its last backup when the tab closed */
    if(S.pzOut){const u=S.pzOut;delete S.pzOut;try{save()}catch(e){}
     if(S.acct&&!S.acct.guest&&S.acct.uid===u){if(!localOnlyN()&&!unsynced())PZ.signOut(true);
-     else setTimeout(()=>{try{toast("Sign-out didn't finish because some changes aren't backed up yet. Go to Profile, then Account, to try again.")}catch(e){}},1500)}}
+     else setTimeout(()=>{try{toast("Sign-out didn't finish because some changes aren't backed up yet. Go to Settings, then Account, to try again.")}catch(e){}},1500)}}
    if(!S.acct&&(S.signedOut||(S.sy&&S.sy.uid))){const had=ACCT_K.some(k=>S[k]!==undefined)||!!S.sy;if(had){dropAcct();try{save()}catch(e){}wipePhotos()}}
    /* v525: no accountless Portfolio. A session left on this device from before invitations is deleted, with its photos */
    if(window.PZ_ONLY==="portfolio"&&S.acct&&S.acct.guest){dropAcct();delete S.acct;delete S.acctLater;delete S.signedOut;try{save()}catch(e){}wipePhotos();window.pzGuestGone=1}
@@ -12799,7 +12799,7 @@ function portHome(){
   (S.qualAt&&!showPlc()&&(plcL().length||(S.otj||[]).length||Object.keys(S.ksb||{}).length)?(plcL().length?card("🏥","Placements",fmtHr(plcTot())+"h logged","pl.stg=null;openPlc('list')","Kept from your training"):"")+(!showApp()&&((S.otj||[]).length||Object.keys(S.ksb||{}).length)?card("🧾","Off-the-job log and KSBs","kept","pf='otj';kz=null;home()","Kept from your apprenticeship"):""):"");
  app.innerHTML=head()+tabs()+`<h1 style="font-size:1.6rem;margin:6px 0 2px">Portfolio</h1><p class="tag" style="margin:0 0 10px">Your learning, competencies and career in one place.</p>`+pfStrip()+pfHero()+
  (tools?`<div class="sec">Your tools</div>`+tools:"")+
- `<button class="opt" style="text-align:center;margin-top:14px" ${n||P||Object.keys(V).length?"":"disabled"} onclick="cp.x='all';cp.v='export';pf='cpd';home()">Export everything</button><div class="note">Your own tracker. Your trust's records are the official ones, and sign-off has to come from a supervisor.</div><p class="tag">${showApp()&&showPre()&&showIv()?"":"Looking for "+[showApp()?"":"the off-the-job log",showPre()?"":"preceptorship",showIv()?"":"interview prep"].filter(Boolean).join(" or ")+"? Turn it on in Profile, under Portfolio tools."}</p><p class="tag">Saved on this device only. Export a copy now and then.</p>`;
+ `<button class="opt" style="text-align:center;margin-top:14px" ${n||P||Object.keys(V).length?"":"disabled"} onclick="cp.x='all';cp.v='export';pf='cpd';home()">Export everything</button><div class="note">Your own tracker. Your trust's records are the official ones, and sign-off has to come from a supervisor.</div><p class="tag">${showApp()&&showPre()&&showIv()?"":"Looking for "+[showApp()?"":"the off-the-job log",showPre()?"":"preceptorship",showIv()?"":"interview prep"].filter(Boolean).join(" or ")+"? Turn it on in Settings, under Portfolio."}</p><p class="tag">Saved on this device only. Export a copy now and then.</p>`;
 }
 /* how XP works (web Portfolio) */
 function pfXpScreen(){const X=pfXp(),bar=window.segBar?segBar(Array.from({length:10},(_,j)=>Math.max(0,Math.min(1,X.f*10-j)))):"";
@@ -16950,7 +16950,7 @@ try{(function(){
   try{document.querySelectorAll("#nav [data-k]").forEach(b=>{if(b.dataset.k!=="cpd"&&b.dataset.k!=="me")b.remove()});
    document.querySelectorAll("#app .nvlist > *,#app .opt,#app .chipw button").forEach(b=>{if(NOPE.test(b.textContent.trim()))b.remove()});
    document.querySelectorAll("#app .nvband p,#app .nvband .tag").forEach(p=>{if(/learning, competencies and career/.test(p.textContent))p.textContent="Your CPD, evidence and portfolio tools in one place."});
-   document.querySelectorAll("#app p.tag").forEach(p=>{const t=p.textContent;if(/^Looking for .*Turn it on in Profile/.test(t)){if(/preceptorship/.test(t))p.textContent="Looking for Preceptorship? Turn it on in Profile, under Portfolio tools.";else p.remove()}})}catch(e){}return r};
+   document.querySelectorAll("#app p.tag").forEach(p=>{const t=p.textContent;if(/^Looking for .*Turn it on in Profile/.test(t)){if(/preceptorship/.test(t))p.textContent="Looking for Preceptorship? Turn it on in Settings, under Portfolio.";else p.remove()}})}catch(e){}return r};
  /* v466: preceptorship is in the Portfolio, but competencies wait for their specialist review, so the preceptorship
     page leaves out its Competencies section here */
  if(typeof window.preCmH==="function")window.preCmH=function(){return ""};
@@ -17684,7 +17684,7 @@ try{(function(){
    `<label class="s2lb" for="au-e">Email</label><input id="au-e"${inv1("au-e")} class="s2in" type="email" inputmode="email" autocomplete="email" autocapitalize="off" maxlength="120" value="${E2(au.email)}" oninput="au.email=this.value;auClr()" ${errFor()==="au-e"?"":'aria-describedby="s2eh"'} enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}">`+
    `<p class="s2hint" id="s2eh">Use a personal email if you can, so your portfolio moves with you between trusts.</p>`+
    box(!!au.agree,`I'm 18 or over and I agree to the <span class="s2u">Terms</span>`,"","au.agree=!au.agree;auClr();s2Keep()","s2agree").replace('id="s2agree"','id="s2agree"'+inv1("s2agree"))+
-   box(!!au.news,"Email me occasional Phyzly news","Optional. Change this any time in Profile.","au.news=!au.news;s2Keep()")+
+   box(!!au.news,"Email me occasional Phyzly news","Optional. Change this any time in Settings, under Account.","au.news=!au.news;s2Keep()")+
    err()+`<button class="s2btn s2dk" ${au.busy?"disabled":""} onclick="auSend()">${au.busy?"Sending…":"Email me a code"}</button></div>`+
    `<p class="s2fine2">Read the <button class="lnk s2ln2" onclick="auLegal('terms')">Terms</button> and how your data is used in the <button class="lnk s2ln2" onclick="auLegal('privacy')">Privacy policy</button>.</p>`+
    `<p class="s2fine2">Already have an account? <button class="lnk s2ln2" onclick="auGo('form','in')">Log in</button></p>`}
@@ -17863,15 +17863,15 @@ try{(function(){
  window.s2RemTg=function(k){const r=rem();r[k]=r[k]?0:1;S.rem=r;save();s2Keep()};
  function rhythm(){const r=rem(),ok=pushOk(),ios=isIos()&&!(navigator.standalone||matchMedia("(display-mode: standalone)").matches);
   delete S.obPhoto;
-  const note=S.s2rn?`<div class="s2note" role="status"><p>${E2(S.s2rn)}</p></div>`:ok?`<p class="s2fine2 s2l">Your phone asks for permission next. Change these any time in Profile.</p>`:
-   `<div class="s2note"><p>${ios?"To get reminders on an iPhone, add Phyzly to your Home Screen first: tap Share, then Add to Home Screen. Then turn them on in Profile.":"This browser can't show reminders. Your choices are saved, and you can turn reminders on in Profile on another device."}</p></div>`;
+  const note=S.s2rn?`<div class="s2note" role="status"><p>${E2(S.s2rn)}</p></div>`:ok?`<p class="s2fine2 s2l">Your phone asks for permission next. Change these any time in Settings, under Reminders and feedback.</p>`:
+   `<div class="s2note"><p>${ios?"To get reminders on an iPhone, add Phyzly to your Home Screen first: tap Share, then Add to Home Screen. Then turn them on in Settings, under Reminders and feedback.":"This browser can't show reminders. Your choices are saved, and you can turn reminders on in Settings on another device."}</p></div>`;
   return ohead(4,"s2Go('s2e')","","Set your rhythm","CPD sticks when it has a slot.")+
    `<div class="s2card">${weekStrip(r)}</div><div class="s2card s2list">${remRows(r,"s2RemTg")}</div><p class="s2fine2 s2l s2sun">${SUNLINE}</p>${note}`+
    `<div class="s2bar">${S.s2rn||!ok?`<button class="s2btn s2dk" onclick="s2RemDone(0)">Continue</button>`:`<button class="s2btn s2dk" onclick="s2RemOn()">Turn on reminders</button><button class="s2btn s2tx" onclick="s2RemDone(0)">Not now</button>`}</div>`}
  window.s2RemDone=function(on){delete S.s2rn;const r=rem();r.on=on?1:0;S.rem=r;save();go("s2d")};
  window.s2RemOn=async function(){const b=document.querySelector("#app .s2bar .s2dk");if(b){b.disabled=true;b.textContent="Turning on…"}
   const res=await s2Push(rem());if(res==="ok"){delete S.s2rn;return s2RemDone(1)}
-  S.s2rn=res==="denied"?"Reminders are off because notifications weren't allowed. You can allow them in your phone's settings, then turn reminders on in Profile.":"We couldn't turn on reminders just now. Your choices are saved, so try again from Profile.";
+  S.s2rn=res==="denied"?"Reminders are off because notifications weren't allowed. You can allow them in your phone's settings, then turn reminders on in Settings.":"We couldn't turn on reminders just now. Your choices are saved, so try again from Settings.";
   const r=rem();r.on=0;S.rem=r;save();s2Keep()};
  /* web push: the public key comes from the push function; the device's subscription and choices go in push_subs */
  const b64u=s=>{const p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...b].map(c=>c.charCodeAt(0)))};
@@ -17931,7 +17931,7 @@ try{(function(){
    p.innerHTML=`<div class="s2solid" aria-hidden="true"></div><div class="s2glow s2pglow" aria-hidden="true"></div><span class="s2pwm" aria-hidden="true">Phy<span class="z">z</span>ly</span>`+
     `<div class="s2obs s2pgs"><span class="s2pgl">Getting set up</span><div class="s2psg" role="img">${[0,1,2,3,4].map(()=>`<span class="s2sg"><i></i></span>`).join("")}</div></div>`+
     `<ol class="s2obs s2psl">${NAMES.map((nm,i)=>`<li class="s2sr"><span class="s2mk" aria-hidden="true"></span><span>${nm}</span></li>`).join("")}</ol>`+
-    `<p class="s2obs s2pft">Five short steps. You can change any of it later in Profile.</p>`;document.body.appendChild(p)}
+    `<p class="s2obs s2pft">Five short steps. You can change any of it later in Profile and Settings.</p>`;document.body.appendChild(p)}
   p.querySelector(".s2psg").setAttribute("aria-label",`Step ${n} of 5`);
   p.querySelectorAll(".s2psg .s2sg").forEach((g,i)=>g.classList.toggle("on",i<n));
   p.querySelectorAll(".s2psl .s2sr").forEach((li,i)=>{const k=i+1;li.className="s2sr"+(k===n?" cur":k<n?" done":"");if(k===n)li.setAttribute("aria-current","step");else li.removeAttribute("aria-current");
@@ -19370,7 +19370,7 @@ html[data-theme="dark"] #app :is(.rlcard,.rfctl,.rfl2){box-shadow:none}
    `<div class="rlcard rlside rfsc"><h2 class="rlsh">Where they came from</h2><ul class="rll" role="list">`+
    `<li><button type="button" class="rfe${rfF==="_here"?" on":""}" aria-pressed="${rfF==="_here"}" onclick="rfFilt(${rfF==="_here"?"null":"'_here'"})"><span class="rltx"><b>Added here</b></span><span class="rfn">${here}</span>${SV(IC.chev,18)}</button></li>`+
    E.map(e=>{const k=new Set();tLines(e.ref).forEach(t=>k.add("t"+h32(norm(t))));erf(e).forEach(r=>k.add(rkey(r)));return `<li><button type="button" class="rfe${rfF===e.id?" on":""}" aria-pressed="${rfF===e.id}" onclick="rfFilt(${rfF===e.id?"null":J(e.id)})"><span class="rltx"><b>${E2(ttl(e))}</b></span><span class="rfn">${k.size}</span>${SV(IC.chev,18)}</button></li>`}).join("")+
-   `</ul></div><p class="rlnote">Your usual style is set in Profile.</p></section>`}
+   `</ul></div><p class="rlnote">Your usual style is set in Settings, under Portfolio.</p></section>`}
  const lsCount=l=>{const ks=new Set(all().map(x=>x.k));return l.k.filter(k=>ks.has(k)).length};
  function chipsHtml(){const LS=lists();if(!LS.length)return "";return `<div class="vchips" role="group" aria-label="Your lists"><button type="button" class="vch${!lv?" on":""}" aria-pressed="${!lv}" onclick="rfList(null)">All references</button>${LS.map(l=>`<button type="button" class="vch${lv===l.id?" on":""}" aria-pressed="${lv===l.id}" onclick="rfList(${J(l.id)})">${E2(l.n)}</button>`).join("")}</div>`}
  function ctlHtml(){const k=sty(),A2=all();if(!A2.length)return `<p class="rfok" id="rfok" role="status">${okMsg?SV(IC.ok,18,"currentColor",2.4)+E2(okMsg):""}</p>`;const L0=lv?lists().find(l=>l.id===lv):null;
@@ -22150,7 +22150,7 @@ html.pzlg #app .dkr>.pzdrhd{margin:-2px 0 12px}
  function intro(){return `<section class="pzdrn pzcapn pzc2in" id="pzc2in" aria-labelledby="pzc2in-h"><button type="button" class="pzcapx" aria-label="Close" onclick="pzCapIntro(0)">${ic(P.x,18)}</button><div class="pzc2r"><span class="pzc2g">${ic(P.tray)}</span><div><h2 id="pzc2in-h">New: send things to Phyzly</h2><p>Forward a certificate or a course email to your own Phyzly address. It goes into your inbox here, ready to log when you are.</p></div></div><div class="pzdrnb"><button type="button" class="go" onclick="pzCapIntro(1)">Set it up</button><button type="button" class="pzc2tx" onclick="pzCapIntro(0)">Not now</button></div></section>`}
  window.pzCapIntro=function(go){S.capIntro=1;save();try{if(go&&typeof cf!=="undefined"&&cf&&cp.v==="form")return}catch(e){}const c=document.getElementById("pzc2in");if(c)c.remove();
   if(go){try{pzCapOpen()}catch(e){}return}
-  say("Closed. Capture from anywhere is in Profile.");setTimeout(()=>{const h=[document.querySelector("#app .dkl .pzlc button"),document.querySelector("#app>.cpa2 button"),document.getElementById("qaplus")].find(b=>b&&b.getClientRects().length)||document.querySelector("#app h1");if(h){if(h.tagName==="H1")h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}},60)};
+  say("Closed. Capture from anywhere is in Settings, under Portfolio.");setTimeout(()=>{const h=[document.querySelector("#app .dkl .pzlc button"),document.querySelector("#app>.cpa2 button"),document.getElementById("qaplus")].find(b=>b&&b.getClientRects().length)||document.querySelector("#app h1");if(h){if(h.tagName==="H1")h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}},60)};
  function placeIntro(){const a=A();if(!a)return;const here=tab==="cpd"&&pf==="cpd"&&(cp.v==="list"||!!a.querySelector(".dkr"));
   const old=document.getElementById("pzc2in");if(!here||!introOk()||document.getElementById("pzdr")){if(old)old.remove();return}
   if(old)return;const at=a.querySelector(".dkl>.pzlc")||a.querySelector(":scope>.cpa2");if(!at)return;at.insertAdjacentHTML("afterend",intro());
@@ -23210,6 +23210,10 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
    (all.length?`<div class="pzach-g" style="--per:3">${all.slice(0,3).map(x=>medBtn(x,DK()?64:60)).join("")}</div>`:"")+
    (nx?`<div class="pzach-nx">${medal(nx.d,{s:40,next:true,pc:nx.pc})}<span><b>Next: ${E2(nx.d.title)}</b><small>${E2(togo(nx))}</small></span><span class="pzach-bar" role="img" aria-label="${Math.round(nx.pc*100)}%"><i style="width:${Math.round(nx.pc*100)}%"></i></span></div>`:"")+`</section>`}
 
+ /* v614: Profile's Achievements card: the three latest medals (the real medal buttons), the count, and the empty state */
+ window.pzAchProfile=function(sz){try{const seen=new Set(),all=earnedList(),latest=all.slice().sort((a,b)=>String(b.at).localeCompare(String(a.at))).filter(x=>{if(seen.has(x.d.id))return false;seen.add(x.d.id);return true}),nx=nextUp()[0];
+  return {n:latest.length,top:latest.length?`<div class="pzach-g" style="--per:3">${latest.slice(0,3).map(x=>medBtn(x,sz||60)).join("")}</div>`:"",
+   next:nx?`<div class="pzach-nx">${medal(nx.d,{s:40,next:true,pc:nx.pc})}<span><b>Next: ${E2(nx.d.title)}</b><small>${E2(togo(nx))}</small></span><span class="pzach-bar" role="img" aria-label="${Math.round(nx.pc*100)}%"><i style="width:${Math.round(nx.pc*100)}%"></i></span></div>`:""}}catch(e){console.error("ach",e);return null}};
  function col1(a){const hero=a.querySelector(":scope>.pfhero");if(!hero)return;let w=a.querySelector(":scope>.pzcol1");
   const L=["pzachst","pzachh"].map(id=>document.getElementById(id)).filter(Boolean);if(!L.length){if(w&&!w.children.length)w.remove();return}
   if(!w){w=document.createElement("div");w.className="pzcol1";hero.after(w)}else if(w.previousElementSibling!==hero)hero.after(w);
@@ -26618,6 +26622,200 @@ html.pzo.clin.pzqrR:not(.s2dsk):not(.s2obk) body:has(#nav.show) #app .top:not(.d
 .pzhparr{position:absolute;top:-7px;left:calc(var(--arr,40px) - 7px);width:14px;height:14px;background:var(--pp-card);border-left:1px solid var(--pp-line);border-top:1px solid var(--pp-line);transform:rotate(45deg)}
 .pzhp.up .pzhparr{top:auto;bottom:-7px;transform:rotate(225deg)}
 .aph.pzhpon span{border-color:var(--pp-blue)!important;color:var(--pp-blue)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--pp-blue) 30%,transparent)}
+`;
+ (document.head||R).appendChild(css);
+})();
+
+/* ---------- v614 trial: Profile and Settings (owner's brief "Profile and Settings", 9 Dec 2026; boards Prof_Home and
+   Prof_Settings, phone and computer). Portfolio only, behind PZ_PROF.
+   - Profile is about you: the header (initials, name, band and role type, a gear on the phone), three figures (CPD
+     hours in the last 12 months, Medals, Level), Your details and Career history, the latest three medals, and on a
+     phone a Settings row.
+   - Settings is a page of its own (gear, Settings row, or the sidebar on a computer) with five groups: Portfolio,
+     Reminders and feedback, Account, Help, Privacy and terms.
+   - Nothing is removed: every row the Profile page had is moved, with its own button and onclick, into its new place.
+     A row this layer doesn't know goes to the end of Account, so it is never lost.
+   ---------- */
+(function(){
+ if(window.PZ_ONLY!=="portfolio"||!window.PZ_PROF)return;
+ const R=document.documentElement;
+ const DK=()=>{try{return matchMedia("(min-width:1024px)").matches}catch(e){return false}};
+ const E2=s=>esc(String(s==null?"":s));
+ window.pzSettings=false;
+ const G='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+ const CHV='<span class="mchv"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>';
+ /* the rows, by what they do */
+ const KEYS=[["details",/^abGo\(/],["career",/^crGo\(/],["hc",/S\.hcTools=/],["pre",/S\.preTools=/],["cap",/pzCapOpen/],["ach",/pzAchOpen/],["ref",/pzRefStyleSheet/],
+  ["rem",/s2RemGo/],["sound",/^\s*mute\(/],["vib",/S\.hap=/],["celeb",/pzCelebT/],["acct",/meSub='Account'/],["upd",/upOpen/],["tour",/obTourAgain/],["msg",/rpOpen\('g'\)/],
+  ["about",/pzlGo\('about'\)/],["privacy",/pzlGo\('privacy'\)/],["terms",/pzlGo\('terms'\)/],["complaint",/pzlGo\('complaint'\)/],["agree",/pzVoiceUnagree|pzAiUnagree|pzAiWithdraw/]];
+ const keyOf=b=>{const o=b.getAttribute("onclick")||"";const k=KEYS.find(x=>x[1].test(o));return k?k[0]:null};
+ /* where each goes */
+ const SET=[["Portfolio",["hc","pre","*note","cap","ref"]],["Reminders and feedback",["rem","sound","vib","celeb"]],["Account",["acct","*other"]],["Help",["tour","msg","upd","about"]],["Privacy and terms",["privacy","terms","complaint","agree"]]];
+ const SUB={cap:"Forward certificates and course emails to your inbox",acct:"Email, password, plan and signing out",upd:"What's new in Phyzly",details:"Name, band, registration and where you work",career:"Your roles and rotations so far"};
+
+ function isMain(a){return tab==="me"&&!window.meSub&&!!a.querySelector('button.mrow[onclick^="abGo"]')&&!!a.querySelector('button.mrow[onclick*="pzlGo(\'privacy\')"]')}
+ function who(){let full="",first="";try{const H=hcS();full=String(H&&H.name||"").trim().replace(/\s+/g," ")}catch(e){}
+  try{first=String(S.acct&&S.acct.name||"").trim().split(/\s+/)[0]||""}catch(e){}
+  const w=full.split(" ");if(w.length>=2)return {name:full,ini:(w[0][0]+w[w.length-1][0]).toUpperCase()};
+  const f=first||w[0]||"";return f?{name:f,ini:f[0].toUpperCase()}:{name:"",ini:""}}
+ function hours12(){let m=0;try{const from=isoD(new Date(Date.now()-365*864e5));cpdAll().forEach(e=>{if(e&&e.d>=from)m+=+e.m||0})}catch(e){}m=Math.max(0,Math.round(m));
+  /* as the CPD log's own figure: minutes under an hour, otherwise whole hours */
+  return m<60?{v:m,u:"CPD minutes, last 12 months"}:{v:Math.round(m/60),u:"CPD hours, last 12 months"}}
+ function lvl(){try{const X=pfXp();return {n:X.lv,to:X.nx?Math.max(0,X.nx-X.tot):0,next:X.nx?X.lv+1:null}}catch(e){return null}}
+ /* band and role type, as the app words them ("Band 5, newly qualified · Rotational") */
+ function roleLine(){try{let t=window.roleLbl&&S.role?String(roleLbl(S.role)):"";if(/·/.test(t))t=t.replace(/,\s*newly qualified/i,"");return t.replace(/·\s*(\w)/,(m,c)=>"· "+c.toUpperCase())}catch(e){return ""}}
+
+ function header(a,mode,band){if(!band)return;const old=band.querySelector(":scope>.pzpfhd");const keep=roleLine();
+  [...band.children].forEach(e=>{if(!e.matches(".top")&&e!==old)e.remove()});if(old)old.remove();
+  const h=document.createElement("div");h.className="pzpfhd";
+  if(mode==="s"){h.innerHTML=(DK()?"":`<button class="lnk pzpfbk" onclick="pzSetClose()">‹ Profile</button>`)+`<h1 id="pzpfh1">Settings</h1>`+(DK()?`<p class="pzpfln">Portfolio tools, reminders, sound, your account and help.</p>`:"")}
+  else{const w=who(),L=lvl(),ach=window.pzAchProfile?pzAchProfile(DK()?64:60):null;
+   h.innerHTML=`<div class="pzpfid">${w.ini?`<span class="pzpfav" aria-hidden="true">${E2(w.ini)}</span>`:""}<div class="pzpfnm"><h1 id="pzpfh1">${E2(w.name||"Profile")}</h1>${keep?`<p class="pzpfln pzrole">${E2(keep)}</p>`:""}</div>`+
+    (DK()?"":`<button class="pzpfgear" onclick="pzSetOpen()" aria-label="Settings">${G}</button>`)+`</div>`+
+    `<div class="pzpff" role="group" aria-label="Your figures">${(h=>`<div><b>${h.v}</b><span>${h.u}</span></div>`)(hours12())}<div><b>${ach?ach.n:0}</b><span>Medals</span></div>`+
+    (L?`<div><b>Level ${L.n}</b><span>${L.next?`${L.to} XP to level ${L.next}`:"Top level"}</span></div>`:"")+`</div>`}
+  band.appendChild(h);band.classList.add("pzpfband");band.classList.toggle("pzpfset",mode==="s");
+  /* the header's scroll fade is worked out again for the new parts */
+  fade()}
+ /* the header fades over the first 120px of scroll, like every page's header */
+ function fade(){const h=document.querySelector("#app>.nvband>.pzpfhd");if(!h)return;const y=Math.max(0,window.scrollY),o=Math.max(0,1-y/120),v=o<1?o.toFixed(3):"";if(h.style.opacity!==v)h.style.opacity=v;h.style.pointerEvents=o<.05?"none":""}
+ window.addEventListener("scroll",()=>requestAnimationFrame(fade),{passive:true});
+
+ function rowLook(b,k){if(b.dataset.pzr)return;b.dataset.pzr="1";const sub=SUB[k];if(sub&&!b.querySelector(".mtx small")){const t=b.querySelector(".mtx");if(t)t.insertAdjacentHTML("beforeend",`<small>${E2(sub)}</small>`)}}
+ let busy=false;
+ function build(){const a=document.getElementById("app");if(!a||busy)return;
+  if(tab!=="me"){if(window.pzSettings)window.pzSettings=false;sideNav();return}
+  if(!isMain(a)){subPage(a);return}
+  busy=true;try{
+  const mode=window.pzSettings?"s":"p";const band=a.querySelector(":scope>.nvband");
+  let root=a.querySelector("#pzpf");if(root&&root.parentElement!==a)a.insertBefore(root,root.parentElement.closest("#app>*")||null);
+  if(!root||root.dataset.mode!==mode||root.dataset.dk!==String(DK())){if(root)root.remove();root=document.createElement("div");root.id="pzpf";root.dataset.mode=mode;root.dataset.dk=String(DK());root.className="pzpf pzwc "+(mode==="s"?"pzpfS":"pzpfP");   /* pzwc: the header layer treats it as a card holder and leaves it where it is */
+   root.innerHTML=mode==="s"?skelS():skelP();(band||a.firstChild).after(root);header(a,mode,band)}
+  else if(band&&!band.querySelector(":scope>.pzpfhd"))header(a,mode,band);
+  /* every row into its place (rows for the other view wait, hidden, so other layers still find them) */
+  let park=root.querySelector(":scope>.pzpark");if(!park){park=document.createElement("div");park.className="pzpark";park.hidden=true;root.appendChild(park)}
+  [...a.querySelectorAll("button.mrow")].forEach(b=>{if((b.closest(".pzpfslot")&&b.closest("#pzpf")===root)||b.closest(".pzpfach,.pzpfsetrow"))return;const k=keyOf(b);
+   const slot=root.querySelector(`.pzpfslot[data-k="${k||"*other"}"]`);
+   if(slot){slot.appendChild(b);rowLook(b,k)}else if(k==="ach"){if(!b.closest(".pzpfach"))b.remove()}else if(!b.closest(".pzpark"))park.appendChild(b)});
+  /* the old groups, headings and notes that are now empty or moved */
+  [...a.children].forEach(e=>{if(e===band||e===root)return;if(e.matches(".mgh,.mgf,.mgrp,.mcard,.sec,.tabs")||(e.matches("div")&&!e.textContent.trim()))e.remove()});
+  const foot=[...a.children].find(e=>e!==root&&/©/.test(e.textContent||""));if(foot&&foot.previousElementSibling!==root)root.after(foot);
+  /* empty slots hide their group */
+  root.querySelectorAll(".mgrp").forEach(g=>{const any=[...g.querySelectorAll(".pzpfslot")].some(s=>s.children.length);g.hidden=g.dataset.fixed?false:!any;const h=g.previousElementSibling;if(h&&h.matches(".mgh"))h.hidden=g.hidden});
+  if(mode==="p")achCard(root);
+  requestAnimationFrame(()=>{try{firstCard(root,band);stack(root)}catch(e){}});
+  sideNav()}catch(e){console.error("pzprof",e)}finally{busy=false}}
+ function skelP(){return `<div class="pzpfcols"><div class="pzpfcol"><div class="mgrp pzsg1">${DK()?`<div class="mgh pzsgin" role="heading" aria-level="2">About you</div>`:""}<div class="pzpfslot" data-k="details"></div><div class="pzpfslot" data-k="career"></div></div></div>`+
+   `<div class="pzpfcol"><section class="pzpfach" aria-labelledby="pzpfach-h"></section>`+(DK()?"":`<div class="mgrp pzpfsetrow" data-fixed="1"><button class="mrow" onclick="pzSetOpen()" data-pzr="1"><span class="msq">${G}</span><span class="mtx"><span class="mlb">Settings</span><small>Portfolio tools, reminders, sound, account and help</small></span>${CHV}</button></div>`)+`</div></div>`}
+ function skelS(){const g=(t,ks,i)=>(i?`<div class="mgh" role="heading" aria-level="2">${t}</div>`:"")+`<div class="mgrp${i?"":" pzsg1"}">`+(i?"":`<div class="mgh pzsgin" role="heading" aria-level="2">${t}</div>`)+
+   ks.map(k=>k==="*note"?`<p class="pzsgnote">Choose which tools show in your Portfolio. Your entries are kept when a tool is off.</p>`:`<div class="pzpfslot" data-k="${k}"></div>`).join("")+`</div>`;
+  const G1=SET.slice(0,2).map((x,i)=>g(x[0],x[1],i)).join(""),G2=SET.slice(2).map((x,i)=>g(x[0],x[1],DK()?i:i+2)).join("");
+  return `<div class="pzpfcols"><div class="pzpfcol">${G1}</div><div class="pzpfcol">${G2}</div></div>`}
+ function firstCard(root,band){if(!root.isConnected||!band)return;const last=band.querySelector(".pzpfhd .pzpff")||band.querySelector(".pzpfhd .pzpfln")||band.querySelector(".pzpfhd h1");if(!last)return;
+  const y=window.scrollY,lb=last.getBoundingClientRect().bottom+y,want=DK()?Math.max(190,Math.round(lb+24)):Math.round(lb+24),now=root.getBoundingClientRect().top+y;
+  const d=want-now;if(Math.abs(d)<1)return;const cur=parseFloat(getComputedStyle(root).marginTop)||0;root.style.setProperty("margin-top",Math.round(cur+d)+"px","important")}
+ /* a row whose title can't fit beside its value (a small phone at a large text size): the value goes under the title */
+ function stack(root){root.querySelectorAll(".mrow").forEach(b=>{const v=b.querySelector(".mval"),t=b.querySelector(".mlb");if(!v||!t||!v.textContent.trim())return;b.classList.remove("pzstack");
+  const lh=x=>parseFloat(getComputedStyle(x).lineHeight)||parseFloat(getComputedStyle(x).fontSize)*1.3,sm=b.querySelector(".mtx small");
+  if(t.scrollWidth>t.clientWidth+1||v.scrollWidth>v.clientWidth+1||t.getBoundingClientRect().height>lh(t)*1.5||(sm&&sm.getBoundingClientRect().height>lh(sm)*2.5))b.classList.add("pzstack")})}
+ function achCard(root){const c=root.querySelector(".pzpfach");if(!c)return;const A=window.pzAchProfile?pzAchProfile(DK()?64:60):null,L=lvl();
+  const sig=JSON.stringify([A&&A.n,A&&A.top.length,A&&A.next.length,L]);if(c.dataset.sig===sig)return;c.dataset.sig=sig;
+  const line=[A?`${A.n} ${A.n===1?"medal":"medals"} earned`:null,L?`Level ${L.n}`:null,L&&L.next?`${L.to} XP to level ${L.next}`:null].filter(Boolean).join(" · ");
+  c.innerHTML=`<div class="pzpfachh"><h2 id="pzpfach-h">Achievements</h2><button class="pzpfall" onclick="pzAchOpen()" aria-label="See all achievements">See all</button></div>`+
+   (A&&A.n?A.top:(A&&A.next?A.next:`<p class="pzpfnone">No medals yet. Your first one comes with your first entry.</p>`))+
+   `<button class="mrow pzpfachrow" id="pzachrow" onclick="pzAchOpen()" data-pzr="1"><span class="mtx"><span class="mlb">${E2(line||"Achievements")}</span></span>${CHV}</button>`}
+ /* a page opened from Settings says it goes back to Settings */
+ function subPage(a){if(!window.pzSettings)return;a.querySelectorAll(":scope>.nvband button.lnk,:scope>.nvband .bkl").forEach(b=>{if(/‹\s*Profile/.test(b.textContent))b.textContent="‹ Settings"})}
+ /* computer: Settings at the bottom of the sidebar, above About Phyzly */
+ function sideNav(){const n=document.getElementById("nav");if(!n)return;const nf=n.querySelector(".nf");const on=tab==="me"&&!!window.pzSettings;
+  if(nf){let b=nf.querySelector(".pzsetnf");if(!b){b=document.createElement("button");b.className="nfab pzsetnf";b.setAttribute("onclick","pzSetOpen()");b.innerHTML=G+"<span>Settings</span>";/* after About Phyzly in the page (the app finds its About button as the first one), shown above it */const ab=nf.querySelector(".nfab:not(.pzsetnf)");if(ab)ab.after(b);else nf.prepend(b)}
+   b.classList.toggle("on",on&&DK());if(on&&DK())b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}
+  const me=n.querySelector('.nb[data-k="me"]');if(me&&DK()){me.classList.toggle("pzoff",on);if(on){me.setAttribute("aria-current","false");me.classList.remove("on")}else if(tab==="me"&&!me.classList.contains("on")&&!(window.pzlPg)){me.classList.add("on");me.setAttribute("aria-current","page")}}}
+ window.pzSetOpen=function(){try{pzlPg=null}catch(e){}window.pzSettings=true;tab="me";window.meSub=null;try{abOn=false}catch(e){}home();window.scrollTo(0,0);setTimeout(()=>{const h=document.getElementById("pzpfh1");if(h){h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}},40)};
+ window.pzSetClose=function(){window.pzSettings=false;window.meSub=null;home();window.scrollTo(0,0);setTimeout(()=>{const g=document.querySelector(".pzpfgear")||document.getElementById("pzpfh1");if(g){if(g.tagName==="H1")g.setAttribute("tabindex","-1");try{g.focus({preventScroll:true})}catch(e){}}},40)};
+ {const ng=window.navGo;if(typeof ng==="function")window.navGo=function(){window.pzSettings=false;return ng.apply(this,arguments)}}
+ /* 7: a page opened from the sidebar (About Phyzly) isn't inside Settings */
+ document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest("#nav .nfab:not(.pzsetnf),#nav .nb");if(t)window.pzSettings=false},true);
+ {const lg=window.pzlGo;if(typeof lg==="function")window.pzlGo=function(){const r=lg.apply(this,arguments);try{sideNav()}catch(e){}return r}}
+ {const ao=window.auOut;if(typeof ao==="function")window.auOut=function(){const r=ao.apply(this,arguments);try{if(!S.acct)window.pzSettings=false}catch(e){}return r}}
+ {const ns=window.navSync;if(typeof ns==="function")window.navSync=function(){const r=ns.apply(this,arguments);try{sideNav()}catch(e){}return r}}
+ let q=0;const kick=()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;build()})};
+ const hm=home;home=function(){const r=hm.apply(this,arguments);try{build()}catch(e){console.error("pzprof",e)}return r};
+ try{new MutationObserver(()=>{if(!busy)kick()}).observe(document.getElementById("app")||document.body,{childList:true,subtree:true})}catch(e){}
+ window.addEventListener("resize",()=>{const a=document.getElementById("app"),r=a&&a.querySelector(":scope>#pzpf");if(r&&r.dataset.dk!==String(DK()))kick();else if(r){firstCard(r,a.querySelector(":scope>.nvband"));stack(r)}});
+
+ const css=document.createElement("style");css.id="pzprofcss";css.textContent=`
+:root{--pf-tile:#eef2f8;--pf-ic:#0a1f3d;--pf-mute:#4a6285;--pf-blue:#1a6bff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pf-tile:rgba(255,255,255,.08);--pf-ic:#e8f1ff;--pf-mute:#8faed6;--pf-blue:#5ca3ff}}
+:root[data-theme="dark"]{--pf-tile:rgba(255,255,255,.08);--pf-ic:#e8f1ff;--pf-mute:#8faed6;--pf-blue:#5ca3ff}
+/* the header */
+#app>.nvband.pzpfband .pzpfhd{position:relative;z-index:1;color:#fff;margin-top:16px}
+@media (min-width:1024px){#app>.nvband.pzpfband .pzpfhd{margin-top:0}#app .pzpfhd .pzpfln{font-size:17px!important;margin-top:8px!important;line-height:1.35}}
+#app>.nvband.pzpfband.pzpfset .pzpfhd{margin-top:8px}
+.pzpfid{display:flex;align-items:center;gap:14px;min-width:0}
+.pzpfav{flex:none;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.35);display:grid;place-items:center;font:700 20px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.02em;color:#fff}
+.pzpfnm{flex:1;min-width:0}
+.pzpfnm h1,.pzpfhd h1,html.clin body #app>.nvband .pzpfhd h1,html.pzo.clin body #app>.nvband .pzpfhd h1{margin:0!important;font:800 28px/1.15 Inter,-apple-system,system-ui,sans-serif!important;letter-spacing:-.02em;color:#fff;overflow-wrap:anywhere;outline:none}
+.pzpfln{margin:4px 0 0!important;font-size:15px;color:#b8c4d6!important;max-width:none}
+.pzpfgear{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;cursor:pointer}
+.pzpfgear:focus-visible{outline:2px solid #8fb4ff;outline-offset:2px}
+/* header figures (design guide: Header figures, Computer header): phone 22px/700 in equal columns 8px apart, 14px under the line */
+.pzpff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.pzpff>div{display:flex;flex-direction:column;min-width:0}
+.pzpff b{font:700 22px/1.15 Inter,-apple-system,system-ui,sans-serif;color:#fff;letter-spacing:-.01em}
+.pzpff span{font-size:13px;color:#b8c4d6;margin-top:2px;overflow-wrap:normal;word-break:normal;hyphens:manual}
+.pzpff b{overflow-wrap:break-word}
+.pzpfbk{color:#b8c4d6!important;min-height:44px;display:inline-flex!important;align-items:center}
+#pzpf .mval{flex:0 0 auto;white-space:nowrap;overflow:visible!important;text-overflow:clip!important}
+/* very narrow (a small phone at a large text size): the value moves under the title */
+#pzpf .mrow.pzstack{display:grid!important;grid-template-columns:36px minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:center}
+#pzpf .mrow.pzstack>.msq{grid-column:1;grid-row:1/span 2}#pzpf .mrow.pzstack>.mtx{grid-column:2;grid-row:1}#pzpf .mrow.pzstack>.mval{grid-column:2;grid-row:2;text-align:left;padding:0 0 4px!important;margin:0;max-width:none!important;white-space:normal!important}#pzpf .mrow.pzstack>.mchv{grid-column:3;grid-row:1/span 2}
+html.clin body #app #pzpf.pzwc{display:block;max-width:none!important;padding:0;margin:0 0 12px;background:none;box-shadow:none;border-radius:0;gap:0}
+html.clin body #app #pzpf.pzwc>*{margin-top:revert!important}
+/* the rows: 60px, one calm tile, 17px titles, 13px second lines */
+#pzpf .mrow{min-height:60px;padding-left:20px!important;padding-right:16px!important}
+#pzpf .pzpfach .mrow{padding-left:0!important;padding-right:0!important}
+/* medal names drop to 15px where the card is narrow (design guide: Type) */
+@media (max-width:360px){html body #app #pzpf .pzpfach .pzach-g b{font-size:15px!important;line-height:1.3!important}}
+#pzpf .msq{width:36px!important;height:36px!important;flex:none;border-radius:10px!important;background:var(--pf-tile)!important;color:var(--pf-ic)!important;display:grid!important;place-items:center}
+#pzpf .msq svg{stroke:var(--pf-ic)!important;width:20px;height:20px}
+#pzpf .mlb{font-size:17px!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
+#pzpf .mtx{min-width:0;flex:1 1 auto}
+@media (max-width:360px){#pzpf .mrow{padding-left:16px!important;padding-right:12px!important;gap:12px}}
+#pzpf .mtx small{display:block;font-size:13px!important;color:var(--pf-mute)}
+#pzpf .pzpfslot{display:contents}
+#pzpf .pzsg1 .pzsgin{margin:0;padding:16px 20px 4px;font-size:15px;font-weight:600;color:var(--pf-mute);letter-spacing:0;text-transform:none}
+#pzpf.pzpfP .mgrp.pzsg1{margin:0 0 16px}
+#pzpf.pzpfP .pzpfsetrow{margin:0}
+#pzpf .pzsgnote{margin:0;padding:6px 20px 12px;font-size:13px;color:var(--pf-mute);border-bottom:1px solid var(--line,#dce4f0)}
+#pzpf .pzpark{display:none}
+/* Achievements */
+.pzpfach{background:var(--card,#fff);border-radius:20px;padding:20px 20px 8px;margin:0 0 16px;box-shadow:0 1px 3px rgba(10,31,61,.07)}
+.pzpfachh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.pzpfachh h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em}
+.pzpfall{min-height:44px;padding:0 4px;border:0;background:none;color:var(--pf-blue);font:600 15px Inter,-apple-system,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.pzpfall:focus-visible{outline:2px solid var(--pf-blue);outline-offset:2px;border-radius:8px}
+.pzpfachrow{border-top:1px solid var(--line,#dce4f0)!important;margin-top:8px;padding-left:0!important;background:none!important}
+.pzpfnone{margin:4px 0 8px;color:var(--pf-mute);font-size:15px}
+/* computer */
+@media (min-width:1024px){
+ html.pzo body #app>#pzpf.pzwc{max-width:min(1200px,100%)!important;margin-left:auto!important;margin-right:auto!important}
+ .pzpfcols{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+ .pzpfhd{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+ .pzpfS .pzpfhd,#app>.nvband.pzpfset .pzpfhd{display:block}
+ .pzpff{display:flex;gap:36px;margin-top:0;flex:none}
+ .pzpff>div{flex:none}
+ .pzpff b{font-size:24px}
+ .pzpfhd{align-items:flex-end}
+ .pzpfcol>.mgh{margin-top:32px}
+ .pzpfcol>.mgh:first-child{margin-top:0}
+ #nav .nf .pzsetnf{display:flex!important}
+ html.pzo #nav .nf{display:flex!important;flex-direction:column}
+ html.pzo #nav .nf .pzsetnf{order:-1}
+ #nav .nb.pzoff{background:none!important;color:#b8c4d6!important}
+}
+#nav .nf .pzsetnf svg{width:20px;height:20px}
+@media (prefers-reduced-motion:reduce){#pzpf *{transition:none!important}}
 `;
  (document.head||R).appendChild(css);
 })();
