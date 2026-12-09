@@ -8210,7 +8210,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v612";let rpCtx=null,rpCat=null;
+ const RP_VER="v613";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -17208,7 +17208,7 @@ try{(function(){
     D.querySelector(".dkr").animate([{opacity:0,transform:"translateX(48px)"},{opacity:1,transform:"none"}],{duration:320,delay:60,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"})}catch(e){}}
   if(!had){try{const f=D.querySelector(".dkr input,.dkr textarea");if(f&&!/Mobi|Android/.test(navigator.userAgent))f.focus({preventScroll:true})}catch(e){}}
  }}
- document.addEventListener("keydown",e=>{try{if(e.key!=="Escape"||!isSplit()||pf!=="hc"||!hc.v||hc.v==="home")return;if(document.querySelector('[aria-modal="true"],.ifbg,#rpov,.twov,.phv,.cpc,#obtr'))return;e.preventDefault();hc.v="home";hc.err="";hc.msg="";home()}catch(er){}});
+ document.addEventListener("keydown",e=>{try{if(e.key!=="Escape"||!isSplit()||pf!=="hc"||!hc.v||hc.v==="home")return;if(document.querySelector('#pzhp,[aria-modal="true"],.ifbg,#rpov,.twov,.phv,.cpc,#obtr'))return;e.preventDefault();hc.v="home";hc.err="";hc.msg="";home()}catch(er){}});
  /* v528 (owner, 19 Nov): the same side-by-side view for a preceptorship meeting and for the appraisal pack.
     Both sides are drawn as text first and put on screen in one go (or redrawn in place), as for the audit pack. */
  const pzCap=(fn,self,args)=>{let out="";const pd=Object.getOwnPropertyDescriptor(app,"innerHTML");
@@ -17235,7 +17235,7 @@ try{(function(){
   D.querySelectorAll(".dkl .dksel").forEach(b=>b.classList.remove("dksel"));
   D.querySelectorAll(id?`.dkl [onclick="preMtEdit('${id}')"]`:'.dkl [onclick="preMtNew()"]').forEach(b=>b.classList.add("dksel"));
   if(!had){try{const f=D.querySelector(".dkr textarea,.dkr input:not([type=file])");if(f&&!id&&!/Mobi|Android/.test(navigator.userAgent))f.focus({preventScroll:true})}catch(e){}}}}
- document.addEventListener("keydown",e=>{try{if(e.key!=="Escape"||!isSplit()||pf!=="pre"||!pe||pe.v!=="mt")return;if(document.querySelector('[aria-modal="true"],.ifbg,#rpov,.twov,.phv,.cpc,#obtr'))return;
+ document.addEventListener("keydown",e=>{try{if(e.key!=="Escape"||!isSplit()||pf!=="pre"||!pe||pe.v!=="mt")return;if(document.querySelector('#pzhp,[aria-modal="true"],.ifbg,#rpov,.twov,.phv,.cpc,#obtr'))return;
   const el=document.activeElement;if(el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)){el.blur();return}
   /* nothing typed is lost to a stray Escape: with notes or actions written, use Save meeting or Close */
   if([...document.querySelectorAll(".pres .dkr textarea")].some(t=>t.value.trim()))return;e.preventDefault();pe=null;home()}catch(er){}});
@@ -17284,12 +17284,12 @@ try{(function(){
    R.animate([{opacity:0,transform:"translateX(48px)"},{opacity:1,transform:"none"}],{duration:320,delay:60,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"})}catch(e){}
   else if(had&&had.getAttribute("data-v")!==id&&!RMO())try{R.animate([{opacity:.35,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:200,easing:"ease-out"})}catch(e){}}}
  document.addEventListener("keydown",e=>{try{if(e.key!=="Escape"||!isSplit()||tab!=="me")return;const x=document.querySelector(".crs>.dkr>.dkx");if(!x)return;
-  if(document.querySelector('[aria-modal="true"],.ifbg,#rpov,.twov,.phv,.cpc,#obtr'))return;const el=document.activeElement;if(el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)){el.blur();return}
+  if(document.querySelector('#pzhp,[aria-modal="true"],.ifbg,#rpov,.twov,.phv,.cpc,#obtr'))return;const el=document.activeElement;if(el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)){el.blur();return}
   e.preventDefault();x.click()}catch(er){}});
  /* anything tapped in the list while a form is open beside it counts as leaving the form */
  if(typeof pzLeaves==="function"){const pl0=pzLeaves;pzLeaves=function(el){try{if(el&&el.closest&&el.closest(".dk2.grs>.dkl")&&el.getAttribute("onclick"))return true}catch(e){}return pl0.apply(this,arguments)}}
  document.addEventListener("keydown",e=>{try{if(e.key!=="Escape"||!isSplit()||pf!=="gr")return;const x=document.querySelector(".grs>.dkr>.dkx");if(!x)return;
-  if(document.querySelector('[aria-modal="true"],.ifbg,#rpov,.twov,.phv,.cpc,#obtr'))return;const el=document.activeElement;if(el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)){el.blur();return}
+  if(document.querySelector('#pzhp,[aria-modal="true"],.ifbg,#rpov,.twov,.phv,.cpc,#obtr'))return;const el=document.activeElement;if(el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)){el.blur();return}
   e.preventDefault();x.click()}catch(er){}});
  /* v513 (R11, fold-safe): crossing a layout line redraws in place and keeps the field you're in, the cursor and the scroll */
  const relayout=()=>{try{const a=document.activeElement,id=a&&a.id,s0=a&&a.selectionStart,e0=a&&a.selectionEnd,y=window.scrollY;home();
@@ -23911,7 +23911,7 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
  const busyWith=()=>!!(V&&(V.st==="rec"||V.st==="work"||V.text||V.typed||REC));
  /* computer: leaving the CPD log some other way (the sidebar, the back link, Add entry, Add a photo) while something is
     recorded or written: ask first, as opening an entry does */
- const LEAVE="#nav button,#nav a,.bkl,.phb,.pzvbtn,[onclick*='navGo'],[onclick*='pzlGo'],[onclick*='cpdNew'],[onclick*='cpdEdit'],[onclick*='openSub'],[onclick*='qrOpen'],[onclick*='rpOpen'],[onclick*='pzCapIntro'],[onclick*='pzDrOpen'],[onclick*='pzDrLook'],[onclick*='pzDrHere'],[onclick*='home(']";
+ const LEAVE="#nav button,#nav a,.bkl,.phb,.pzvbtn,[onclick*='navGo'],[onclick*='pzlGo'],[onclick*='cpdNew'],[onclick*='cpdEdit'],[onclick*='openSub'],[onclick*='pzCapIntro'],[onclick*='pzDrOpen'],[onclick*='pzDrLook'],[onclick*='pzDrHere'],[onclick*='home(']";
  document.addEventListener("click",e=>{try{if(!V||!DK()||!inPanel()||!busyWith())return;const t=e.target&&e.target.closest&&e.target.closest(LEAVE);
    if(!t||t.closest("#pzvc"))return;e.preventDefault();e.stopImmediatePropagation();
    const oc=t.getAttribute("onclick"),tid=t.id,c0=(t.classList&&t.classList[0])||"";
@@ -25248,6 +25248,7 @@ html[data-theme="dark"] #app .bd.prsoon,html[data-theme="dark"] #app .prlk2,html
   if([...a.querySelectorAll("button.go,button.qasave")].some(b=>/^\s*Save\b/.test(b.textContent||"")&&vis(b)))return true;
   if(a.querySelector(".dk2.duo")&&vis(a.querySelector(".dk2.duo")))return true;
   return false}
+ window.pzQaFormOpen=()=>formOpen();
  function navShown(){const n=document.getElementById("nav");return !!n&&getComputedStyle(n).display!=="none"&&n.getClientRects().length>0}
  function want(noType){try{if(!(window.PZ&&PZ.on&&PZ.user&&S.acct&&!S.acct.guest))return false}catch(e){return false}
   if(!navShown())return false;if(document.getElementById("app")&&document.getElementById("app").classList.contains("obpg"))return false;
@@ -26372,6 +26373,251 @@ html.pzdock #pzvc.pzvph .pzvsh{padding-bottom:calc(26px + var(--pzsab))!importan
 @media (max-height:480px){html.pzdkon #pzdfade{height:calc(88px + var(--pzsab))}}
 /* very small phones: the gap gives way before a label does */
 @media (max-width:340px){html.pzdock #qaw{gap:6px;left:12px;right:12px}html.pzdock #qaw>#nav .nb{gap:6px!important;padding:0 4px!important}}
+`;
+ (document.head||R).appendChild(css);
+})();
+
+/* ---------- v613 trial: Quick ref, Message Phyzly and the question-mark help (owner's brief "Quick ref, Message
+   Phyzly and help pop-ups", 9 Dec 2026; computer canvas page "Quick ref, Message and help": Ref_Panel, Ref_Form,
+   Ref_Message, Ref_Help; phone canvas "Quick ref on the phone": Ref_Phone). Portfolio only, behind PZ_POP.
+   - Computer (1024px and wider): Quick ref is a side panel, not a modal: 460px on the right, or 512px on the left
+     beside a form or right-hand panel, with a button to swap sides (remembered for the session). The page behind stays
+     usable. Message Phyzly drops from its button as a 400px popover; the four question marks open 380px popovers.
+   - Phone: Quick ref and the help sheets keep their header (handle, title, close, and Quick ref's tabs as one row that
+     swipes sideways) pinned while the content scrolls.
+   - The two Pay progression pop-ups are titled "Why we ask this".
+   - Every one of them, and any other sheet, gives focus back to the button that opened it when it closes.
+   The content of each stays exactly as it is: it is still made by the app's own functions.
+   ---------- */
+(function(){
+ if(window.PZ_ONLY!=="portfolio"||!window.PZ_POP)return;
+ const R=document.documentElement;
+ const DK=()=>{try{return matchMedia("(min-width:1024px)").matches}catch(e){return false}};
+ const RMo=()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}};
+ const $=id=>document.getElementById(id);
+ const X='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+ const SW='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-4 5 4 5M16 7l4 5-4 5M4 12h16"/></svg>';
+ const vis=el=>!!el&&el.isConnected&&el.getClientRects().length>0;
+ const foc=el=>{try{if(el&&el.isConnected)el.focus({preventScroll:true})}catch(e){}};
+
+ /* ---------- which button opened it (a click doesn't focus a button in every browser, so it is remembered) ---------- */
+ let lastB=null,lastAt=0;
+ document.addEventListener("click",e=>{const b=e.target&&e.target.closest&&e.target.closest("button,a,[role='button']");if(b){lastB=b;lastAt=Date.now()}},true);
+ document.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const a=document.activeElement;if(a&&a.matches&&a.matches("button,a,[role='button']")){lastB=a;lastAt=Date.now()}}},true);
+ const opener=()=>{const a=document.activeElement;if(lastB&&lastB.isConnected&&Date.now()-lastAt<1500)return lastB;return a&&a!==document.body?a:null};
+ /* when a sheet or dialog goes, focus goes back to its opener (unless something else has already taken it) */
+ try{new MutationObserver(ms=>{for(const m of ms)for(const x of m.removedNodes){const op=x&&x.__pzop;if(!op)continue;
+   setTimeout(()=>{const a=document.activeElement;if(!a||a===document.body||a===R||!a.isConnected)foc(op)},0)}
+  for(const m of ms)for(const x of m.removedNodes){if(x&&x.id==="rpov"){const b=bub();if(b)b.setAttribute("aria-expanded","false");const g=x.querySelector&&x.querySelector("#rpmsg");if(g&&/^(Thanks|Sending)/.test(g.textContent||""))stash=null}}}).observe(document.body,{childList:true})}catch(e){}
+
+ /* what a core sheet would show, without showing it */
+ function cap(fn){const o=window.infoSheet;let got=null;window.infoSheet=(h,l)=>{got={h:h,l:l}};try{fn()}catch(e){console.error("pop",e)}finally{window.infoSheet=o}return got}
+
+ /* ---------- every sheet: remember the opener; phone Quick ref and help: the pinned header ---------- */
+ const is0=window.infoSheet;
+ window.infoSheet=function(h,l){const op=opener();const r=is0.apply(this,arguments);
+  const bg=[...document.querySelectorAll(".ifbg")].pop();if(bg){bg.__pzop=op;try{pin(bg)}catch(e){console.error("pop",e)}}return r};
+ function pin(bg){const sh=bg.querySelector(".ifsh");if(!sh)return;const qr=sh.querySelector("#qrw"),hb=sh.querySelector(":scope>.aphb");if(!qr&&!hb)return;
+  const grab=sh.querySelector(":scope>.ifgrab"),x=sh.querySelector(":scope>.ifx");
+  const hd=document.createElement("div");hd.className="pzpinh";const bd=document.createElement("div");bd.className="pzpinb";
+  if(grab)hd.appendChild(grab);
+  if(qr){const h=document.createElement("h2");h.id="pzqrsh";h.textContent="Quick reference";hd.appendChild(h);if(x){x.innerHTML=X;hd.appendChild(x)}const t=document.createElement("div");t.className="pzqrtabs";hd.appendChild(t);
+   sh.classList.add("pzqrhost");bd.appendChild(qr)}
+  else{const h=sh.querySelector(":scope>h2");if(h){h.removeAttribute("style");hd.appendChild(h)}if(x){x.innerHTML=X;hd.appendChild(x)}bd.appendChild(hb)}
+  sh.classList.add("pzpin","noswipe");sh.prepend(hd);sh.appendChild(bd);
+  if(qr){qr.innerHTML=qrBody();}
+  bd.addEventListener("scroll",()=>hd.classList.toggle("sc",bd.scrollTop>2),{passive:true});
+  /* a swipe down on the header closes it */
+  let y0=null;hd.addEventListener("touchstart",e=>{y0=e.touches.length===1?e.touches[0].clientY:null},{passive:true});
+  hd.addEventListener("touchmove",e=>{if(y0!=null&&e.touches[0].clientY-y0>60){y0=null;const b=hd.querySelector(".ifx");if(b)b.click()}},{passive:true});
+  hd.addEventListener("touchend",()=>{y0=null},{passive:true})}
+
+ /* Quick ref's own title and tabs live in the pinned header (phone) or the panel's header (computer); the content below */
+ const qb0=window.qrBody;
+ window.qrBody=function(){const o=qb0.apply(this,arguments);const host=document.querySelector(".pzqrhost");if(!host)return o;
+  const d=document.createElement("div");d.innerHTML=o;const h=d.querySelector(":scope>h2");if(h)h.remove();const tb=d.querySelector(":scope>.qrtabs");
+  if(tb){tb.remove();const slot=host.querySelector(".pzqrtabs");if(slot){const had=slot.querySelector(".qrtabs");const sl=had?had.scrollLeft:0;slot.innerHTML="";slot.appendChild(tb);
+   if(!DK()){tb.scrollLeft=sl;requestAnimationFrame(()=>{try{tabInView(tb,!!had)}catch(e){}})}
+   tb.addEventListener("scroll",()=>tb.classList.toggle("end",tb.scrollLeft+tb.clientWidth>=tb.scrollWidth-2),{passive:true});
+   requestAnimationFrame(()=>tb.classList.toggle("end",tb.scrollLeft+tb.clientWidth>=tb.scrollWidth-2))}}
+  return d.innerHTML};
+ function tabInView(tb,smooth){const b=tb.querySelector("button.on");if(!b)return;const want=b.offsetLeft-(tb.clientWidth-b.offsetWidth)/2;
+  const L=Math.max(0,Math.min(want,tb.scrollWidth-tb.clientWidth));if(Math.abs(L-tb.scrollLeft)<1)return;
+  try{tb.scrollTo({left:L,behavior:smooth&&!RMo()?"smooth":"auto"})}catch(e){tb.scrollLeft=L}}
+
+ /* ---------- computer: the Quick ref panel ---------- */
+ let side=null,chosen=null;try{chosen=sessionStorage.getItem("pzqrside")}catch(e){}
+ const formOpen=()=>{try{if(window.pzQaFormOpen&&pzQaFormOpen())return true}catch(e){}
+  /* any right-hand panel: the log's reading pane, Talk it through in it, a split view */
+  const r=document.querySelector("#app .dkr");return !!(r&&r.getBoundingClientRect().width>0&&r.getClientRects().length)};
+ const bm=()=>document.querySelector('.icb[onclick^="qrOpen"]');
+ const qo0=window.qrOpen;
+ window.qrOpen=function(t){if(!DK())return qo0.apply(this,arguments);if($("pzqrp")){if(!t){panelClose();return}qrTab(t);return}panelOpen(t)};
+ function panelOpen(t){if(t)qrT=t;qrSel=null;
+  const op=opener();const p=document.createElement("aside");p.id="pzqrp";p.className="pzqrp pzqrhost";p.setAttribute("aria-labelledby","pzqrh");p.__pzop=op;
+  p.innerHTML=`<div class="pzqrph"><div class="pzqrpt"><h2 id="pzqrh" tabindex="-1">Quick reference</h2><button type="button" class="pzqrmv">${SW}<span></span></button><button type="button" class="pzqrx" aria-label="Close Quick reference">${X}</button></div><div class="pzqrtabs"></div></div><div class="pzqrpb"><div id="qrw"></div></div>`;
+  side=chosen||(formOpen()?"l":"r");place(p);if(!RMo())p.classList.add("in");document.body.appendChild(p);
+  $("qrw").innerHTML=qrBody();
+  if(!RMo())requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.remove("in")));else{p.classList.add("fade");requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.remove("fade")))}
+  p.querySelector(".pzqrx").addEventListener("click",()=>panelClose());
+  p.querySelector(".pzqrmv").addEventListener("click",()=>{chosen=side==="r"?"l":"r";try{sessionStorage.setItem("pzqrside",chosen)}catch(e){}side=chosen;place(p);const b=p.querySelector(".pzqrmv");foc(b)});
+  p.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();panelClose(true)}});
+  const b=bm();if(b){b.setAttribute("aria-expanded","true");b.classList.add("pzqron")}
+  setTimeout(()=>foc($("pzqrh")),30)}
+ function place(p){p.classList.toggle("l",side==="l");p.classList.toggle("r",side==="r");R.classList.toggle("pzqrR",side==="r");R.classList.toggle("pzqrL",side==="l");
+  const s=p.querySelector(".pzqrmv span");if(s)s.textContent=side==="r"?"Move to the left":"Move to the right"}
+ function panelClose(kb){const p=$("pzqrp");if(!p)return;p.id="";const inside=p.contains(document.activeElement)||kb;const op=p.__pzop;
+  R.classList.remove("pzqrR","pzqrL");const b=bm();if(b){b.setAttribute("aria-expanded","false");b.classList.remove("pzqron")}
+  const done=()=>{p.remove()};if(RMo()){done()}else{p.classList.add("out");setTimeout(done,220)}
+  if(inside)foc(b||op)}
+ window.pzQrClose=panelClose;
+ {const ao=window.auOut;if(typeof ao==="function")window.auOut=function(){const r=ao.apply(this,arguments);try{if(!S.acct){stash=null;panelClose();helpClose(false)}}catch(e){}return r}}
+ window.pzQrForget=()=>{chosen=null;try{sessionStorage.removeItem("pzqrside")}catch(e){}};   /* for tests: a new session */
+ /* a form or a right-hand panel opening or closing moves it, unless a side has been chosen; too narrow: it closes */
+ setInterval(()=>{const p=$("pzqrp");if(!p)return;if(!DK()){panelClose();return}if(chosen)return;const w=formOpen()?"l":"r";if(w!==side){side=w;place(p)}},300);
+ window.addEventListener("resize",()=>{if($("pzqrp")&&!DK())panelClose()});
+
+ /* ---------- computer: Message Phyzly as a popover ---------- */
+ let stash=null;
+ const rp0=window.rpOpen,rc0=window.rpClose;
+ const bub=()=>document.querySelector('.icb[onclick^="rpOpen(\'g\')"]');
+ window.rpOpen=function(kind){const b=bub(),op=opener();const pop=DK()&&kind==="g"&&b&&vis(b)&&(op===b||!op||op===document.body);
+  if(pop&&$("rpov")&&$("rpov").classList.contains("pzpop")){window.rpClose();return}
+  if(!pop)return rp0.apply(this,arguments);
+  /* opening it closes Quick ref only where the two would overlap (Quick ref on the right) */
+  if($("pzqrp")&&side==="r")panelClose();
+  const r=rp0.apply(this,arguments);const d=$("rpov");if(!d)return r;d.__pzop=b;d.classList.add("pzpop");
+  const sh=d.querySelector(".rpsh");const x=document.createElement("button");x.type="button";x.className="pzpopx";x.setAttribute("aria-label","Close");x.innerHTML=X;x.addEventListener("click",()=>window.rpClose());sh.prepend(x);
+  const ar=document.createElement("span");ar.className="pzpoparr";ar.setAttribute("aria-hidden","true");d.appendChild(ar);
+  if(stash){const t=$("rptx");if(t)t.value=stash.tx||"";if(stash.cat)d.querySelectorAll(".rpch button").forEach(c=>{if(c.textContent===stash.cat){try{rpPick(c)}catch(e){}}});stash=null}
+  popPos(d,b);b.setAttribute("aria-expanded","true");
+  d.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();window.rpClose();return}
+   if(e.key==="Tab"){const L=[...d.querySelectorAll("button:not([disabled]),textarea,[tabindex]:not([tabindex='-1'])")].filter(vis);if(!L.length)return;const i=L.indexOf(document.activeElement);
+    if(e.shiftKey&&(i<=0)){e.preventDefault();L[L.length-1].focus()}else if(!e.shiftKey&&i===L.length-1){e.preventDefault();L[0].focus()}}});
+  return r};
+ window.rpClose=function(){const d=$("rpov");if(d&&d.classList.contains("pzpop")){const m=$("rpmsg"),t=$("rptx");const sent=m&&/^(Thanks|Sending)/.test(m.textContent||"");
+   if(!sent&&t){const c=[...d.querySelectorAll('.rpch button[aria-pressed="true"]')].map(x=>x.textContent)[0]||null;stash=(t.value.trim()||c)?{tx:t.value,cat:c}:null}else stash=null;
+   const b=bub();if(b)b.setAttribute("aria-expanded","false")}
+  return rc0.apply(this,arguments)};
+ function popPos(d,b){const r=b.getBoundingClientRect(),W=Math.min(400,innerWidth-32);const right=Math.max(16,Math.round(innerWidth-r.right-8));
+  d.style.top=Math.round(r.bottom+12)+"px";d.style.right=right+"px";d.style.width=W+"px";
+  const ax=Math.round(innerWidth-right-(r.left+r.width/2));d.style.setProperty("--arr",Math.max(18,Math.min(W-18,ax))+"px")}
+ /* a click outside closes it (the button itself toggles it) */
+ document.addEventListener("pointerdown",e=>{const d=$("rpov");if(!d||!d.classList.contains("pzpop"))return;const t=e.target;
+  if(d.querySelector(".rpsh").contains(t)||(bub()&&bub().contains(t)))return;window.rpClose()},true);
+ window.addEventListener("resize",()=>{const d=$("rpov"),b=bub();if(d&&d.classList.contains("pzpop")){if(!DK()||!vis(b))window.rpClose();else popPos(d,b)}});
+
+ /* ---------- the question marks: popovers on a computer; "Why we ask this" on the Pay progression two ---------- */
+ const pp0=window.ppHelp,ap0=window.apHelp;
+ window.ppHelp=function(){const b=opener();if(!DK())return pp0.apply(this,arguments);const g=cap(()=>pp0.apply(this,arguments));if(g)help(b,g.h,g.l)};
+ window.apHelp=function(k){const b=opener();const g=cap(()=>ap0.apply(this,[k]));if(!g)return;
+  const h=g.h.replace(/<h2([^>]*)>[\s\S]*?<\/h2>/,"<h2$1>Why we ask this</h2>");
+  if(!DK())return window.infoSheet(h,"Why we ask this");help(b,h,"Why we ask this")};
+ let hp=null;
+ function help(b,html,lab){const ab=b&&b.closest&&b.closest(".aph");
+  if(hp&&hp.__op===ab&&ab){helpClose(true);return}helpClose(false);
+  const d=document.createElement("div");d.innerHTML=html;const h2=d.querySelector("h2");const title=h2?h2.textContent:lab;if(h2)h2.remove();
+  const p=document.createElement("div");p.className="pzhp";p.id="pzhp";p.setAttribute("role","dialog");p.setAttribute("aria-labelledby","pzhph");p.__op=ab;p.__pzop=ab;
+  p.innerHTML=`<span class="pzhparr" aria-hidden="true"></span><div class="pzhph"><h2 id="pzhph" tabindex="-1"></h2><button type="button" class="pzhpx" aria-label="Close">${X}</button></div><div class="pzhpb"></div>`;
+  p.querySelector("h2").textContent=title;const body=p.querySelector(".pzhpb");while(d.firstChild)body.appendChild(d.firstChild);
+  document.body.appendChild(p);hp=p;
+  if(ab){ab.setAttribute("aria-expanded","true");ab.setAttribute("aria-controls","pzhp");ab.classList.add("pzhpon")}
+  helpPos();
+  p.querySelector(".pzhpx").addEventListener("click",()=>helpClose(true));
+  p.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();helpClose(true)}});
+  setTimeout(()=>foc(p.querySelector("h2")),20)}
+ function helpPos(){const p=hp;if(!p)return;const b=p.__op;if(!b||!vis(b)){helpClose(false);return}
+  const r=b.getBoundingClientRect(),a=($("app")||document.body).getBoundingClientRect();const W=Math.min(380,a.width-16);p.style.width=W+"px";
+  const H=p.offsetHeight;let x=r.left+r.width/2-W/2;x=Math.max(a.left+8,Math.min(x,a.right-W-8));x=Math.max(8,Math.min(x,innerWidth-W-8));
+  const below=r.bottom+8+H<=innerHeight-8||r.top-8-H<8;const y=below?r.bottom+8:r.top-8-H;
+  const B=p.querySelector(".pzhpb"),hh=p.querySelector(".pzhph").offsetHeight;const room=below?innerHeight-8-(r.bottom+8):r.top-8-8;B.style.maxHeight=Math.max(120,Math.min(420,room-hh))+"px";
+  if(!below){const H2=p.offsetHeight;p.style.top=Math.round(r.top-8-H2+scrollY)+"px"}
+  p.classList.toggle("up",!below);p.style.left=Math.round(x+scrollX)+"px";p.style.top=Math.round(y+scrollY)+"px";
+  p.style.setProperty("--arr",Math.round(r.left+r.width/2-x)+"px")}
+ function helpClose(back){const p=hp;if(!p)return;hp=null;const b=p.__op;p.__pzop=null;p.remove();
+  if(b){b.setAttribute("aria-expanded","false");b.classList.remove("pzhpon");if(back)foc(b)}}
+ window.pzHelpClose=helpClose;
+ document.addEventListener("pointerdown",e=>{if(!hp)return;const t=e.target;if(hp.contains(t)||(hp.__op&&hp.__op.contains(t)))return;helpClose(false)},true);
+ document.addEventListener("keydown",e=>{if(hp&&e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();helpClose(true)}},true);
+ /* 11: tabbing out of it closes it */
+ document.addEventListener("focusin",e=>{if(!hp)return;const t=e.target;if(hp.contains(t)||(hp.__op&&hp.__op.contains(t)))return;helpClose(false)});
+ /* 9: it follows its question mark when the pane under it scrolls */
+ document.addEventListener("scroll",()=>{if(hp)helpPos()},{capture:true,passive:true});
+ window.addEventListener("resize",()=>{if(hp){if(!DK())helpClose(false);else helpPos()}});
+ /* the page redrawing under it (a new render) closes it */
+ setInterval(()=>{if(hp&&!(hp.__op&&hp.__op.isConnected))helpClose(false)},300);
+ /* every question mark says it opens a pop-up, and whether it's open */
+ const mark=()=>{document.querySelectorAll(".aph:not([aria-expanded])").forEach(b=>{b.setAttribute("aria-expanded","false");b.setAttribute("aria-haspopup","dialog")})};
+ try{let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;mark()})}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+ const qb=()=>{const b=bm();if(b){const o=!!$("pzqrp");if(b.getAttribute("aria-expanded")!==String(o))b.setAttribute("aria-expanded",String(o))}const m=bub();if(m&&!m.hasAttribute("aria-expanded")){m.setAttribute("aria-expanded","false");m.setAttribute("aria-haspopup","dialog")}};
+ setInterval(()=>{qb();
+  /* 5: a modal sheet over the panel: the panel steps back and can't be used until it closes */
+  const p=$("pzqrp");if(p){const m=!!document.querySelector('.ifbg,#pzvask,#twov,.cpc,.achov,#obtr,[aria-modal="true"]:not(#rpov.pzpop)');if(p.inert!==m)p.inert=m;p.classList.toggle("back",m)}
+  /* 6: another person (or nobody) signed in: nothing of the last one's is kept */
+  let u=null;try{u=(window.PZ&&PZ.user&&PZ.user.id)||null}catch(e){}if(u!==who){if(who!==undefined){stash=null;if(p)panelClose();helpClose(false)}who=u}},400);
+ let who;
+
+ const css=document.createElement("style");css.id="pzpopcss";css.textContent=`
+:root{--pp-card:#fff;--pp-ink:#0a1f3d;--pp-mute:#4a6285;--pp-line:#dce4f0;--pp-bg:#f5f6f8;--pp-blue:#1a6bff;--pp-sh:0 18px 48px rgba(10,31,61,.18),0 2px 6px rgba(10,31,61,.08)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pp-card:#0e2748;--pp-ink:#e8f1ff;--pp-mute:#8faed6;--pp-line:#1c3f6e;--pp-bg:#081426;--pp-blue:#5ca3ff;--pp-sh:0 18px 48px rgba(0,0,0,.45)}}
+:root[data-theme="dark"]{--pp-card:#0e2748;--pp-ink:#e8f1ff;--pp-mute:#8faed6;--pp-line:#1c3f6e;--pp-bg:#081426;--pp-blue:#5ca3ff;--pp-sh:0 18px 48px rgba(0,0,0,.45)}
+/* ---------- phone: pinned headers ---------- */
+.ifsh.pzpin{display:flex!important;flex-direction:column;overflow:hidden!important;padding:0!important}
+.ifsh.pzpin:not(.pzqrhost){max-height:86vh}
+.pzpinh{flex:none;position:relative;padding:10px 18px 8px;background:var(--card,#fff);z-index:1;transition:box-shadow .2s}
+.pzpinh.sc{box-shadow:0 1px 0 var(--line,#dce4f0)}
+.pzpinh .ifgrab{margin:0 auto 10px}
+.pzpinh h2{margin:4px 56px 6px 0!important;font-size:1.25rem!important;line-height:1.25;overflow-wrap:anywhere}
+.pzpinh .ifx{position:absolute!important;top:12px;right:12px;display:flex;align-items:center;justify-content:center}
+.pzpinb{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:4px 18px calc(20px + var(--pzsab,env(safe-area-inset-bottom,0px)))}
+.pzpinb>.aphb{margin:0}
+/* Quick ref's tabs: one row that swipes sideways, the right edge fading while there are more */
+.ifsh.pzpin .pzqrtabs .qrtabs{display:flex!important;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:2px -18px 0!important;padding:0 18px 4px!important;scrollbar-width:none;
+ -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+.ifsh.pzpin .pzqrtabs .qrtabs.end{-webkit-mask-image:none;mask-image:none}
+.ifsh.pzpin .pzqrtabs .qrtabs::-webkit-scrollbar{display:none}
+.ifsh.pzpin .pzqrtabs .qrtabs button{flex:none!important;grid-column:auto!important;min-height:40px;padding:8px 14px!important;font-size:.8125rem!important;white-space:nowrap}
+/* ---------- computer: the Quick ref panel ---------- */
+.pzqrp{position:fixed;top:0;bottom:0;z-index:72;display:flex;flex-direction:column;background:var(--pp-card);color:var(--pp-ink);font-family:Inter,-apple-system,system-ui,sans-serif;
+ transition:transform .3s cubic-bezier(.2,.9,.3,1),opacity .25s ease}
+.pzqrp.r{right:0;width:460px;box-shadow:-14px 0 36px rgba(10,31,61,.14),-1px 0 0 var(--pp-line)}
+.pzqrp.l{left:0;width:512px;box-shadow:14px 0 36px rgba(10,31,61,.14),1px 0 0 var(--pp-line)}
+.pzqrp.r.in,.pzqrp.r.out{transform:translateX(100%)}.pzqrp.l.in,.pzqrp.l.out{transform:translateX(-100%)}
+.pzqrp.fade,.pzqrp.out{opacity:0}
+.pzqrp.back{z-index:60}
+@media (prefers-reduced-motion:reduce){.pzqrp{transition:opacity .2s ease}.pzqrp.in,.pzqrp.out{transform:none!important}}
+.pzqrph{flex:none;padding:20px 24px 12px;border-bottom:1px solid var(--pp-line)}
+.pzqrpt{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.pzqrpt h2{flex:1;margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em;outline:none}
+.pzqrpt h2:focus-visible{outline:2px solid var(--pp-blue);outline-offset:3px;border-radius:4px}
+.pzqrmv{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--pp-line);border-radius:999px;background:none;color:var(--pp-ink);font:600 14px Inter,-apple-system,system-ui,sans-serif;cursor:pointer}
+.pzqrx,.pzpopx,.pzhpx{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--pp-bg);color:var(--pp-mute);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pzqrmv:hover,.pzqrx:hover,.pzpopx:hover,.pzhpx:hover{filter:brightness(.96)}
+.pzqrmv:focus-visible,.pzqrx:focus-visible,.pzpopx:focus-visible,.pzhpx:focus-visible{outline:2px solid var(--pp-blue);outline-offset:2px}
+.pzqrp .pzqrtabs .qrtabs{margin:0!important}
+.pzqrpb{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px 24px 32px}
+html.pzqrR #qaw .qaplus,html.pzqrR #qaw .qahalo{visibility:hidden!important}
+/* the top row's buttons (Quick ref, Message) move clear of the panel on the right, so the bookmark can close it */
+html.pzo.clin.pzqrR:not(.s2dsk):not(.s2obk) body:has(#nav.show) #app .top:not(.dkr .top){width:min(1200px,calc(100% - 476px - var(--pzsb) - max(0px,(100% - var(--pzsb) - 1200px)/2)))!important}
+@media (prefers-reduced-motion:no-preference){html.pzqrR #app .top,html.pzqrL #app .top{transition:width .3s cubic-bezier(.2,.9,.3,1)}}
+/* ---------- computer: Message Phyzly popover ---------- */
+#rpov.pzpop{position:fixed!important;inset:auto;display:block!important;background:none!important;z-index:96;padding:0!important}
+#rpov.pzpop .rpsh{position:relative;width:100%!important;max-width:none!important;max-height:calc(100vh - 120px);overflow:auto;border-radius:18px!important;padding:20px 20px 18px!important;box-shadow:var(--pp-sh);border:1px solid var(--pp-line);animation:pzpopin .2s ease both}
+#rpov.pzpop .rpsh h2{margin-right:52px}
+#rpov.pzpop .pzpopx{position:absolute;top:12px;right:12px}
+#rpov.pzpop .pzpoparr{position:absolute;top:-7px;right:calc(100% - var(--arr,30px) - 7px);width:14px;height:14px;background:var(--card,#fff);border-left:1px solid var(--pp-line);border-top:1px solid var(--pp-line);transform:rotate(45deg);z-index:1}
+@keyframes pzpopin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#rpov.pzpop .rpsh,.pzhp{animation:none!important}}
+/* ---------- computer: help popovers ---------- */
+.pzhp{position:absolute;z-index:96;background:var(--pp-card);color:var(--pp-ink);border:1px solid var(--pp-line);border-radius:16px;box-shadow:var(--pp-sh);font-family:Inter,-apple-system,system-ui,sans-serif;animation:pzpopin .18s ease both}
+.pzhph{display:flex;align-items:flex-start;gap:10px;padding:14px 12px 8px 18px;border-bottom:1px solid transparent}
+.pzhph h2{flex:1;margin:10px 0 0;font-size:17px;font-weight:700;line-height:1.3;outline:none}
+.pzhph h2:focus-visible{outline:2px solid var(--pp-blue);outline-offset:3px;border-radius:4px}
+.pzhpb{max-height:420px;overflow:auto;padding:0 18px 16px;font-size:15px;line-height:1.5;color:var(--pp-ink)}
+.pzhpb p,.pzhpb li{font-size:15px!important;line-height:1.5;color:var(--pp-ink)!important}.pzhpb p{margin:0 0 10px}.pzhpb>:last-child{margin-bottom:0}
+.pzhparr{position:absolute;top:-7px;left:calc(var(--arr,40px) - 7px);width:14px;height:14px;background:var(--pp-card);border-left:1px solid var(--pp-line);border-top:1px solid var(--pp-line);transform:rotate(45deg)}
+.pzhp.up .pzhparr{top:auto;bottom:-7px;transform:rotate(225deg)}
+.aph.pzhpon span{border-color:var(--pp-blue)!important;color:var(--pp-blue)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--pp-blue) 30%,transparent)}
 `;
  (document.head||R).appendChild(css);
 })();
