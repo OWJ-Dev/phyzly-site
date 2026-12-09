@@ -8210,7 +8210,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v610";let rpCtx=null,rpCat=null;
+ const RP_VER="v611";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -17178,7 +17178,7 @@ try{(function(){
  const hcLeftX=()=>{const e=app.querySelector(".hcs .dkl .sec")||app.querySelector(":scope>.sec")||app.querySelector("#app .sec");return e?e.getBoundingClientRect().left:null};
  if(typeof hcScreen==="function"){const hs0=hcScreen;hcScreen=function(){
   /* v554: the landing page and a filed pack are whole pages, not beside the list */
-  const split=isSplit()&&hc.v&&hc.v!=="home"&&hc.v!=="land"&&hc.v!=="past";const had=app.querySelector(":scope>.dk2.hcs");const was=had?had.getAttribute("data-v"):null;
+  const split=isSplit()&&hc.v&&hc.v!=="home"&&hc.v!=="land"&&hc.v!=="past"&&!(window.PZ_AUDIT&&hc.v==="exp");/* v611: Get ready to submit is a whole page */const had=app.querySelector(":scope>.dk2.hcs");const was=had?had.getAttribute("data-v"):null;
   if(!split){const x0=had?hcLeftX():null;const r=hs0.apply(this,arguments);
    if(had&&x0!=null&&!RMO()){const x1=hcLeftX();if(x1!=null&&Math.abs(x0-x1)>4)try{app.animate([{transform:`translateX(${x0-x1}px)`},{transform:"none"}],{duration:300,easing:"cubic-bezier(.2,.8,.2,1)"})}catch(e){}}
    return r}
@@ -25447,6 +25447,830 @@ html.pzqaopen #qaw .qahalo{opacity:0}
 @media (prefers-reduced-motion:reduce){#qaw .qami{animation:qaf .2s ease both!important;animation-delay:0s!important}#qaw .qaplus svg,#qaw .qaplus{transition:none!important}#qaw .qami.qaai::after{animation:none}}
 @media (forced-colors:active){#qaw .qaplus,#qaw .qami{border:2px solid ButtonText}#qaw .qami.qaai::after{display:none}}
 `;document.head.appendChild(st);
+})();
+
+/* ---------- v611: the Audit readiness card and the audit pack redesign (owner's brief "Audit readiness card and audit
+   pack redesign", 8 Dec 2026 21:42; boards on both Claude Design canvases, page "Audit readiness card": Audit_1 to
+   Audit_10, Audit_Insights, Audit_Row, Audit_Sheet, Pack_Hub, Pack_Summary, Pack_Statement, Pack_Write, Pack_Evidence,
+   Pack_Submit, Pack_Filed). Portfolio only, behind PZ_AUDIT.
+   Part A: one audit period for the card and the pack, from the HCPC's renewal dates for the person's profession, in UK
+   time. Part B: the Audit readiness card (the audit pack's home page, a compact card on Insights, a line on the
+   Portfolio row). Part C: the audit pack, part by part. The 13 checks are the pack's own functions (hcChecks, hcGaps,
+   hcSug): the card calls them too, so the two always agree. Nothing the card works out is stored; the only new saved
+   items are "not picked this time" (one per audit period, S.auNP) and pack content (the statement's sections, the
+   summary and section checklists, the hand-off ticks). ---------- */
+(function(){
+ if(window.PZ_ONLY!=="portfolio"||!window.PZ_AUDIT)return;
+ const R=document.documentElement;R.classList.add("pzau");
+ const DK=()=>{try{return matchMedia("(min-width:1024px)").matches}catch(e){return false}};
+ const RM=()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches||window.__pzNoAnim===true}catch(e){return false}};
+ const E=s=>esc(String(s==null?"":s));
+ const MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
+ const MS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+ /* ---------- A2. dates in UK time ---------- */
+ /* today in Europe/London as YYYY-MM-DD (tests set window.__auToday) */
+ const today=()=>{if(window.__auToday)return window.__auToday;try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}catch(e){return isoD(new Date())}};
+ const P2=n=>String(n).padStart(2,"0");
+ const ymd=(y,m,d)=>y+"-"+P2(m)+"-"+P2(d);
+ const lastDay=(y,m)=>new Date(Date.UTC(y,m,0)).getUTCDate();
+ /* a date string plus n days / years, worked out on the calendar (no clock involved) */
+ const addD=(s,n)=>{const d=new Date(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10)+n));return d.toISOString().slice(0,10)};
+ const addY=(s,n)=>{const y=+s.slice(0,4)+n,m=+s.slice(5,7),d=Math.min(+s.slice(8,10),lastDay(y,m));return ymd(y,m,d)};
+ const days=(a,b)=>Math.round((Date.UTC(+b.slice(0,4),+b.slice(5,7)-1,+b.slice(8,10))-Date.UTC(+a.slice(0,4),+a.slice(5,7)-1,+a.slice(8,10)))/864e5);
+ const long=s=>(+s.slice(8,10))+" "+MON[+s.slice(5,7)-1]+" "+s.slice(0,4);
+ const short=s=>(+s.slice(8,10))+" "+MS[+s.slice(5,7)-1]+" "+s.slice(0,4);
+ const shortNY=s=>(+s.slice(8,10))+" "+MS[+s.slice(5,7)-1];
+
+ /* The HCPC's renewal windows (hcpc-uk.org "When to renew", checked 8 Dec 2026). Each repeats every two years.
+    [key, name, matches, window opens (month-day, and -1 when it opens the year before the deadline), deadline, a deadline year] */
+ const REN=[
+  ["bms","Biomedical scientists",/biomedical/i,"09-01",0,"11-30",2027],
+  ["rad","Radiographers",/radiograph/i,"12-01",-1,"02-L",2028],
+  ["phy","Physiotherapists",/physio/i,"02-01",0,"04-30",2028],
+  ["art","Arts therapists",/\b(arts?|art|music|drama|dance\s*movement)\s*(psycho)?therap/i,"03-01",0,"05-31",2028],
+  ["die","Dietitians",/dieti[tc]ian/i,"04-01",0,"06-30",2028],
+  ["pod","Chiropodists / podiatrists",/chiropod|podiatr/i,"05-01",0,"07-31",2028],
+  ["had","Hearing aid dispensers",/hearing\s*aid/i,"05-01",0,"07-31",2028],
+  ["odp","Operating department practitioners",/operating\s*department|\bodp\b/i,"09-01",0,"11-30",2028],
+  ["psy","Practitioner psychologists",/psycholog/i,"03-01",0,"05-31",2027],
+  ["opt","Orthoptists",/orthoptist/i,"06-01",0,"08-31",2027],
+  ["par","Paramedics",/paramedic/i,"06-01",0,"08-31",2027],
+  ["cls","Clinical scientists",/clinical\s*scien/i,"07-01",0,"09-30",2027],
+  ["pro","Prosthetists / orthotists",/prosthet|orthotist/i,"07-01",0,"09-30",2027],
+  ["slt","Speech and language therapists",/speech|\bslt\b|\bsalt\b/i,"07-01",0,"09-30",2027],
+  ["ot","Occupational therapists",/occupational\s*therap|^\s*ot\s*$/i,"08-01",0,"10-31",2027]];
+ const profRow=p=>{const t=String(p||"").trim();if(!t)return null;return REN.find(r=>r[2].test(t))||null};
+ const dlOf=(r,y)=>r[5]==="02-L"?ymd(y,2,lastDay(y,2)):y+"-"+r[5];
+ const woOf=(r,y)=>(y+r[4])+"-"+r[3];
+ /* the renewal cycle that contains day t: the period is the two years ending on that deadline */
+ function cycle(r,t){let y=r[6];while(dlOf(r,y)<t)y+=2;while(dlOf(r,y-2)>=t)y-=2;
+  return {start:addD(dlOf(r,y-2),1),dl:dlOf(r,y),wo:woOf(r,y),y,next:{wo:woOf(r,y+2),dl:dlOf(r,y+2)}}}
+ /* registered for less than two years on the deadline: can't be picked (anyone reaching two years by then could be) */
+ const canPick=(reg,dl)=>!reg||addY(reg,2)<=dl;
+ const regDay=()=>{try{return hcRegD()||""}catch(e){return ""}};
+ const profNow=()=>{try{return String(((S.hc||{}).prof)||"")}catch(e){return ""}};
+ /* the audit period for the card and the pack (one function, used by both) */
+ /* a pack filed during this cycle's renewal window (or after it opened) closes the cycle: the card and the next pack move
+    on to the next two years straight away (brief B5 state 10 and C7). A practice pack filed earlier in the cycle doesn't. */
+ let finTo=null;
+ const filedIn=c=>{try{if(finTo&&finTo===c.dl)return true;const L=S.hc&&Array.isArray(S.hc.past)?S.hc.past:[];return L.some(p=>p&&p.to===c.dl&&p.at>=c.wo)}catch(e){return false}};
+ function period(o){o=o||{};const t=o.today||today(),r=o.row!==undefined?o.row:profRow(o.prof!=null?o.prof:profNow()),reg=o.reg!=null?o.reg:regDay();
+  if(!r){const from=addD(addY(t,-2),1);return {row:null,t,cs:from,from:reg&&reg>from?reg:from,to:t,dl:"",wo:"",win:false,month:24,pick:true,next:null}}
+  let c=cycle(r,t);if(!o.noFiled&&filedIn(c))c=cycle(r,addD(c.dl,1));const months=(+t.slice(0,4)-+c.start.slice(0,4))*12+(+t.slice(5,7)-+c.start.slice(5,7))+1;
+  const from=reg&&reg>c.start?reg.slice(0,7)+"-01":c.start;
+  return {row:r,t,cs:c.start,from,to:c.dl,dl:c.dl,wo:c.wo,win:t>=c.wo&&t<=c.dl,month:Math.max(1,Math.min(24,months)),pick:canPick(reg,c.dl),next:c.next}}
+ window.pzAuPeriod=period;window.__pzAuFin=v=>{finTo=v||null};window.pzAuRen=REN;window.pzAuCanPick=canPick;window.pzAuCycle=(k,t)=>cycle(REN.find(r=>r[0]===k),t);
+
+ /* the pack runs over the same period. A pack in progress moves to it; filed packs keep their own dates. */
+ function sync(){try{if(!S||!S.hc)return;const H=S.hc,P=period();if(H.from!==P.from||H.to!==P.to){H.from=P.from;H.to=P.to;try{save()}catch(e){}}}catch(e){}}
+ window.pzAuSync=sync;
+ /* the gap function (check 5) counts to the last full month: with an audit period that ends in the future, the months
+    still to come aren't empty yet (the check's rule is unchanged; only the end of the period it runs over) */
+ {const g0=hcGaps;hcGaps=function(){const H=hcS(),to=H.to,t=today();if(H.from>t)return [];if(to>t)H.to=t;try{return g0.apply(this,arguments)}finally{H.to=to}}}
+
+ /* ---------- B1. the four rows, worked out from the log each time (nothing stored) ---------- */
+ const own=E2=>E2.filter(e=>!e.auto);
+ const says3=e=>{try{return !e.auto&&hcSug(e).st.includes(3)}catch(x){return false}};
+ const has3box=e=>{try{const fw=e.fw&&FW[e.fw]?e.fw:"std";return !!HCPF[fw]}catch(x){return false}};
+ const gapLine=g=>{if(g.length>1)return g.length+" gaps of 3 months or more";const x=g[0],ya=x.a.slice(0,4),yb=x.b.slice(0,4);
+  return "A "+x.n+"-month gap, "+MON[+x.a.slice(5,7)-1]+(ya!==yb?" "+ya:"")+" to "+MON[+x.b.slice(5,7)-1]+" "+yb};
+ const monthAfter=(m,n)=>{let y=+m.slice(0,4),mo=+m.slice(5,7)+n;while(mo>12){mo-=12;y++}return ymd(y,mo,1)};
+ const cut40=t=>{t=String(t||"").trim();if(t.length<=40)return t;const s=t.slice(0,41),i=s.lastIndexOf(" ");return (i>15?s.slice(0,i):t.slice(0,40)).replace(/[\s,.;:–-]+$/,"")+"…"};
+ /* worked out with the pack's functions, which read S.hc: when there's no pack yet, a temporary one is used and taken
+    away again, so showing the card stores nothing */
+ function rows(){const had=!!(S&&S.hc);try{return rows0()}finally{if(!had&&S)delete S.hc}}
+ function rows0(){const H=hcS();sync();const P=period(),EN=hcIn(),C=hcChecks(),t=P.t,none=!EN.length,early=P.month<=12,soft=!P.pick;
+  const st=(met,o)=>met?"met":soft?"way":(o&&o.never)?"way":early?"way":"look";
+  if(none)return {P,none,EN,C,R:[{k:"rec",n:"Steady record",s:"ns",l:"Looks for gaps of 3 months or more"},{k:"mix",n:"Mix of learning",s:"ns",l:"Looks for more than one type of learning"},{k:"wc",n:"What changed",s:"ns",l:"Looks for 4 reflections that say what changed"},{k:"ev",n:"Extra evidence",s:"ns",l:"A bonus: certificates or documents that back them up"}],gaps:[],warn:false};
+  /* 1. steady record: the pack's gap function (check 5) and the newest entry */
+  const gaps=hcGaps(),last=EN.reduce((m,e)=>e.d>m?e.d:m,""),ago=Math.max(0,days(last,t)),warn=ago>=56,wk=Math.floor(ago/7);
+  const when=monthAfter(last.slice(0,7),4),wl="Nothing logged for "+wk+" weeks."+(when>t?" It becomes a 3-month gap on "+shortNY(when)+(when.slice(0,4)!==t.slice(0,4)?" "+when.slice(0,4):"")+".":"");
+  let rec;if(gaps.length&&warn)rec={s:soft?"way":"look",l:wl+" "+gapLine(gaps)+"."};
+  else if(gaps.length)rec={s:"exp",l:gapLine(gaps)};
+  else if(warn)rec={s:soft?"way":"look",l:wl};
+  else rec={s:"met",l:"No gaps. Your last entry was "+(ago===0?"today.":ago===1?"yesterday.":ago+" days ago.")};
+  /* 2. mix of learning: check 3 */
+  const ty=[...new Set(EN.map(e=>e.ty))],mixOk=!!C[2][0];
+  const mix={s:st(mixOk),l:mixOk?ty.length+" types of learning":ty.length===1?"1 type so far: "+String(cpTy(EN.find(e=>e.ty===ty[0]))).toLowerCase():"No types yet"};
+  /* 3. what changed: the box the pack uses for standard 3 (hcSug) */
+  const L3=EN.filter(says3),n3=L3.length;
+  const wc3={s:st(n3>=4),l:n3>=4?n3+" reflections say what changed":n3?n3+" of 4 reflections say what changed":"None say what changed yet"};
+  /* 4. extra evidence: of those, the ones with a photo or document. A bonus: never "to look at" */
+  const L4=L3.filter(e=>(e.ph||[]).length),n4=L4.length;
+  const ev4={s:n4>=4?"met":"way",l:n4>=4?n4+" also have a certificate or document":n4?n4+" of 4 also "+(n4===1?"has":"have")+" a certificate or document":"None with a certificate or document yet"};
+  /* asked only when the months before the first Phyzly entry are long enough to make a gap (3 whole months) */
+  let ask=false;try{ask=!(H.prior||H.priorSet)&&hcFirst()>=monthAfter(P.from.slice(0,7),3)}catch(e){}
+  return {P,none,EN,C,gaps,warn,wk,L3,L4,ty,ask,R:[Object.assign({k:"rec",n:"Steady record"},rec),Object.assign({k:"mix",n:"Mix of learning"},mix),Object.assign({k:"wc",n:"What changed"},wc3),Object.assign({k:"ev",n:"Extra evidence"},ev4)]}}
+ window.pzAuRows=rows;
+
+ /* ---------- pack, filing and the "Been picked?" panel ---------- */
+ const packOn=()=>{try{const H=S.hc;return !!H&&(hcGoOn()||!!H.started)}catch(e){return false}};
+ const npKey=P=>P.dl||"";
+ const dismissed=P=>{try{return !!(S.auNP&&S.auNP[npKey(P)])}catch(e){return false}};
+ const filedNew=P=>{try{const p=(S.hc&&Array.isArray(S.hc.past)?S.hc.past:[])[0];if(!p||!p.at)return null;return days(p.at,P.t)<=60&&p.to<P.cs?p:null}catch(e){return null}};
+ const PARTS=()=>{try{return parts().filter(x=>x.s==="met").length}catch(e){return 0}};
+
+ /* ---------- B2. the pill and the Portfolio row line (the first rule that applies) ---------- */
+ function pill(D){const P=D.P,on=packOn();const look=D.R.filter(r=>r.s==="look").length,exp=D.R.some(r=>r.s==="exp")?D.gaps.length:0;
+  const by=()=>look?{t:look===1?"1 thing to look at":look+" things to look at",row:look===1?"1 thing to look at":look+" things to look at",c:"amb",amb:1}:
+   exp?{t:exp===1?"1 gap to explain":exp+" gaps to explain",row:exp===1?"1 gap to explain":exp+" gaps to explain",c:"blu"}:
+   D.R.slice(0,3).every(r=>r.s==="met")?{t:"On track",row:"Log on track",c:"grn"}:
+   filedNew(P)?{t:"New cycle",row:"New cycle started",c:"gry"}:{t:"Getting started",row:"Getting started",c:"gry"};
+  if(on){const b=D.none?{t:"Getting started",c:"gry"}:by();return Object.assign({},b,{row:"Pack: "+PARTS()+" of 6 parts ready",amb:0})}
+  let o;if(!P.pick)o={t:"Building good habits",row:"Can't be picked yet",c:"gry"};else if(D.none&&filedNew(P))o={t:"New cycle",row:"New cycle started",c:"gry"};else if(D.none)o={t:"Nothing to check yet",row:"Nothing to check yet",c:"gry"};else o=by();
+  if(P.win&&P.pick&&!dismissed(P))o=Object.assign({},o,{row:"Renewal open",amb:0});
+  return o}
+ window.pzAuPill=()=>pill(rows());
+
+ /* ---------- B3. the one next step ---------- */
+ function next(D){const P=D.P,R=D.R,S3=R[2],S2=R[1],soft=!P.pick;
+  if(P.row&&P.t<P.cs)return {k:"h",h:"WHEN YOU HAVE A MOMENT",t:"Keep logging as you go",l:"Entries from "+long(P.cs)+" count towards your new two years.",b:"Add entry",go:"cpdNew()"};
+  const head=(s)=>s==="look"?"NEXT STEP":(s==="way"||soft)?"WHEN YOU HAVE A MOMENT":"NEXT STEP";
+  if(D.none)return {k:"a",h:"NEXT STEP",t:"Add your first entry",l:"This card starts working as soon as you log something.",b:"Add entry",go:"cpdNew()"};
+  if(D.warn)return {k:"b",h:soft?"WHEN YOU HAVE A MOMENT":"NEXT STEP",t:"Log something from the last "+D.wk+" weeks",l:"A course, some reading, a conversation you learnt from. It all counts.",b:"Add entry",go:"cpdNew()"};
+  if(S3.s!=="met"){const byD=(a,b)=>b.d.localeCompare(a.d);
+   const txt=e=>{try{return !!hcRefl(e).trim()}catch(x){return cpHas(e)}};
+   const e1=D.EN.filter(e=>!e.auto&&has3box(e)&&txt(e)&&!says3(e)).sort(byD)[0];
+   if(e1)return {k:"c",h:head(S3.s),t:"Add how "+cut40(e1.t)+" changed your practice",l:"Your reflection says what you did. Add what you do differently now, and how patients benefit.",b:"Open the entry",go:"pzAuOpen('"+E(e1.id)+"')"};
+   const e2=D.EN.filter(e=>!e.auto&&!txt(e)&&!e.pm).sort(byD)[0];
+   if(e2)return {k:"c",h:head(S3.s),t:"Add a reflection to "+cut40(e2.t),l:"Say what you learned, what you do differently now, and how patients benefit.",b:"Open the entry",go:"pzAuOpen('"+E(e2.id)+"')"};
+   return {k:"c",h:head(S3.s),t:"Log another activity and say what changed",l:"In the reflection, say what you do differently now, and how patients benefit.",b:"Add entry",go:"cpdNew()"}}
+  if(S2.s!=="met"){const ty=D.ty.length?String(cpTy(D.EN.find(e=>e.ty===D.ty[0]))).toLowerCase():"one type";
+   return {k:"d",h:head(S2.s),t:"Log a different type of learning",l:"So far everything is "+ty+". Reading, a course or teaching someone would all count.",b:"Add entry",go:"cpdNew()"}}
+  if(R[0].s==="exp"){const g=D.gaps[0];return {k:"e",h:"IF YOU WANT TO",t:"Anything to add from "+MON[+g.a.slice(5,7)-1]+" to "+MON[+g.b.slice(5,7)-1]+"?",l:"Log anything you missed. If there's nothing, that's fine: you explain the gap in your personal statement, for example if you were on leave.",b:"Add entry",go:"cpdNew()"}}
+  if(R[3].s!=="met"){const e3=D.L3.filter(e=>!(e.ph||[]).length).sort((a,b)=>b.d.localeCompare(a.d))[0];
+   if(e3)return {k:"f",h:"IF YOU WANT TO",t:"Add a certificate or document to "+cut40(e3.t),l:"A certificate, handout or your own notes backs up what you wrote.",b:"Open the entry",go:"pzAuOpen('"+E(e3.id)+"')"}}
+  if(R.every(r=>r.s==="met"))return {k:"g",h:"ALL MET",t:"Nothing to do right now",l:"Keep logging as you go.",b:"",go:""};
+  return {k:"g2",h:"WHEN YOU HAVE A MOMENT",t:"Keep logging as you go",l:"These build up as you log. Nothing needs doing right now.",b:"Add entry",go:"cpdNew()"}}
+ window.pzAuNext=()=>next(rows());
+ window.pzAuOpen=id=>{try{cpdEdit(id,"hc")}catch(e){try{cpdEdit(id)}catch(x){}}};
+
+ /* ---------- drawing the card ---------- */
+ const ICN={
+  met:'<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path class="autk" d="M7.5 12.4l3 3 6-6.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  look:'<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v6.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1.3" fill="currentColor"/></svg>',
+  way:'<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>',
+  exp:'<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="7.6" r="1.3" fill="currentColor"/><path d="M12 11v6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  ns:'<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3.2 2.6"/></svg>'};
+ const WORD={met:"Met",look:"To look at",way:"On the way",exp:"To explain",ns:"Not started"};
+ window.pzAuIcon=ICN;window.pzAuWord=WORD;
+ const rowH=r=>`<li class="aurw au-${r.s}"><span class="aui">${ICN[r.s]}</span><span class="aut"><b>${E(r.n)}</b><span>${E(r.l)}</span></span><span class="aus">${WORD[r.s]}</span></li>`;
+ /* the clock: "Month N of 24 · renewal opens 1 Feb 2028", and a track from the period's start to the deadline */
+ function clockLine(P){if(!P.row)return "";if(P.t<P.cs)return "Your new two years start on "+short(P.cs);return P.win?"Renewal is open · closes "+short(P.dl):"Month "+P.month+" of 24 · renewal opens "+short(P.wo)}
+ function track(P,cls){if(!P.row)return "";const span=Math.max(1,days(P.cs,P.dl)),pos=Math.max(0,Math.min(1,days(P.cs,P.t)/span)),w0=Math.max(0,Math.min(1,days(P.cs,P.wo)/span));
+  const lab="Your audit period runs from "+long(P.cs)+" to "+long(P.dl)+". "+(P.t<P.cs?"It hasn’t started yet.":P.win?"The renewal window is open and closes on "+long(P.dl)+".":"Today is month "+P.month+" of 24. The renewal window runs from "+long(P.wo)+" to "+long(P.dl)+".");
+  return `<div class="autrk${P.win?" open":""}${cls?" "+cls:""}" role="img" aria-label="${E(lab)}"><div class="aubar" aria-hidden="true"><i class="aufill" style="width:${(pos*100).toFixed(2)}%"></i><i class="auwin" style="left:${(w0*100).toFixed(2)}%"></i><i class="audot" style="left:${(pos*100).toFixed(2)}%"></i></div><div class="aulab" aria-hidden="true"><span>${E(short(P.cs))}</span><span>Renewal window · ends ${E(short(P.dl))}</span></div></div>`}
+ window.pzAuClock=()=>{const P=period();return {line:clockLine(P),track:track(P)}};
+ const NOPROF=`<button type="button" class="aunp" onclick="openHc('det')">Add your profession to see your renewal dates</button>`;
+ const DISC=`<p class="audisc">Phyzly checks what’s in your log, not how well it’s written. It isn’t an HCPC assessment, and a full card doesn’t guarantee an audit outcome.</p>`;
+ const lead=(D,pl)=>{const P=D.P,look=D.R.filter(r=>r.s==="look").length,onlyWarn=look===1&&D.R[0].s==="look"&&D.warn&&!D.gaps.length;
+  if(P.row&&P.t<P.cs)return "Your new two years start on "+long(P.cs)+". Entries from then count here.";
+  if(D.none)return "A year-round look at how your CPD log would stand up if you were picked for audit.";
+  if(filedNew(P)&&pl.c==="gry")return "A fresh start. These build up again as you log.";
+  if(look)return onlyWarn?"It’s been a little while since your last entry.":look===1?"One thing is worth a look before your renewal window.":look+" things are worth a look before your renewal window.";
+  if(D.R[0].s==="exp"&&D.R.slice(1,3).every(r=>r.s==="met"||r.s==="way"))return D.R.slice(1,3).every(r=>r.s==="met")?"A gap is allowed. An audit just asks you to explain it.":"A gap is allowed. An audit just asks you to explain it.";
+  if(pl.c==="grn")return P.win?"Your log has what an audit asks for.":"Your log has what an audit asks for so far.";
+  if(P.month<=12)return "Early days. These build up as you log, so there’s no rush.";
+  return "These build up as you log."};
+ const yr=s=>s.slice(0,4),winTxt=o=>MON[+o.wo.slice(5,7)-1]+" to "+MON[+o.dl.slice(5,7)-1]+" "+yr(o.dl);
+ function card(o){o=o||{};const D=rows(),P=D.P,pl=pill(D),on=packOn(),title=o.title||"Audit readiness";
+  const head=`<div class="auhd"><h2 class="auhx" id="auhx">${E(title)}</h2><span class="aupl au-${pl.c}">${E(pl.t)}</span></div>`;
+  let mid="";
+  if(o.from)mid=`<p class="aulead">These use the same checks as your pack, so the two always match.</p>`;
+  else if(!P.pick){const rg=regDay();mid=`<div class="aublue"><b>You can’t be picked for audit in ${E(yr(P.dl))}</b><p>The HCPC only audits people who have been registered for two years or more${rg?", and you joined the Register in "+E(MON[+rg.slice(5,7)-1]+" "+yr(rg)):""}. The first renewal you could be picked at is ${E(winTxt(P.next))}.</p></div><p class="aulead">So there’s no pressure. Good habits now make ${E(yr(P.next.dl))} easy.</p>`}
+  else{const f=filedNew(P);if(f)mid=`<div class="augrn"><b>Your ${E(yr(f.from))} to ${E(yr(f.to))} pack is filed</b><p>This card now looks at your new two years, ${E(long(P.cs))} to ${E(long(P.dl))}.</p></div>`;mid+=`<p class="aulead">${E(lead(D,pl))}</p>`}
+  const nx=(!o.from&&!o.noNext&&!(P.win&&P.pick&&!on&&!dismissed(P)))?next(D):null;
+  const nxH=nx?`<div class="aunx au-n${nx.k}"><small>${E(nx.h)}</small><b>${E(nx.t)}</b><p>${E(nx.l)}</p>${nx.b?`<button type="button" class="aunxb" onclick="${nx.go}">${E(nx.b)}</button>`:""}</div>`:"";
+  return `<section class="aucard card" aria-labelledby="auhx">${head}${mid}<ul class="aurows" role="list">${D.R.map((r,i)=>rowH(r)+(i===0&&D.ask&&!o.from?`<li class="auq"><div role="group" aria-labelledby="auqh"><p id="auqh">Did you keep CPD somewhere else before Phyzly?</p><div><button type="button" class="opt" onclick="pzAuPrior(1)">Yes</button><button type="button" class="opt" onclick="pzAuPrior(0)">No</button></div></div></li>`:"")).join("")}</ul>${nxH}</section>${DISC}`}
+ /* the compact card (Insights): four rows two by two, the pill, the clock line, See details. No next step. */
+ function mini(){const D=rows(),P=D.P,pl=pill(D);const v=r=>r.k==="rec"?(r.s==="met"?"No gaps":r.s==="exp"?(D.gaps.length>1?D.gaps.length+" gaps":"A "+D.gaps[0].n+"-month gap"):r.s==="ns"?"Not started":"Quiet for "+D.wk+" weeks"):r.k==="mix"?(r.s==="ns"?"Not started":D.ty.length===1?"1 type":D.ty.length+" types"):r.s==="ns"?"Not started":r.s==="met"?"Met":(r.k==="wc"?Math.min(4,D.L3.length):Math.min(4,D.L4.length))+" of 4";
+  return `<section class="inscard aumini" aria-labelledby="aumh"><div class="auhd"><h2 class="auhx" id="aumh">Audit readiness</h2><span class="aupl au-${pl.c}">${E(pl.t)}</span></div><ul class="augrid" role="list">${D.R.map(r=>`<li class="au-${r.s}"><span class="aui">${ICN[r.s]}</span><span><b>${E(r.n)}</b><span>${E(v(r))}</span><span class="ausr">, ${WORD[r.s]}</span></span></li>`).join("")}</ul><div class="aumf"><span>${E(P.row?clockLine(P):"Add your profession to see your renewal dates")}</span><button type="button" class="aulnk" onclick="hcLand()">See details</button></div></section>`}
+ window.pzAuMini=mini;
+
+ /* ---------- B8. the audit pack's home page ---------- */
+ /* the page is drawn with a pack's functions too; without a pack, nothing is left behind */
+ function land(){const had=!!(S&&S.hc);try{return land0()}finally{if(!had&&S)delete S.hc}}
+ function land0(){const H=hcS(),P=period(),D=rows(),on=packOn(),Pa=Array.isArray(H.past)?H.past:[],showPick=P.win&&P.pick&&!on&&!dismissed(P),pl=pill(D);
+  const undo=hc.auUndo===npKey(P);
+  let h=`<button class="lnk" onclick="pf='home';home()">‹ Portfolio</button><h1 style="font-size:1.6rem;margin:6px 0 2px">HCPC audit pack</h1><p class="tag" style="margin:0 0 10px">Build your CPD profile from your log, in case you’re picked for an audit.</p>`;
+  h+=`<p class="auline" data-au="line">${P.row?E(clockLine(P)):NOPROF}</p>`+(P.row?`<div class="auclk" data-au="clock">${track(P)}</div>`:"");
+  if(hcUndoable()&&hcLastClr.k==="fin")h+=`<div class="note">Pack filed. A copy is under Filed audit packs. <button class="lnk" style="padding:0;text-decoration:underline" onclick="hcClrUndo()">Undo</button></div>`;
+  let main="";
+  if(on){const nxp=parts().find(x=>x.s==="look")||parts().find(x=>x.s!=="met");const n=PARTS();
+   main+=`<section class="aupack card" aria-labelledby="aupk"><small>YOUR AUDIT PACK</small><h2 id="aupk">${n} of 6 parts ready</h2><div class="aupbar" role="img" aria-label="${n} of 6 parts ready"><i style="width:${(n/6*100).toFixed(1)}%"></i></div><p>${nxp?"Next in your pack: "+E(nxp.next[3])+".":"Next: get ready to submit."}${P.row&&P.win?" Your profile is due by "+E(long(P.dl))+".":""}</p><button type="button" class="go" onclick="openHc()">Continue your pack</button></section>`+card({title:"From your log",from:1})}
+  else{if(showPick)main+=`<section class="aupick card" aria-labelledby="aupkh"><h2 id="aupkh">Been picked for audit?</h2><p>The HCPC tells you at the start of your renewal window. If you’ve been picked, your profile is due by ${E(long(P.dl))}.</p><button type="button" class="aupkb" onclick="pzAuStart()">I’ve been picked: start my pack</button><button type="button" class="aunot" onclick="pzAuNot()">I haven’t been picked</button></section>`;
+   else if(undo)main+=`<p class="auund" role="status">Hidden until your next renewal window. <button type="button" class="aulnk" onclick="pzAuNotUndo()">Undo</button></p>`;
+   main+=card({noNext:showPick})}
+  const packLine=!P.pick?"You won’t need one for "+yr(P.dl)+". You can still try one to see what’s involved.":D.none?"You build a pack if you’re picked for audit. It’s worth a look once you have a few entries.":pl.c==="grn"?"Your log looks ready. Build a pack when you’re picked, or try one now.":D.R[0].s==="exp"?"Build a pack when you’re picked, or try one now. It will ask you about the gap.":filedNew(P)?"Build a pack when you’re next picked, or try one at any time.":P.month<=12?"You build a pack if you’re picked for audit. You can try one at any time.":"Build a pack when you’re picked, or try one now to see what’s involved.";
+  const side=(on||showPick?"":`<section class="auside card" aria-labelledby="auap"><h2 id="auap">Audit pack</h2><p>${E(packLine)}</p><button type="button" class="opt aust" id="hcstart" onclick="pzAuStart()">${P.pick?"Start an audit pack":"Try an audit pack"}</button><p class="ausm">A profile has four parts: a summary of your work, a personal statement, a list of your activities, and your evidence.</p></section>`)+
+   `<div class="sec">Filed audit packs</div>`+(Pa.length?`<div class="hcpast hcland" role="list">${Pa.map(p=>`<div role="listitem"><button class="opt" onclick="hc.pid='${E(p.id)}';hcGoV('past')"><div class="row"><b>${E(yr(p.from))} to ${E(yr(p.to))}</b><span aria-hidden="true">›</span></div><small style="color:var(--mute)">Filed ${E(dFmt(p.at))} · ${(p.acts||[]).length} ${(p.acts||[]).length===1?"activity":"activities"}</small></button></div>`).join("")}</div><p class="tag hcltg">Open one to read or copy what you wrote, or to delete it.${P.row&&P.t<P.cs&&Pa[0]&&Pa[0].to<P.cs?` If the HCPC asks you to send your ${E(yr(Pa[0].from))} to ${E(yr(Pa[0].to))} profile again, open it to copy what you wrote. Deleting it puts this card back on those two years.`:""}</p>`:`<p class="tag">None yet. A pack you finish is kept here.</p>`)+
+   `<div class="note">Set out to match the HCPC's online service for CPD audits. Check their current guidance and your audit letter before you submit, as requirements can change.</div>`;
+  return h+`<div class="auland"><div class="aucol1">${main}</div><div class="aucol2">${side}</div></div>`}
+ /* the same answer the pack uses (Registration and audit period: "I kept a CPD log elsewhere before then") */
+ window.pzAuPrior=v=>{const H=hcS();H.prior=!!v;H.priorSet=1;save();home();try{hcSay(v?"Noted: the months before your Phyzly log are covered by your earlier log.":"Noted.")}catch(e){}};
+ window.pzAuStart=()=>{const H=hcS();H.started=1;H.setUp=1;try{save()}catch(e){}openHc()};
+ window.pzAuNot=()=>{const P=period();S.auNP=S.auNP&&typeof S.auNP==="object"?S.auNP:{};S.auNP[npKey(P)]=1;
+  Object.keys(S.auNP).forEach(k=>{if(k<P.cs)delete S.auNP[k]});save();hc.auUndo=npKey(P);home();try{hcSay("Hidden until your next renewal window.")}catch(e){}
+  setTimeout(()=>{const b=document.querySelector("#app .auund .aulnk");if(b)try{b.focus({preventScroll:true})}catch(e){}},60)};
+ window.pzAuNotUndo=()=>{const P=period();try{delete S.auNP[npKey(P)]}catch(e){}save();hc.auUndo=null;home();try{hcSay("The panel is back.")}catch(e){}};
+ hcLandS=function(){return land()};
+ {const l0=hcLand;hcLand=function(){const had=!!(S&&S.hc);try{return l0.apply(this,arguments)}finally{try{if(!had&&S.hc&&!packOn())delete S.hc}catch(e){}}}}
+
+ /* ---------- B8. Portfolio: one line on the HCPC audit pack row ---------- */
+ hcPortN=function(){try{return pill(rows()).row}catch(e){return ""}};
+ function portRow(){try{if(!(tab==="cpd"&&pf==="home"))return;const a=document.getElementById("app");if(!a)return;
+   const b=[...a.querySelectorAll("button")].find(x=>/^HCPC audit pack/.test((x.textContent||"").trim())&&/hcLand\(\)/.test(x.getAttribute("onclick")||""));if(!b)return;
+   const pl=pill(rows()),t=pl.row;const sp=[...b.querySelectorAll("span,small,b")].filter(x=>!x.children.length&&(x.textContent||"").trim()===t).pop();
+   if(sp)sp.classList.toggle("auamb",!!pl.amb)}catch(e){}}
+
+ /* ---------- B8. Insights: the compact card after Reflections and evidence ---------- */
+ function ins(){try{if(!(tab==="cpd"&&pf==="ins"))return;const a=document.getElementById("app");if(!a)return;const rc=a.querySelector(".inscard.insrec");
+   const old=a.querySelector(".aumini");if(!rc){if(old)old.remove();return}
+   const html=mini();if(old&&old.previousElementSibling===rc&&old.dataset.h===html)return;if(old)old.remove();
+   rc.insertAdjacentHTML("afterend",html);const n=rc.nextElementSibling;if(n)n.dataset.h=html}catch(e){console.error("au ins",e)}}
+
+ /* ---------- after every redraw ---------- */
+ function after(){const a=document.getElementById("app");if(!a)return;
+  try{if(typeof pf!=="undefined"&&pf==="hc"){const band=a.querySelector(":scope>.nvband")||a.querySelector(".dkl>.nvband,.nvband");
+    if(band){["line","clock","figs"].forEach(k=>{const x=a.querySelector('[data-au="'+k+'"]');if(x){x.classList.remove("pzcc","pzct","pzcp","pzcm");if(x.parentElement!==band)band.appendChild(x);band.classList.add(k==="figs"?"aufband":"auband");if(k!=="line")x.classList.toggle("pzfg",DK());
+      x.querySelectorAll(".pzwc").forEach(w=>{[...w.children].forEach(c=>{c.classList.remove("pzcc","pzct","pzcp","pzcm");w.before(c)});w.remove()})}})}
+    /* the header was laid out before the clock joined it, so the page's columns may have been put in a card: undo that */
+    a.querySelectorAll(":scope>.pzwc").forEach(w=>{if(!w.querySelector(":scope>.auland,:scope>.auhub"))return;[...w.children].forEach(c=>{c.classList.remove("pzcc","pzct","pzcp","pzcm");w.before(c)});w.remove()})}}catch(e){console.error("au band",e)}
+  portRow();ins()}
+ window.pzAuAfter=after;
+ {const h0=home;home=function(){sync();const r=h0.apply(this,arguments);try{after()}catch(e){}return r}}
+ try{const mo=new MutationObserver(()=>{if(mo.t)return;mo.t=requestAnimationFrame(()=>{mo.t=0;try{after()}catch(e){}})});const go=()=>{const a=document.getElementById("app");if(a)mo.observe(a,{childList:true,subtree:true})};if(document.getElementById("app"))go();else document.addEventListener("DOMContentLoaded",go)}catch(e){}
+
+ /* ---------- the look (style guide: Audit readiness card) ---------- */
+ {const st=document.createElement("style");st.id="pzaucss";st.textContent=`
+html.pzau{--au-grnt:#137a3b;--au-blut:#1660e8;--au-tick:#fff;--au-grn:#16813f;--au-amb:#9a5b00;--au-blu:#1a6bff;--au-gry:#4a6285;--au-grnbg:#e5f4ea;--au-ambbg:#fff1dc;--au-blubg:#eaf1ff;--au-grybg:#eef2f8}
+html.pzau[data-theme="dark"]{--au-tick:#0a1f3d;--au-grnt:#5ce08f;--au-blut:#5ca3ff;--au-grn:#5ce08f;--au-amb:#f2b35b;--au-blu:#5ca3ff;--au-gry:#8faed6;--au-grnbg:#103a26;--au-ambbg:#3a2a10;--au-blubg:#12305a;--au-grybg:#1a3354}
+@media (prefers-color-scheme:dark){html.pzau.clin:not([data-theme="light"]){--au-tick:#0a1f3d;--au-grnt:#5ce08f;--au-blut:#5ca3ff;--au-grn:#5ce08f;--au-amb:#f2b35b;--au-blu:#5ca3ff;--au-gry:#8faed6;--au-grnbg:#103a26;--au-ambbg:#3a2a10;--au-blubg:#12305a;--au-grybg:#1a3354}}
+/* the clock in the header */
+#app .auclk{margin:6px 0 0;position:relative;z-index:1}
+html.pzhd.clin body #app .nvband.auband.auband>:is(.pzln,.pzown),#app .nvband.auband>.pzln,#app .nvband.auband>.tag{display:none!important}
+#app .auline{margin:8px 0 14px;font-size:17px;line-height:1.45;color:#b8c4d6}
+#app .nvband.auband>.auline{position:relative;z-index:1}
+#app .autrk{display:block}
+#app .aubar{position:relative;height:6px;margin:8px 7px 0;border-radius:3px;background:rgba(255,255,255,.22)}
+#app .aufill{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#fff}
+#app .auwin{position:absolute;right:-7px;top:-3px;height:12px;border-radius:6px;border:2px solid rgba(255,255,255,.8);background:transparent;box-sizing:border-box}
+#app .autrk.open .auwin{background:#ff6b57;border-color:#ff6b57}
+#app .audot{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#0a1f3d;border:3px solid #fff;box-shadow:inset 0 0 0 3px #0a1f3d;box-sizing:border-box;background:#fff}
+#app .audot::after{content:"";position:absolute;inset:4px;border-radius:50%;background:#0a1f3d}
+#app .aulab{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:12px;line-height:1.3;color:#b8c4d6}
+#app .aunp{display:inline-block;min-height:44px;padding:0;margin:0;border:0;background:none;color:#fff;font:600 15px/1.4 inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media (min-width:1024px){
+ html.pzhd.clin body #app .nvband.pzhb.pzhb>.auclk.pzfg{display:block!important;width:380px!important;margin:0 0 6px!important}
+ html.pzhd.clin body #app .nvband.pzhb.pzhb>.auline{grid-column:1;grid-row:3;margin:8px 0 0!important;font-size:17px;line-height:1.5}
+ html.pzhd.clin body #app .nvband.pzhb.pzhb>.auclk.pzfg>.autrk{display:block!important;width:100%!important}
+ html.pzhd.clin body #app .nvband.pzhb.pzhb>.auclk.pzfg .aubar{display:block!important}
+ html.pzhd.clin body #app .nvband.pzhb.pzhb>.auclk.pzfg .aulab{display:flex!important;flex-direction:row!important}
+}
+#app .auwin{min-width:14px}
+/* the card */
+#app .aucard,#app .aupick,#app .aupack,#app .auside{background:var(--card,#fff);border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06);margin:0 0 16px;color:var(--ink)}
+#app .auhd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#app .auhx{margin:0;font-size:22px;line-height:1.25;font-weight:700;letter-spacing:-.02em}
+#app .aupl{flex:none;margin-top:3px;padding:3px 10px;border-radius:999px;font-size:13px;line-height:1.4;font-weight:600;white-space:nowrap}
+#app .aupl.au-amb{background:var(--au-ambbg);color:var(--au-amb)}
+#app .aupl.au-grn{background:var(--au-grnbg);color:var(--au-grnt,var(--au-grn))}
+#app .aupl.au-blu{background:var(--au-blubg);color:var(--au-blut,var(--au-blu))}
+#app .aupl.au-gry{background:var(--au-grybg);color:var(--au-gry)}
+#app .aulead{margin:8px 0 4px;font-size:15px;line-height:1.45;color:var(--mute)}
+#app .aublue,#app .augrn{margin:12px 0 4px;padding:14px 16px;border-radius:14px;background:var(--au-blubg)}
+#app .augrn{background:var(--au-grnbg)}
+#app .aublue b,#app .augrn b{display:block;font-size:17px;line-height:1.35;font-weight:600;color:var(--ink)}
+#app .aublue p,#app .augrn p{margin:4px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
+#app .aurows{list-style:none;margin:12px 0 0;padding:0}
+#app .aurw{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+#app .aui{display:grid;place-items:center;width:28px;height:28px}
+#app .au-met .aui,#app .au-met .aus{color:var(--au-grn)}
+#app .au-look .aui,#app .au-look .aus{color:var(--au-amb)}
+#app .au-way .aui,#app .au-way .aus{color:var(--au-gry)}
+#app .au-exp .aui,#app .au-exp .aus{color:var(--au-blu)}
+#app .au-ns .aui,#app .au-ns .aus{color:var(--au-gry)}
+#app .aut b{display:block;font-size:17px;line-height:1.35;font-weight:600}
+#app .aut>span{display:block;font-size:15px;line-height:1.45;color:var(--mute)}
+#app .aus{font-size:13px;line-height:1.4;font-weight:600;white-space:nowrap;padding-top:3px}
+#app .aunx{margin:8px 0 0;padding:16px;border-radius:14px;background:var(--soft,#f4f7fb)}
+#app .aunx small{display:block;font-size:12px;line-height:1.3;font-weight:700;letter-spacing:.08em;color:var(--mute)}
+#app .aunx b{display:block;margin:6px 0 0;font-size:17px;line-height:1.35;font-weight:600}
+#app .aunx p{margin:6px 0 0;font-size:15px;line-height:1.45;color:var(--mute)}
+#app .aunxb{margin:12px 0 0;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--cta,#0a1f3d);color:var(--cta-ink,#fff);font:600 15px/1 inherit;cursor:pointer}
+#app .audisc{margin:-4px 4px 16px;font-size:13px;line-height:1.45;color:var(--mute)}
+#app .aupick{background:#0a1f3d;color:#fff}
+#app .aupick h2{margin:0;font-size:19px;line-height:1.3;font-weight:700;color:#fff}
+#app .aupick p{margin:6px 0 0;font-size:15px;line-height:1.45;color:#b8c4d6}
+#app .aupkb{margin:14px 0 0;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:#fff;color:#0a1f3d;font:600 15px/1 inherit;cursor:pointer}
+#app .aunot,#app .aulnk{display:inline-flex;align-items:center;min-height:44px;margin:6px 0 0;padding:0;border:0;background:none;font:600 15px/1.4 inherit;color:var(--au-blu);cursor:pointer;text-decoration:none}
+#app .aupick .aunot{display:flex;color:#8fb4ff}
+#app .autk{stroke:var(--au-tick)}
+#app .auund{margin:0 4px 12px;font-size:15px;color:var(--mute)}
+#app .aupack small{display:block;font-size:12px;line-height:1.3;font-weight:700;letter-spacing:.08em;color:var(--mute)}
+#app .aupack h2{margin:4px 0 0;font-size:22px;line-height:1.25;font-weight:700}
+#app .aupbar{height:8px;margin:12px 0 0;border-radius:4px;background:var(--au-grybg);overflow:hidden}
+#app .aupbar i{display:block;height:100%;border-radius:4px;background:var(--cta,#0a1f3d)}
+#app .aupack p{margin:10px 0 0;font-size:15px;line-height:1.45;color:var(--mute)}
+#app .aupack .go{margin-top:14px}
+#app .auside h2{margin:0;font-size:22px;line-height:1.25;font-weight:700}
+#app .auside p{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--mute)}
+#app .auside .aust{margin-top:14px;text-align:center;justify-content:center}
+#app .auside .ausm{font-size:13px}
+#app .auland{display:block}
+html.pzau body #app>.auland{max-width:none!important;width:auto!important}
+html.pzhd.clin body #app .nvband .auline{color:#b8c4d6!important}
+@media (min-width:1024px){#app .auland{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px;align-items:start}#app .aucol2>.sec:first-child{margin-top:0}}
+/* compact card */
+#app .aumini .augrid{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+#app .aumini .augrid li{display:flex;gap:10px;align-items:flex-start}
+#app .aumini .augrid b{display:block;font-size:15px;line-height:1.35;font-weight:600}
+#app .aumini .augrid li>span:last-child>span{display:block;font-size:13px;line-height:1.4;color:var(--mute)}
+#app .aumini .augrid .aui{width:24px;height:24px}
+#app .aumini .aumf{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 0;padding-top:4px;font-size:13px;line-height:1.4;color:var(--mute)}
+#app .aumini .aulnk{margin:0;flex:none}
+#app .ausr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#app .auamb{color:var(--au-amb)!important}
+#app .auq{list-style:none;margin:0 0 4px 40px;padding:12px 14px;border-radius:12px;background:var(--soft,#f4f7fb)}
+#app .auq p{margin:0 0 8px;font-size:15px;line-height:1.45;font-weight:600}
+#app .auq div div{display:flex;gap:8px}#app .auq .opt{margin:0;width:auto;min-width:88px;text-align:center;justify-content:center}
+`;document.head.appendChild(st)}
+
+ /* parts() is defined with the pack (Part C) below */
+ let parts=()=>[];
+ window.__pzAuParts=f=>{parts=f};
+ window.__pzAuShared={today,period,rows,pill,next,card,ICN,WORD,clockLine,track,long,short,days,addD,addY,packOn,filedNew,E,DK,RM,MON,cut40,says3,has3box};
+})();
+
+/* ---------- v611 Part C: the audit pack, part by part (boards Pack_Hub, Pack_Summary, Pack_Statement, Pack_Write,
+   Pack_Evidence, Pack_Submit, Pack_Filed). Portfolio only, behind PZ_AUDIT; needs pz_audit.js first.
+   - The 13 checks are hcChecks(), unchanged. Each one is shown inside the part it belongs to; checks 4, 3 and 2 come from
+     the log ("From your log"). Check 13 is split by text (summary, statement) with the same pattern (PIDRE).
+   - The personal statement is kept in sections (S.hc.ss): Opening, one per chosen activity, Closing. The joined statement
+     (S.hc.stmt) is what every check, copy, download and filed copy uses, as before.
+   - Nothing the hub works out is stored. Saved with the pack: the sections, the summary and section checklists (ticks
+     the person sets themselves) and the four hand-off ticks. ---------- */
+(function(){
+ if(window.PZ_ONLY!=="portfolio"||!window.PZ_AUDIT||!window.__pzAuShared)return;
+ const X=window.__pzAuShared,E=X.E,DK=X.DK,RM=X.RM,ICN=X.ICN,WORD=X.WORD;
+ const H_=()=>hcS();
+ const N=n=>Number(n).toLocaleString("en-GB");
+ const pid=t=>{try{return PIDRE.test(String(t||""))}catch(e){return false}};
+ const ent=id=>cpdAll().find(e=>e.id===id);
+ const picks=()=>{const H=H_();return H.pick.map(ent).filter(Boolean)};
+ const evNum=id=>{const x=hcEv().find(y=>y.k==="r:"+id);return x?x.n:0};
+ const weN=t=>(String(t||"").match(/\b[Ww]e\b|\b[Oo]ur\b/g)||[]).length;
+ const say=m=>{try{hcSay(m)}catch(e){}};
+
+ /* ---------- C3 data: the statement in sections ---------- */
+ const SS=()=>{const H=H_();if(!H.ss||typeof H.ss!=="object")H.ss={o:"",c:"",a:{},cv:{}};const s=H.ss;s.a=s.a&&typeof s.a==="object"?s.a:{};s.cv=s.cv&&typeof s.cv==="object"?s.cv:{};s.o=String(s.o||"");s.c=String(s.c||"");return s};
+ const secHead=e=>String(e.t||"").trim()+" (Evidence "+evNum(e.id)+")";
+ function joined(){const H=H_(),s=SS(),out=[];if(s.o.trim())out.push(s.o.trim());
+  picks().forEach(e=>{const t=String(s.a[e.id]||"").trim();if(t)out.push(secHead(e)+"\n"+t)});if(s.c.trim())out.push(s.c.trim());return out.join("\n\n")}
+ window.pzAuJoined=joined;
+ /* the statement without the activity heading lines ("[title] (Evidence N)"): what the "we" check reads, so a title like
+    "Teaching our students" can't hold the part back */
+ const heads=()=>new Set(picks().map(secHead));
+ const body=t=>{const hs=heads();return String(t||"").split("\n").filter(l=>!hs.has(l.trim())).join("\n")};
+ hcWe=function(){const t=body(String(hcS().stmt||""));return t.split(/(?<=[.!?])\s+|\n+/).map(x=>x.trim()).filter(x=>/\b[Ww]e\b|\b[Oo]ur\b/.test(x))};
+ {const c0=hcChecks;hcChecks=function(){const C=c0.apply(this,arguments);try{const we=weN(body(hcS().stmt));C[8]=[!we||hcWeOk(),C[8][1],we?we+(we===1?" use":" uses")+" of we or our"+(hcWeOk()?", checked by you":""):"Looks fine",C[8][3]]}catch(e){}return C}}
+ function write(){const H=H_(),j=joined();H.stmt=j;SS().j=j;try{save()}catch(e){}}
+ /* move an existing statement into Opening, once; if another device (an older version) changed the statement since,
+    its text becomes the Opening too, and the sections it replaced are kept aside, so nothing is lost */
+ function migrate(){try{if(!S.hc)return;const H=S.hc;
+  if(!H.ss){const t=String(H.stmt||"");if(!t.trim())return;H.ss={o:t,c:"",a:{},cv:{},j:t};if(t.trim())H.ssNote=1;try{save()}catch(e){}return}
+  const s=SS();if(s.j!=null&&String(H.stmt||"")!==s.j&&String(H.stmt||"")!==joined()){const ch=new Set(H.pick||[]),ka={},oa={};Object.keys(s.a).forEach(id=>{(ch.has(id)?oa:ka)[id]=s.a[id]});s.old={o:s.o,c:s.c,a:oa};s.o=String(H.stmt||"");s.c="";s.a=ka;s.j=H.stmt;H.ssNote=1;try{save()}catch(e){}}
+  else if(String(H.stmt||"")!==joined()){write()}}catch(e){console.error("au ss",e)}}
+ window.pzAuMigrate=migrate;
+ window.pzAuNoteOk=()=>{const H=H_();H.ssNote=0;try{delete SS().old}catch(e){}try{save()}catch(e){}cfRe()};
+ /* section text: k is "o" (Opening), "c" (Closing) or an entry id */
+ const secGet=k=>{const s=SS();return k==="o"?s.o:k==="c"?s.c:String(s.a[k]||"")};
+ const secSet=(k,v)=>{const s=SS();if(k==="o")s.o=v;else if(k==="c")s.c=v;else s.a[k]=v;write()};
+ /* old helpers that added to the statement (gap explanations) now add to Closing */
+ hcAdd=function(t){const s=SS();s.c=(s.c.trim()?s.c.trim()+"\n\n":"")+String(t||"").trim();write();cfRe()};
+
+ /* ---------- C1. the six parts and where each check lives ---------- */
+ const NAMES=["Profession and CPD number","Activities in this period","At least two types of learning","Reflections written","Gaps of 3 months or more explained","Summary of recent work","4 to 6 activities chosen","Personal statement","Written as \"I\", not \"we\"","Evidence referred to by number","4 to 12 evidence files","Evidence checked against the standards","No patient details"];
+ const amb=t=>`<em class="auam">${t}</em>`;
+ function parts(){const H=H_(),C=hcChecks(),P=X.period(),ok=i=>!!C[i][0],ev=hcEv(),todo=ev.filter(x=>!x.ok).length,cov=hcCov(),EN=hcIn(),gaps=hcGaps(),gx=gaps.filter(g=>!(H.gap[g.k]||"").trim()).length;
+  const hw=wc(H.hist),sw=wc(H.stmt),pk=picks(),out=pk.filter(e=>e.d<H.from||e.d>H.to),we=weN(body(H.stmt)),weOk=!we||hcWeOk();
+  const L=[];
+  /* 1 */{const pr=String(H.prof||"").trim();L.push({v:"det",n:1,t:"Registration and audit period",ck:[0],bad:ok(0)?[]:["Add your profession"],started:!!(H.setUp||pr),
+   line:(pr?E(pr):amb("Add your profession"))+(P.row?" · "+E(X.short(P.from))+" to "+E(X.short(P.to)):""),next:["Check your registration and audit period","Your profession and when you joined the Register set your audit period.","Open","check your registration details"]})}
+  /* 2 */{const bad=[];if(!ok(5))bad.push(hw>500?"Cut it to 500 words":"Write your summary");if(pid(H.hist))bad.push("Something looks like patient details");
+   L.push({v:"hist",n:2,t:"Summary of recent work",ck:[5],bad,started:hw>0,line:N(hw)+" of 500 words"+(hw>500?" · "+amb("over 500 words"):"")+(pid(H.hist)?" · "+amb("something looks like patient details"):""),next:["Write your summary of recent work","Up to 500 words on your role, written so someone outside physio can follow it.","Write summary","write your summary of work"]})}
+  /* 3 */{const bad=[];if(!ok(6))bad.push(pk.length>6?"Untick some: choose 6 at most":"Choose "+(4-pk.length)+" more");if(out.length)bad.push(out.length+" outside your audit period");
+   L.push({v:"pick",n:3,t:"Choose 4 to 6 activities",ck:[6],bad,started:pk.length>0,line:pk.length+" chosen"+(out.length?" · "+amb(out.length+" outside your audit period"):"")+(pk.length>6?" · "+amb("more than 6"):""),next:["Choose 4 to 6 activities","The ones that best show how your learning changed your practice.","Choose activities","choose your activities"]})}
+  /* 4 */{const bad=[];if(!ok(7))bad.push(sw>1500?"Cut it to 1,500 words":"Write your statement");if(!weOk)bad.push(we+(we===1?" use":" uses")+" of “we” to check");if(!ok(9))bad.push("Mention your evidence by number");if(pid(H.stmt))bad.push("Something looks like patient details");
+   const ws=we&&!weOk?" · "+amb(we+(we===1?" use":" uses")+" of “we” to check"):"";
+   L.push({v:"stmt",n:4,t:"Personal statement",ck:[7,8,9],bad,started:sw>0,line:N(sw)+" of 1,500 words"+ws+(sw>1500?" · "+amb("over 1,500 words"):"")+(!ok(9)&&sw?" · "+amb("no evidence numbers yet"):"")+(pid(H.stmt)?" · "+amb("something looks like patient details"):""),next:["Finish your personal statement",!weOk?"Check the uses of “we”. An audit wants to know what you did yourself.":"One short section for each activity you chose.","Open statement","write your personal statement"]})}
+  /* 5 */{const ne=ev.length,miss=[3,4].filter(n=>!cov.has(n)),bad=[];if(!ok(10))bad.push(ne>12?"Leave some out: 12 at most":"Choose more activities, or add photos or documents");if(!ok(11))bad.push(todo?todo+" to check against the standards":"Standard "+miss.join(" and ")+" not covered yet");
+   L.push({v:"ev",n:5,t:"Evidence",ck:[10,11],bad,started:ne>0,line:ne+(ne===1?" file":" files")+(todo?" · "+amb(todo+" to check against the standards"):miss.length&&ne?" · "+amb("standard "+miss.join(" and ")+" not covered yet"):"")+(ne&&ne<4?" · "+amb("4 needed"):ne>12?" · "+amb("over 12"):""),next:["Check your evidence against the standards","Phyzly has suggested which standards each piece shows. It takes about two minutes.","Check evidence","check your evidence"]})}
+  /* 6 */{const bad=[];if(!ok(4))bad.push(gx+(gx===1?" gap":" gaps")+" to explain");
+   L.push({v:"list",n:6,t:"List of activities",ck:[4],bad,started:EN.length>0,line:EN.length+(EN.length===1?" activity":" activities")+(gx?" · "+amb(gx+(gx===1?" gap":" gaps")+" to explain"):""),next:["Explain your gaps","A gap of 3 months or more needs a few words, for example if you were on leave.","Open the list","explain your gaps"]})}
+  const NS={ev:["Choose your activities first","Your evidence comes from the activities you choose, and any photos or documents on them.","Choose activities","choose your activities","pick"],
+   list:["Log an activity","The list of activities comes from your CPD log.","Add entry","log an activity","log"]};
+  L.forEach(p=>{p.ok=p.ck.every(ok)&&!(p.v==="hist"&&pid(H.hist))&&!(p.v==="stmt"&&pid(H.stmt))&&!(p.v==="pick"&&out.length);
+   p.s=!p.started?"ns":!p.ok?"look":hcIsDone(p.v)?"met":"way";
+   p.go=p.v;if(p.s==="ns"&&NS[p.v]){p.next=NS[p.v].slice(0,4);p.go=NS[p.v][4]}
+   if(p.s==="way")p.next=["Mark “"+p.t+"” as ready","Its checks are met. Read it through, then mark it as ready.","Open",p.next[3]]});
+  return L}
+ window.__pzAuParts(parts);window.pzAuParts=parts;
+ const LOG=[[3,"log"],[2,"list"],[1,"list"]];
+ function looks(){const C=hcChecks(),L=parts();let n=0;L.forEach(p=>{if(p.s==="look")n+=p.bad.length});LOG.forEach(([i])=>{if(!C[i][0])n++});return n}
+
+ /* ---------- header figures on the navy (no backer) ---------- */
+ const figs=(a)=>`<div class="nvst aufig" data-au="figs" role="group" aria-label="Your audit pack in numbers">${a.map(x=>`<div><b${x[2]?' class="a"':""}>${E(x[0])}</b><span>${E(x[1])}</span></div>`).join("")}</div>`;
+ const rowI=s=>`<span class="aui">${ICN[s==="ns"?"ns":s]}</span>`;
+
+ /* ---------- C1. Your audit pack ---------- */
+ hcHome=function(){const H=H_(),L=parts(),C=hcChecks(),ready=L.filter(p=>p.s==="met").length,lk=looks(),EN=hcIn(),P=X.period();
+  const nx=L.find(p=>p.s==="look")||L.find(p=>p.s!=="met");
+  const goH=p=>p.go==="log"?"cpdNew();":p.go==="pick"?"openHc('pick');":"openHc('"+p.v+"');";
+  const nxH=nx?`<section class="aunx2 card" aria-labelledby="aunxh"><small>NEXT STEP</small><b id="aunxh">${E(nx.next[0])}</b><p>${E(nx.next[1])}</p><button type="button" class="go" onclick="${goH(nx)}">${E(nx.next[2])}</button></section>`
+   :`<section class="aunx2 card" aria-labelledby="aunxh"><small>NEXT STEP</small><b id="aunxh">Get ready to submit</b><p>Every part is ready. Move each one across to the HCPC’s online service.</p><button type="button" class="go" onclick="openHc('exp');">Get ready to submit</button></section>`;
+  const part=p=>`<button type="button" class="aupx au-${p.s}" onclick="openHc('${p.v}')" aria-label="${E(p.n+". "+p.t+", "+WORD[p.s==="ns"?"ns":p.s]+": "+p.line.replace(/<[^>]+>/g,""))}">${rowI(p.s)}<span class="aut"><b>${p.n}. ${E(p.t)}</b><span>${p.line}</span></span><span class="chv" aria-hidden="true">›</span></button>`;
+  const logRow=([i,go])=>{const c=C[i];return `<button type="button" class="aupx au-${c[0]?"met":"look"}" onclick="${go==="log"?"hcGo('log')":"openHc('list')"}" aria-label="${E(c[1]+", "+(c[0]?"Met":"To look at")+": "+String(c[2]).replace(/<[^>]+>/g,""))}">${rowI(c[0]?"met":"look")}<span class="aut"><b>${E(c[1])}</b><span>${c[0]?E(String(c[2]).replace(/<[^>]+>/g,"")):amb(E(String(c[2]).replace(/<[^>]+>/g,"")))}</span></span><span class="chv" aria-hidden="true">›</span></button>`};
+  return hcBack("land","HCPC audit pack")+`<h1 style="font-size:1.6rem;margin:6px 0 2px">Your audit pack</h1><p class="tag" style="margin:0 0 10px">If you're picked for a CPD audit, you send your profile through the HCPC's online service. It has four parts: a summary of your recent work, a list of your activities, a personal statement and 4 to 12 pieces of evidence. Build each part here from your CPD log.</p>`+
+   figs([[ready+" of 6","Parts ready"],[EN.length,DK()?"Activities":"Activities in your period"],[lk,DK()?"To look at":"Things to look at",lk>0]])+
+   `<div class="auhub">`+(hcUndoable()&&hcLastClr.k!=="fin"?`<div class="note">Your pack was cleared. <button class="lnk" style="padding:0;text-decoration:underline" onclick="hcClrUndo()">Undo</button></div>`:"")+
+   (!P.pick?`<div class="note">The HCPC only audits people who have been registered for two years or more, so you can't be picked yet. You can still build your profile as you go.</div>`:"")+nxH+
+   `<section class="aupl6 card" aria-labelledby="auprh"><div class="auhd"><h2 class="auhx" id="auprh">Your profile</h2><span class="aucnt">${ready} of 6 parts ready</span></div><div class="auprs">${L.map(part).join("")}</div>${P.month<=12&&P.row?`<p class="ausm aued">Early days: your audit period started on ${E(X.long(P.cs))}, so a pack has only what you’ve logged since.</p>`:""}</section>`+
+   `<h2 class="ausec">From your log</h2><section class="aulog card" aria-label="From your log"><div class="auprs">${LOG.map(logRow).join("")}</div></section><p class="ausm">These come straight from your CPD log, so they’re the same on your Audit readiness card.</p>`+
+   `<button type="button" class="go aurdy" onclick="openHc('exp');">Get ready to submit</button><p class="ausm aucen">You can copy and download drafts at any time.</p>`+
+   `<div class="note">Set out to match the HCPC's online service for CPD audits. Check their current guidance and your audit letter before you submit, as requirements can change.</div></div>`+hcMoreH()};
+
+ /* ---------- C1. Mark as ready (only when that part's checks are met) ---------- */
+ {const d0=hcDoneBtn;hcDoneBtn=function(v){const p=parts().find(x=>x.v===v);if(!p)return d0.apply(this,arguments);
+   const lab=v==="ev"?"Mark evidence as ready":"Mark as ready";
+   if(p.ok&&hcIsDone(v))return `<div class="hcdn" role="status">${HCTICK}<span><b>Marked as ready</b><small>It shows as ready in Your audit pack.</small></span><button class="lnk" onclick="hcMark('${v}')">Undo</button></div>`;
+   if(p.ok)return `<button class="go" onclick="hcMark('${v}')">${lab}</button>`;
+   return `<button class="go" disabled aria-disabled="true" aria-describedby="aurd-${v}">${lab}</button><p class="ausm" id="aurd-${v}">${p.started?"Still to do: "+E(p.bad.join("; ").replace(/^./,c=>c.toLowerCase()))+".":"Start this part first."}</p>`}}
+ {const s0=hcSay;hcSay=function(m){return s0.call(this,String(m||"").replace("Marked as done","Marked as ready").replace("No longer marked as done","No longer marked as ready"))}}
+
+ /* ---------- A2 / C8. Step 1 shows the period as full dates ---------- */
+ {const d0=hcDet;hcDet=function(){let h=d0.apply(this,arguments);const P=X.period();
+   h=h.replace(/oninput="hcS\(\)\.prof=this\.value;save\(\)"/,'oninput="hcS().prof=this.value;save()" onchange="pzAuSync();cfRe()"');
+   h=h.replace("onclick=\"hcS().prior=!hcS().prior;save();","onclick=\"hcS().prior=!hcS().prior;hcS().priorSet=1;save();");
+   const i=h.indexOf('<div class="sec">Audit period</div>'),j=h.indexOf('<p id="hc-pe"');
+   if(i>=0&&j>i){const k=h.indexOf("</p>",j)+4;
+    const body=P.row?`<p class="aupd">${E(X.long(P.from))} to ${E(X.long(P.to))}</p><p class="tag" style="margin:4px 0 0">${E(P.row[1])} renew every two years. Your audit period is the two years up to your renewal deadline, ${E(X.long(P.dl))}${P.from!==P.cs?", starting from the month you joined the Register":""}. The renewal window opens on ${E(X.long(P.wo))}.</p>`
+     :`<p class="aupd">${E(X.long(P.from))} to ${E(X.long(P.to))}</p><p class="tag" style="margin:4px 0 0">Add your profession above to set your audit period from the HCPC’s renewal dates. Until then, Phyzly looks at the last two years.</p>`;
+    h=h.slice(0,i)+`<div class="sec">Audit period</div>`+body+h.slice(k)}
+   return h}}
+
+ /* ---------- C8. List of activities: no duration when it's zero ---------- */
+ {const l0=hcList;hcList=function(){return l0.apply(this,arguments).map(r=>Object.assign({},r,{t:String(r.t).replace(/, 0 ?(min|mins|minutes|h|hr|hrs|hours?)\)$/,")")}))}}
+
+ /* ---------- A2. Choose: chosen activities outside the audit period ---------- */
+ {const p0=hcPick;hcPick=function(){let h=p0.apply(this,arguments);const H=H_(),out=picks().filter(e=>e.d<H.from||e.d>H.to);
+   /* between filing in the window and the new period starting: say when it starts */
+   if(H.from>X.today()){const st=`<div class="note">Your audit period starts on ${E(X.long(H.from))}. Entries from then can be chosen here.</div>`,i=h.indexOf("<h1"),k=i>=0?h.indexOf("</h1>",i)+5:0;h=h.slice(0,k)+st+h.slice(k)}
+   if(!out.length)return h;
+   const box=`<div class="note auout"><b>Outside your audit period</b><p style="margin:6px 0 0">These are still chosen, but they’re dated outside ${E(X.long(H.from))} to ${E(X.long(H.to))}.</p>${out.map(e=>`<div class="row"><span>${E(e.t)} · ${E(dFmt(e.d))}</span><button class="lnk" onclick="hcTog('${E(e.id)}')">Remove</button></div>`).join("")}</div>`;
+   const i=h.indexOf("<h1");const k=i>=0?h.indexOf("</h1>",i)+5:0;return h.slice(0,k)+box+h.slice(k)}}
+
+ /* ---------- C2 / C3. chips: the person's own checklist (nothing reads the text) ---------- */
+ const SUMC=[["role","Role and band","Your job title, band and where you work (the type of service is enough)."],["rot","Rotations","Your rotations or main areas, with rough dates."],["who","Who you see","The typical patients and conditions you see."],["duty","Main duties","Your main duties, such as assessment, treatment, on call, supervising students or support workers."],["team","Your team","Who you work with in the team."]];
+ const SECC=[["w","What it was","What the activity was, and when."],["l","What I learned","What you learned from it."],["c","What changed","What you do differently now. This is standard 3."],["b","How patients benefited","How the people you treat benefit. This is standard 4."]];
+ const CK='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" class="auck"><circle cx="12" cy="12" r="10" fill="currentColor"/><path class="autk" d="M7.6 12.3l2.9 2.9 5.9-6.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ const RG='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" class="auck"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+ function chips(set,store,selKey,grp,lab){const sel=hc[selKey]||set[0][0],on=k=>!!store[k],n=set.filter(x=>on(x[0])).length,cur=set.find(x=>x[0]===sel)||set[0];
+  return `<div class="auchw"><div class="auhd"><h2 class="auh2" id="auch-${grp}">${E(lab)}</h2><span class="aucnt">${n} of ${set.length} covered</span></div><div class="auchs" role="group" aria-labelledby="auch-${grp}">${set.map(x=>`<button type="button" class="auchip${on(x[0])?" on":""}${x[0]===sel?" sel":""}" aria-pressed="${on(x[0])}"${x[0]===sel?' aria-current="true"':""} aria-describedby="auchh-${grp}" onclick="pzAuChip('${grp}','${x[0]}')">${on(x[0])?CK:RG}<span>${E(x[1])}</span></button>`).join("")}</div><p class="auchh" id="auchh-${grp}">${E(cur[2])}${x0(cur,store)}</p></div>`}
+ const x0=(cur,store)=>store[cur[0]]?"":" Tap it again to tick it off.";
+ window.pzAuChip=function(g,k){const H=H_();let store,selKey;if(g==="sum"){H.sumCov=H.sumCov&&typeof H.sumCov==="object"?H.sumCov:{};store=H.sumCov;selKey="auSumSel"}else{const s=SS();s.cv[g]=s.cv[g]||{};store=s.cv[g];selKey="auSecSel"}
+  if(hc[selKey]===k){store[k]=store[k]?0:1;if(!store[k])delete store[k];try{save()}catch(e){}say((store[k]?"Ticked: ":"Unticked: ")+(g==="sum"?SUMC:SECC).find(x=>x[0]===k)[1])}else hc[selKey]=k;
+  const f=document.activeElement&&document.activeElement.closest?document.activeElement.closest(".auchs"):null;cfRe();
+  setTimeout(()=>{const b=[...document.querySelectorAll("#app .auchip")].find(x=>(x.getAttribute("onclick")||"").includes("'"+k+"'"));if(b)try{b.focus({preventScroll:true})}catch(e){}},30)};
+
+ /* ---------- C2. Summary of recent work ---------- */
+ {const h0=hcHist;hcHist=function(){const H=H_();H.sumCov=H.sumCov&&typeof H.sumCov==="object"?H.sumCov:{};let h=h0.apply(this,arguments);
+   h=h.replace(/<h1([^>]*)>Summary of recent work<\/h1><p class="tag"[^>]*>[\s\S]*?<\/p>/,`<h1$1>Summary of recent work</h1><p class="tag" style="margin:0 0 8px">Part 2 of 6 · up to 500 words, written so someone outside physio can follow it.</p>`);
+   h=h.replace(/<div class="note"><b>Cover<\/b>[\s\S]*?<\/ul><\/div>/,`<section class="card auchc" aria-label="What to cover">${chips(SUMC,H.sumCov,"auSumSel","sum","What to cover")}</section>`);
+   const pl=`<p class="aupid${pid(H.hist)?" bad":""}" id="aupid" role="status">${pid(H.hist)?"Something looks like a name, NHS number, date of birth or bed. Check and remove it.":"Nothing that looks like patient details"}</p>`;
+   h=h.replace(/(<p id="hc-h-w"[^>]*>[\s\S]*?<\/p>)/,"$1"+pl);return h}}
+ document.addEventListener("input",e=>{try{if(!e.target||e.target.id!=="hc-h")return;const p=document.getElementById("aupid");if(!p)return;const b=pid(e.target.value);p.classList.toggle("bad",b);const t=b?"Something looks like a name, NHS number, date of birth or bed. Check and remove it.":"Nothing that looks like patient details";if(p.textContent!==t)p.textContent=t}catch(x){}},true);
+
+ /* ---------- C3. Personal statement as sections ---------- */
+ const secList=()=>["o"].concat(H_().pick.filter(id=>ent(id))).concat(["c"]);
+ const secName=k=>k==="o"?"Opening":k==="c"?"Closing":String((ent(k)||{}).t||"Activity");
+ function secState(k){const t=secGet(k);if(!t.trim())return k==="o"||k==="c"?"opt":"ns";return weN(t)&&!hcWeOk()?"look":"met"}
+ window.pzAuSec=function(k){hc.auSec=k;hc.auSecSel=null;if(hc.v!=="stmt"){openHc("stmt")}else{cfRe()}window.scrollTo(0,0);setTimeout(()=>{const t=document.getElementById("au-sec");if(t&&!/Mobi|Android/.test(navigator.userAgent))try{t.focus({preventScroll:true})}catch(e){}},60)};
+ window.pzAuSecIn=function(el){const k=hc.auSec;if(!k)return;secSet(k,el.value);
+  const w=document.getElementById("au-secw");if(w)w.textContent=N(wc(el.value))+" words here · "+N(wc(H_().stmt))+" of 1,500 in total";
+  const p=document.getElementById("au-we");if(p){const h=weH(k);if(p.__h!==h){p.innerHTML=h;p.__h=h}}};
+ /* "we" and "our" in this section: change one use to "I"/"my", or the existing "I've checked these" tick */
+ function weH(k){const t=secGet(k),n=weN(t);if(!n)return "";const ok=hcWeOk();let i=0;
+  const marked=E(t).replace(/\b([Ww]e|[Oo]ur)\b/g,m=>`<mark>${m}</mark>`);
+  const uses=[];t.replace(/\b([Ww]e|[Oo]ur)\b/g,(m,a,off)=>{const s=Math.max(0,t.lastIndexOf(" ",Math.max(0,off-30))),e2=t.indexOf(" ",Math.min(t.length,off+m.length+30));uses.push({m,i:i++,ctx:t.slice(s,e2<0?t.length:e2).trim()})});
+  return `<div class="auwe${ok?" ok":""}"><b>${n} ${n===1?"use":"uses"} of “${n===1?uses[0].m.toLowerCase():"we"}”${uses.some(u=>/our/i.test(u.m))&&n>1?" or “our”":""}. An audit wants to know what you did yourself.</b>${uses.map(u=>`<div class="auweu"><span>${E(u.ctx).replace(/\b([Ww]e|[Oo]ur)\b/g,"<mark>$1</mark>")}</span><button type="button" class="aulnk" onclick="pzAuWeFix(${u.i})">Change to “${/^[Oo]ur$/.test(u.m)?"my":"I"}”</button></div>`).join("")}${ok?`<p class="ausm">You’ve checked these. <button type="button" class="aulnk" onclick="hcWeSet(false);pzAuWeR()">Undo</button></p>`:`<button type="button" class="aulnk" onclick="hcWeSet(true);pzAuWeR()">It’s fine as it is</button>`}</div>`}
+ window.pzAuWeR=()=>{const p=document.getElementById("au-we");if(p&&hc.auSec)p.innerHTML=weH(hc.auSec);else cfRe()};
+ window.pzAuWeFix=function(n){const k=hc.auSec;if(!k)return;let i=0;
+  const t=secGet(k).replace(/\b([Ww]e)\b(['’]re\b|\s+are\b|\s+were\b)?|\b([Oo]ur)\b/g,(m,w,tail,o)=>{if(i++!==n)return m;if(o)return o==="our"?"my":"My";
+   if(!tail)return "I";if(/^['’]re$/.test(tail))return "I"+tail.charAt(0)+"m";return /are$/.test(tail)?"I am":"I was"});
+  secSet(k,t);const ta=document.getElementById("au-sec");if(ta){const p=ta.selectionStart;ta.value=t;try{ta.setSelectionRange(p,p)}catch(e){}}pzAuWeR();say("Changed to “I”.");
+  const w=document.getElementById("au-secw");if(w)w.textContent=N(wc(t))+" words here · "+N(wc(H_().stmt))+" of 1,500 in total"};
+ const aiOn=()=>{try{return pzAiOn()}catch(e){return false}},aiLk=()=>{try{return pzAiLock()}catch(e){return false}};
+ const spk=()=>{try{return pzSparkle(18)}catch(e){return "✨"}};
+ const aiLeft=()=>{try{return pzAiLeftH()}catch(e){return ""}};
+ /* the same AI button as every helper: sparkle, ring, "Uses AI", PLUS on the free plan */
+ function aiBtn(lab,sub,fn,busy,k){const lk=aiLk();if(!aiOn()&&!lk)return "";
+  return `<button type="button" class="opt pzai aib auai${busy?" pzrun aibusy":""}${lk?" pzlock":""}" data-ai="${k}" aria-description="${lk?"Uses AI. Comes with Phyzly Plus":"Uses AI"}"${busy?' aria-busy="true" aria-disabled="true"':""} onclick="${lk?"pzAiPlus()":busy?"void 0":fn}"><span class="row"><b>${spk()}<span class="pzail">${E(busy&&!lk?"Drafting…":lab)}</span>${lk?'<span class="pzplus">PLUS</span>':""}</b></span><small style="color:var(--mute)">${E(sub)}</small></button>`}
+ /* the statement page */
+ function stmtList(){const H=H_(),P=picks(),sw=wc(H.stmt),C=hcChecks(),empty=P.filter(e=>!String(SS().a[e.id]||"").trim()),written=P.length-empty.length;
+  const old=SS().old,note=H.ssNote?`<div class="note aussn" role="status">${old?"Your statement was changed on another device, so all of it is in Opening now. You can split it into sections again when you’re ready.":"Your statement is now in sections. Your text is in Opening."} <button type="button" class="aulnk" onclick="pzAuNoteOk()">OK</button></div>`:"";
+  const row=k=>{const st=secState(k),e=k!=="o"&&k!=="c"?ent(k):null,t=secGet(k),w=wc(t),we=weN(t);
+   const line=st==="opt"?"Optional":st==="ns"?"Not started. Start from your reflection.":N(w)+" words"+(st==="look"?" · "+amb(we+(we===1?" use":" uses")+" of “we” to check"):"");
+   const s2=st==="opt"?"ns":st;
+   return `<button type="button" class="aupx au-${s2}" onclick="pzAuSec('${E(k)}')" aria-label="${E(secName(k)+(e?", Evidence "+evNum(k):"")+", "+line.replace(/<[^>]+>/g,""))}">${rowI(s2)}<span class="aut"><b><span>${E(secName(k))}</span>${e?`<span class="auevp">Evidence ${evNum(k)}</span>`:""}</b><span>${line}</span></span><span class="chv" aria-hidden="true">›</span></button>`};
+  const kept=Object.keys(SS().a).filter(id=>String(SS().a[id]||"").trim()&&!H.pick.includes(id)&&ent(id)).length;
+  const gapBtn=(typeof hcGapTxt==="function"&&hcGapTxt()&&!SS().c.includes("Gaps in my CPD"))?`<button class="opt" style="text-align:center;margin-top:10px" onclick="hcAdd(hcGapTxt());toast('Gap explanations added to Closing')">Add my gap explanations</button><p class="ausm">The HCPC asks for them in your statement. They go in Closing.</p>`:"";
+  const chk=[[8,"we"],[9,"stmt"],[12,"stmt"]].map(([i])=>{let c=C[i];if(i===12){const b=pid(H.stmt);c=[!b,"No patient details",b?"Something looks like a name, NHS number, date of birth or bed. Check and remove it":"Nothing obvious found"]}
+   if(i===9&&c[0]&&P.length)c=[true,c[1],"Each section carries its evidence number"];
+   return `<div class="aupx nob au-${c[0]?"met":"look"}">${rowI(c[0]?"met":"look")}<span class="aut"><b>${E(c[1])}</b><span>${c[0]?E(String(c[2]).replace(/<[^>]+>/g,"")):amb(E(String(c[2]).replace(/<[^>]+>/g,"")))}</span></span></div>`}).join("");
+  return hcBack("home","Audit pack")+`<h1 style="font-size:1.5rem;margin:6px 0 2px">Personal statement</h1><p class="tag" style="margin:0 0 8px">${N(sw)} of 1,500 words, written as “I”. One short section for each activity you chose.</p>`+note+
+   (P.length?"":`<div class="note">Choose 4 to 6 activities first. <button class="lnk" style="padding:0;text-decoration:underline" onclick="openHc('pick')">Choose them</button></div>`)+
+   `<div class="auhd ausech"><h2 class="ausec">Your statement</h2><span class="aucnt">${written} of ${P.length} activities written</span></div><section class="card aulog" aria-label="Your statement"><div class="auprs">${secList().map(row).join("")}</div></section>`+
+   `<p class="ausm">One short section for each activity you chose: what it was, what you learned, what changed and how patients benefited. Phyzly joins them into one statement when you copy it.</p>`+(kept?`<p class="ausm">${kept} ${kept===1?"section is":"sections are"} kept from activities you haven’t chosen now. Choose the activity again and it comes back.</p>`:"")+
+   (P.length&&empty.some(hasR)?aiBtn("Draft all "+empty.filter(hasR).length+(empty.filter(hasR).length===1?" section":" sections"),"From your own reflections. Gaps are left for you.","pzAuDraftAll()",hc.busy&&hc.auBusy==="all","hcall")+aiLeft():"")+
+   (hc.err?`<p class="tag" style="color:var(--bad)">${E(hc.err)}</p>`:"")+(hc.msg?`<p class="tag" role="status">${E(hc.msg)}</p>`:"")+gapBtn+
+   (hcIdTxt()?`<div class="note" style="margin-top:10px">Your name or registration number is in your summary or statement. Take it out if you want to be assessed anonymously.</div>`:"")+
+   `<h2 class="ausec">Checks</h2><section class="card aulog" aria-label="Checks"><div class="auprs">${chk}</div></section>`+
+   `<button type="button" class="opt aurt" onclick="pzAuRead()">Read it through</button>`+hcDoneBtn("stmt")}
+ /* writing one section */
+ function secW(k){const H=H_(),L=secList(),i=L.indexOf(k),e=k!=="o"&&k!=="c"?ent(k):null,t=secGet(k),acts=L.filter(x=>x!=="o"&&x!=="c"),ai=acts.indexOf(k);
+  if(i<0){hc.auSec=null;return stmtList()}
+  const s=SS();s.cv[k]=s.cv[k]||{};const cov=SECC.filter(x=>s.cv[k][x[0]]).length;
+  const ask=hc.auAsk&&hc.auAsk.k===k?`<div class="note auask" role="alertdialog" aria-labelledby="auaskt"><b id="auaskt">This section already has text</b><p style="margin:6px 0 10px">Replace it with the draft, or add the draft below what you wrote?</p><div class="tabs"><button class="go" style="margin:0" onclick="pzAuAsk('r')">Replace</button><button class="opt" style="margin:0;text-align:center" onclick="pzAuAsk('a')">Add below</button></div><button class="aulnk" onclick="hc.auAsk=null;cfRe()">Cancel</button></div>`:"";
+  const miss=hc.auMiss&&hc.auMiss[k]&&hc.auMiss[k].length?`<p class="aumiss" role="status">${E(hc.auMiss[k].map(m=>({w:"Your reflection doesn’t say what the activity was. Add it here.",l:"Your reflection doesn’t say what you learned. Add it here.",c:"Your reflection doesn’t say what changed in your practice. Add it here.",b:"Your reflection doesn’t say how patients benefited. Add it here."})[m]).join(" "))}</p>`:"";
+  const R=e?fwOf(e).f.map(x=>[x[1],String((e.r||{})[x[0]]||"").trim()]).filter(x=>x[1]):[];
+  const back=i>0?L[i-1]:null,nxt=i<L.length-1?L[i+1]:null;
+  const hint=k==="o"?"A short introduction: your role, and the mix of learning you did. Optional.":k==="c"?"A short close: how your CPD as a whole improved your practice and the service, and any gaps to explain. Optional.":"";
+  return `<div class="auwtop"><button class="lnk" onclick="hc.auSec=null;cfRe();window.scrollTo(0,0)">‹ Statement</button>${e?`<span class="aucnt">Activity ${ai+1} of ${acts.length}</span>`:""}</div>`+
+   `<p class="aukick">PERSONAL STATEMENT${e?` <span class="auevp">Evidence ${evNum(k)}</span>`:""}</p><h1 style="font-size:1.5rem;margin:2px 0 2px">${E(secName(k))}</h1>`+(e?`<p class="tag" style="margin:0 0 8px">${E(dFmt(e.d))} · ${E(cpTy(e))}</p>`:`<p class="tag" style="margin:0 0 8px">${E(hint)}</p>`)+
+   (e?chips(SECC,s.cv[k],"auSecSel",k,"What to cover"):"")+ask+
+   `<label class="ausr" for="au-sec">${E(secName(k))}</label><textarea id="au-sec" class="cin ausec2" rows="12" oninput="pzAuSecIn(this)" placeholder="${e?"In "+E(MS2(e.d))+" I…":k==="o"?"In this period I have…":"Overall, my CPD has…"}">${E(t)}</textarea>`+miss+
+   `<div id="au-we">${weH(k)}</div>`+
+   (e&&R.length?`<details class="note aurefl"><summary><b>Your reflection on this entry</b></summary>${R.map(r=>`<p><b>${E(r[0])}</b><br>${E(r[1])}</p>`).join("")}</details>`:e?`<p class="ausm">This entry has no reflection yet. <button class="aulnk" onclick="pzAuOpen('${E(k)}')">Add one</button></p>`:"")+
+   (e&&R.length?aiBtn("Draft from my reflection","Uses only this entry. Nothing is added.","pzAuDraft('"+E(k)+"')",hc.busy&&hc.auBusy===k,"hcsec")+aiLeft():"")+
+   (hc.err?`<p class="tag" style="color:var(--bad)">${E(hc.err)}</p>`:"")+
+   `<div class="aufoot"><p><span id="au-secw">${N(wc(t))} words here · ${N(wc(H.stmt))} of 1,500 in total</span>${e?`<span>${cov} of 4 covered</span>`:""}</p><div class="tabs"><button class="opt" style="margin:0;text-align:center" onclick="${back?`pzAuSec('${E(back)}')`:"hc.auSec=null;cfRe()"}">Back</button><button class="go" style="margin:0" onclick="${nxt?`pzAuSec('${E(nxt)}')`:"hc.auSec=null;cfRe();window.scrollTo(0,0)"}">${nxt?(nxt==="c"?"Closing":"Next activity"):"Done"}</button></div></div>`}
+ const MS2=d=>{try{return new Date(d+"T12:00:00").toLocaleDateString("en-GB",{month:"long",year:"numeric"})}catch(e){return d}};
+ window.pzAuRead=function(){const t=joined();pzSheet(`<h2 style="margin:6px 0 4px;font-size:1.25rem">Your statement</h2><p class="tag" style="margin:0 0 10px">${N(wc(t))} of 1,500 words. Read only: change it in each section.</p><div class="aurd">${t.trim()?E(t).split(/\n{2,}/).map(p=>`<p>${p.replace(/\n/g,"<br>")}</p>`).join(""):"<p>Nothing written yet.</p>"}</div><button class="go" style="margin-top:12px" onclick="hcCopy('stmt')">Copy</button>`,"Your statement","aurdsh")};
+ hcStmt=function(){migrate();const k=hc.auSec;if(k&&secList().includes(k))return secW(k);hc.auSec=null;return stmtList()};
+
+ /* ---------- C4. AI: draft sections from the person's own reflections (task "hc_sections") ---------- */
+ /* the app sends heading keys, not the headings: the server function holds the headings itself */
+ const hasR=e=>!!e&&fwOf(e).f.some(x=>String((e.r||{})[x[0]]||"").trim());
+ const actIn=e=>({k:e.id,t:String(e.t||"").slice(0,200),d:e.d,ty:e.ty||"",r:fwOf(e).f.map(x=>[x[0],String((e.r||{})[x[0]]||"").trim().slice(0,3000)]).filter(x=>x[1])});
+ const draftTxt=x=>["was","learned","changed","benefit"].map(f=>String(x[f]||"").trim()).filter(Boolean).join(" ");
+ const missOf=x=>[["w","was"],["l","learned"],["c","changed"],["b","benefit"]].filter(([,f])=>!String(x[f]||"").trim()).map(([k])=>k);
+ async function draft(ids,tag){if(hc.busy)return;if(aiLk())return pzAiPlus();if(!aiOn())return;const H=H_(),E2=ids.map(ent).filter(Boolean);if(!E2.length)return;
+  const again=()=>draft(ids,tag);
+  /* the same agreement and patient-details checks as every AI helper */
+  try{if(!pzAiAck())return pzAiAsk(again)}catch(e){}
+  const acts=E2.map(actIn);try{if(!pzAiPid(acts.map(a=>a.t+"\n"+a.r.map(x=>x[1]).join("\n")).join("\n\n"),again))return}catch(e){}
+  hc.busy=true;hc.auBusy=tag;hc.err="";hc.msg="";cfRe();let r=null;
+  try{r=await pzAiCall("hc_sections",{prof:H.prof||"",acts})}catch(e){hc.busy=false;hc.auBusy=null;try{hc.err=pzAiErr(e,"Couldn’t draft it this time. Try again.")}catch(x){hc.err="Couldn’t draft it this time. Try again."}return cfRe()}
+  hc.busy=false;hc.auBusy=null;const L=(r&&Array.isArray(r.sections))?r.sections:[];hc.auMiss=hc.auMiss||{};let n=0;const s=SS();
+  const cvOf=x=>[["w","was"],["l","learned"],["c","changed"],["b","benefit"]].filter(([,f])=>String(x[f]||"").trim()).map(([k])=>k);
+  L.forEach(x=>{if(!x||!ids.includes(x.k))return;const t=draftTxt(x);hc.auMiss[x.k]=missOf(x);if(!t)return;
+   if(tag==="all"){if(!String(s.a[x.k]||"").trim()){s.a[x.k]=t;cvSet(x.k,cvOf(x));n++}}else{if(String(s.a[x.k]||"").trim()){hc.auAsk={k:x.k,t,cv:cvOf(x)};}else{s.a[x.k]=t;cvSet(x.k,cvOf(x));n++}}});
+  write();if(tag==="all")hc.msg=n?"Drafted "+n+(n===1?" section":" sections")+". Read each one and make it your own.":"Nothing to draft: your reflections didn’t have enough to work from.";
+  say(hc.auAsk?"Draft ready. Replace your text, or add it below.":n?"Draft added. Read it and make it your own.":"Nothing to draft from this reflection.");cfRe()}
+ const cvSet=(k,L)=>{const s=SS();s.cv[k]=s.cv[k]||{};(L||[]).forEach(c=>{s.cv[k][c]=1})};
+ window.pzAuDraft=id=>draft([id],id);
+ window.pzAuDraftAll=()=>{const s=SS();draft(H_().pick.filter(id=>hasR(ent(id))&&!String(s.a[id]||"").trim()),"all")};
+ window.pzAuAsk=function(how){const q=hc.auAsk;if(!q)return;const cur=secGet(q.k);cvSet(q.k,q.cv);secSet(q.k,how==="r"?q.t:(cur.trim()+"\n\n"+q.t));hc.auAsk=null;cfRe();say(how==="r"?"Replaced with the draft.":"Draft added below.")};
+
+ /* ---------- C5. Evidence, one piece at a time ---------- */
+ const STD=[[3,"Improved my practice","Standard 3"],[4,"Benefited my patients","Standard 4"]];
+ hcEvS=function(){const all=hcEvAll(),ev=all.filter(x=>!x.out),cov=hcCov(),todo=ev.filter(x=>!x.ok),ne=ev.length,H=H_();
+  const covd=n=>n<3?(cov.has(n)?"c":"n"):ev.some(x=>x.ok&&x.st.includes(n))?"c":ev.some(x=>x.st.includes(n))?"s":"n";
+  const CL={c:"Covered",s:"Suggested",n:"Not yet"};
+  const tiles=[1,2,3,4].map(n=>{const c=covd(n);return `<div class="autl au-t${c}"><span class="aun">${c==="c"?n:n}</span><b>${E(HCSN[n].replace("Kept a record of my CPD","Kept a record").replace("Did a mix of learning","A mix of learning"))}</b><small>${CL[c]}</small></div>`}).join("");
+  const covH=`<section class="card aucov" aria-labelledby="aucovh"><div class="auhd"><h2 class="auh2" id="aucovh">Your coverage</h2><span class="aucnt">Standards 1 to 4</span></div><div class="autls" role="list" aria-label="${E([1,2,3,4].map(n=>"Standard "+n+", "+HCSN[n]+": "+CL[covd(n)]).join(". "))}">${tiles}</div><p class="ausm">“Suggested” becomes “Covered” once you’ve checked a piece that shows it.</p></section>`;
+  let cur=hc.auEvk&&ev.find(x=>x.k===hc.auEvk);if(!cur||(cur.ok&&!hc.auEvAgain))cur=todo[0]||(hc.auEvAgain?ev[0]:null);
+  let body="";
+  if(!ne)body=`<div class="note">Choose 4 to 6 activities first. Each one gives a reflective record, plus any photos or documents attached to it. <button class="lnk" style="padding:0;text-decoration:underline" onclick="openHc('pick')">Choose them</button></div>`;
+  else if(!cur){const miss=[1,2,3,4].filter(n=>covd(n)!=="c");
+   body=`<section class="card audone" aria-labelledby="audoneh"><span class="aui au-met">${ICN.met}</span><h2 class="auh2" id="audoneh">All ${ne} checked</h2><p>${miss.length?"Your evidence doesn’t show standard "+miss.join(" and ")+" yet. Add it to a chosen entry’s reflection, then check that piece again.":"Your evidence covers standards 1 to 4."}</p>${hcDoneBtn("ev")}<button type="button" class="opt" style="text-align:center;margin-top:8px" onclick="hc.auEvAgain=1;hc.auEvk=null;cfRe()">Check them again</button></section>`}
+  else{const i=ev.indexOf(cur),sel=hc.auSel&&hc.auSel.k===cur.k?hc.auSel.st:cur.st.slice(),e=cur.e;
+   const tl=cur.f?String(cur.d):e?String(e.t):String(cur.d),sub=(cur.f?(isPdf(cur.f)?"Document":"Photo"):"Reflective record")+(e?" · "+dFmt(e.d):"");
+   const lead=sel.length===2?"Phyzly suggests this shows the two below. Tap one to switch it off if it isn’t right.":sel.length===1?"Phyzly suggests this shows the one below. Tap to switch it if it isn’t right.":cur.f?"Photos and documents usually back up the activity’s reflective record. Tick a standard only if this one shows it by itself.":"Phyzly can’t match this to a standard yet. Tick one if it shows it.";
+   const tips=!cur.f&&(cur.h||[]).length&&!sel.length?`<div class="autips">${cur.h.map(t=>`<p>${E(t)}</p>`).join("")}</div>`:"";
+   body=`<section class="card aupc${RM()?"":" auslide"}" aria-labelledby="aupch" data-k="${E(cur.k)}"><div class="auhd"><small class="aukick2">EVIDENCE ${cur.n} OF ${ne}</small><span class="audots" aria-hidden="true">${ev.map((x,j)=>`<i class="${j===i?"on":x.ok?"ok":""}"></i>`).join("")}</span></div>`+
+    `<h2 class="auh2" id="aupch">${E(tl)}</h2><div class="aupcs"><span>${E(sub)}</span><span>${cur.f?`<button class="aulnk" onclick="phView('${E(cur.f)}')">View</button> <button class="aulnk" onclick="hcEvX('${E(cur.k)}',true)">Leave out</button>`:e?`<button class="aulnk" onclick="cpdEdit('${E(e.id)}','hc')">Open entry</button>`:""}</span></div>`+
+    `<p class="aupcl">${E(lead)}</p>${tips}<div class="aubx" role="group" aria-label="Standards this piece shows">${STD.map(([n,a,b])=>`<button type="button" class="aubxb${sel.includes(n)?" on":""}" aria-pressed="${sel.includes(n)}" onclick="pzAuEvT('${E(cur.k)}',${n})">${sel.includes(n)?CK:RG}<span><b>${a}</b><small>${b}</small></span></button>`).join("")}</div>`+
+    `<button type="button" class="go" onclick="pzAuEvOk('${E(cur.k)}')">${sel.length?"That’s right":"It just backs up the record"}</button><div class="aupca">${(hc.auEvAgain?i<ne-1:todo.filter(x=>x.k!==cur.k).length>0)?`<button type="button" class="aulnk" onclick="pzAuEvSkip('${E(cur.k)}')">Skip for now</button>`:""}${todo.length>1&&!hc.auEvAgain?`<button type="button" class="aulnk" onclick="pzAuEvAll()">Accept all ${todo.length} suggestions</button>`:""}</div>`+
+    `<details class="audesc"><summary>Description for your upload</summary><input class="cin" aria-label="Description of evidence ${cur.n}" value="${E(cur.d)}" onchange="hcEvSet('${E(cur.k)}','d',this.value)"></details></section>`}
+  const left=all.filter(x=>x.out);
+  return hcBack("home","Audit pack")+`<h1 style="font-size:1.5rem;margin:6px 0 2px">Evidence</h1><p class="tag" style="margin:0 0 8px">Part 5 of 6 · the HCPC’s online service takes 4 to 12 pieces. You have ${ne}.</p>`+covH+
+   (ne?`<div class="auhd ausech"><h2 class="ausec">Check each piece</h2><span class="aucnt">${todo.length?todo.length+" of "+ne+" to check":"All "+ne+" checked"}</span></div>`:"")+body+
+   (left.length?`<p class="ausm">${left.length} left out. ${left.map(x=>`<button class="aulnk" onclick="hcEvX('${E(x.k)}',false)">Include ${E(x.d)}</button>`).join(" ")}</p>`:"")+
+   (ne>12?`<div class="note">The HCPC takes up to 12. Leave out some photos or documents.</div>`:"")+
+   `<p class="ausm">To add certificates, notes or PDFs, open the entry and add them there. They appear here as extra evidence.</p>`+
+   `<details class="note"><summary><b>The five HCPC CPD standards</b></summary>${ivUl(HCS.map(x=>x[0]+". "+x[1]))}</details>`+(cur||!ne?"":"")};
+ window.pzAuEvT=function(k,n){const x=hcEv().find(y=>y.k===k);if(!x)return;const cur=hc.auSel&&hc.auSel.k===k?hc.auSel.st.slice():x.st.slice(),i=cur.indexOf(n);if(i>=0)cur.splice(i,1);else cur.push(n);cur.sort();hc.auSel={k,st:cur};hc.auEvk=k;cfRe();
+  setTimeout(()=>{const b=[...document.querySelectorAll("#app .aubxb")].find(b=>(b.getAttribute("onclick")||"").includes(","+n+")"));if(b)try{b.focus({preventScroll:true})}catch(e){}},30)};
+ const nextTodo=k=>{const ev=hcEv(),i=ev.findIndex(x=>x.k===k),L=ev.slice(i+1).concat(ev.slice(0,i+1));return (L.find(x=>!x.ok&&x.k!==k)||{}).k||null};
+ window.pzAuEvOk=function(k){const x=hcEv().find(y=>y.k===k);if(!x)return;const st=hc.auSel&&hc.auSel.k===k?hc.auSel.st:x.st;hcEvSet(k,"st",st.slice());hcEvSet(k,"ok",true);hc.auSel=null;
+  const nx=hc.auEvAgain?(()=>{const ev=hcEv(),i=ev.findIndex(y=>y.k===k);return ev[i+1]?ev[i+1].k:null})():nextTodo(k);if(!nx)hc.auEvAgain=0;hc.auEvk=nx;cfRe();say("Evidence "+x.n+" checked."+(nx?"":" All checked."));pzAuEvFocus()};
+ window.pzAuEvSkip=function(k){hc.auSel=null;if(hc.auEvAgain){const ev=hcEv(),i=ev.findIndex(y=>y.k===k);hc.auEvk=ev[i+1]?ev[i+1].k:k}else hc.auEvk=nextTodo(k)||k;cfRe();pzAuEvFocus()};
+ window.pzAuEvAll=function(){const sl=hc.auSel;hcEv().forEach(x=>{if(!x.ok){hcEvSet(x.k,"st",sl&&sl.k===x.k?sl.st.slice():x.st);hcEvSet(x.k,"ok",true)}});hc.auSel=null;hc.auEvk=null;hc.auEvAgain=0;cfRe();say("All suggestions accepted.");pzAuEvFocus()};
+ window.pzAuEvFocus=()=>setTimeout(()=>{const h=document.querySelector("#app #aupch,#app #audoneh");if(h){h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}},60);
+
+ /* ---------- C6. Get ready to submit ---------- */
+ const sig=t=>{let h=5381;t=String(t||"");for(let i=0;i<t.length;i++)h=((h*33)^t.charCodeAt(i))>>>0;return h.toString(36)+"."+t.length};
+ const MVS={sum:()=>sig(H_().hist),act:()=>sig(JSON.stringify([hcList(),H_().gap||{}])),stmt:()=>sig(H_().stmt),ev:()=>sig(JSON.stringify(hcEv().map(x=>[x.k,x.d,x.st,x.f||""])))};
+ const mvGet=()=>{const H=H_();H.mv=H.mv&&typeof H.mv==="object"?H.mv:{};return H.mv};
+ const mvSt=k=>{const m=mvGet()[k];if(!m)return "no";return m===MVS[k]()?"yes":"chg"};
+ let MV=null;
+ window.pzAuMv=function(k){MV={k,at:Date.now()};if(k==="sum")hcCopy("hist");else if(k==="stmt")hcCopy("stmt");else if(k==="act")hcGoList();else hcGoEv()};
+ const tick=k=>{mvGet()[k]=MVS[k]();try{save()}catch(e){}MV=null;say((k==="sum"?"Summary":k==="stmt"?"Statement":k==="act"?"Activities":"Evidence")+" ticked off.");
+  if(H_()&&hc.v==="exp")setTimeout(()=>{cfRe();setTimeout(()=>{const b=document.querySelector(`#app .aumv [onclick="pzAuMv('${k}')"]`);if(b)try{b.focus({preventScroll:true})}catch(e){}},40)},120)};
+ /* pending: the part whose copy or download was asked for in the last two minutes */
+ const pend=L=>MV&&L.includes(MV.k)&&Date.now()-MV.at<120000?MV.k:null;
+ /* the names of the files last handed over (kept here, as a save to the person's device clears XP.ready) */
+ let lastF=[];{const d0=xpDeliver;xpDeliver=function(files){try{lastF=(files||[]).map(f=>String(f.name||""))}catch(e){lastF=[]}return d0.apply(this,arguments)}}
+ const fileOk=k=>lastF.length>0&&lastF.every(n=>k==="act"?/^cpd-activity-list-/.test(n):/^evidence-/.test(n));
+ {const s0=xpSay;xpSay=function(m){const r=s0.apply(this,arguments);try{const t=String(m||"");
+   const c=pend(["sum","stmt"]);if(c&&new RegExp("^"+(c==="sum"?"Summary":"Statement")+" copied").test(t))tick(c);
+   const d=pend(["act","ev"]);if(d&&/^Saved( \d+ files)?\.$/.test(t)&&fileOk(d))tick(d);else if(d&&/^Not saved/.test(t))MV=null}catch(e){}return r}}
+ /* on a computer the file downloads by itself (xpDl); on a phone, or when it's offered again, it's the person's tap */
+ const dlW=f0=>function(){const r=f0.apply(this,arguments);try{const d=pend(["act","ev"]);if(d&&fileOk(d))tick(d)}catch(e){}return r};
+ xpDl=dlW(xpDl);xpDl1=dlW(xpDl1);
+ /* the share sheet: ticked only when it went through (xpShare clears the message on success) */
+ let shOk=null;{const s1=xpSay;xpSay=function(m){if(shOk===false&&m==="")shOk=true;return s1.apply(this,arguments)}}
+ {const sh0=xpShare;xpShare=async function(){const d=pend(["act","ev"]);shOk=false;let r;try{r=await sh0.apply(this,arguments)}finally{const ok=shOk===true;shOk=null;try{if(ok&&d&&MV&&MV.k===d&&fileOk(d))tick(d)}catch(e){}}return r}}
+ const howOnline=()=>{try{const m=/<details class="note"><summary><b>How to submit online<\/b><\/summary>[\s\S]*?<\/details>/.exec(window.__auExp0());return m?m[0]:""}catch(e){return ""}};
+ {const x0=hcExp;window.__auExp0=()=>x0();hcExp=function(){const C=hcChecks(),bad=C.filter(c=>!c[0]),H=H_(),ne=hcEv().length,L=hcList(),hw=wc(H.hist),sw=wc(H.stmt);
+   const moved=["sum","act","stmt","ev"].filter(k=>mvSt(k)==="yes").length;
+   const row=(k,n,t,line,btn,ok,ic)=>{const st=mvSt(k);const verb=k==="sum"||k==="stmt"?"Copied":"Downloaded";
+    return `<div class="aumv au-${st}"><span class="aumvn">${st==="yes"?ICN.met:n}</span><div><b>${t}</b><p>${line}</p>${st==="yes"?`<p class="aumvd"><span>✓ ${verb}</span><button type="button" class="aulnk" onclick="pzAuMv('${k}')">Do it again</button></p>`:`${st==="chg"?`<p class="aumvc">${amb("Changed since you "+(verb==="Copied"?"copied":"downloaded")+" it")}</p>`:""}<button type="button" class="opt aumvb" ${ok?"":"disabled"} onclick="pzAuMv('${k}')">${ic}${btn}</button>`}</div></div>`};
+   const DL='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>',CP='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></svg>';
+   const look=bad.length?`<section class="card aulog aulk" aria-labelledby="aulkh"><h2 class="auh2" id="aulkh">${bad.length} ${bad.length===1?"thing":"things"} to look at first</h2><div class="auprs">${bad.map(c=>`<button type="button" class="aupx au-look" onclick="hcGo('${c[3]}')">${rowI("look")}<span class="aut"><b>${E(c[1])}</b><span>${E(String(c[2]).replace(/<[^>]+>/g,""))}</span></span><span class="chv" aria-hidden="true">›</span></button>`).join("")}</div><p class="ausm">You can still copy and download drafts.</p></section>`:`<div class="fb ok"><b>All checks met</b>Read it all through once more before you submit.</div>`;
+   const main=look+(hcIdTxt()?`<div class="note">Your name or registration number is in your summary or statement. Take it out if you want to be assessed anonymously.</div>`:"")+
+    `<div class="auhd ausech"><h2 class="ausec">Move it across</h2><span class="aucnt">${moved} of 4 moved across</span></div><section class="card aulog" aria-label="Move it across">`+
+    row("sum",1,"Summary",N(hw)+" of 500 words. Paste it into the Summary box.","Copy summary",!!String(H.hist||"").trim(),CP)+
+    row("act",2,"Activities",L.length+(L.length===1?" activity":" activities")+" as a spreadsheet. Upload it on the Activities tab, or type each one in.","Download list (Excel)",L.length>0,DL)+
+    row("stmt",3,"Statement",N(sw)+" of 1,500 words. Paste it into the Statement tab.","Copy statement",!!String(H.stmt||"").trim(),CP)+
+    row("ev",4,"Evidence",ne+(ne===1?" PDF file":" PDF files")+", numbered to match your statement. Choose Add new for each one on the Evidence tab."+(ne>12?" The HCPC takes up to 12: leave some out first.":ne&&ne<4?" The HCPC asks for at least 4.":""),"Download evidence files",ne>0,DL)+
+    `</section><p class="ausm">Each part ticks itself off when you copy or download it, so you can see what’s left. Saved and copied text leaves Phyzly: check it for patient details before you send it anywhere.</p><p id="hcm" class="tag" role="status">${E(hc.msg)}</p><div id="xprw">${xpReadyHtml("hc")}</div>`;
+   const side=howOnline()+`<section class="card ausub auownc" aria-labelledby="auownh"><h2 class="auh2" id="auownh">Your own copy</h2><p>Everything in one file, to keep or read through. It isn’t what you upload.</p><div class="tabs auown"><button class="opt" style="margin:0;text-align:center" onclick="hcGoPdf()">PDF</button><button class="opt" style="margin:0;text-align:center" onclick="hcGoDoc()">Word</button></div></section>`+
+    `<section class="card ausub" aria-labelledby="ausubh"><h2 class="auh2" id="ausubh">Submitted it?</h2><p>File this pack to keep a copy under Filed audit packs. Your CPD log isn’t changed.</p><button type="button" class="go" onclick="hcGoV('fin')">I’ve submitted: file this pack</button><button type="button" class="aulnk aucen" onclick="hcGoV('clr')">Start this pack again</button></section>`;
+   return hcBack("home","Audit pack")+`<h1 style="font-size:1.5rem;margin:6px 0 2px">Get ready to submit</h1><p class="tag" style="margin:0 0 8px">The HCPC’s online service has four parts. Move each one across and tick it off as you go.</p>`+
+    figs([[moved+" of 4","Moved across"],[bad.length,"To look at first",bad.length>0]])+`<div class="ausubw"><div class="aucol1">${main}</div><div class="aucol2">${side}</div></div>`}}
+
+ {const c0=hcClrGo;hcClrGo=function(){const H=H_(),full=JSON.parse(JSON.stringify(H));["ss","sumCov","mv","ssNote"].forEach(k=>{delete H[k]});hc.auMiss=null;hc.auSec=null;hc.auAsk=null;
+   const r=c0.apply(this,arguments);try{if(hcLastClr&&hcLastClr.k==="clr")hcLastClr.prev=full}catch(e){}return r}}
+
+ /* ---------- C7. filed: a short full-screen moment ---------- */
+ {const ff=hcFinFrom,ft=hcFinTo;let on=false;
+  hcFinFrom=function(){return on?X.period().from:ff.apply(this,arguments)};hcFinTo=function(){return on?X.period().to:ft.apply(this,arguments)};
+  const f0=hcFinGo;hcFinGo=function(){const H=H_(),n1=hcIn().length,n2=picks().filter(e=>String(SS().a[e.id]||"").trim()).length||picks().length,n3=hcEv().length;
+   const P0=X.period(),close=!!(P0.row&&P0.t>=P0.wo&&H.to===P0.dl);if(close)window.__pzAuFin(H.to);on=true;let r;
+   try{r=f0.apply(this,arguments)}finally{on=false;window.__pzAuFin(null)}
+   try{filed(n1,n2,n3,close)}catch(e){console.error("au filed",e)}return r}}
+ function filed(a,b,c,close){document.querySelectorAll("#aufiled").forEach(x=>x.remove());const d=document.createElement("div");d.id="aufiled";d.className=RM()?"rm":"";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","aufh");
+  d.innerHTML=`<div class="aufin"><span class="aufok" aria-hidden="true"><svg viewBox="0 0 24 24" width="44" height="44"><path d="M6.5 12.5l3.6 3.6 7.4-7.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h2 id="aufh" tabindex="-1">Audit pack filed</h2><p>A copy of what you wrote is kept under Filed audit packs. Your CPD log hasn’t changed.</p><div class="aufig3"><div><b>${a}</b><span>${a===1?"activity":"activities"}</span></div><div><b>${b}</b><span>written about</span></div><div><b>${c}</b><span>${c===1?"piece of evidence":"pieces of evidence"}</span></div></div><p>${close?"Your Audit readiness card now starts on your next two years.":"Your Audit readiness card carries on with your current audit period, as this pack was filed before the renewal window."}</p></div><div class="aufbt"><button type="button" class="aufdn" onclick="pzAuFiledX()">Done</button><button type="button" class="aufsee" onclick="pzAuFiledX(1)">See the filed pack</button></div>`;
+  document.body.appendChild(d);const prev=document.activeElement;d.__prev=prev;
+  const app=document.getElementById("app"),nav=document.getElementById("nav");[app,nav].forEach(x=>{if(x){x.setAttribute("inert","");x.dataset.auinert="1"}});
+  setTimeout(()=>{const h=d.querySelector("#aufh");if(h)try{h.focus({preventScroll:true})}catch(e){}},50);
+  d.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();pzAuFiledX()}if(e.key==="Tab"){const L=[...d.querySelectorAll("button")],i=L.indexOf(document.activeElement);e.preventDefault();L[(i+(e.shiftKey?-1:1)+L.length)%L.length].focus()}})}
+ window.pzAuFiledX=function(see){const d=document.getElementById("aufiled");document.querySelectorAll("[data-auinert]").forEach(x=>{x.removeAttribute("inert");delete x.dataset.auinert});if(d)d.remove();
+  if(see){try{const p=(S.hc.past||[])[0];if(p){hc.pid=p.id;hcGoV("past");return}}catch(e){}}hcLand()};
+
+ /* ---------- the look ---------- */
+ {const st=document.createElement("style");st.id="pzau2css";st.textContent=`
+/* header figures on the navy, no backer (phone); on a computer the header's own figure style */
+@media (max-width:1023.98px){
+html.pzau #app>.nvband>.nvst.aufig{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 0!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;min-height:0!important;position:relative;z-index:1}
+html.pzau #app>.nvband>.nvst.aufig>*{display:block;padding:0!important;margin:0!important;background:none!important;border:0!important;text-align:left;color:#fff;min-width:0}
+html.pzau #app>.nvband>.nvst.aufig b{display:block;font-size:22px!important;line-height:1.25!important;font-weight:700!important;color:#fff!important}
+html.pzau #app>.nvband>.nvst.aufig b.a{color:#ffc56b!important}
+html.pzau #app>.nvband>.nvst.aufig span{display:block;margin-top:2px;font-size:13px!important;line-height:1.45!important;color:#b8c4d6!important;font-weight:400!important}
+}
+html.pzau #app .nvst.aufig b:not(.a){color:#fff}
+#app .aunx2 small,#app .aupc .aukick2,#app .aukick{display:block;font-size:12px;line-height:1.3;font-weight:700;letter-spacing:.08em;color:var(--mute)}
+#app .aunx2 b{display:block;margin:6px 0 0;font-size:19px;line-height:1.3;font-weight:600}
+#app .aunx2 p{margin:6px 0 0;font-size:15px;line-height:1.45;color:var(--mute)}
+#app .aunx2 .go{margin-top:12px}
+#app .aunx2,#app .aupl6,#app .aulog,#app .auchc,#app .aucov,#app .aupc,#app .audone,#app .ausub{background:var(--card,#fff);border-radius:20px;padding:20px;margin:0 0 16px;box-shadow:0 1px 3px rgba(10,31,61,.07)}
+#app .aunx2{box-shadow:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06)}
+#app .aulog{padding:4px 0}
+#app .aupl6{padding:20px 0 4px}#app .aupl6>.auhd{padding:0 20px 8px}
+#app .auh2{margin:0;font-size:19px;line-height:1.3;font-weight:700}
+#app .aucnt{font-size:13px;line-height:1.4;color:var(--mute);white-space:nowrap;padding-top:4px}
+#app .ausec{margin:20px 4px 10px;font-size:19px;line-height:1.3;font-weight:700}
+#app .ausech{align-items:baseline}#app .ausech .ausec{margin-left:4px}
+#app .auprs{display:flex;flex-direction:column}
+#app .aupx{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:start;width:100%;min-height:44px;margin:0;padding:14px 20px;border:0;border-top:1px solid var(--line);background:none;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+#app .auprs>.aupx:first-child{border-top:0}
+#app .aupx.nob{cursor:default}
+#app .aupx:hover:not(.nob){background:var(--soft,#f4f7fb)}
+#app .aupx:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:-2px}
+#app .aupx .aut b{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:17px;line-height:1.35;font-weight:600}
+#app .aupx .aut>span{display:block;font-size:15px;line-height:1.45;color:var(--mute)}
+#app .aupx .chv{color:var(--mute);font-size:20px;line-height:1.2}
+#app .aupx.dksel{background:var(--tint,#eaf1ff)}
+#app .auam{font-style:normal;font-weight:600;color:var(--au-amb)}
+#app .ausm{margin:8px 4px 12px;font-size:13px;line-height:1.45;color:var(--mute)}
+#app .ausm.aucen{text-align:center;display:block;width:auto;max-width:none}#app .aulnk.aucen{justify-content:center;width:100%}
+#app .aued{margin:6px 20px 12px}
+#app .aurdy{margin-top:8px}
+#app .auevp{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;background:var(--au-grybg);color:var(--ink);font-size:12px;font-weight:600;letter-spacing:0}
+#app .aupd{margin:0;font-size:17px;line-height:1.4;font-weight:600}
+#app .auout .row{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:6px}
+/* chips */
+#app .auchc{padding:16px 20px}
+#app .auchw .auhd{align-items:baseline}
+#app .auchs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+#app .auchip{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:0 14px 0 10px;border:1px solid var(--line);border-radius:999px;background:var(--card,#fff);color:var(--ink);font:600 15px/1.2 inherit;cursor:pointer}
+#app .auchip .auck{color:var(--mute)}
+#app .auchip.on{background:var(--au-grnbg);border-color:transparent}
+#app .auchip.on .auck{color:var(--au-grn)}
+#app .auchip.sel{box-shadow:0 0 0 2px var(--au-blu);border-color:transparent}
+#app .auchip:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:2px}
+#app .auchh{margin:10px 0 0;font-size:15px;line-height:1.45;color:var(--mute)}
+#app .aupid{margin:4px 0 0;font-size:13px;line-height:1.45;color:var(--mute)}
+#app .aupid.bad{color:var(--au-amb);font-weight:600}
+/* statement */
+#app .aussn{display:flex;gap:10px;align-items:center;justify-content:space-between}
+#app .auwtop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#app .aukick{margin:10px 0 0;display:flex;gap:8px;align-items:center}
+#app .nvband .aukick,#app .nvband .auwtop .aucnt{color:#b8c4d6}#app .nvband .auevp{background:rgba(255,255,255,.16);color:#fff}
+#app .ausec2{min-height:220px;margin-top:12px}
+#app .auwe{margin:10px 0 0;padding:12px 14px;border-radius:12px;background:var(--au-ambbg)}
+#app .auwe.ok{background:var(--soft,#f4f7fb)}
+#app .auwe>b{display:block;font-size:15px;line-height:1.45;font-weight:600}
+#app .auweu{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-top:8px;font-size:15px;line-height:1.45}
+#app .auwe mark{background:#ffd98a;color:inherit;border-radius:3px;padding:0 2px}
+#app .aumiss{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--au-amb);font-weight:600}
+#app .aurefl{margin-top:12px}#app .aurefl p{margin:8px 0 0;font-size:15px;line-height:1.45}
+#app .auai{margin-top:14px!important}
+#app .auai .row b{display:inline-flex;align-items:center;gap:8px}
+#app .aufoot{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);margin:16px -4px 0;padding:12px 4px 4px;background:var(--bg,#f5f6f8);z-index:2}
+@media (min-width:1024px){#app .aufoot{bottom:0}}
+#app .aufoot p{display:flex;justify-content:space-between;gap:10px;margin:0 0 8px;font-size:13px;color:var(--mute)}
+#app .aurt{text-align:center;margin-top:4px}
+#app .aurd p{margin:0 0 12px;font-size:16px;line-height:1.55}
+#app .auask .tabs{gap:8px}
+/* evidence */
+#app .autls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 0}
+#app .autl{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:14px;border:1px solid var(--line);text-align:center}
+#app .autl .aun{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font-weight:700;font-size:15px}
+#app .autl b{font-size:13px;line-height:1.3;font-weight:600}
+#app .autl small{font-size:12px;font-weight:600}
+#app .autl.au-tc{background:var(--au-grnbg);border-color:transparent}#app .autl.au-tc .aun{background:var(--au-grn);color:#fff}#app .autl.au-tc small{color:var(--au-grn)}
+#app .autl.au-ts .aun{border:1.6px dashed var(--mute);color:var(--ink)}#app .autl.au-ts small{color:var(--mute)}
+#app .autl.au-tn .aun{border:1.6px dashed var(--line);color:var(--mute)}#app .autl.au-tn small{color:var(--mute)}
+#app .audots{display:flex;gap:4px;align-items:center}#app .audots i{width:6px;height:6px;border-radius:3px;background:var(--line)}#app .audots i.ok{background:var(--au-grn)}#app .audots i.on{width:22px;background:var(--ink)}
+#app .aupcs{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:4px 0 0;font-size:13px;color:var(--mute)}
+#app .aupcs .aulnk{min-height:32px;margin:0}
+#app .aupcl{margin:12px 0 0;font-size:15px;line-height:1.45;color:var(--mute)}
+#app .autips{margin:10px 0 0;padding:12px 14px;border-radius:12px;background:var(--soft,#f4f7fb)}#app .autips p{margin:0 0 6px;font-size:15px;line-height:1.45}
+#app .aubx{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+#app .aubxb{display:flex;align-items:center;gap:12px;min-height:52px;margin:0;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card,#fff);text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+#app .aubxb b{display:block;font-size:15px;font-weight:600}#app .aubxb small{display:block;font-size:13px;color:var(--mute)}
+#app .aubxb.on{border-color:var(--au-grn);background:var(--au-grnbg)}#app .aubxb.on .auck{color:var(--au-grn)}#app .aubxb .auck{color:var(--mute);flex:none}
+#app .aubxb:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:2px}
+#app .aupca{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#app .audesc{margin-top:6px;font-size:13px;color:var(--mute)}#app .audesc summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+#app .auslide{animation:auin .28s ease both}@keyframes auin{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+#app .audone{text-align:center}#app .audone .aui{display:inline-grid;width:40px;height:40px;color:var(--au-grn)}#app .audone .aui svg{width:40px;height:40px}#app .audone p{margin:8px 0 12px;font-size:15px;color:var(--mute)}
+/* submit */
+#app .aulk{padding:16px 0 4px}#app .aulk>.auh2{padding:0 20px 6px;font-size:17px}#app .aulk>.ausm{margin:8px 20px 12px}
+#app .aumv{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:16px 20px;border-top:1px solid var(--line)}
+#app .aulog>.aumv:first-child{border-top:0}
+#app .aumvn{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--au-grybg);font-size:13px;font-weight:700}
+#app .aumv.au-yes .aumvn{background:none;color:var(--au-grn)}
+#app .aumv b{display:block;font-size:17px;line-height:1.35;font-weight:600}#app .aumv p{margin:4px 0 0;font-size:15px;line-height:1.45;color:var(--mute)}
+#app .aumvb{display:inline-flex!important;align-items:center;gap:8px;width:auto!important;margin:10px 0 0!important;padding:0 16px!important;border-radius:999px!important}
+#app .aumvd{display:flex;align-items:center;gap:16px}#app .aumvd span{color:var(--au-grn);font-weight:600}
+#app .ausub p{margin:8px 0 14px;font-size:15px;line-height:1.45;color:var(--mute)}
+#app .auown{gap:8px}
+#app .ausubw,#app .auhub{display:block}
+@media (min-width:1024px){html.pzau body #app>.ausubw{max-width:none!important;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px;align-items:start}#app .ausubw .aucol2>:first-child{margin-top:0}}
+/* filed */
+#aufiled{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;justify-content:space-between;padding:max(56px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));background:radial-gradient(120% 60% at 50% 22%,#1d6b4a 0%,#0e3a3a 38%,#0a1f3d 78%);color:#fff;text-align:center;overflow:auto;animation:auff .35s ease both}
+#aufiled .aufin{max-width:420px;margin:0 auto;padding-top:6vh}
+#aufiled .aufok{display:inline-grid;place-items:center;width:104px;height:104px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4cc27f,#1d8a4e);box-shadow:0 0 0 14px rgba(255,255,255,.08);animation:aufp .6s cubic-bezier(.3,1.4,.5,1) .1s both}
+#aufiled h2{margin:28px 0 0!important;font-size:30px!important;color:#fff!important;line-height:1.15;font-weight:800;letter-spacing:-.02em;outline:none}
+#aufiled p{margin:12px 0 0;font-size:17px;line-height:1.45;color:#cfe0d8}
+#aufiled .aufig3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:24px 0 8px}
+#aufiled .aufig3 b{display:block;font-size:22px;font-weight:700}#aufiled .aufig3 span{display:block;font-size:13px;color:#cfe0d8}
+#aufiled .aufbt{display:flex;flex-direction:column;gap:12px;max-width:420px;width:100%;margin:24px auto 0}
+#aufiled button{min-height:52px;border-radius:999px;font:600 17px/1 inherit;cursor:pointer}
+#aufiled .aufdn{border:0;background:#fff;color:#0a1f3d}#aufiled .aufsee{border:1px solid rgba(255,255,255,.5);background:none;color:#fff}
+#aufiled button:focus-visible{outline:2px solid #8fb4ff;outline-offset:3px}
+@keyframes auff{from{opacity:0}to{opacity:1}}@keyframes aufp{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+#aufiled.rm,#aufiled.rm .aufok{animation:auff .3s ease both}
+@media (prefers-reduced-motion:reduce){#app .auslide{animation:none}#aufiled .aufok{animation:none}}
+`;document.head.appendChild(st)}
+ /* when a pack starts or changes, keep the sections in step */
+ {const h0=home;home=function(){try{if(S&&S.hc)migrate()}catch(e){}return h0.apply(this,arguments)}}
 })();
 
 /* ===================== v596: one type scale for headings (owner 4 Dec 2026, 20:30) =====================
