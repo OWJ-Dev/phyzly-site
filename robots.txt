@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /portfolio-test/
 Disallow: /portfolio/
+Disallow: /portfolio-trial/
