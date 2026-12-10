@@ -8210,7 +8210,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v616";let rpCtx=null,rpCat=null;
+ const RP_VER="v617";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -16915,6 +16915,18 @@ try{(function(){
  /* bottom bar: Portfolio and Me */
  [typeof NAVI!=="undefined"?NAVI:null,typeof NAVI2!=="undefined"?NAVI2:null].forEach(N=>{if(!N)return;for(let i=N.length-1;i>=0;i--)if(!["cpd","me"].includes(N[i][0]))N.splice(i,1)});
  const nv=document.getElementById("nav");if(nv)nv.remove();
+ /* v617 (known fault z16 S1, a chip tap slow with a long log): the computer layout's rules said body:has(#nav.show),
+    "while the bar is showing". A rule like that makes the browser restyle the whole page after any small change, and
+    one tap in the entry form makes several, so with 2,000 entries a tap took 1.5 to 3 seconds on a slow machine.
+    The rules now say body.pznv:not(#pz-no) instead (the :not(#pz-no) only keeps their weight against other rules
+    exactly as it was; no element has that id). pznv is kept equal to "#nav is on the page with show": straight after
+    every navSync (the only code that shows the bar), and by an observer for anything else that hides or removes it.
+    Nothing else uses pznv. The page-leaving copy (pz_motion.js) sets it on its own copy of the body. */
+ {const nvOn=()=>{try{const v=!!document.querySelector("#nav.show");if(document.body.classList.contains("pznv")!==v)document.body.classList.toggle("pznv",v)}catch(e){}};
+  let nvEl;const nvMo=new MutationObserver(()=>nvWatch());
+  const nvWatch=()=>{const n=document.getElementById("nav");if(n!==nvEl){nvEl=n;nvMo.disconnect();nvMo.observe(document.body,{childList:true});if(n)nvMo.observe(n,{attributes:true,attributeFilter:["class"]})}nvOn()};
+  window.pzNvSync=nvWatch;nvWatch();
+  const ns=window.navSync;if(typeof ns==="function")window.navSync=function(){const r=ns.apply(this,arguments);nvWatch();return r}}
  const st=document.createElement("style");st.textContent=`
   html.pzo #app>p.pzsaved{margin-top:28px}
   html.pzo .top .tr .plusb{display:none!important}
@@ -16946,11 +16958,13 @@ try{(function(){
  const NOPE=/^(Competencies|Interview prep|Phyzly learning|Placements|Apprenticeship tools|Off-the-job)/;
  /* start in the Portfolio */
  const goPf=()=>{tab="cpd";pf="home";cp.v="list";curPack=null;window.spV=null};
+ /* v617: the "Looking for ...? Turn it on in ..." note under the Portfolio home: since v614 (patch571a) it says
+    Settings, not Profile, so the rule below matches both; only the preceptorship version is kept */
  const hm0=home;home=function(){if(tab!=="cpd"&&tab!=="me"&&tab!=="friends"&&S.role)goPf();if(tab==="friends")goPf();const r=hm0.apply(this,arguments);
   try{document.querySelectorAll("#nav [data-k]").forEach(b=>{if(b.dataset.k!=="cpd"&&b.dataset.k!=="me"&&!(b.dataset.k==="log"&&window.PZ_NAV))b.remove()});
    document.querySelectorAll("#app .nvlist > *,#app .opt,#app .chipw button").forEach(b=>{if(NOPE.test(b.textContent.trim()))b.remove()});
    document.querySelectorAll("#app .nvband p,#app .nvband .tag").forEach(p=>{if(/learning, competencies and career/.test(p.textContent))p.textContent="Your CPD, evidence and portfolio tools in one place."});
-   document.querySelectorAll("#app p.tag").forEach(p=>{const t=p.textContent;if(/^Looking for .*Turn it on in Profile/.test(t)){if(/preceptorship/.test(t))p.textContent="Looking for Preceptorship? Turn it on in Settings, under Portfolio.";else p.remove()}})}catch(e){}return r};
+   document.querySelectorAll("#app p.tag").forEach(p=>{const t=p.textContent;if(/^Looking for .*Turn it on in (Profile|Settings)/.test(t)){if(/preceptorship/i.test(t))p.textContent="Looking for Preceptorship? Turn it on in Settings, under Portfolio.";else p.remove()}})}catch(e){}return r};
  /* v466: preceptorship is in the Portfolio, but competencies wait for their specialist review, so the preceptorship
     page leaves out its Competencies section here */
  if(typeof window.preCmH==="function")window.preCmH=function(){return ""};
@@ -17054,9 +17068,9 @@ try{(function(){
    html.pzo #nav::-webkit-scrollbar{display:none}
    html.pzo #nav .nf{flex:0 0 auto}
 
-   html.pzo body:has(#nav.show) #app{max-width:none;margin:0 0 0 248px!important;padding:76px 48px 64px}
-   html.pzo body:has(#nav.show) #app>*:not(.dk2){max-width:760px;margin-left:auto!important;margin-right:auto!important}
-   html.pzo body:not(:has(#nav.show)) #app{max-width:600px}
+   html.pzo body.pznv:not(#pz-no) #app{max-width:none;margin:0 0 0 248px!important;padding:76px 48px 64px}
+   html.pzo body.pznv:not(#pz-no) #app>*:not(.dk2){max-width:760px;margin-left:auto!important;margin-right:auto!important}
+   html.pzo body:not(.pznv):not(#pz-no) #app{max-width:600px}
    html.pzo #app .top{position:fixed;top:20px;right:28px;z-index:65;padding:0!important;margin:0!important;background:none!important;width:auto;display:flex}
    html.pzo #app .top .brand{display:none}
    html.pzo #app .dkr .top,html.pzo #app .dkl .top~.top{display:none}
@@ -17111,7 +17125,7 @@ try{(function(){
    html.pzo #nav .nf{display:block;padding:0;margin-top:auto}
    html.pzo #nav .nf .nfc{display:none}
    html.pzo #nav .nf .nfab{flex-direction:column;justify-content:center;gap:4px;width:100%;margin:0;padding:10px 4px;font-size:12px;text-align:center;border-top:0}
-   html.pzo body:has(#nav.show) #app{margin:0 0 0 88px!important;padding:72px 24px 48px}
+   html.pzo body.pznv:not(#pz-no) #app{margin:0 0 0 88px!important;padding:72px 24px 48px}
    html.pzo #app .top{right:20px}
    html.pzo #app .dk2{grid-template-columns:minmax(280px,320px) minmax(0,1fr);gap:24px}
    html.pzo #app .dkr{padding:20px 24px 28px}
@@ -17412,7 +17426,7 @@ try{(function(){
   w.style.cssText=`position:fixed;left:${sn.l}px;top:${sn.t}px;width:${sn.w}px;z-index:60;pointer-events:none`;
   const sr=w.attachShadow({mode:"closed"});sr.adoptedStyleSheets=lvSheets();
   const H=document.createElement("html"),B=document.createElement("body");H.className=sn.hc;H.classList.add("pzlvh");if(sn.ht)H.dataset.theme=sn.ht;H.style.cssText=sn.hs;H.style.background="transparent";H.style.minHeight="0";H.style.padding="0";
-  B.className=sn.bc;B.style.cssText="margin:0;padding:0;background:transparent;min-height:0";const fn=document.createElement("div");fn.id="nav";fn.className="show";fn.style.cssText="display:none!important";B.appendChild(fn);
+  B.className=sn.bc;B.style.cssText="margin:0;padding:0;background:transparent;min-height:0";const fn=document.createElement("div");fn.id="nav";fn.className="show";fn.style.cssText="display:none!important";B.appendChild(fn);B.classList.add("pznv");/* v617: the copy shows the bar, so its body has pznv too (pz_portfolio.js) */
   sn.c.querySelectorAll(".top").forEach(x=>x.remove());/* v560: the computer layout pushes #app beside the sidebar with !important rules; the copy already sits there, so these win */const cs=sn.c.style;cs.setProperty("margin","0","important");cs.setProperty("padding",sn.p,"important");cs.setProperty("width",sn.w+"px","important");cs.setProperty("max-width","none","important");cs.setProperty("box-sizing","border-box","important");cs.setProperty("transform","none","important");
   B.appendChild(sn.c);H.appendChild(B);sr.appendChild(H);const pc=pace||PACE;setTimeout(()=>w.remove(),pc);document.body.appendChild(w);
   const a=w.animate([{opacity:1,filter:"blur(0px)"},{opacity:0,filter:"blur(12px)"}],{duration:pc*.6,easing:"ease",fill:"forwards"});a.onfinish=()=>w.remove()}catch(e){document.querySelectorAll(".pzlv").forEach(x=>x.remove())}}
@@ -18534,7 +18548,13 @@ html.pzbuild #app #pftools>*:nth-child(2){animation-delay:1.87s}html.pzbuild #ap
   const c=bk.cloneNode(true);c.classList.remove("pzbk0");c.style.removeProperty("opacity");c.style.removeProperty("pointer-events");c.style.removeProperty("visibility");c.classList.add("pzbk");c.removeAttribute("id");top.prepend(c);bk.classList.add("pzbk0")}
  const hashId=()=>{const m=/^#entry-(.+)$/.exec(location.hash||"");try{return m?decodeURIComponent(m[1]):null}catch(e){return null}};
  /* Back goes to the entry open before, while there is one */
- try{const pb9=pzBack;pzBack=function(){if(!inList()&&typeof pf!=="undefined"&&pf==="cpd")return pb9.apply(this,arguments);const h=hashId();if(DK()&&h&&byId(h)&&h!==openId&&S&&S.acct){pzOpen(h,1);return true}if(isLog()&&stack.length){const p=stack.pop();if(byId(p)&&show(p,{focus:true}))return true}return pb9.apply(this,arguments)}}catch(e){}
+ /* v617 (known fault z78 L6, and the Fable review of v617): an open dialog or sheet closes first; on the log, the
+    entries picked before come first, in order, before the address (setHash only ever replaces the address, so an
+    older history entry can still hold an entry that is no longer the one before) */
+ try{const pb9=pzBack;pzBack=function(){if(!inList()&&typeof pf!=="undefined"&&pf==="cpd")return pb9.apply(this,arguments);
+  if(document.querySelector(".ifbg,#rpov,[aria-modal='true'],#qaw.open"))return pb9.apply(this,arguments);
+  if(isLog()&&stack.length){const p=stack.pop();if(byId(p)&&show(p,{focus:true}))return true}
+  const h=hashId();if(DK()&&h&&byId(h)&&h!==openId&&S&&S.acct){pzOpen(h,1);return true}return pb9.apply(this,arguments)}}catch(e){}
  /* a link to an entry (from Back/Forward or shared) opens it */
  window.addEventListener("hashchange",()=>{const id=hashId();if(id&&byId(id)&&DK()&&id!==openId&&(inList()||pf!=="cpd"))pzOpen(id,1)});
  let pending=hashId();
@@ -18554,15 +18574,15 @@ html.pzbuild #app #pftools>*:nth-child(2){animation-delay:1.87s}html.pzbuild #ap
    at most including its side padding (clamp(16px, 3vw, 40px)), centred in the space beside the sidebar, with equal space
    either side. Before, #app was capped at 1280px but kept its fixed left margin, so on a wide screen it was pinned to the
    sidebar and the right of the screen was empty. Percentages here are of the page's width without its scroll bar. */
-html.pzo:not(.s2dsk):not(.s2obk) body:has(#nav.show) #app{box-sizing:border-box!important;width:auto!important;max-width:1200px!important;margin:0 0 0 calc(var(--pzsb) + max(0px,(100% - var(--pzsb) - 1200px)/2))!important;padding-left:var(--blkp)!important;padding-right:var(--blkp)!important}
+html.pzo:not(.s2dsk):not(.s2obk) body.pznv:not(#pz-no) #app{box-sizing:border-box!important;width:auto!important;max-width:1200px!important;margin:0 0 0 calc(var(--pzsb) + max(0px,(100% - var(--pzsb) - 1200px)/2))!important;padding-left:var(--blkp)!important;padding-right:var(--blkp)!important}
 /* the parts of a page start at the block's left edge, under the title; reading pages keep their 760px column */
-html.pzo:not(.s2dsk):not(.s2obk) body:has(#nav.show) #app>*:not(.pzx){margin-left:0!important;margin-right:auto!important}
-html.pzo:not(.s2dsk):not(.s2obk) body:has(#nav.show) #app>:is(.nvband,.nvhd),html.pzo:not(.s2dsk):not(.s2obk) body:has(#nav.show) #app>.dk2{max-width:none!important}
-html.pzo:not(.s2dsk):not(.s2obk) body:has(#nav.show) #app>:is(.nvband,.nvhd){padding-left:0!important;padding-right:0!important}
-html.pzhm.pzo:not(.s2dsk):not(.s2obk) body:has(#nav.show) #app>*:not(.pzx),html.pzlg.pzo:not(.s2dsk):not(.s2obk) body:has(#nav.show) #app>*:not(.pzx){max-width:none!important;margin-right:0!important}
+html.pzo:not(.s2dsk):not(.s2obk) body.pznv:not(#pz-no) #app>*:not(.pzx){margin-left:0!important;margin-right:auto!important}
+html.pzo:not(.s2dsk):not(.s2obk) body.pznv:not(#pz-no) #app>:is(.nvband,.nvhd),html.pzo:not(.s2dsk):not(.s2obk) body.pznv:not(#pz-no) #app>.dk2{max-width:none!important}
+html.pzo:not(.s2dsk):not(.s2obk) body.pznv:not(#pz-no) #app>:is(.nvband,.nvhd){padding-left:0!important;padding-right:0!important}
+html.pzhm.pzo:not(.s2dsk):not(.s2obk) body.pznv:not(#pz-no) #app>*:not(.pzx),html.pzlg.pzo:not(.s2dsk):not(.s2obk) body.pznv:not(#pz-no) #app>*:not(.pzx){max-width:none!important;margin-right:0!important}
 /* the top row: the glass circles at the block's top-right edge (and the back link at its left), fixed while the page scrolls */
-html.pzo.clin:not(.s2dsk):not(.s2obk) body:has(#nav.show) #app .top:not(.dkr .top){position:fixed!important;display:flex!important;align-items:center!important;justify-content:space-between!important;box-sizing:border-box!important;left:calc(var(--pzsb) + max(0px,(100% - var(--pzsb) - 1200px)/2))!important;right:auto!important;width:min(1200px,calc(100% - var(--pzsb)))!important;top:28px!important;height:44px!important;padding:0 var(--blkp)!important;margin:0!important}
-html.pzo.clin:not(.s2dsk):not(.s2obk) body:has(#nav.show) #app .top:not(.dkr .top)>.tr{margin-left:auto}
+html.pzo.clin:not(.s2dsk):not(.s2obk) body.pznv:not(#pz-no) #app .top:not(.dkr .top){position:fixed!important;display:flex!important;align-items:center!important;justify-content:space-between!important;box-sizing:border-box!important;left:calc(var(--pzsb) + max(0px,(100% - var(--pzsb) - 1200px)/2))!important;right:auto!important;width:min(1200px,calc(100% - var(--pzsb)))!important;top:28px!important;height:44px!important;padding:0 var(--blkp)!important;margin:0!important}
+html.pzo.clin:not(.s2dsk):not(.s2obk) body.pznv:not(#pz-no) #app .top:not(.dkr .top)>.tr{margin-left:auto}
 /* ---------- Portfolio home ---------- */
 html.pzhm #app>.nvband{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:40px;align-items:end;padding:80px 0 0!important}
 html.pzhm #app>.nvband>.top{grid-column:1/-1}
@@ -18939,7 +18959,7 @@ html.clin #app .nvband>.pzst{display:none}   /* v573: scoped to the lists' own h
 
 /* ---------- computer: the CPD log's frame, two columns ---------- */
 @media (min-width:1024px){
- html.pzls.pzo:not(.s2dsk):not(.s2obk) body:has(#nav.show) #app>*:not(.pzx){max-width:none!important;margin-right:0!important}
+ html.pzls.pzo:not(.s2dsk):not(.s2obk) body.pznv:not(#pz-no) #app>*:not(.pzx){max-width:none!important;margin-right:0!important}
  html.pzls.pzo body #app>.nvband.nvband{display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:40px;align-items:end;padding:0 0 110px!important;overflow:visible!important}
  html.pzls #app>.nvband>h1{grid-column:1;grid-row:1;margin:0!important;font-size:40px!important;line-height:1.1!important;letter-spacing:-.02em}
  html.pzls #app>.nvband>.tag{display:none}
@@ -22479,6 +22499,9 @@ img.ProseMirror-separator {
    if(norm(v).startsWith(norm(cur))&&norm(cur)){const extra=norm(v).slice(norm(cur).length).replace(/^\n+/,"");x.ed.chain().focus("end").insertContent(clean(fromPlain(extra))||"").run()}
    else x.ed.commands.setContent(clean(fromPlain(v))||"<p></p>",true)});
   ta.addEventListener("focus",()=>{try{x.ed.commands.focus("end")}catch(e){}})}
+ /* v617 (known fault z16 S1): the plain box under each editor is hidden at 1px, so sizing it to its words did nothing,
+    but each time cost a restyle of the whole page (three on every tap in the entry form). The sizer now leaves it be. */
+ {const g0=typeof cfGrow==="function"?cfGrow:null;if(g0)cfGrow=function(t){if(t&&t.classList&&t.classList.contains("pzrtta"))return;return g0.apply(this,arguments)}}
  function adopt(x,ta){ta.dataset.pzrt="1";ta.classList.add("pzrtta");ta.setAttribute("aria-hidden","true");ta.tabIndex=-1;
   const lab=document.querySelector(`#app label[for="${CSS.escape(ta.id)}"]`);if(lab){lab.id="pzrtl-"+x.k;lab.removeAttribute("for");lab.addEventListener("click",()=>x.ed.commands.focus())}
   const had=focusedId===ta.id||x.ed.isFocused,sel=x.ed.state.selection;
@@ -25064,7 +25087,7 @@ html.clin body #app .cftyr>.pzvwhy{padding:0 16px}
 @media (min-width:1024px){#app .prw{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);gap:0 24px;align-items:start}#app .prwl,#app .prwr{display:block;min-width:0}
  #app .dk2.pres .prw{display:block}#app .prwr>.prsec:first-child{margin-top:4px}#app .dk2.pres .prwr{display:none}
  #app .prtodo{background:var(--card);border-radius:20px;box-shadow:var(--sh1);padding:0;overflow:hidden;margin-top:0}#app .prtodo .prsh{padding:18px 16px 4px;margin:0}#app .prtodo .prcard{box-shadow:none;border-radius:0;margin:0;background:none}}
-@media (min-width:1100px){html.pzo body:has(#nav.show) #app:has(>.prw)>*:not(.dk2){max-width:1100px!important}html.pzo #app>.prw{max-width:1100px!important}}
+@media (min-width:1100px){html.pzo body.pznv:not(#pz-no) #app>:not(.dk2):is(.prw,.prw~*,:has(~.prw)){max-width:1100px!important}html.pzo #app>.prw{max-width:1100px!important}}
 #app .prcard{background:var(--card);border-radius:20px;box-shadow:var(--sh1);margin:0 0 8px}
 #app .prnx,#app .prfin{padding:18px 18px 16px;margin:4px 0 8px;position:relative;z-index:1}
 #app .prk{margin:0 0 6px;font-size:.8125rem;font-weight:700;letter-spacing:.08em;color:var(--mute)}
@@ -26855,7 +26878,7 @@ html.pzdock #pzvc.pzvph .pzvsh{padding-bottom:calc(26px + var(--pzsab))!importan
 .pzqrpb{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px 24px 32px}
 html.pzqrR #qaw .qaplus,html.pzqrR #qaw .qahalo{visibility:hidden!important}
 /* the top row's buttons (Quick ref, Message) move clear of the panel on the right, so the bookmark can close it */
-html.pzo.clin.pzqrR:not(.s2dsk):not(.s2obk) body:has(#nav.show) #app .top:not(.dkr .top){width:min(1200px,calc(100% - 476px - var(--pzsb) - max(0px,(100% - var(--pzsb) - 1200px)/2)))!important}
+html.pzo.clin.pzqrR:not(.s2dsk):not(.s2obk) body.pznv:not(#pz-no) #app .top:not(.dkr .top){width:min(1200px,calc(100% - 476px - var(--pzsb) - max(0px,(100% - var(--pzsb) - 1200px)/2)))!important}
 @media (prefers-reduced-motion:no-preference){html.pzqrR #app .top,html.pzqrL #app .top{transition:width .3s cubic-bezier(.2,.9,.3,1)}}
 /* ---------- computer: Message Phyzly popover ---------- */
 #rpov.pzpop{position:fixed!important;inset:auto;display:block!important;background:none!important;z-index:96;padding:0!important}
@@ -27254,7 +27277,13 @@ html body #app>.nvband .pzpfhd h1.pzpfst,html.clin body #app>.nvband .pzpfhd h1.
  let pfY=null,dkFromPf=false;
  /* Back on the CPD log goes to Portfolio, as it did when the log was a page under it (Fable review v616 #3); after an
     entry opened from Portfolio's card (computer), to where you were on Portfolio */
- {const bk=window.pzBack;if(typeof bk==="function")window.pzBack=function(){try{if(isList(st())&&inLog&&!document.querySelector(".ifbg,#rpov,[aria-modal='true'],#qaw.open")){const y=dkFromPf?(pfY||0):0;dkFromPf=false;pfY=null;pf="home";home();window.scrollTo(0,y);return true}}catch(e){}return bk.apply(this,arguments)}}
+ /* v617 (known fault z78 L6, L6b): on a computer, an entry opened before on the log comes first. pz_desk.js keeps them
+    (the entries picked one after another; the app's Back and the browser's both use them); this rule used to answer
+    before it could, so Back went to Portfolio. Portfolio once there's no earlier entry, as before. The address is
+    not used for this: older history entries can hold stale ones (Fable review of v617). */
+ const earlier=()=>{try{if(!DK()||typeof window.pzDeskState!=="function")return false;const d=window.pzDeskState();
+   const top=d.stack[d.stack.length-1];return !!(d.log&&top&&(S.cpd||[]).some(e=>e&&e.id===top))}catch(e){return false}};
+ {const bk=window.pzBack;if(typeof bk==="function")window.pzBack=function(){try{if(isList(st())&&inLog&&!earlier()&&!document.querySelector(".ifbg,#rpov,[aria-modal='true'],#qaw.open")){const y=dkFromPf?(pfY||0):0;dkFromPf=false;pfY=null;pf="home";home();window.scrollTo(0,y);return true}}catch(e){}return bk.apply(this,arguments)}}
  document.addEventListener("click",e=>{const b=e.target&&e.target.closest&&e.target.closest("#app .pfc-e");if(b)pfY=window.scrollY},true);
  {const cc=window.cpdCancel;if(typeof cc==="function"){window.cpdCancel=function(){let f=null,fromList=false;try{f=cf&&cf.from;fromList=inLog}catch(e){}
    const r=cc.apply(this,arguments);
