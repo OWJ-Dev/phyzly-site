@@ -2,8 +2,8 @@
 
 The published website for Phyzly, served by GitHub Pages at https://phyzly.app.
 
-Everything in this repository is public and is exactly what the site serves. Nothing else belongs here: no notes, no
-tests, no source files, no settings.
+Everything in this repository is public. Apart from this README it is exactly what the site serves, and nothing else
+belongs here: no notes, no tests, no source files, no settings.
 
 | Path | What it is |
 | --- | --- |
