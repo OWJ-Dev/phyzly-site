@@ -8210,7 +8210,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v615";let rpCtx=null,rpCat=null;
+ const RP_VER="v616";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -10756,7 +10756,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    if(document.querySelector(".ifbg")){await closeQR(tk,c);if(tk!==tok)return;await wait(200)}
    const first=!navSeen||SHORT;c.innerHTML=`<div class="obtn">${first?"Getting around":"Next stop"} · ${pos(TI)-1} of ${TOT()}</div><h3 id="obtt">${NM[k]}</h3><p id="obtd"></p><div class="obtb"><button class="lnk" onclick="obTourEnd()">Skip tour</button><span class="obtbr"><button class="obprev" onclick="obTour(${TI-1})"${TI<1?" disabled":""} aria-label="Previous step">‹ Back</button><button class="go" onclick="obNavGo()">Next</button></span></div>`;const p=c.querySelector("#obtd");
    {const hid=!!document.querySelector("#nav.hid")||document.body.classList.contains("navhid");try{if(window.navReveal)navReveal()}catch(e){}await wait(hid?560:60)}
-   p.innerHTML=first?`${window.PZ_ONLY==="portfolio"?"The bar at the bottom takes you between Portfolio and Profile.":"The bar at the bottom takes you round the app: Learn, Friends, On call, Portfolio and Profile."} ${matchMedia("(min-width:1024px)").matches?"Choose":"Tap"} <b>${NM[k]}</b> to go there.`:(matchMedia("(min-width:1024px)").matches?`Choose <b>${NM[k]}</b>, or press Next.`:`Tap <b>${NM[k]}</b> in the bar below, or press Next.`);
+   p.innerHTML=first?`${window.PZ_ONLY==="portfolio"?"The bar at the bottom takes you between Portfolio, your CPD log and Profile.":"The bar at the bottom takes you round the app: Learn, Friends, On call, Portfolio and Profile."} ${matchMedia("(min-width:1024px)").matches?"Choose":"Tap"} <b>${NM[k]}</b> to go there.`:(matchMedia("(min-width:1024px)").matches?`Choose <b>${NM[k]}</b>, or press Next.`:`Tap <b>${NM[k]}</b> in the bar below, or press Next.`);
    if(HC&&!HC.z){TS=null;place();await wait(300);if(tk!==tok)return}
    CSd=null;BAR=true;TS=["#nav .row","#nav .oc i"];place();await barOn();if(tk!==tok){BAR=false;return}c.style.visibility="";place();obReady(c);
    {const b=document.querySelector(`#nav [data-k=${k}]`);if(b){const r0=b.getBoundingClientRect(),ct=document.createElement("button");ct.className="obcatch";ct.setAttribute("aria-label","Go to "+NM[k]);ct.style.cssText=`left:${r0.left}px;top:${r0.top}px;width:${r0.width}px;height:${r0.height}px`;ct.onclick=()=>obNavGo();document.getElementById("obtr").appendChild(ct)}}
@@ -16947,7 +16947,7 @@ try{(function(){
  /* start in the Portfolio */
  const goPf=()=>{tab="cpd";pf="home";cp.v="list";curPack=null;window.spV=null};
  const hm0=home;home=function(){if(tab!=="cpd"&&tab!=="me"&&tab!=="friends"&&S.role)goPf();if(tab==="friends")goPf();const r=hm0.apply(this,arguments);
-  try{document.querySelectorAll("#nav [data-k]").forEach(b=>{if(b.dataset.k!=="cpd"&&b.dataset.k!=="me")b.remove()});
+  try{document.querySelectorAll("#nav [data-k]").forEach(b=>{if(b.dataset.k!=="cpd"&&b.dataset.k!=="me"&&!(b.dataset.k==="log"&&window.PZ_NAV))b.remove()});
    document.querySelectorAll("#app .nvlist > *,#app .opt,#app .chipw button").forEach(b=>{if(NOPE.test(b.textContent.trim()))b.remove()});
    document.querySelectorAll("#app .nvband p,#app .nvband .tag").forEach(p=>{if(/learning, competencies and career/.test(p.textContent))p.textContent="Your CPD, evidence and portfolio tools in one place."});
    document.querySelectorAll("#app p.tag").forEach(p=>{const t=p.textContent;if(/^Looking for .*Turn it on in Profile/.test(t)){if(/preceptorship/.test(t))p.textContent="Looking for Preceptorship? Turn it on in Settings, under Portfolio.";else p.remove()}})}catch(e){}return r};
@@ -16990,7 +16990,7 @@ try{(function(){
    const lv=document.querySelector("#app .nvme .lvk");if(lv){const sm=lv.querySelector("small");const t=(sm?sm.textContent:"").split(" · ").filter(x=>x&&!/^level/i.test(x.trim())).map(x=>{x=x.trim();return x.charAt(0).toUpperCase()+x.slice(1)}).join(" · ");const q=document.createElement("p");q.className="tag pzrole";let ar="";try{ar=window.abAreaLbl?abAreaLbl():""}catch(e){}q.textContent=t+(ar?" · "+ar:"");lv.replaceWith(q)}
    document.querySelectorAll("#app .nvme + .nvfl").forEach(e=>e.remove())}catch(e){}return r};
  /* tidy anything the screens add later (some headers are built a moment after the page) */
- const tidy=()=>{try{document.querySelectorAll("#nav [data-k]").forEach(b=>{if(b.dataset.k!=="cpd"&&b.dataset.k!=="me")b.remove()});
+ const tidy=()=>{try{document.querySelectorAll("#nav [data-k]").forEach(b=>{if(b.dataset.k!=="cpd"&&b.dataset.k!=="me"&&!(b.dataset.k==="log"&&window.PZ_NAV))b.remove()});
   document.querySelectorAll("#app .nvlist > *,#app .opt,#app .chipw button").forEach(b=>{if(NOPE.test(b.textContent.trim()))b.remove()});
   document.querySelectorAll("#app .nvband p,#app .nvband .tag").forEach(p=>{if(/learning, competencies and career/.test(p.textContent))p.textContent="Your CPD, evidence and portfolio tools in one place."});
   document.querySelectorAll("#app p,#app .tag,#app .obsub,.obtc p").forEach(p=>{const t=p.textContent;
@@ -17000,7 +17000,7 @@ try{(function(){
    else if(/^Your CPD log and competencies/.test(t))p.textContent=t.replace("Your CPD log and competencies","Your CPD log");
    else if(/^Saved on this device only\. Check there are no patient details/.test(t)&&window.PZ&&PZ.user)p.textContent="Backed up to your account. Check there are no patient details in the picture.";
    else if(/^Swipe left on an entry to delete it\./.test(t)&&isDesk())p.remove();
-   else if(/The bar at the bottom takes you between Portfolio and Profile\./.test(t)&&isDesk())p.innerHTML=p.innerHTML.replace("The bar at the bottom takes you","The menu on the left takes you");
+   else if(/The bar at the bottom takes you between Portfolio(, your CPD log)? and Profile\./.test(t)&&isDesk())p.innerHTML=p.innerHTML.replace("The bar at the bottom takes you","The menu on the left takes you");
    else if(/^Your photo stays on this device\. It isn't shared with friends or uploaded anywhere\.$/.test(t))p.textContent="Your photo stays on this device and isn't uploaded anywhere. It's removed when you sign out.";
    else if(/It stays on this device\./.test(t)&&window.PZ&&PZ.user)p.innerHTML=p.innerHTML.replace("It stays on this device.","It's backed up to your account.")});
   document.querySelectorAll("#app .note").forEach(n=>{if(/^Your own tracker\. Your trust's records are the official ones/.test(n.textContent.trim()))n.remove()});
@@ -25296,14 +25296,47 @@ html[data-theme="dark"] #app .bd.prsoon,html[data-theme="dark"] #app .prlk2,html
  /* ---------- open and close ---------- */
  let hist=false,goingBack=false,keepY=null,afterBack=null;
  function inert(on){["app","nav"].forEach(id=>{const el=document.getElementById(id);if(!el)return;if(on){if(!el.hasAttribute("inert")){el.setAttribute("inert","");el.dataset.qainert="1"}}else if(el.dataset.qainert){el.removeAttribute("inert");delete el.dataset.qainert}})}
- function openMenu(){if(open)return;drawMenu();open=true;const p=$("qaplus"),m=$("qamenu"),s=$("qascrim");
+ /* v616: closing and turning round are played from where each part is now (the opening holds its end with its own
+    animation, so a plain transition would have nothing to start from) */
+ let ct=0,anims=[];
+ const EASE="cubic-bezier(.22,.7,.12,1)",SHUT="translateY(26px) scale(.92)";
+ const now=x=>{const c=getComputedStyle(x);return {opacity:c.opacity,transform:c.transform&&c.transform!=="none"?c.transform:"none"}};
+ const stopAll=()=>{anims.forEach(a=>{try{a.cancel()}catch(e){}});anims=[]};
+ /* removed once the fade has played (the next screen being drawn can hold up its first frames), at the latest after 700ms */
+ const whenDone=done=>{const set=anims.slice();ct=setTimeout(done,700);Promise.all(set.map(a=>a.finished)).then(()=>{if(set.every(a=>anims.includes(a))){clearTimeout(ct);done()}},()=>{})};
+ function openMenu(){if(open)return;const p=$("qaplus"),m=$("qamenu"),s=$("qascrim");
+  /* v616: tapped again while it's closing: it turns round from where it is (no jump, no restart) */
+  const rev=(W.classList.contains("closing")||W.classList.contains("picking"))&&!m.hidden;clearTimeout(ct);
+  if(rev){const parts=[...m.querySelectorAll(".qami"),s,m].map(x=>[x,now(x)]);stopAll();W.classList.remove("closing","picking");
+   const rm=RMo();parts.forEach(([x,f])=>{if(x===m){if(+f.opacity<1)anims.push(x.animate([{opacity:f.opacity},{opacity:1}],{duration:rm?150:200,easing:EASE}));return}
+    const to=x===s?{opacity:1}:{opacity:1,transform:"none"};const fr=x===s?{opacity:f.opacity}:(rm?{opacity:f.opacity}:f);
+    anims.push(x.animate([fr,rm&&x!==s?{opacity:1}:to],{duration:rm?150:x===s?200:300,easing:EASE}))});
+   W.classList.add("reopen")}
+  else{stopAll();W.classList.remove("closing","picking","reopen");drawMenu()}
+  open=true;
   W.classList.add("open");W.classList.toggle("rm",RMo());s.hidden=false;m.hidden=false;inert(true);p.setAttribute("aria-expanded","true");p.setAttribute("aria-label","Close");R.classList.add("pzqaopen");
   try{history.pushState(Object.assign({},history.state||{},{pzqa:1}),"");hist=true}catch(e){hist=false}
   const L=[...m.querySelectorAll('[role="menuitem"]')];const f=L[L.length-1];if(f)setTimeout(()=>{try{f.focus({preventScroll:true})}catch(e){}},30)}
- function close(quiet,fromPop,then){if(!open){if(then)then();return}open=false;const p=$("qaplus"),m=$("qamenu"),s=$("qascrim");
+ function close(quiet,fromPop,then){if(!open){if(then)then();return}open=false;if(quiet==="pick")W.classList.add("picking");else if(!quiet)W.classList.add("closing");const p=$("qaplus"),m=$("qamenu"),s=$("qascrim");
   W.classList.remove("open");inert(false);p.setAttribute("aria-expanded","false");p.setAttribute("aria-label","Add to your CPD");R.classList.remove("pzqaopen");
-  const done=()=>{if(open)return;m.hidden=true;s.hidden=true;W.classList.remove("closing")};
-  if(RMo()||quiet)done();else{W.classList.add("closing");setTimeout(done,180)}
+  /* v616: closing is the opening played backwards, a little faster (about 220ms): the choices go back down towards the
+     + and fade, top one first, 30ms apart; the backdrop fades; the x turns back into the +. Removed once it has ended.
+     Picking a choice: the whole menu and backdrop fade together in 150ms while the next screen opens. Reduce Motion:
+     a plain 150ms fade. */
+  const done=()=>{if(open)return;m.hidden=true;s.hidden=true;stopAll();W.classList.remove("closing","picking","reopen")};
+  clearTimeout(ct);
+  if(quiet==="pick"){const fm=now(m).opacity,fs=now(s).opacity;stopAll();W.classList.remove("reopen");W.classList.add("picking");
+   /* picked: the menu and its backdrop fade out together in 150ms while the next screen opens */
+   anims.push(m.animate([{opacity:fm},{opacity:0}],{duration:150,easing:"ease",fill:"forwards"}),s.animate([{opacity:fs},{opacity:0}],{duration:150,easing:"ease",fill:"forwards"}));
+   whenDone(done)}
+  else if(quiet)done();
+  else{const L=[...m.querySelectorAll(".qami")],n=L.length,rm=RMo();const parts=[...L,s].map(x=>[x,now(x)]);stopAll();
+   const cd=rm?150:Math.max(100,220-30*Math.max(0,n-1));W.classList.toggle("rm",rm);W.classList.remove("reopen");W.classList.add("closing");
+   /* each choice back down towards the + and out (scale .92), the top one first, 30ms apart; the backdrop fades over
+      the same time; Reduce Motion: a plain 150ms fade */
+   parts.forEach(([x,f],i)=>{if(x===s){anims.push(x.animate([{opacity:f.opacity},{opacity:0}],{duration:rm?150:220,easing:EASE,fill:"forwards"}));return}
+    anims.push(x.animate(rm?[{opacity:f.opacity},{opacity:0}]:[f,{opacity:0,transform:SHUT}],{duration:cd,delay:rm?0:i*30,easing:EASE,fill:"both"}))});
+   whenDone(done)}
   if(hist&&!fromPop){hist=false;goingBack=true;keepY=then?null:window.scrollY;afterBack=then||null;
    try{history.back()}catch(e){goingBack=false}
    if(then){setTimeout(()=>{if(afterBack===then){afterBack=null;goingBack=false;then()}},350)}}
@@ -25320,10 +25353,10 @@ html[data-theme="dark"] #app .bd.prsoon,html[data-theme="dark"] #app .prlk2,html
  const voFrom=()=>{try{return pf==="home"&&tab==="cpd"?"home":"log"}catch(e){return "log"}};
  const newForm=()=>{try{if(typeof cf==="undefined"||!cf||cp.v!=="form")return false;return !(cf.id&&cpdAll().some(e=>e&&e.id===cf.id))}catch(e){return false}};
  function go(k){const L=items(),x=L.find(i=>i.k===k);if(!x)return;
-  if(x.lock){close(true);try{pzAiPlus()}catch(e){}return}
-  if(k==="p"){const f=$("qafile");f.value="";close(true);mark("p");try{f.click()}catch(e){QA=null}return}
+  if(x.lock){close("pick");try{pzAiPlus()}catch(e){}return}
+  if(k==="p"){const f=$("qafile");f.value="";close("pick");mark("p");try{f.click()}catch(e){QA=null}return}
   mark(k);if(QA)QA.pend=true;
-  close(true,false,()=>{if(QA)QA.pend=false;
+  close("pick",false,()=>{if(QA)QA.pend=false;
    /* the page changes after the menu's Back, outside the tap, so the usual leaving fade is asked for here */
    const lv=()=>{try{window.pzPageLeave&&pzPageLeave()}catch(e){}};
    if(k==="n"){lv();try{cpdNew()}catch(e){console.error("qa",e)}if(QA&&QA.k==="n"&&!newForm())QA=null;   /* a paywall, say */
@@ -25455,7 +25488,12 @@ html[data-theme="dark"] #qaw{--qa-plus:#5ca3ff;--qa-plus-ink:#04122a;--qa-card:#
 #qaw .qami.qalock::after{animation:none;--qaai:200deg}
 @keyframes qaf{from{opacity:0}to{opacity:1}}
 @keyframes qain{from{opacity:0;transform:translateY(26px) scale(.9)}to{opacity:1;transform:none}}
-#qaw.closing .qascrim,#qaw.closing .qamenu{opacity:0;transition:opacity .18s ease}
+/* v616: closing, the opening backwards (top choice first, 30ms apart), about 220ms on the spring curve */
+/* (the choices and the backdrop are played from where they are, in pz_quick's close()) */
+#qaw.closing .qaplus svg{transition:transform .22s cubic-bezier(.22,.7,.12,1)}
+#qaw.closing .qaplus{transition:background .22s cubic-bezier(.22,.7,.12,1),color .22s cubic-bezier(.22,.7,.12,1)}
+/* a choice picked: nothing in it takes taps while it fades */
+#qaw.picking .qamenu,#qaw.picking .qascrim{pointer-events:none}
 /* computer: the light scrim, wider pills with their keys, the frosted patch */
 @media (min-width:1024px){
 #qaw .qascrim{background:rgba(10,31,61,.24);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
@@ -25465,9 +25503,11 @@ html[data-theme="dark"] #qaw{--qa-plus:#5ca3ff;--qa-plus-ink:#04122a;--qa-card:#
 html.pzqaopen #qaw .qahalo{opacity:0}
 }
 /* Reduce Motion: fade only */
-#qaw.rm .qami{animation:qaf .2s ease both!important;animation-delay:0s!important}
+#qaw.rm .qami{animation:qaf .15s ease both!important;animation-delay:0s!important}
+#qaw.rm .qascrim{animation-duration:.15s!important}
+
 #qaw.rm .qaplus svg{transition:none!important}#qaw.rm.open .qaplus svg{transform:rotate(45deg)}
-@media (prefers-reduced-motion:reduce){#qaw .qami{animation:qaf .2s ease both!important;animation-delay:0s!important}#qaw .qaplus svg,#qaw .qaplus{transition:none!important}#qaw .qami.qaai::after{animation:none}}
+@media (prefers-reduced-motion:reduce){#qaw .qami{animation:qaf .15s ease both!important;animation-delay:0s!important}#qaw .qascrim{animation-duration:.15s!important}#qaw .qaplus svg,#qaw .qaplus{transition:none!important}#qaw .qami.qaai::after{animation:none}}
 @media (forced-colors:active){#qaw .qaplus,#qaw .qami{border:2px solid ButtonText}#qaw .qami.qaai::after{display:none}}
 `;document.head.appendChild(st);
 })();
@@ -26495,8 +26535,9 @@ html[data-theme="dark"] #app .auswb:not([aria-checked="true"]){background:rgba(2
 /* ---------- v612 trial: one dock for the tab bar and the + (phone), and the blurred fade behind it (owner's brief
    "Bottom bar and +: one dock", 9 Dec 2026; phone canvas "Bottom bar and +", board Bar_Fade, Bar_A_Open with the +
    open). Portfolio only, behind PZ_DOCK, under 1024px (the computer layout is unchanged).
-   - The tab bar (#nav) is moved into the +'s own container (#qaw), which becomes the dock: fixed 16px from each side
-     and 24px above the bottom edge (above the safe area), the bar and the + side by side, 10px apart, both 56px tall.
+   - The tab bar (#nav) is moved into the +'s own container (#qaw), which becomes the dock: fixed 20px from each side
+     and 20px from the bottom of the screen (12px with no home bar; v616, was 16px and 24px above the safe area), the
+     bar and the + side by side, 10px apart, both 56px tall.
      One fixed container, so the two can't move apart, and nothing in it moves with the page or its bounce.
    - The bar: white at 92% with a background blur and a hairline edge, two equal tabs 48px tall with the label beside
      the icon (15px/600); the selected one in a pale blue capsule. It never shrinks on scroll.
@@ -26533,11 +26574,12 @@ html[data-theme="dark"] #app .auswb:not([aria-checked="true"]){background:rgba(2
   setTimeout(()=>{if(document.activeElement!==t||!W)return;const r=t.getBoundingClientRect(),top=W.getBoundingClientRect().top;if(r.bottom>top-12)window.scrollBy(0,r.bottom-top+20)},0)});
 
  const css=document.createElement("style");css.id="pzdockcss";css.textContent=`
-html.pzdock{--pzsab:env(safe-area-inset-bottom,0px);--dk-bar:rgba(255,255,255,.92);--dk-edge:rgba(10,31,61,.08);--dk-ink:#4a6285;--dk-on:#1660e8;--dk-cap:#e3ecff;--dk-bg:#f5f6f8;--dk-bg0:rgba(245,246,248,0);--dk-sh:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06);--dk-solid:#ffffff;--dk-line:#dce4f0}
+html.pzdock{--pzsab:env(safe-area-inset-bottom,0px);/* v616: the dock sits just above the home bar: 20px from the bottom of the screen, or 12px on a phone with no home
+ bar (owner, 10 Dec 2026) */--dkb:max(12px,min(20px,var(--pzsab)));--dk-bar:rgba(255,255,255,.92);--dk-edge:rgba(10,31,61,.08);--dk-ink:#4a6285;--dk-on:#1660e8;--dk-cap:#e3ecff;--dk-bg:#f5f6f8;--dk-bg0:rgba(245,246,248,0);--dk-sh:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06);--dk-solid:#ffffff;--dk-line:#dce4f0}
 @media (prefers-color-scheme:dark){html.pzdock:not([data-theme="light"]){--dk-bar:rgba(14,39,72,.92);--dk-edge:rgba(255,255,255,.10);--dk-ink:#8faed6;--dk-on:#5ca3ff;--dk-cap:rgba(92,163,255,.18);--dk-bg:#081426;--dk-bg0:rgba(8,20,38,0);--dk-sh:0 8px 24px rgba(0,0,0,.35);--dk-solid:#0e2748;--dk-line:#1c3f6e}}
 html.pzdock[data-theme="dark"]{--dk-bar:rgba(14,39,72,.92);--dk-edge:rgba(255,255,255,.10);--dk-ink:#8faed6;--dk-on:#5ca3ff;--dk-cap:rgba(92,163,255,.18);--dk-bg:#081426;--dk-bg0:rgba(8,20,38,0);--dk-sh:0 8px 24px rgba(0,0,0,.35);--dk-solid:#0e2748;--dk-line:#1c3f6e}
 /* the dock: one fixed container */
-html.pzdock #qaw{position:fixed;left:16px;right:16px;bottom:calc(24px + var(--pzsab));height:56px;display:flex;align-items:center;gap:10px;z-index:64;pointer-events:none;margin:0;padding:0;transform:none}
+html.pzdock #qaw{position:fixed;left:20px;right:20px;bottom:var(--dkb);height:56px;display:flex;align-items:center;gap:10px;z-index:64;pointer-events:none;margin:0;padding:0;transform:none}
 html.pzdock #qaw>*{pointer-events:auto}
 html.pzdock #qaw>#nav{position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;order:1;flex:1 1 auto;min-width:0;width:auto!important;max-width:none!important;height:56px!important;min-height:0!important;margin:0!important;padding:4px!important;box-sizing:border-box;
  border-radius:999px!important;background:var(--dk-bar)!important;-webkit-backdrop-filter:blur(20px)!important;backdrop-filter:blur(20px)!important;border:1px solid var(--dk-edge)!important;box-shadow:var(--dk-sh)!important;transform:none!important;opacity:1!important;transition:none!important;align-items:stretch;justify-content:stretch}
@@ -26556,17 +26598,21 @@ html.pzdock #qaw>.qaplus[hidden]{display:none!important}
 html.pzdock.pzqaopen #qaw{z-index:95}
 html.pzdock.pzqaopen #qaw>#nav{z-index:91;pointer-events:none!important}
 /* the choices line up with the dock's right edge, 22px above it */
-html.pzdock #qaw .qamenu{right:16px!important;bottom:calc(24px + var(--pzsab) + 78px)!important}
+html.pzdock #qaw .qamenu{right:20px!important;bottom:calc(var(--dkb) + 78px)!important}
 /* hidden together */
 html.pzdock.pzdkoff #qaw>#nav{visibility:hidden!important}
 /* the fade behind it */
 #pzdfade{display:none}
-html.pzdkon #pzdfade{display:block;position:fixed;left:0;right:0;bottom:0;height:calc(132px + var(--pzsab));z-index:60;pointer-events:none;
+html.pzdkon #pzdfade{display:block;position:fixed;left:0;right:0;bottom:0;height:calc(var(--dkb) + 56px + 24px);z-index:60;pointer-events:none;
  background:linear-gradient(180deg,var(--dk-bg0) 0,var(--dk-bg) 100%);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
  -webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.6) 40%,#000 75%);mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.6) 40%,#000 75%)}
 /* room for the last row to scroll clear of the fade and the dock */
 html.pzdock body{padding-bottom:0!important}
 html.pzdkon body #app{padding-bottom:calc(140px + var(--pzsab))!important}
+/* v616: what sits above the dock keeps the same gap above it as before (Undo 16px, the pill 24px, toasts 16px) */
+html.pzdkon .pzundo{bottom:calc(var(--dkb) + 56px + 16px)!important}
+html.pzdkon .pzpill{bottom:calc(var(--dkb) + 56px + 24px)!important}
+html.pzdkon :is(.toast,.pzshtoast,.pzdrt){bottom:calc(var(--dkb) + 56px + 16px)!important}
 /* the phone's sheets share one shape: rounded top corners only, content padded for the safe area */
 html.pzdock :is(.ifbg .ifsh,.rpov .rpsh,#pzvc.pzvph .pzvsh,#app .pmd.prsheet){border-radius:24px 24px 0 0!important}
 html.pzdock .ifbg .ifsh{padding-bottom:calc(20px + var(--pzsab))!important}
@@ -26576,7 +26622,7 @@ html.pzdock #pzvc.pzvph .pzvsh{padding-bottom:calc(26px + var(--pzsab))!importan
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html.pzdock #qaw>#nav{background:var(--dk-solid)!important}}
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){html.pzdock #qaw>#nav{background:var(--dk-solid)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:var(--dk-line)!important}html.pzdkon #pzdfade{-webkit-backdrop-filter:none;backdrop-filter:none}}
 /* a phone on its side: a shorter fade */
-@media (max-height:480px){html.pzdkon #pzdfade{height:calc(88px + var(--pzsab))}}
+@media (max-height:480px){html.pzdkon #pzdfade{height:calc(var(--dkb) + 56px + 16px)}}
 /* very small phones: the gap gives way before a label does */
 @media (max-width:340px){html.pzdock #qaw{gap:6px;left:12px;right:12px}html.pzdock #qaw>#nav .nb{gap:6px!important;padding:0 4px!important}}
 `;
@@ -26705,9 +26751,14 @@ html.pzdock #pzvc.pzvph .pzvsh{padding-bottom:calc(26px + var(--pzsab))!importan
    if(!sent&&t){const c=[...d.querySelectorAll('.rpch button[aria-pressed="true"]')].map(x=>x.textContent)[0]||null;stash=(t.value.trim()||c)?{tx:t.value,cat:c}:null}else stash=null;
    const b=bub();if(b)b.setAttribute("aria-expanded","false")}
   return rc0.apply(this,arguments)};
- function popPos(d,b){const r=b.getBoundingClientRect(),W=Math.min(400,innerWidth-32);const right=Math.max(16,Math.round(innerWidth-r.right-8));
+ function popPos(d,b){/* v616: measured against the page's width without its scrollbar, which a fixed box is placed in */const VW=document.documentElement.clientWidth||innerWidth;
+  const r=b.getBoundingClientRect(),W=Math.min(400,VW-32);const right=Math.max(16,Math.round(VW-r.right-8));
   d.style.top=Math.round(r.bottom+12)+"px";d.style.right=right+"px";d.style.width=W+"px";
-  const ax=Math.round(innerWidth-right-(r.left+r.width/2));d.style.setProperty("--arr",Math.max(18,Math.min(W-18,ax))+"px")}
+  /* whatever the box is placed against (the page can be narrower than the window), its right edge ends 8px right of
+     the button's, so the arrow comes from the button */
+  {const want=Math.min(VW-16,r.right+8),got=d.getBoundingClientRect().right;if(Math.abs(got-want)>.5)d.style.right=Math.round(right+(got-want))+"px"}
+  /* --arr: from the box's right edge to the middle of the button, so the arrow comes from the button (v616) */
+  const ax=Math.round(d.getBoundingClientRect().right-(r.left+r.width/2));d.style.setProperty("--arr",Math.max(18,Math.min(W-18,ax))+"px")}
  /* a click outside closes it (the button itself toggles it) */
  document.addEventListener("pointerdown",e=>{const d=$("rpov");if(!d||!d.classList.contains("pzpop"))return;const t=e.target;
   if(d.querySelector(".rpsh").contains(t)||(bub()&&bub().contains(t)))return;window.rpClose()},true);
@@ -26811,7 +26862,7 @@ html.pzo.clin.pzqrR:not(.s2dsk):not(.s2obk) body:has(#nav.show) #app .top:not(.d
 #rpov.pzpop .rpsh{position:relative;width:100%!important;max-width:none!important;max-height:calc(100vh - 120px);overflow:auto;border-radius:18px!important;padding:20px 20px 18px!important;box-shadow:var(--pp-sh);border:1px solid var(--pp-line);animation:pzpopin .2s ease both}
 #rpov.pzpop .rpsh h2{margin-right:52px}
 #rpov.pzpop .pzpopx{position:absolute;top:12px;right:12px}
-#rpov.pzpop .pzpoparr{position:absolute;top:-7px;right:calc(100% - var(--arr,30px) - 7px);width:14px;height:14px;background:var(--card,#fff);border-left:1px solid var(--pp-line);border-top:1px solid var(--pp-line);transform:rotate(45deg);z-index:1}
+#rpov.pzpop .pzpoparr{position:absolute;top:-7px;right:calc(var(--arr,30px) - 7px);width:14px;height:14px;background:var(--card,#fff);border-left:1px solid var(--pp-line);border-top:1px solid var(--pp-line);transform:rotate(45deg);z-index:1}
 @keyframes pzpopin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#rpov.pzpop .rpsh,.pzhp{animation:none!important}}
 /* ---------- computer: help popovers ---------- */
@@ -27096,6 +27147,173 @@ html body #app>.nvband .pzpfhd h1.pzpfst,html.clin body #app>.nvband .pzpfhd h1.
 @media (min-width:1024px){.ifbg.pzdlg{align-items:flex-start}.ifbg.pzdlg .ifsh{margin-top:150px;max-width:520px;max-height:calc(100vh - 200px);border-radius:20px!important;padding:20px 24px 24px!important;box-shadow:0 20px 60px rgba(10,31,61,.25)}.ifbg.pzdlg .ifgrab{display:none}}
 `;
  (document.head||R).appendChild(css);
+})();
+
+/* ---------- v616 trial: the CPD log as its own tab (phone dock) and sidebar item (computer), and the top row at narrow
+   widths (owner's brief, 10 Dec 2026 08:32, "Three changes to navigation"; and "Run the small fix"). Portfolio only,
+   behind PZ_NAV.
+   - A "CPD log" tab between Portfolio and Profile. It is the existing CPD log page (tab "cpd", pf "cpd"), so the
+     Portfolio tab now stands for Portfolio home and the pages under it, the CPD log tab for the log and anything
+     opened from it (an entry, Export). Which one is lit is worked out from where you came from, not just the page.
+   - The log keeps its scroll position, search, order and filters while you're on another tab (the Insights filter
+     too, which otherwise ends when the log isn't showing), and an entry opened from it comes back to the same place.
+   - The tab you're on, tapped again: back to the list if an entry is open, otherwise the top of the page.
+   - The log is a main page: no "‹ Portfolio" link at its top.
+   - Portfolio's CPD log card: "See all" switches to the tab; "N entries need a reflection" switches to it with that
+     filter on; an entry on the card opens from Portfolio and goes back to Portfolio (phone: the form's back link
+     says Portfolio).
+   - The top row: when the wordmark's "Early access" label would push the buttons off a narrow screen (a 320px phone
+     at a large text size), the label makes way.
+   ---------- */
+(function(){
+ if(window.PZ_ONLY!=="portfolio"||!window.PZ_NAV)return;
+ const R=document.documentElement;
+ const DK=()=>{try{return matchMedia("(min-width:1024px)").matches}catch(e){return false}};
+ const A=()=>document.getElementById("app");
+ const RM=()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}};
+ /* the app's document-with-lines icon */
+ const LOGI='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
+ const st=()=>{try{return {tab,pf,v:cp.v}}catch(e){return {}}};
+ const isList=s=>s.tab==="cpd"&&s.pf==="cpd"&&s.v==="list";
+
+ /* ---------- where you are: the log's context ---------- */
+ /* inLog: on the log, or somewhere opened from it (an entry, Export). Coming into pf "cpd" from anywhere else (an entry
+    from Portfolio home, the Reading list) isn't the log. */
+ let inLog=false,prev=st(),shown=false;
+ /* what the log keeps while you're away */
+ let keep=null;   /* {y,q,so,nf,tf,ins} */
+ let listY=null;  /* the list's place when an entry is opened from it */
+ const save=()=>{try{keep={y:window.scrollY,q:cp.q,so:cp.so,nf:cp.nf,tf:cp.tf,ins:cp.ins}}catch(e){}};
+ const restore=()=>{if(!keep)return;try{cp.q=keep.q;cp.so=keep.so;cp.nf=keep.nf;cp.tf=keep.tf;cp.ins=keep.ins}catch(e){}};
+ function moved(a,b){
+  if(isList(b))inLog=true;
+  else if(b.tab!=="cpd"||b.pf!=="cpd")inLog=false;
+  else if(!(a.tab==="cpd"&&a.pf==="cpd"&&inLog))inLog=false;
+  /* computer: the CPD log page is the log however you came to it (a new entry from the +, an entry from the audit
+     pack): the log lit, no back link (Fable review v616 #6) */
+  if(DK()&&b.tab==="cpd"&&b.pf==="cpd"&&b.v!=="rd"&&A()&&A().querySelector(":scope>.dk2.pzlog"))inLog=true;
+  if(!isList(b))dkFromPf=false;
+  sync()}
+ {const h0=window.home;if(typeof h0==="function"){window.home=function(){const a=prev,b0=st();
+   /* leaving the log's list for another tab: remember it, before anything else clears its filters ("shown": what is on
+      screen now, as other ways of moving don't all come through here) */
+   if(shown&&!(b0.tab==="cpd"&&b0.pf==="cpd"))save();
+   /* opening an entry from the list: remember the place to come back to */
+   if(shown&&b0.tab==="cpd"&&b0.pf==="cpd"&&b0.v==="form")listY=window.scrollY;
+   const r=h0.apply(this,arguments);const b=st();prev=b;try{moved(a,b)}catch(e){}return r};try{home=window.home}catch(e){}}}
+
+ /* ---------- the tab bar ---------- */
+ function tabBtn(){const n=document.getElementById("nav");if(!n)return null;const row=n.querySelector(".row");if(!row)return null;
+  let b=row.querySelector('.nb[data-k="log"]');
+  if(!b){b=document.createElement("button");b.type="button";b.className="nb";b.dataset.k="log";b.setAttribute("onclick","pzLogTab(null,this)");b.innerHTML="<i>"+LOGI+"</i>CPD log"}
+  const me=row.querySelector('.nb[data-k="me"]');if(me&&b.nextElementSibling!==me)row.insertBefore(b,me);else if(!me&&!b.isConnected)row.appendChild(b);
+  return b}
+ function sync(){watchNav();const b=tabBtn();if(!b)return;const n=document.getElementById("nav");const pfb=n.querySelector('.nb[data-k="cpd"]');
+  let s={};try{s={tab,pf}}catch(e){}
+  const logOn=s.tab==="cpd"&&inLog,pfOn=s.tab==="cpd"&&!inLog;
+  const set=(el,on)=>{if(!el)return;if(el.classList.contains("on")!==on)el.classList.toggle("on",on);const cur=on?"page":"false";if(el.getAttribute("aria-current")!==cur)el.setAttribute("aria-current",cur)};
+  /* About Phyzly or Settings has the sidebar's highlight on a computer: none of the tabs then */
+  let other=false;try{other=DK()&&((typeof pzlPg!=="undefined"&&!!pzlPg)||(s.tab==="me"&&!!window.pzSettings))}catch(e){}
+  if(s.tab==="cpd"&&!other){set(b,logOn);set(pfb,pfOn)}else{set(b,false)}
+  R.classList.toggle("pznav3",true)}
+ window.pzNavSync=sync;
+ window.pzNavState=()=>({inLog,shown,prev,keep:!!keep});   /* for tests */
+ let nq=0,nvObs=null,nvEl=null;const nk=()=>{if(nq)return;nq=1;Promise.resolve().then(()=>{nq=0;try{sync()}catch(e){}})};
+ function watchNav(){const n=document.getElementById("nav");if(!n||n===nvEl)return;nvEl=n;if(nvObs)nvObs.disconnect();nvObs=new MutationObserver(nk);nvObs.observe(n,{attributes:true,subtree:true,attributeFilter:["class","aria-current"],childList:true})}
+ {const ns=window.navSync;if(typeof ns==="function")window.navSync=function(){const r=ns.apply(this,arguments);try{sync()}catch(e){}return r}}
+ try{new MutationObserver(ms=>{for(const m of ms)for(const x of m.addedNodes){if(x.id==="nav"){sync();return}}}).observe(document.body||R,{childList:true})}catch(e){}
+
+ document.addEventListener("click",e=>{const b=e.target&&e.target.closest&&e.target.closest("#nav button");if(!b||b.dataset.k==="log")return;if(shown)save()},true);
+ /* ---------- the CPD log tab ---------- */
+ window.pzLogTab=function(kind,el){try{hap&&hap("tap")}catch(e){}
+  let s={};try{s={tab,pf,v:cp.v}}catch(e){}
+  if(!kind&&s.tab==="cpd"&&inLog){
+   /* already here: an entry or Export goes back to the list; the list goes to the top */
+   if(s.v==="form"){try{cpdCancel()}catch(e){}return}
+   if(s.v!=="list"){cp.v="list";home();if(listY!=null){const y=listY;listY=null;requestAnimationFrame(()=>window.scrollTo(0,y))}else window.scrollTo(0,0);return}
+   try{window.scrollTo({top:0,behavior:RM()?"auto":"smooth"})}catch(e){window.scrollTo(0,0)}return}
+  /* switching to it (from About Phyzly or Settings on a computer too: they let go of the sidebar's highlight) */
+  try{curPack=null}catch(e){}try{pzlPg=null}catch(e){}window.pzSettings=false;try{meSub=null}catch(e){}
+  if(kind==="refl"){try{cp.q="";cp.tf=null;cp.ins=null;cp.nf=true}catch(e){}keep=null}else restore();
+  try{tab="cpd";pf="cpd";cp.v="list"}catch(e){}
+  const y=kind?0:(keep?keep.y:0);
+  home();
+  const go=()=>{try{window.scrollTo(0,y)}catch(e){}};go();requestAnimationFrame(()=>requestAnimationFrame(go))};
+
+ /* Profile and Portfolio tabs tapped again: the core's navGo already takes them to their top; an entry opened from
+    Portfolio goes back to Portfolio first (the core does that by drawing Portfolio home). Leaving the log by a tab
+    or the sidebar is remembered by the home() wrapper above. */
+
+ /* ---------- an entry opened from Portfolio home (phone): back goes to Portfolio ---------- */
+ {const ce=window.cpdEdit;if(typeof ce==="function"){window.cpdEdit=function(id,from){let s={};try{s={tab,pf,v:cp.v}}catch(e){}
+   if(!from&&!DK()&&s.tab==="cpd"&&s.pf==="home")return ce.call(this,id,"pf");
+   if(!from&&DK()&&s.tab==="cpd"&&s.pf==="home"){const r=ce.apply(this,arguments);dkFromPf=true;return r}
+   /* another entry picked on the log: Back no longer means Portfolio (Fable review v616 #9) */
+   if(DK()&&s.tab==="cpd"&&s.pf==="cpd")dkFromPf=false;
+   return ce.apply(this,arguments)};try{cpdEdit=window.cpdEdit}catch(e){}}}
+ let pfY=null,dkFromPf=false;
+ /* Back on the CPD log goes to Portfolio, as it did when the log was a page under it (Fable review v616 #3); after an
+    entry opened from Portfolio's card (computer), to where you were on Portfolio */
+ {const bk=window.pzBack;if(typeof bk==="function")window.pzBack=function(){try{if(isList(st())&&inLog&&!document.querySelector(".ifbg,#rpov,[aria-modal='true'],#qaw.open")){const y=dkFromPf?(pfY||0):0;dkFromPf=false;pfY=null;pf="home";home();window.scrollTo(0,y);return true}}catch(e){}return bk.apply(this,arguments)}}
+ document.addEventListener("click",e=>{const b=e.target&&e.target.closest&&e.target.closest("#app .pfc-e");if(b)pfY=window.scrollY},true);
+ {const cc=window.cpdCancel;if(typeof cc==="function"){window.cpdCancel=function(){let f=null,fromList=false;try{f=cf&&cf.from;fromList=inLog}catch(e){}
+   const r=cc.apply(this,arguments);
+   if(f==="pf"){try{pf="home";cp.v="list";home()}catch(e){}const y=pfY;pfY=null;requestAnimationFrame(()=>window.scrollTo(0,y||0))}
+   else if(fromList&&listY!=null){let s={};try{s={tab,pf,v:cp.v}}catch(e){}if(isList(s)){const y=listY;listY=null;const go=()=>window.scrollTo(0,y);go();requestAnimationFrame(()=>requestAnimationFrame(go));setTimeout(go,80)}}
+   return r};try{cpdCancel=window.cpdCancel}catch(e){}}}
+ /* deleted, from Portfolio's card: back to Portfolio too (Fable review v616 #8) */
+ {const cd=window.cpdDel;if(typeof cd==="function"){window.cpdDel=function(){let f=null;try{f=cf&&cf.from}catch(e){}
+   const r=cd.apply(this,arguments);
+   try{if(f==="pf"&&!cf){pf="home";cp.v="list";home();const y=pfY;pfY=null;requestAnimationFrame(()=>window.scrollTo(0,y||0))}}catch(e){}
+   return r};try{cpdDel=window.cpdDel}catch(e){}}}
+ /* signing out: the log forgets what it kept */
+ {const ao=window.auOut;if(typeof ao==="function")window.auOut=function(){keep=null;listY=null;inLog=false;dkFromPf=false;pfY=null;return ao.apply(this,arguments)}}
+ {const cs=window.cpdSave;if(typeof cs==="function"){window.cpdSave=function(){let f=null;try{f=cf&&cf.from}catch(e){}
+   const r=cs.apply(this,arguments);
+   /* saved (the form has closed): an entry from Portfolio goes back to Portfolio */
+   try{if(f==="pf"&&!cf){pf="home";cp.v="list";home();const y=pfY;pfY=null;requestAnimationFrame(()=>window.scrollTo(0,y||0))}}catch(e){}
+   return r};try{cpdSave=window.cpdSave}catch(e){}}}
+
+ /* ---------- after each drawing: the page's links ---------- */
+ function fix(){const a=A();if(!a)return;let s={};try{s={tab,pf,v:cp.v}}catch(e){return}
+  /* the log is a main page: its "‹ Portfolio" goes, and its title lines up with Portfolio's */
+  shown=isList(s)&&!a.querySelector(".pzwc#pzpf");
+  /* (removed from the page, not hidden: the app's Back looks for a page's back link) */
+  const logPage=isList(s)||(DK()&&s.tab==="cpd"&&s.pf==="cpd"&&inLog&&!!a.querySelector(":scope>.dk2.pzlog")&&/^\s*CPD log\s*$/.test(((a.querySelector(".nvband h1")||{}).textContent)||""));
+  if(logPage){a.querySelectorAll('.lnk,.bkl').forEach(l=>{if(l.closest(".dkr"))return;if(/^\s*‹\s*Portfolio\s*$/.test(l.textContent||""))l.remove()});
+   const bd=[...a.querySelectorAll(".nvband")].find(x=>!x.closest(".dkr"));if(bd&&!bd.classList.contains("pznvlog"))bd.classList.add("pznvlog")}
+  /* an entry from Portfolio: its back link says Portfolio */
+  if(s.v==="form"){try{if(cf&&cf.from==="pf"){const l=[...a.querySelectorAll('.lnk[onclick="cpdCancel()"]')].find(x=>/^\s*‹/.test(x.textContent));if(l&&l.textContent!=="‹ Portfolio")l.textContent="‹ Portfolio"}}catch(e){}}
+  /* Portfolio's CPD log card: its links switch to the tab */
+  if(s.tab==="cpd"&&s.pf==="home"){a.querySelectorAll('[onclick*="pf=\'cpd\';cp.v=\'list\'"]').forEach(b=>{const on=b.getAttribute("onclick")||"";b.setAttribute("onclick",/cp\.nf=true/.test(on)?"pzLogTab('refl')":"pzLogTab('all')")})}
+  sync();topRow()}
+ /* "See all" opens the log as you left it: 'all' restores what it kept */
+ {const lt=window.pzLogTab;window.pzLogTab=function(kind,el){if(kind==="all"){/* as a tab switch, from Portfolio */return lt(null,el)}return lt(kind,el)}}
+ let q=0;const kick=()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;try{fix()}catch(e){console.error("nav",e)}})};
+ const mo=new MutationObserver(kick);
+ const watch=()=>{const a=A();if(a){mo.observe(a,{childList:true,subtree:true});kick()}};
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",watch);else watch();
+ window.addEventListener("resize",kick);
+
+ /* ---------- the top row at narrow widths ---------- */
+ function topRow(){const t=document.querySelector("#app .top:not(.dkr .top)");if(!t)return;const tr=t.querySelector(".tr");if(!tr)return;
+  R.classList.remove("pztopn");if(DK())return;
+  const W=t.getBoundingClientRect().right,r=tr.getBoundingClientRect().right;if(r>W+.5)R.classList.add("pztopn")}
+
+ const css=document.createElement("style");css.id="pznavcss";css.textContent=`
+/* the log's old back link goes, so its title sits where Portfolio's does (phone and computer) */
+/* phone: the title row starts where Portfolio's title does, so the header's scroll fade treats it the same (it isn't
+   under the top row at rest) and the title lines up (Fable review v616 #4) */
+@media (max-width:1023px){html.clin body #app>.nvband.pznvlog .cphd,html.pzo.clin body #app>.nvband.pznvlog .cphd{margin-top:8px!important;align-items:flex-start!important}
+html.clin body #app>.nvband.pznvlog .cphd h1,html.pzo.clin body #app>.nvband.pznvlog .cphd h1,html.pzo.clin.nvc body #app>.nvband.pznvlog .cphd h1{margin-top:0!important}}
+/* the top row: the label makes way */
+html.pztopn .top .brand::after{display:none!important}
+html.pztopn .top .brand{min-width:0}
+/* the phone dock with three tabs: the label under the icon */
+html.pzdock.pznav3 #qaw>#nav .nb{flex-direction:column!important;gap:2px!important;font:600 12px/1.15 Inter,-apple-system,system-ui,sans-serif!important;padding:0 2px!important;text-align:center}
+html.pzdock.pznav3 #qaw>#nav .nb i{width:22px!important;height:22px!important}
+html.pzdock.pznav3 #qaw>#nav .nb i svg{width:22px;height:22px}
+`;(document.head||R).appendChild(css);
 })();
 
 /* ===================== v596: one type scale for headings (owner 4 Dec 2026, 20:30) =====================
