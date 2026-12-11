@@ -7,7 +7,7 @@ belongs here: no notes, no tests, no source files, no settings.
 
 | Path | What it is |
 | --- | --- |
-| `index.html`, `about.html`, `404.html`, `home.css`, `site.css` | The home page, the About page and their styles |
+| `index.html`, `about.html`, `credits.html`, `404.html`, `home.css`, `site.css` | The home page, the About page, Credits and licences, and their styles |
 | `privacy.html`, `terms.html` | The Privacy policy and Terms |
 | `portfolio/` | The Phyzly Portfolio web app (early access) |
 | `feedback/`, `signoff/`, `pack/`, `reflection/` | Small pages opened from links people share from the app |
