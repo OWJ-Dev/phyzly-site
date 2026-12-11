@@ -2232,7 +2232,7 @@ function cpdSave(){
  if(!cf.t.trim()&&cf.ty==="mentor")cf.t=svClean(cf.sv).k||"Supervision";if(!cf.t.trim()){cf.err="Add a title.";return home()}
  if(cf.mErr){cf.err=cf.mErr;return home()}if(Math.round(+cf.m||0)>1440){cf.err=CF_MAXT;return home()}const m=Math.max(0,Math.min(1440,Math.round(+cf.m||0)));if(!/^\d{4}-\d{2}-\d{2}$/.test(cf.d)){cf.err="Choose a date.";return home()}
  S.cpd=S.cpd||[];const r={};Object.keys(FW).forEach(k=>FW[k].f.forEach(x=>{const v=cf.r[x[0]];if(v&&String(v).trim())r[x[0]]=String(v).slice(0,6000)}));
- const e={id:cf.id||cpId(),d:cf.d,t:cf.t.trim().slice(0,120),ty:cf.ty,m,fw:FW[cf.fw]?cf.fw:"std",r,tm:/^\d{2}:\d{2}$/.test(cf.tm||"")?cf.tm:"",otj:!!cf.otj,ks:(cf.ks||[]).slice(0,60)};if((cf.ph||[]).length)e.ph=cf.ph.slice(0,12);if(cf.auto)e.auto=1;if((cf.ss||[]).length)e.ss=cf.ss.slice(0,50);if(cf.pre)e.pre=1;if(e.ty==="mentor"&&cf.sv)e.sv=svClean(cf.sv);if(cf.ns)e.ns=1;if(cf.dsv&&/^\d{4}-\d{2}-\d{2}$/.test(String(cf.dsv)))e.dsv=String(cf.dsv);{const rf=String(cf.ref||"").replace(/\r/g,"").trim();if(rf)e.ref=rf.slice(0,2000)}{const rs=rfFixAll(cf.rf,50).filter(x=>!x.tx);if(rs.length)e.rf=rs}{const rd=rdClean(cf.rd);if(rd.length)e.rd=rd}{const fu=rdFu(cf.fu);if(fu)e.fu=fu}{const tg=tgClean(cf.tg);if(tg.length)e.tg=tg}if(Array.isArray(cf.pp)){const pp=ppClean(cf.pp);if(pp.length||ppOf({tg:e.tg}).length)e.pp=pp}
+ const e={id:cf.id||cpId(),d:cf.d,t:cf.t.trim().slice(0,120),ty:cf.ty,m,fw:FW[cf.fw]?cf.fw:"std",r,tm:/^\d{2}:\d{2}$/.test(cf.tm||"")?cf.tm:"",otj:!!cf.otj,ks:(cf.ks||[]).slice(0,60)};if((cf.ph||[]).length)e.ph=cf.ph.slice(0,12);if(cf.auto)e.auto=1;if((cf.ss||[]).length)e.ss=cf.ss.slice(0,50);if(cf.pre)e.pre=1;if(e.ty==="mentor"&&cf.sv)e.sv=svClean(cf.sv);if(cf.ns)e.ns=1;if(cf.dsv&&/^\d{4}-\d{2}-\d{2}$/.test(String(cf.dsv)))e.dsv=String(cf.dsv);{const rf=String(cf.ref||"").replace(/\r/g,"").trim();if(rf)e.ref=rf.slice(0,2000)}{const rs=rfFixAll(cf.rf,50).filter(x=>!x.tx);if(rs.length)e.rf=rs}{const rd=rdClean(cf.rd);if(rd.length)e.rd=rd}{const fu=rdFu(cf.fu);if(fu)e.fu=fu}{const tg=tgClean(cf.tg);if(tg.length)e.tg=tg}try{if(typeof pzCrClean==="function"){const cr=pzCrClean(cf.cr);if(cr)e.cr=cr}}catch(er){}if(Array.isArray(cf.pp)){const pp=ppClean(cf.pp);if(pp.length||ppOf({tg:e.tg}).length)e.pp=pp}
  const i=S.cpd.findIndex(x=>x.id===e.id),old=i>=0?S.cpd[i]:null;if(i>=0)S.cpd[i]=e;else S.cpd.unshift(e);try{if(!old&&!e.auto&&!e.ns)fdPost("📒","Logged CPD: "+cptn(e.ty)+" · "+fmtH(e.m||0),"cpd:"+e.id)}catch(er){}try{const ci=cpdXpCalc(old,e);if(ci){S.xpT=(S.xpT||0)+ci.xp;S.xpW=(S.xpW||0)+ci.xp;save();setTimeout(()=>cpdCelebrate(ci),60)}}catch(er){}rdMark(e);const fr=cf.from;if(fr==="cm"){const nid=e.id;S.cpd=S.cpd||[];const i2=S.cpd.findIndex(x=>x.id===e.id);if(i2>=0)S.cpd[i2]=e;else S.cpd.unshift(e);save();cf=null;return cmBack(nid)}if(fr==="hc"){pf="hc";hc.v="ev"}if(fr==="pre"){tab="cpd";pf="pre";pe=null}(cf.phGone||[]).forEach(id=>phDel(id).catch(()=>{}));if(e.otj)om=String(e.d).slice(0,7);save();cf=null;cp.v="list";if(fr==="otj")pf="otj";if(fr==="hc"){tab="cpd";pf="hc";hc.v="ev"}if(fr==="hcr")hcRfWhere(e);if(fr==="rd")rdWhere(e.fu?"log":"");if(fr==="pre"){tab="cpd";pf="pre";pe=null}home();window.scrollTo(0,0)}
 function armTap(re,lab){const b=[...document.querySelectorAll("#app button")].find(x=>re.test(x.textContent.trim()));if(!b)return false;b.textContent=lab;b.style.borderColor="var(--bad)";b.style.color="var(--bad)";return true}
 function cpdDel(){if(cf&&cf.from==="hcr"&&cf.del){const r=cpdDel0();if(!cf){hcRfWhere(null,"del");home();window.scrollTo(0,0)}return r}if(cf&&cf.from==="rd"&&cf.del){const r=cpdDel0();if(!cf){rdWhere("del");home();window.scrollTo(0,0)}return r}return cpdDel0()}
@@ -8210,7 +8210,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v618";let rpCtx=null,rpCat=null;
+ const RP_VER="v624";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -10719,8 +10719,8 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    {ch:"Portfolio",g:"cpd",pre:()=>{if(!window._obCf){cpdNew();window._obCf=1}},s:()=>{const r=document.getElementById("cfr-ph");if(r)return [r];const h=[...document.querySelectorAll("#app .cfl")].find(x=>/Photos/.test(x.textContent));if(!h)return[];const o=[h];let n=h.nextElementSibling;for(let i=0;i<2&&n;i++){o.push(n);n=n.nextElementSibling}return o},t:"Add a photo",d:()=>"Open Photos and evidence to take a photo of a certificate, agenda or slides, or choose files. It stays on this device."},
    {ch:"Portfolio",g:"cpd",pre:()=>{if(!window._obCf){cpdNew();window._obCf=1}},s:()=>{const b=[...document.querySelectorAll("#app .go")].pop();return b},t:"Save",d:()=>"Save the entry. It goes into your log, counts towards your audit pack and can be exported. This example won't be saved."},
    {ch:"Portfolio",g:"cpd",rr:1,pre:()=>{CPDRESET();pf="home";cp.v="list";home();window.scrollTo(0,0)},s:()=>{const h=[...document.querySelectorAll("#app .sec")].find(x=>/^Your tools/.test(x.textContent.trim()));if(!h)return[];const o=[h];let n=h.nextElementSibling;while(n&&!n.matches(".sec")&&o.length<4){o.push(n);n=n.nextElementSibling}return o},pos:"top",t:"Your tools",d:()=>"The tools you've chosen sit together on Portfolio. Choose which ones show in Settings, under Portfolio."},
-   {ch:"Portfolio",g:"cpd",rr:1,pre:()=>{CPDRESET();openGr("fb")},s:()=>{const t=document.querySelector("#app .seg[role=tablist]");if(!t)return[];const o=[t];let n=t.nextElementSibling;while(n&&o.length<3){o.push(n);n=n.nextElementSibling}return o},pos:"top",t:"Feedback",d:()=>"Keep feedback from colleagues, or send them a link so they can write it themselves.",
-    fr:[{w:2200,act:()=>grTab("sw"),c:"SWOC: where you're strong, where you're growing, and what could help or get in the way."},{w:2600,act:()=>grTab("pl"),c:"Goals: what you want to work on next."},{w:2600,act:()=>grTab("ap"),c:"Action plan: the steps of all your goals in one list, ticked off as you go."},{w:2400,act:()=>grTab("fb"),c:"Together they're your development plan, and what an appraisal asks for."}]},
+   {ch:"Portfolio",g:"cpd",rr:1,pre:()=>{CPDRESET();openGr("pl")},s:()=>{const t=document.querySelector("#app .seg[role=tablist]");if(!t)return[];const o=[t];let n=t.nextElementSibling;while(n&&o.length<3){o.push(n);n=n.nextElementSibling}return o},pos:"top",t:"Development plan",d:()=>"Your goals, each with its steps, and the next step first.",
+    fr:[{w:2200,act:()=>grTab("sw"),c:"SWOC: where you're strong, where you're growing, and what could help or get in the way."},{w:2600,act:()=>grTab("fb"),c:"Feedback: keep feedback from colleagues, or send them a link so they can write it themselves."},{w:2400,act:()=>grTab("pl"),c:"Together they're your development plan, and what an appraisal asks for."}]},
    {ch:"Portfolio",g:"cpd",rr:1,pre:()=>{CPDRESET();apHome()},s:()=>{const b=document.getElementById("apstart")||document.getElementById("apcont");if(!b)return[];const o=[b],n=b.nextElementSibling;if(n&&n.matches("p.tag"))o.push(n);return o},pos:"top",t:"Appraisals",d:()=>"Set up each appraisal, write your notes on the year, and keep a record of every one you finish."},
    {ch:"Portfolio",g:"cpd",rr:1,on:()=>showHc(),pre:()=>{CPDRESET();openHc()},s:()=>{const h=document.querySelector("#app .sec");if(!h)return[];const o=[h];let n=h.nextElementSibling;while(n&&!n.matches(".sec")&&o.length<4){o.push(n);n=n.nextElementSibling}return o},pos:"top",t:"HCPC audit pack",d:()=>"If you're picked for HCPC audit, this puts your CPD profile together: your summary of practice, your activities, how they meet the standards, and your evidence."},
    {ch:"Portfolio",g:"cpd",rr:1,on:()=>showPre(),pre:()=>{CPDRESET();tab="cpd";pf="home";cp.v="list";home();window.scrollTo(0,0)},s:()=>[...document.querySelectorAll("#app button")].find(b=>/^Preceptorship/.test((b.textContent||"").trim()))||[],t:"Preceptorship",d:()=>"Your review points, meetings with your preceptor and goals for your preceptorship."},
@@ -10938,10 +10938,13 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    tools:()=>({gr:S.gr||null,ap:S.ap||null,about:S.about||null,role:S.role||null,band:S.band==null?null:S.band,nq:!!S.nq,oth:S.oth||null,yr:S.yr==null?null:S.yr,crs:S.crs||null,heard:S.heard||null,rdOwn:Array.isArray(S.rdOwn)&&S.rdOwn.length?S.rdOwn:null,insHide:S.insHide&&typeof S.insHide==="object"&&!Array.isArray(S.insHide)?S.insHide:null,pzLogged:S.pzLogged===1?1:null}),
    references:()=>({refs:S.refs&&typeof S.refs==="object"&&((S.refs.it||[]).length||(S.refs.ls||[]).length)?S.refs:null}),
    /* v585: rewards (the moving-over bonus, medals, Celebrations) */
-   rewards:()=>({xp2:typeof S.xp2==="number"?S.xp2:null,ach:S.ach&&typeof S.ach==="object"&&Object.keys(S.ach).length?S.ach:null,achInit:S.achInit||null,celeb:S.celeb||null})};
+   rewards:()=>({xp2:typeof S.xp2==="number"?S.xp2:null,ach:S.ach&&typeof S.ach==="object"&&Object.keys(S.ach).length?S.ach:null,achInit:S.achInit||null,celeb:S.celeb||null,yw4Init:S.yw4Init||null}),
+   /* v619: planned CPD (Upcoming). Never entries: nothing that counts entries sees them */
+   plans:()=>({plans:Array.isArray(S.plans)&&S.plans.length?S.plans:null})};
   /* per-group checks for values screens use as numbers */
   const FIX={
-   rewards:v=>{const n=+v.xp2;v.xp2=isFinite(n)&&n>=0&&n<=1e6?Math.round(n):null;if(!(typeof v.achInit==="string"&&DAY.test(v.achInit)))v.achInit=null;if(!["quiet","full"].includes(v.celeb))v.celeb=null;
+   plans:v=>{const L=Array.isArray(v.plans)?v.plans:[],o=[];L.slice(0,300).forEach(p=>{try{const c=typeof pzPlanClean==="function"?pzPlanClean(p):null;if(c)o.push(c)}catch(e){}});v.plans=o.length?o:null},
+   rewards:v=>{const n=+v.xp2;v.xp2=isFinite(n)&&n>=0&&n<=1e6?Math.round(n):null;if(!(typeof v.achInit==="string"&&DAY.test(v.achInit)))v.achInit=null;if(!(typeof v.yw4Init==="string"&&DAY.test(v.yw4Init)))v.yw4Init=null;if(!["quiet","full"].includes(v.celeb))v.celeb=null;
     const A=v.ach,o={};if(A&&typeof A==="object"&&!Array.isArray(A))Object.keys(A).slice(0,2000).forEach(k=>{const x=A[k];if(/^[a-z0-9]{2,12}\|[0-9/-]{0,7}$/.test(k)&&x&&typeof x==="object"&&DAY.test(String(x.at||"")))o[k]={at:String(x.at)}});v.ach=Object.keys(o).length?o:null;
     ["xp2","ach","achInit","celeb"].forEach(k=>{if(v[k]==null)delete v[k]})},
    appraisals:v=>{try{v.apPast=apPastFix(v.apPast);v.apTpl=apTplFix(v.apTpl)}catch(e){v.apPast=[];v.apTpl=[]}},
@@ -10970,7 +10973,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
   /* v452: what belongs to an account on this device. Removed when you sign out, and before a different
      account is used here, so one person's Portfolio can never be read by, or copied into, another's
      (security pass 10 Nov 2026, findings 1 and 3). v454: rotation, qualification and export dates added (R9). */
-  const ACCT_K=["shT","soV","soT","ap","apPast","apTpl","cpd","plc","hc","otj","otjT","ksb","pre","cm","iv","gr","grV","rqT","pfp","role","band","nq","oth","crs","yr","pzAsk","pzAskIds","qualAt","prevRole","rot","rotDate","cpdX","about","cfDraft","tlOrd","heard","rdOwn","refs","refStyle","drafts","drSy","xp2","ach","achInit","achHello","achQ","celeb","insHide","pzLogged"];
+  const ACCT_K=["shT","soV","soT","ap","apPast","apTpl","cpd","plc","hc","otj","otjT","ksb","pre","cm","iv","gr","grV","rqT","pfp","role","band","nq","oth","crs","yr","pzAsk","pzAskIds","qualAt","prevRole","rot","rotDate","cpdX","about","cfDraft","tlOrd","heard","rdOwn","refs","refStyle","drafts","drSy","xp2","ach","achInit","achHello","achQ","celeb","insHide","pzLogged","plans","yw4Init"];
   const dropAcct=()=>{ACCT_K.forEach(k=>delete S[k]);delete S.sy;try{pzDevReset()}catch(e){}};
   const photosIn=o=>{const out=new Set();(JSON.stringify(o||null).match(/"(?:ph|pd)[a-z0-9]{8,}"/g)||[]).forEach(x=>out.add(x.slice(1,-1)));return out};
   const wipePhotos=async()=>{try{const ks=await phKeys();for(const k of ks)await phDel(k)}catch(e){}};
@@ -10981,7 +10984,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
 
   /* v455: photos of entries kept on this phone only, or still waiting for "Add to my account?", stay on the phone */
   const askSet=sy=>S.pzAsk?new Set(S.pzAskIds||(S.cpd||[]).filter(e=>e&&!sy.ent[e.id]).map(e=>e.id)):null;
-  const photoIds=()=>{const sy=S.sy||{ent:{},lo:[]},lo=new Set(sy.lo||[]),ask=askSet(sy);return photosIn([(S.cpd||[]).filter(e=>e&&!lo.has(e.id)&&!(ask&&ask.has(e.id))),S.cm||null,S.plc||[],S.hc||null,S.pre||null,S.gr||null,S.drafts||null])};
+  const photoIds=()=>{const sy=S.sy||{ent:{},lo:[]},lo=new Set(sy.lo||[]),ask=askSet(sy);return photosIn([(S.cpd||[]).filter(e=>e&&!lo.has(e.id)&&!(ask&&ask.has(e.id))),S.cm||null,S.plc||[],S.hc||null,S.pre||null,S.gr||null,S.drafts||null,S.plans||null])};
   const phPath=id=>`${PZ.user.id}/${id}.${id.startsWith("pd")?"pdf":"jpg"}`;
 
   /* ---------- sync ---------- */
@@ -11021,7 +11024,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
       if(JSON.stringify(v).length>180000){if(k==="appraisals")window.pzApNoSync=1;big=k;break}
       const res=sy.sat[k]?await sb.from("user_state").update({value:v}).eq("user_id",uid).eq("key",k).eq("updated_at",sy.sat[k]).select("updated_at")
                          :await sb.from("user_state").insert({user_id:uid,key:k,value:v}).select("updated_at");
-      live();const dup=!!(res.error&&(res.error.code==="23505"||/duplicate/i.test(String(res.error.message||""))));if(res.error&&!dup){if(k==="appraisals"&&String(res.error.code||"")==="23514"){window.pzApNoSync=1;break}if(k==="rewards"&&String(res.error.code||"")==="23514"){window.pzRwNoSync=1;break}if(k==="references"&&String(res.error.code||"")==="23514"){window.pzRfNoSync=/user_state_key_check/.test(String(res.error.message||""))?"key":"big";break}throw res.error}
+      live();const dup=!!(res.error&&(res.error.code==="23505"||/duplicate/i.test(String(res.error.message||""))));if(res.error&&!dup){if(k==="appraisals"&&String(res.error.code||"")==="23514"){window.pzApNoSync=1;break}if(k==="plans"&&String(res.error.code||"")==="23514"){window.pzPlNoSync=1;break}if(k==="rewards"&&String(res.error.code||"")==="23514"){window.pzRwNoSync=1;break}if(k==="references"&&String(res.error.code||"")==="23514"){window.pzRfNoSync=/user_state_key_check/.test(String(res.error.message||""))?"key":"big";break}throw res.error}
       const row=!res.error&&Array.isArray(res.data)&&res.data[0];
       if(row){sy.sat[k]=row.updated_at||null;sy.st[k]=h;sy.base[k]=mgCl(v);break}
       /* saved elsewhere in between (or this device didn't know the account's copy yet): fetch it and merge */
@@ -12861,17 +12864,17 @@ function grS(){let G=S.gr;if(!G||typeof G!=="object"||Array.isArray(G))G=S.gr={f
 function grEv(e){if(e.k==="fb"){const f=grFbAll().find(x=>x.id===e.id);return f?{t:"Feedback from "+(f.who||grRa(f.rel)),s:dFmt(f.d),go:"grFb('"+f.id+"')"}:null}
  const c=(typeof cpdAll==="function"?cpdAll():(S.cpd||[])).find(x=>x&&x.id===e.id);return c?{t:c.t,s:dFmt(c.d)+" · CPD entry",go:""}:null}
 const grBacked=x=>(x.ev||[]).filter(e=>grEv(e)).length;
-function openGr(t){tab="cpd";pf="gr";grf=null;gv={v:"home",tab:t==="sw"||t==="pl"||t==="ap"?t:"fb"};home();window.scrollTo(0,0)}
-function grGo(v,extra){grf=null;gv=Object.assign({v:v||"home",tab:gv.tab||"sw"},extra||{});home();window.scrollTo(0,0)}
-function grTab(t){gv.tab=t;gv.just=null;home()}
+function openGr(t){tab="cpd";pf="gr";grf=null;gv={v:"home",tab:t==="sw"||t==="fb"?t:"pl"};home();window.scrollTo(0,0)}
+function grGo(v,extra){grf=null;gv=Object.assign({v:v||"home",tab:gv.tab||"pl"},extra||{});home();window.scrollTo(0,0)}
+function grTab(t){gv.tab=t==="sw"||t==="fb"?t:"pl";gv.just=null;home()}
 function grPortSt(){const G=S.gr;let nw=0,nv=0;try{nw=grNew().length;nv=grV().length}catch(e){}if(nw)return nw+" new";try{const od=S.gr&&typeof S.gr==="object"?grGlOver().length:0;if(od)return od+(od===1?" goal past its date":" goals past their date")}catch(e){}const n=(G&&typeof G==="object"?((Array.isArray(G.sw)?G.sw.length:0)+(Array.isArray(G.fb)?G.fb.length:0)):0)+nv;return n?n+(n===1?" item":" items"):"Start"}
 
 function grScreen(){
  if(grf&&grf.k==="gl")return grGlForm();if(grf&&grf.k==="use")return grUseForm();if(grf&&grf.k==="sw")return grItemForm();if(grf&&grf.k==="fb")return grFbForm();if(gv.v==="snf")return grSnapForm();if(gv.v==="snap")return grSnapView();if(gv.v==="exp")return grExport();if(gv.v==="fbv")return grFbView();if(gv.v==="ask")return grAskForm();if(gv.v==="lnk")return grAskLink();if(gv.v==="sug")return grSugS();
- const G=grS(),T=gv.tab==="fb"?"fb":gv.tab==="pl"?"pl":gv.tab==="ap"?"ap":"sw",sw=T==="sw";
- let h=head()+tabs()+bk("pf='home';home()","Portfolio")+`<h1 style="font-size:1.6rem;margin:6px 0 2px">Development plan</h1><p class="tag" style="margin:0 0 10px">Your personal development plan: what colleagues say about your practice, your own view of where you're strong and where you're growing, your goals and the steps to them. Private to you.</p>`+
-  `<div class="seg" role="tablist">${[["fb","Feedback"],["sw","SWOC"],["pl","Goals"],["ap","Action plan"]].map(([k,l])=>`<button role="tab" aria-selected="${T===k}" class="${T===k?"on":""}" onclick="grTab('${k}')">${l}</button>`).join("")}</div>`;
- app.innerHTML=h+(T==="ap"?grApH(G):T==="pl"?grPlH(G):sw?grSwocH(G):grFbH(G))}
+ const G=grS(),T=gv.tab==="fb"?"fb":gv.tab==="sw"?"sw":"pl",sw=T==="sw";gv.tab=T;
+ let h=head()+tabs()+bk("pf='home';home()","Portfolio")+`<h1 style="font-size:1.6rem;margin:6px 0 2px">Development plan</h1><p class="tag" style="margin:0 0 10px">Your goals and the steps to them. Private to you.</p>`+
+  `<div class="seg" role="tablist">${[["pl","Plan"],["sw","SWOC"],["fb","Feedback"]].map(([k,l])=>`<button role="tab" aria-selected="${T===k}" class="${T===k?"on":""}" onclick="grTab('${k}')">${l}</button>`).join("")}</div>`;
+ app.innerHTML=h+(T==="pl"?grPlH(G):sw?grSwocH(G):grFbH(G))}
 
 function grItemH(x){const n=grBacked(x);return `<button class="gri" onclick="grItem('${esc(x.id)}')"><b>${esc(x.t)}</b><small>${x.pil?esc(grPn(x.pil))+" · ":""}${n?"Backed by "+n+(n===1?" piece":" pieces")+" of evidence":"Your own view"}${(()=>{const g=grGl().filter(z=>z.sw.includes(x.id)&&!z.done).length;return g?" · "+g+(g===1?" goal":" goals"):""})()}</small></button>`}
 function grSwocH(G){
@@ -13156,7 +13159,7 @@ function pzlPrivacy(inApp){const HE=window.PZ_ONLY==="portfolio",PU=!!window.PZ_
  pzlH("The short version")+pzlU([PK&&RC?"Your portfolio is yours. Only you can see it, unless you choose to share your appraisal pack, or one reflection for comments, by link.":PK?"Your portfolio is yours. Only you can see it, unless you choose to share your appraisal pack by link.":"Your portfolio is yours. Only you can see it.","We keep what you add so you can use it on any device. We don't sell it, share it for advertising or use it to train AI.",...(AI?["If you use AI drafting, what you choose to send for a draft goes to an AI service that works for us, to write that draft. It isn't used to train AI."]:[]),...(PY?["If you pay for Phyzly Plus, Stripe takes the payment on its own page. We never see your full card number or security code."]:[]),"Phyzly has no advertising, no tracking and no analytics.",PY?"You can download a copy of everything, or delete it, at any time, whatever your plan.":"You can export or delete everything at any time.","Please don't put patient details in Phyzly."])+
  pzlH("What we collect")+
  pzlS("When you create an account")+pzlU(["Your email address and first name.","How you sign in: a code sent by email, or Sign in with Apple. If you use Apple, Apple gives us your name and an email address, which may be a private relay address.","Your role, for example student, apprentice or registered physiotherapist, your band or year of study, whether you're newly qualified, and whether you're in a static or rotational post.","The area you work in or your current rotation, and your career history (your rotations, placements and posts, and when you moved band or role, with their dates, where you worked or studied, and any notes you add on what you learnt), if you add them in Your details.","That you confirmed you're 18 or over, and whether you asked to receive news by email.","The invite code you used, while Phyzly is invitation only."].concat(HE?["How you heard about Phyzly, if you tell us when you set up. It isn\'t shown in Profile. Ask us and we\'ll remove it."]:[]))+
- (window.PZ_LEAVE?pzlS("Your week streak and leave tokens")+pzlU(["The weeks you pause with a leave token, and when you used each one. We never ask why.","Whether you have seen or closed the notices about leave tokens.","If you are offered the chance to keep a streak after missed weeks: which weeks they were, the week the offer was first shown and how you answered."].concat(window.PZ_INBOX?["Your achievements: your level, the medals you've earned and when, which ones you've already been shown, and your Celebrations setting. They're worked out from your entries. Share cards are made on your device and show a medal and numbers, never your name or anything you wrote. We don't keep or send them."]:[])):"")+(PU?pzlS("If you turn on reminders")+pzlU(["Your device's notification address: a web address from your browser's or phone's notification service, and two keys that let us send reminders to it.","Which reminders you chose, the day and time you chose and your time zone, and when each was last sent."].concat(window.PZ_INBOX?["How many things you've sent to your inbox this week, for the weekly wrap-up. If you turn on \"New in your inbox\": when new ones arrived, and when you turned it on. Reminders never include their titles, senders or contents."]:[])):"")+pzlS("What you add to your portfolio")+pzlU(["CPD entries: dates, titles, types, time spent, reflections, tags and supervision details.","Photos and PDFs you attach as evidence.","Your HCPC audit pack: your summary of recent work and your personal statement. Your HCPC registration number, in Your details, if you choose to add it.","Preceptorship records: dates, goals, meetings, actions and your preceptor's name and role.","Placement records and apprenticeship records, if you use those tools.",...(SO?["Links you make to ask for a sign-off: your first name, the review or appraisal, the date it was held and your note, which the person you send the link to will see, and the name of the person you're asking, which only you see."]:[]),...(RC?["Links you make to ask for comments on a reflection: your first name, your note and a copy of that one reflection (its title, date, type, time and what you wrote, but not photos or files), which the person you send the link to will see. The copy is deleted when they comment, when you cancel the link or delete the entry, or within a day of the link ending. Your first name, note, the entry it was for and the dates stay with any comment. The name of the person you're asking stays on your device."]:[]),...(PK?["A link you make to share your appraisal pack: a copy of the pack as it stands, which anyone with the link can read, your first name, when the link ends, and how many times and when it was last opened."]:[]),"Development plan: feedback you type in, your SWOC, goals and snapshots"+(L?", and links you make to ask for feedback.":".")])+
+ (window.PZ_LEAVE?pzlS("Your week streak and leave tokens")+pzlU(["The weeks you pause with a leave token, and when you used each one. We never ask why.","Whether you have seen or closed the notices about leave tokens.","If you are offered the chance to keep a streak after missed weeks: which weeks they were, the week the offer was first shown and how you answered."].concat(window.PZ_INBOX?["Your achievements: your level, the medals you've earned and when, which ones you've already been shown, and your Celebrations setting. They're worked out from your entries. Share cards are made on your device and show a medal, numbers or which of your last 12 weeks had an entry, never your name or anything you wrote. We don't keep or send them."]:[])):"")+(PU?pzlS("If you turn on reminders")+pzlU(["Your device's notification address: a web address from your browser's or phone's notification service, and two keys that let us send reminders to it.","Which reminders you chose, the day and time you chose and your time zone, and when each was last sent."].concat(window.PZ_INBOX?["How many things you've sent to your inbox this week, for the weekly wrap-up. If you turn on \"New in your inbox\": when new ones arrived, and when you turned it on. Reminders never include their titles, senders or contents."]:[]).concat(window.PZ_UPC?["The dates of CPD you've planned, with the reminders you chose for each, and the dates your certificates run out, with the notice you chose. We keep the run-out dates we've already reminded you about, so each reminder is sent once. These reminders never include a title or anything you wrote."]:[])):"")+pzlS("What you add to your portfolio")+pzlU([...(window.PZ_UPC?["CPD entries: dates, titles, types, time spent, reflections, tags and supervision details, and the date a certificate runs out, if you add one.","Planned CPD: the same details as an entry, for something you plan to do, with its reminder choices. It isn't counted as CPD until you log it."]:["CPD entries: dates, titles, types, time spent, reflections, tags and supervision details."]),"Photos and PDFs you attach as evidence.","Your HCPC audit pack: your summary of recent work and your personal statement. Your HCPC registration number, if you choose to add it in your Profile.","Preceptorship records: dates, goals, meetings, actions and your preceptor's name and role.","Placement records and apprenticeship records, if you use those tools.",...(SO?["Links you make to ask for a sign-off: your first name, the review or appraisal, the date it was held and your note, which the person you send the link to will see, and the name of the person you're asking, which only you see."]:[]),...(RC?["Links you make to ask for comments on a reflection: your first name, your note and a copy of that one reflection (its title, date, type, time and what you wrote, but not photos or files), which the person you send the link to will see. The copy is deleted when they comment, when you cancel the link or delete the entry, or within a day of the link ending. Your first name, note, the entry it was for and the dates stay with any comment. The name of the person you're asking stays on your device."]:[]),...(PK?["A link you make to share your appraisal pack: a copy of the pack as it stands, which anyone with the link can read, your first name, when the link ends, and how many times and when it was last opened."]:[]),"Development plan: feedback you type in, your SWOC, goals and snapshots"+(L?", and links you make to ask for feedback.":".")])+
  (AI?pzlS("If you use AI drafting")+pzlP("AI drafting is offered on some accounts. It writes a draft only when you ask for one.")+pzlU(["What that draft needs is sent to the AI service: your notes and your profession, for a summary of your work; the CPD entries you chose (their titles, dates, types, time spent and reflections), your profession and your summary of work, for a personal statement; up to three photos attached to an entry, for a draft of that entry; an entry's title, type and reflection, for questions to reflect on; or feedback you've typed in or colleagues sent you through a link (what was said and the role of the person who said it; a name is sent only if it's in the words) and your SWOC points, for SWOC suggestions. Nothing else in your portfolio is sent, and your name, email address and account details aren't sent unless they're in what you wrote.","We don't keep a separate copy of what is sent or of what comes back. A draft for your summary or statement is added to your audit pack straight away; a draft entry from photos is added only if you choose Use this draft.","We keep a count of the requests you've used each month, and the time and kind of each request for up to two days.","We keep the date you agreed to anything sensitive about yourself being sent for AI drafts, and the date you withdrew if you do."]):"")+
  (window.PZ_CITE?pzlS("If you use Find details on a reference")+pzlU(["When you paste a link or a DOI and choose Find details, it is sent to our server. For a DOI, or a journal article page that names one, our server looks up the details in Crossref, a public database of published works. For any other link, our server visits that page once and reads only its title, author, site name and dates. Nothing else on the page is kept.","Crossref and the website see a request from our server, not from you. They get the DOI or the link, and nothing else: not your name, your email address or your IP address.","We keep the references you add (type, authors, year, title, journal or website, publisher, link, DOI and the date you accessed it) and your named lists with your portfolio.","We count how often each account uses Find details, to stop it being overused, and keep the time of each request (not what was looked up) for up to two days."]):"")+
  (window.PZ_INBOX?pzlS("Your inbox")+pzlP("Entries you choose to finish later, and things you send in by email, wait in your inbox until you save them as entries or delete them. They're kept in your account, with a copy on your device so the app works offline.")+pzlS("If you send things to your inbox by email")+pzlU(["Your Phyzly email address, which we make for you, and the extra email addresses you add to send from. We check each extra address by emailing it a code.","Emails you send or forward to your Phyzly address from your sign-in email or an address you've added: who sent it (and, for a forwarded email, who sent the original), when it arrived, its subject, its text, its attachments (PDFs and photos), and the names of its files, including any we couldn't keep. Each email is kept in your inbox until you save it as an entry, delete it, or leave it unopened for 90 days.","When you save an email as an entry, the attachments you keep become the entry's evidence. The email's text, and any attachments you didn't keep, are deleted.","An email that didn't come from one of your addresses, or that we can't confirm came from that address, isn't added. We keep only the sender's email address and the time for 7 days, so we can tell you about it. We never reply to the sender.","A fingerprint of each email and attachment: a code worked out from it that can't be turned back into the content. We use it to tell you if you send the same thing twice."]):"")+
@@ -13184,7 +13187,7 @@ function pzlPrivacy(inApp){const HE=window.PZ_ONLY==="portfolio",PU=!!window.PZ_
   PY?["Taking payment for Phyzly Plus, and knowing whether you have it","Your email address and account reference (sent to Stripe), your plan, its status and dates, and whether you chose to give up your refund","Contract: we need it to provide the plan you chose"]:null,
   PY?["Keeping a record of what we confirmed to you about your plan (that you have it, that you cancelled, that it was refunded and by how much, that it ended), and of your choice to make a pack within your 14 days","When each was sent or chosen, the wording shown, and the amount of any refund","Legitimate interests: showing what was agreed if there's a question later"]:null,
   PY?["Keeping records of payments for tax","What you paid and when, held by Stripe","Legal obligation"]:null,
-  PU?["Sending the reminders you turn on","Your device's notification address and keys, your reminder choices, day, time and time zone, and whether you have CPD entries waiting for a reflection"+(window.PZ_LEAVE?", which weeks have a CPD entry or a leave token, and how many leave tokens you have left":"")+(window.PZ_INBOX?", and how many things you've sent to your inbox this week that are still there. If you turn on \"New in your inbox\", also when new ones arrived. Reminders never say what they are or who sent them":""),"Contract: reminders are part of the service, and are sent only after you turn them on"]:null,["Keeping accounts and the service secure and running","Technical records of each request: the time, IP address and approximate location, browser type and account","Legitimate interests: keeping accounts secure, preventing misuse and keeping the service running"],
+  PU?["Sending the reminders you turn on","Your device's notification address and keys, your reminder choices, day, time and time zone, and whether you have CPD entries waiting for a reflection"+(window.PZ_LEAVE?", which weeks have a CPD entry or a leave token, and how many leave tokens you have left":"")+(window.PZ_INBOX?", and how many things you've sent to your inbox this week that are still there. If you turn on \"New in your inbox\", also when new ones arrived."+(window.PZ_UPC?" The dates of CPD you've planned and of certificates that run out, with the reminders you chose for them.":"")+" Reminders never say what they are or who sent them":(window.PZ_UPC?". The dates of CPD you've planned and of certificates that run out, with the reminders you chose for them":"")),"Contract: reminders are part of the service, and are sent only after you turn them on"]:null,["Keeping accounts and the service secure and running","Technical records of each request: the time, IP address and approximate location, browser type and account","Legitimate interests: keeping accounts secure, preventing misuse and keeping the service running"],
   ["Fixing problems and improving Phyzly","Messages you send us; counts of accounts and entries, never their content","Legitimate interests: running a working service"],
   ["Dealing with complaints","What you tell us in the complaint, and your email address so we can reply","Legal obligation"],
   HE?["Knowing how people find Phyzly","How you heard about Phyzly, if you told us. We look at it only as counts","Legitimate interests: knowing which ways of finding Phyzly work, so we can reach other physiotherapists. The question is optional"]:null,
@@ -13211,12 +13214,12 @@ function pzlPrivacy(inApp){const HE=window.PZ_ONLY==="portfolio",PU=!!window.PZ_
   "<b>Technical records kept by our database provider:</b> up to 7 days (see Technical records). They're separate from the counts and times above, which are ours.","The company that hosts our website keeps its own security logs for as long as its privacy policy says.",
   window.PZ_LEAVE?"<b>Leave tokens:</b> a paused week is kept until you undo it, log an entry dated in that week or delete your account. Your choices on the notices are kept until you delete your account.":null,PU?"<b>Reminders:</b> your device's notification address and reminder choices are kept until you turn reminders off on that device, sign out on it or delete your account, or until the notification service tells us the address no longer works.":null,...(window.PZ_INBOX?["<b>Your inbox:</b> an item stays until you save it as an entry or delete it. One you haven't opened for 90 days is deleted. The app shows a notice 7 days before.","<b>Emails we turn away:</b> the sender's address and the time, for 7 days.","<b>Notices about emails:</b> 7 days, or until you close them. <b>A record that each email was handled:</b> 30 days. <b>An address you add but don't confirm:</b> 1 day.","<b>Codes that confirm an address:</b> 30 minutes. <b>Fingerprints of emails and attachments:</b> 400 days. A fingerprint of each Phyzly address ever given out is kept after an account is deleted, so the address is never given to anyone else."]:[]),"<b>Messages you send with Message Phyzly:</b> two years.","<b>Complaints:</b> three years after we close them.","<b>Sign-in emails:</b> 30 days, with our email provider.",PY?"<b>Payments:</b> your plan's details, and the record of what we confirmed to you, are kept until you delete your account. Records of what you paid, held in our Stripe account, are kept for at least five years after the 31 January deadline for the tax year they fall in, as tax law requires. Stripe keeps its own records for as long as payment and anti-fraud laws require.":null,"<b>When you delete your account:</b> everything in it is deleted straight away"+(L?", including feedback you received":"")+(()=>{const x=[...(window.PZ_INBOX?["a fingerprint of any Phyzly address you were given, which can't be turned back into the address","Resend's copies of emails, which go after 30 days, or up to 7 days later from its backups"]:[]),"our database provider's technical records, which go within 7 days",...(AI?["the AI service's copies of anything you sent for a draft, which go within 30 days unless flagged (see How long we keep it)"]:[])];return ", except "+(x.length>1?x.slice(0,-1).join(", ")+", and "+x[x.length-1]:x[0])+"."})()])+
  pzlH("What's stored on your device")+pzlP("Phyzly keeps your sign-in and a copy of your portfolio"+(window.PZ_INBOX&&window.PZ_LEAVE?", inbox and leave tokens":window.PZ_LEAVE?" and leave tokens":"")+" in your browser's storage, so it opens quickly and works when your connection drops."+(PY?" It also keeps whether you have Phyzly Plus, so it knows when you're offline.":"")+" This is needed for Phyzly to work, so we don't ask permission for it. We don't use cookies or similar tools for advertising, tracking or analytics. Signing out removes "+(window.PZ_LEAVE?"them":"your portfolio")+" from the device."+(PU?" If you turn on reminders, your browser also keeps this device's reminder subscription, until you turn them off or sign out.":""))+
- pzlH("Your rights")+pzlP("You can:")+pzlU([PY?"see what we hold about you, and get a copy. You can also download a copy of everything you've added yourself, at any time and whatever your plan, from Profile, Your plan;":"see what we hold about you, and get a copy. You can also export your portfolio yourself at any time;","correct anything that's wrong, in the app or by asking us;","delete your account and everything in it, from your Profile;","ask us to stop or limit how we use your information;","object to anything we do on the basis of legitimate interests;","withdraw consent to news emails at any time, with the tick box in Profile, Account, or by emailing us"+(AI?";":"."),...(AI?["withdraw your agreement to sending anything sensitive about yourself, such as your health, for AI drafts, from How AI drafting works, next to any AI button."]:[])])+
+ pzlH("Your rights")+pzlP("You can:")+pzlU([PY?"see what we hold about you, and get a copy. You can also download a copy of everything you've added yourself, at any time and whatever your plan, from Profile, Your plan;":"see what we hold about you, and get a copy. You can also export your portfolio yourself at any time;","correct anything that's wrong, in the app or by asking us;","delete your account and everything in it, in Settings, under Account;","ask us to stop or limit how we use your information;","object to anything we do on the basis of legitimate interests;","withdraw consent to news emails at any time, with the tick box in Settings, under Account, or by emailing us"+(AI?";":"."),...(AI?["withdraw your agreement to sending anything sensitive about yourself, such as your health, for AI drafts, from How AI drafting works, next to any AI button."]:[])])+
  pzlP(`Email ${pzlM}. We'll reply within one month, and it's free.`)+
  (L?pzlH(RC?"If you gave feedback, a sign-off or a comment through a link":SO?"If you gave feedback or a sign-off through a link":"If you gave feedback through a link")+pzlP(PK?"The page you used explains how your answer is handled. In short: it goes to the person who asked. They may share their record, for example with a manager at appraisal, as a PDF or by a read-only link that works for up to 14 days. It stays until they delete it or their account, and you can ask them or us to remove it. Email "+pzlM+" if you no longer have the page.":"The page you used explains how your "+(SO?"answer":"feedback")+" is handled. In short: only the person who asked can see it"+(SO?" in Phyzly, they may share their record, for example with a manager,":",")+" it stays until they delete it or their account, and you can ask them or us to remove it."+(SO?" Email "+pzlM+" if you no longer have the page.":"")):"")+(L&&AI?pzlP("The person you gave it to can ask an AI service to summarise it, as the page you used explains. You can object to that on its own, without your feedback being deleted, by asking them or emailing us."):"")+
  (PK?pzlH("If you were sent a link to someone's appraisal pack")+pzlP("The page asks you for nothing and keeps nothing you type. Each time the link is opened, a count goes up and the time is noted, and the person who shared it can see both. If the pack says something about you that you want corrected or removed, ask the person who shared it, or email "+pzlM+"."):"")+
  pzlH("Age")+pzlP("Phyzly is for people aged 18 and over. We don't knowingly collect information from anyone under 18. If you think someone under 18 has an account, email us and we'll remove it.")+
- pzlH("Complaints")+pzlP(`If you're unhappy with how we've used your information, tell us. ${inApp&&pzlIn()?`Use <button class="lnk aul" onclick="pzlGo('complaint')">Make a complaint</button>, or email`:"Use Make a complaint in your Profile, or email"} ${pzlM}. We'll email you to confirm we've received your complaint and tell you the outcome as soon as we can.`)+
+ pzlH("Complaints")+pzlP(`If you're unhappy with how we've used your information, tell us. ${inApp&&pzlIn()?`Use <button class="lnk aul" onclick="pzlGo('complaint')">Make a complaint</button>, or email`:"Use Make a complaint in Settings, under Privacy and terms, or email"} ${pzlM}. We'll email you to confirm we've received your complaint and tell you the outcome as soon as we can.`)+
  pzlP("You can also complain to the Information Commissioner's Office at ico.org.uk or on 0303 123 1113. We'd be grateful for the chance to put things right first.")+
  pzlH("Changes to this policy")+pzlP("If we change how we use your information, we'll update this page and change the date at the top. For a significant change, we'll tell you in the app or by email before it takes effect.")}
 function pzlTerms(inApp){const L=pzlLinks(),SO=pzlSo(),PK=pzlPk(),AI=pzlAi(),PY=pzlPay(),RC=pzlRc();let n=0;const H=t=>pzlH((++n)+". "+t);return `<p class="tag">Last updated ${PZL_DATE}</p>`+
@@ -13243,9 +13246,9 @@ function pzlTerms(inApp){const L=pzlLinks(),SO=pzlSo(),PK=pzlPk(),AI=pzlAi(),PY=
   pzlP("This doesn't affect any other right the law gives you to cancel, or your rights as a consumer if Phyzly is faulty.")
  :H("Price")+pzlP("Early access is free. If we introduce paid plans, we'll tell you the price and the terms first. You'll never be charged unless you choose a paid plan."))+
  H("Changes and availability")+pzlP("We may change or withdraw features. If we plan to close Phyzly or remove a feature that holds your content, we'll give you at least 30 days' notice by email, so you can export it."+(PY?" If we close Phyzly, or take away a main part of Phyzly Plus, while you have a plan, we'll refund the part you've paid for and not had.":""))+
- H("Ending your use")+pzlP("You can delete your account at any time from your Profile. That deletes your portfolio."+(PY?" If you have Phyzly Plus, cancel it first in Your plan, so you aren't charged again.":""))+pzlP("We may suspend or close an account that seriously or repeatedly breaks these terms. Unless there's a risk to others, we'll tell you first and give you the chance to export your content."+(PY?" If we close an account with Phyzly Plus for that reason, we'll end the plan and refund any part of it you've paid for and not had.":""))+
+ H("Ending your use")+pzlP("You can delete your account at any time in Settings, under Account. That deletes your portfolio."+(PY?" If you have Phyzly Plus, cancel it first in Your plan, so you aren't charged again.":""))+pzlP("We may suspend or close an account that seriously or repeatedly breaks these terms. Unless there's a risk to others, we'll tell you first and give you the chance to export your content."+(PY?" If we close an account with Phyzly Plus for that reason, we'll end the plan and refund any part of it you've paid for and not had.":""))+
  H("Our responsibility to you")+pzlU(["We'll provide Phyzly with reasonable care and skill.","If faulty digital content that we supply damages your device or other digital content because we didn't use reasonable care and skill, we'll repair the damage or pay compensation.","We're not responsible for loss that we couldn't reasonably have foreseen, loss caused by events outside our control, or business losses. Phyzly is for your personal professional development.","We're not responsible for decisions you make in clinical practice.","Nothing in these terms limits our liability for death or personal injury caused by our negligence, for fraud, or for anything else the law doesn't allow us to limit. Your legal rights as a consumer are not affected."])+
- H("Complaints")+pzlP(`${inApp&&pzlIn()?`Use <button class="lnk aul" onclick="pzlGo('complaint')">Make a complaint</button>, or email`:"Use Make a complaint in your Profile, or email"} ${pzlM}, and we'll try to put it right. For concerns about your personal information, see the Privacy policy.`)+
+ H("Complaints")+pzlP(`${inApp&&pzlIn()?`Use <button class="lnk aul" onclick="pzlGo('complaint')">Make a complaint</button>, or email`:"Use Make a complaint in Settings, under Privacy and terms, or email"} ${pzlM}, and we'll try to put it right. For concerns about your personal information, see the Privacy policy.`)+
  H("Law")+pzlP("These terms are governed by the law of England and Wales. You can bring a claim in the courts of the part of the UK where you live.")+
  H("Changes to these terms")+pzlP("We may update these terms. For a significant change, we'll tell you in the app or by email at least 14 days before it takes effect. If you don't agree, you can delete your account.")}
 function pzlDoc(k,inApp){return `<div class="pzl">${k==="terms"?pzlTerms(inApp):pzlPrivacy(inApp)}</div>`}
@@ -13452,14 +13455,14 @@ function grGlOpen(id,back){const g=grGl().find(x=>x.id===id);if(!g)return;grf=Ob
 function grGlBack(){const b=(grf&&grf.back)||"pl";grf=null;
  if(b==="pre"){tab="cpd";pf="pre";home();window.scrollTo(0,0);return}
  if(b.indexOf("sw:")===0){const id=b.slice(3);if(grS().sw.some(x=>x.id===id))return grItem(id)}
- gv={v:"home",tab:b==="apl"?"ap":"pl"};tab="cpd";pf="gr";home();window.scrollTo(0,0)}
+ gv={v:"home",tab:"pl"};tab="cpd";pf="gr";home();window.scrollTo(0,0)}
 function grGlRd(){const f=grf;if(!f||f.k!=="gl")return;const g=id=>document.getElementById(id);
  if(g("gl-t"))f.t=g("gl-t").value;if(g("gl-m"))f.m=g("gl-m").value;if(g("gl-by"))f.by=g("gl-by").value;if(g("gl-hp"))f.hp=g("gl-hp").value;if(g("gl-oc"))f.oc=g("gl-oc").value;
  if(g("gl-sn"))f.sn=g("gl-sn").value;f.st.forEach((x,i)=>{const e=g("gl-s"+i);if(e)x.t=e.value});f.ev.forEach((e,i)=>{const n=g("gl-n"+i);if(n)e.n=n.value})}
 function grGlCk(){grGlRd();const e=document.getElementById("gl-ck");if(!e)return;const m=grGlMissTxt(grf);e.textContent=m||"SMART: specific, measurable, with steps and a date.";e.className="tag glck"+(m?"":" ok")}
 function grGlForm(){const f=grf,G=grS(),cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
  if(f.dv)return grGlDoneForm();
- const back=f.back==="pre"?"Preceptorship":f.back.indexOf("sw:")===0?"Back to the point":f.back==="ap"?"Your appraisal":f.back.indexOf("ap:")===0?"Finished appraisal":f.back==="apl"?"Action plan":"Goals";
+ const back=f.back==="pre"?"Preceptorship":f.back.indexOf("sw:")===0?"Back to the point":f.back==="ap"?"Your appraisal":f.back.indexOf("ap:")===0?"Finished appraisal":"Plan";
  const pts=f.sw.map(id=>G.sw.find(x=>x.id===id)).filter(Boolean),more=G.sw.filter(x=>!f.sw.includes(x.id)).sort((a,b)=>"wocs".indexOf(a.q)-"wocs".indexOf(b.q));
  const has=(k,id)=>f.ev.some(e=>e.k===k&&e.id===id),linked=f.ev.map((e,i)=>({e,i,v:grEv(e)})).filter(x=>x.v);
  const cps=(S.cpd||[]).filter(e=>e&&!e.auto&&!has("cpd",e.id)).slice().sort((a,b)=>String(b.d).localeCompare(String(a.d))).slice(0,40),fbs=grFbAll().filter(x=>!has("fb",x.id)).sort((a,b)=>b.d.localeCompare(a.d));
@@ -13647,7 +13650,7 @@ function abHtml(){const r=S.role,a=S.about||{},H=S.hc||{};let h="";
   h+=`<div class="abh">Year of your ${r==="app"?"apprenticeship":"course"}</div><div class="abl four" role="radiogroup" aria-label="Year">${Array.from({length:n},(_,i)=>abOpt(`abYr(${i+1})`,+S.yr===i+1,"Year "+(i+1))).join("")}</div>`}
  if(!abQual())h+=crStepHtml();
  h+=orgHtml();
- {const W=crWord(),lab=W==="post"?"Area you work in":"Current "+W;
+ {const W=crWord(),lab=W==="post"?"Speciality or area of work":"Current "+W;
   h+=`<label class="abh" for="ab-ar" style="display:block">${lab}</label><p class="tag abp">${W==="post"?"Optional.":"Finish it here when you move on, and it's added to your career history."}</p>`+
    `<div class="absel"><select id="ab-ar" class="cin" onchange="abArea(this.value)"><option value=""${a.area?"":" selected"}>${a.area?"None":"Choose…"}</option>${AB_AREAS.map(([k,n])=>`<option value="${k}"${a.area===k?" selected":""}>${n}</option>`).join("")}</select></div>`+
    (a.area==="other"?`<label class="cfl" for="ab-ox">Where?</label><input id="ab-ox" class="cin" maxlength="60" value="${esc(a.areaTx||"")}" oninput="abA().areaTx=this.value;abSave()">`:"")+
@@ -14225,7 +14228,7 @@ function preCalm(R){const P=S.pre;if(!P||!P.start)return;
  A.insertBefore(h,foot);A.insertBefore(box,foot);if(last){last.classList.add("prlast");A.insertBefore(last,foot)}}
 /* one-line headers */
 function pzHdCalm(R){R.querySelectorAll("h1").forEach(h=>{const p=h.nextElementSibling&&h.nextElementSibling.matches("p.tag")?h.nextElementSibling:null;if(!p||p.dataset.calm)return;const t=pzTx(h);
- if(t==="Development plan"){p.textContent="Your personal development plan: feedback, your own view of your practice, your goals and the steps to them. Private to you.";p.dataset.calm="1"}
+ if(t==="Development plan"){p.textContent="Your goals and the steps to them. Private to you.";p.dataset.calm="1"}
  else if(t==="Appraisal pack"){p.textContent="Your year in one document, for your appraisal or PADR.";p.dataset.calm="1"}
  else if(t==="Your audit pack"){const full=p.innerHTML;p.dataset.calm="1";
   p.innerHTML=`Build your CPD profile here, in case you're picked for audit. <button id="hdmore" class="hdmore" aria-expanded="${hcHowOpen}" aria-controls="hdmx" onclick="hcHowOpen=!hcHowOpen;home()">${hcHowOpen?"Hide how the audit works":"How the audit works"}</button>`+(hcHowOpen?`<span class="hdmx" id="hdmx">${full}</span>`:"")}})}
@@ -14433,7 +14436,7 @@ function apFinScreen(){const f=apFin,A=apS(),nm=apNm(A.k),h0=apShCur(),live=!!(h
  app.innerHTML=head()+tabs()+`<button class="lnk bkl" onclick="apFin=null;apGo2('edit')">Cancel</button><h1 style="font-size:1.5rem;margin:6px 0 2px">Finish and file this ${esc(nm)}</h1><p class="tag" style="margin:0 0 8px">A fixed copy is kept under Finished appraisals, ready to open or send again. This ${esc(nm)} then empties, ready for next year, keeping the type, appraiser and questions.</p>`+
   (f.err?`<div class="note" role="alert" style="border-color:var(--bad)">${esc(f.err)}</div>`:"")+
   `<label class="cfl" for="ap-fd">Date of your ${esc(nm)}</label><input id="ap-fd" class="cin" type="date" max="${isoD(new Date())}" value="${esc(f.on)}">`+
-  `<label class="cfl" for="ap-fo" style="margin-top:12px">Objectives you agreed (optional)</label><p class="tag" style="margin:0 0 4px">One per line, up to 200 characters each. Each goes into Goals in your development plan, marked as from this ${esc(nm)}, so you can add steps and dates.${apQs().some(q=>q[0]==="next")&&String(A.next||"").trim()?" Suggested from your note on next year; change them to what you agreed.":""}</p><textarea id="ap-fo" class="cin cfgr" rows="4" maxlength="2000">${esc(f.ob)}</textarea>`+
+  `<label class="cfl" for="ap-fo" style="margin-top:12px">Objectives you agreed (optional)</label><p class="tag" style="margin:0 0 4px">One per line, up to 200 characters each. Each becomes a goal in your development plan, marked as from this ${esc(nm)}, so you can add steps and dates.${apQs().some(q=>q[0]==="next")&&String(A.next||"").trim()?" Suggested from your note on next year; change them to what you agreed.":""}</p><textarea id="ap-fo" class="cin cfgr" rows="4" maxlength="2000">${esc(f.ob)}</textarea>`+
   (live?`<div class="note" style="margin-top:10px">Your link for your appraiser stops when you file.</div>`:"")+
   ((()=>{try{return apSoWait()}catch(e){return null}})()?`<div class="note" style="margin-top:10px">Your appraiser hasn't confirmed your ${esc(nm)} yet. If you file now, their answer won't be added to this copy.</div>`:"")+
   ((()=>{const d=apFinDropPrev(f.ob);return d.length?`<div class="note" style="margin-top:10px">To make room, ${d.length===1?"your copy from "+esc(dFmt(d[0].on||d[0].at))+" will be removed":d.length+" older copies will be removed"} from Finished appraisals. Make a PDF first if you want to keep ${d.length===1?"it":"them"}.</div>`:""})())+
@@ -14441,7 +14444,7 @@ function apFinScreen(){const f=apFin,A=apS(),nm=apNm(A.k),h0=apShCur(),live=!!(h
 async function apFinGo(){apFinRd();const f=apFin,A=apS(),t=isoD(new Date());if(f.busy)return;f.err="";
  if(!apDay(f.on))f.err="Add the date of your "+apNm(A.k)+".";else if(f.on>t)f.err="The date can't be in the future. Finish it after the meeting.";
  const ob=String(f.ob||"").split(/\n+/).map(x=>x.replace(/^\s*(?:[-*•]|\d+[.)])\s*/,"").replace(/\s+/g," ").trim().slice(0,200)).filter(Boolean);
- if(!f.err&&ob.length>10)f.err="Up to 10 objectives. Combine some, or add the rest in Goals afterwards.";
+ if(!f.err&&ob.length>10)f.err="Up to 10 objectives. Combine some, or add the rest to your Development plan afterwards.";
  const G=grS(),room=GL_MAX-G.gl.length;if(!f.err&&ob.length>room)f.err=room>0?"Your development plan has room for "+(room===1?"1 more goal":room+" more goals")+". Delete goals you don't need first, or add fewer objectives.":"Your development plan is full. Delete goals you don't need first.";
  if(f.err){home();setTimeout(()=>{const e=document.querySelector("#app [role=alert]");if(e)e.scrollIntoView({block:"center"})},30);return}
  /* the link for the appraiser is stopped first; if that fails, nothing is filed (M2) */
@@ -14450,7 +14453,7 @@ async function apFinGo(){apFinRd();const f=apFin,A=apS(),t=isoD(new Date());if(f
  ob.forEach(x=>{const id=cpId();rec.og.push(id);G.gl.push({id,t:x,m:"",by:"",st:[],hp:"",sw:[],ev:[],pre:false,done:false,dn:"",oc:"",d:t,ap:rec.id})});
  P.unshift(rec);let drop=0;const tl=JSON.stringify(apTpl()).length;while(P.length>8||(P.length>1&&JSON.stringify(P).length+tl>AP_CAP)){P.pop();drop++}
  S.ap={k:A.k,apr:A.apr,aprr:A.aprr,tp:A.tp,fmt:A.fmt==="txt"?"txt":"pdf",lid:rec.id};if(A.qs)S.ap.qs=apQClean(A.qs);
- apS();save();apFin=null;apGo2("home");try{toast((ob.length?"Filed. Your "+ob.length+(ob.length===1?" objective is":" objectives are")+" in Goals.":"Filed under Finished appraisals.")+(drop?(drop===1?" Your oldest copy was removed to make room.":" "+drop+" older copies were removed to make room."):""))}catch(e){}
+ apS();save();apFin=null;apGo2("home");try{toast((ob.length?"Filed. Your "+ob.length+(ob.length===1?" objective is":" objectives are")+" in your Development plan.":"Filed under Finished appraisals.")+(drop?(drop===1?" Your oldest copy was removed to make room.":" "+drop+" older copies were removed to make room."):""))}catch(e){}
  function live0(){try{const h=apShCur();return !!(h&&apShLive(h))}catch(e){return false}}}
 const AP_CAP=165000; /* copies and templates together, under the 180000 the sync sends per group */
 /* what a finished copy keeps: the pack as it stood (S9) */
@@ -15795,7 +15798,8 @@ function apBack(){cp.v="list";cp.x="cpd";XP.ready=null;XP.msg="";pf="home";home(
 function apTog(k,x){const A=apS();apSet(k,A[k]===x?"":x);home()}
 function apSet(k,v){const A=apS();A[k]=v;clearTimeout(apT);apT=setTimeout(()=>{try{save()}catch(e){}},500)}
 function apRows(){const f=apFrom(),to=apTo();return cpdAll().filter(e=>e&&e.d>=f&&e.d<=to).sort((a,b)=>a.d.localeCompare(b.d))}
-function apScreen(){const A=apS(),rows=apRows(),st=xpStats(rows),f=apFrom(),fb=(()=>{try{return grFbAll().filter(x=>x.d>=f&&x.d<=apTo()).length}catch(e){return 0}})(),G=(()=>{try{return grS()}catch(e){return {sw:[],gl:[]}}})();
+function apScreen(){if(window.PZ_AP2&&typeof window.pzAp2Pack==="function")return window.pzAp2Pack();return apScreen0()}
+function apScreen0(){const A=apS(),rows=apRows(),st=xpStats(rows),f=apFrom(),fb=(()=>{try{return grFbAll().filter(x=>x.d>=f&&x.d<=apTo()).length}catch(e){return 0}})(),G=(()=>{try{return grS()}catch(e){return {sw:[],gl:[]}}})();
  const chip=(on,lab,sub,go)=>`<button class="opt xpf${on?" on":""}" role="radio" aria-checked="${on}" onclick="${go}"><span class="xpt"><b>${lab}</b><small>${sub}</small></span><i class="xpk" aria-hidden="true">${on?"✓":""}</i></button>`;
  const tri=(k,lab)=>{const v=A[k]||"";return `<div class="aphr"><div class="cfl" id="ap-${k}l">${lab}</div><button class="aph" aria-label="Why is this asked?" onclick="apHelp('${k}')"><span aria-hidden="true">?</span></button></div><div class="chipw" role="radiogroup" aria-labelledby="ap-${k}l">${[["y","Yes"],["n","Not yet"],["u","Not sure"]].map(([x,t])=>`<button class="chipb${v===x?" on":""}" role="radio" aria-checked="${v===x}" onclick="apTog('${k}','${x}')">${t}</button>`).join("")}</div>`};
  const GO={pdf:"Create PDF",txt:"Copy text"},fmt=A.fmt==="txt"?"txt":"pdf";
@@ -16886,7 +16890,7 @@ async function pzPayCopy(){if(XP.busy)return;
  const make=async()=>{const a=S.acct||{},data={about:"A copy of everything in your Phyzly Portfolio. Photos and PDFs are in the files folder, named by the reference used for them here.",
    exported:new Date().toISOString(),app:"Phyzly Portfolio",account:{first_name:a.name||"",email:a.email||""},
    profile:{role:S.role||null,band:S.band==null?null:S.band,newly_qualified:!!S.nq,other_role:S.oth||null,course:S.crs||null,course_year:S.yr==null?null:S.yr},
-   cpd_entries:S.cpd||[],hcpc_audit_pack:S.hc||null,preceptorship:S.pre||null,feedback_swoc_and_plan:S.gr||null,feedback_by_link:S.grV||null,sign_offs:S.soV||null,comments_on_reflections:(()=>{try{return rcV().l.map(a=>{const q=rcV().rq.find(r=>r.id===a.rq);return {entry:q?q.e:null,name:a.nm,role:a.ro,comment:a.c,date:a.d,note:"Comment received by link. Phyzly doesn't check who comments."}})}catch(e){return null}})(),
+   cpd_entries:S.cpd||[],planned_cpd:S.plans||[],hcpc_audit_pack:S.hc||null,preceptorship:S.pre||null,feedback_swoc_and_plan:S.gr||null,feedback_by_link:S.grV||null,sign_offs:S.soV||null,comments_on_reflections:(()=>{try{return rcV().l.map(a=>{const q=rcV().rq.find(r=>r.id===a.rq);return {entry:q?q.e:null,name:a.nm,role:a.ro,comment:a.c,date:a.d,note:"Comment received by link. Phyzly doesn't check who comments."}})}catch(e){return null}})(),
    appraisal:S.ap||null,finished_appraisals:S.apPast||[],appraisal_templates:S.apTpl||[],career_history:S.about||null,placements:S.plc||[],competencies:S.cm||null,interview_prep:S.iv||null,apprenticeship:{otj:S.otj||[],otj_targets:S.otjT||{},ksb:S.ksb||{}},reading_list_added_on_the_page:S.rdOwn||[],leave_tokens:(()=>{try{const v=window.pzLeave&&pzLeave.state;return v?{allowance_this_leave_year:v.allowance,left:v.left,paused_weeks:(v.weeks||[]).map(x=>({week_starting:x.w,token_used_on:x.at}))}:null}catch(e){return null}})(),inbox:(Array.isArray(S.drafts)?S.drafts:[]).filter(d=>d&&typeof d==="object"&&d.id).map(d=>({note:"An item still in your inbox. One you haven't opened for 90 days is deleted.",id:d.id,title:d.t||"",came_from:d.src==="email"?"email":d.src==="entry"?"saved for later in the app":String(d.src||""),added:d.cap||null,last_opened:d.op||null,unfinished_entry:(d.b&&d.b.cf)||null,email:(d.b&&d.b.em)||null})),reference_list:{note:"References added on the Reference list page (references added on an entry are with the entry, in rf, or in ref when typed), and your named lists. A list holds keys that match its references.",usual_style:S.refStyle||"apa",added_on_the_page:(S.refs&&S.refs.it)||[],lists:(S.refs&&S.refs.ls)||[]}};
   const ids=[...new Set((JSON.stringify(data).match(/"(?:ph|pd)[a-z0-9]{8,40}"/g)||[]).map(x=>x.slice(1,-1)))].filter(id=>/^(ph|pd)[a-z0-9]{8,40}$/.test(id));
   const out=[{name:"phyzly-data.json",data:JSON.stringify(data,null,2)},{name:"README.txt",data:"Phyzly Portfolio: a copy of your data, made "+xpLong(isoD(new Date()))+".\r\n\r\nphyzly-data.json holds everything you've added, in JSON, a standard format other apps and spreadsheets can read.\r\nThe files folder holds your photos and PDFs. Each is named by the reference used for it in phyzly-data.json.\r\n\r\nCheck it for patient details before you share it with anyone.\r\n"}];
@@ -17942,7 +17946,7 @@ try{(function(){
  try{const ar9=abRole;abRole=function(k){const had=rsq();if(S.about)delete S.about.rsq;if(had&&k===S.role){abSave();try{abRe()}catch(e){home()}return}return ar9.apply(this,arguments)}}catch(e){}
  try{const ah9=abHtml;abHtml=function(){let h=ah9.apply(this,arguments);if(rsq())h=h.replace(/(<button class="abo" role="radio" aria-checked=")true(" onclick="abRole\('sta'\)">[\s\S]*?<span class="abk" aria-hidden="true">)<svg[\s\S]*?<\/svg>/,"$1false$2");return h}}catch(e){}
  /* ---------- Finish your profile: one quiet card on Portfolio home, after setup, until it's done or hidden ---------- */
- const pfMiss=()=>{const r=S.role,a=S.about||{};if(r==="sta"||r==="rot")return rsq()||!a.org||!a.area?"Add where you work, and your rotation or speciality.":"";
+ const pfMiss=()=>{const r=S.role,a=S.about||{};if(r==="sta"||r==="rot")return rsq()||!a.org||!a.area?(r==="sta"?"Add where you work, and your speciality or area of work.":"Add where you work, and your rotation."):"";   /* v622: a static post is asked for its speciality or area of work (Oliver, 11 Dec 2026) */
   if(r==="stu"||r==="app")return !S.yr?(r==="app"?"Add your year, and where you work.":"Add your year of study."):"";if(r==="oth")return !S.oth?"Tell us a bit more about your role.":"";return ""};
  const pfShow=()=>!!S.s2done&&!(S.obTour&&!S.tourDone)&&!(S.s2pfx&&Date.now()-S.s2pfx<14*864e5)&&!!pfMiss();
  window.s2PfHide=function(){S.s2pfx=Date.now();save();const c=document.querySelector("#app .s2pf");if(c)c.remove();try{toast("Hidden for two weeks. It's in Profile, under Your details.")}catch(e){}const f=document.querySelector("#app #pfall,#app .pfc-all");if(f)f.focus()};
@@ -19824,6 +19828,8 @@ html[data-theme="dark"] #app :is(.rfbadd,.rfblist){box-shadow:none}html[data-the
   a.querySelectorAll(":scope>.pzwc").forEach(w=>{[...w.children].forEach(c=>{c.classList.remove("pzct","pzcl","pzcc","pzcp","pzcm","pzcg");w.before(c)});w.remove()});
   figures(band);const W0=a.querySelector(":scope>.grdk");
   /* parts the page adds after it is drawn (the four pillars row, a hint) join the layout */
+  /* v620: the Plan tab draws its own two columns; the tabs go to the top of the left one */
+  if(W0&&W0.matches(".grpl2")){const l=W0.querySelector(":scope>.grl"),sg=a.querySelector(":scope>.seg")||band.querySelector(":scope>.seg");if(sg&&l){sg.classList.remove("pztb");sg.classList.add("grtabs");l.prepend(sg)}return}
   if(W0){[...a.children].filter(c=>c!==band&&c!==W0&&!c.matches(".pzfoot,script,style,.top,.seg")).forEach(c=>{const rest=W0.querySelector(".grrest"),notes=W0.querySelector(".grnotes"),l=W0.querySelector(":scope>.grl");
     if(c.matches(".note")&&notes)notes.appendChild(c);else if(rest){rest.appendChild(c);rest.hidden=false}else if(l)l.lastElementChild&&l.lastElementChild.matches(".grc")?l.lastElementChild.appendChild(c):l.appendChild(c)});return}
   const T=gv.tab==="fb"?"fb":gv.tab==="pl"?"pl":gv.tab==="ap"?"ap":"sw";
@@ -19834,7 +19840,7 @@ html[data-theme="dark"] #app :is(.rfbadd,.rfblist){box-shadow:none}html[data-the
   if(T==="fb"){
    const add=one(x=>x.matches('button.go[onclick^="grFb()"]')),ask=one(x=>x.matches('button[onclick*="grGo(\'ask\'"]')),sug=one(x=>x.id==="grsug");
    const nw=one(x=>x.matches(".note")&&isTxt(x,/^New feedback\./)),sv=one(x=>x.matches(".note")&&isTxt(x,/^Saved\./)),em=one(x=>x.matches(".note")&&isTxt(x,/^Nothing here yet/));
-   const rq=pick(x=>x.matches('button[onclick*="grGo(\'lnk\'"]')),rows=pick(x=>x.matches('button[onclick^="grFb(\'"]'));
+   const rq=pick(x=>x.matches('button[onclick*="grGo(\'lnk\'"]')),rows=pick(x=>x.matches('button[onclick^="grFb(\'"],.grfbr'));
    const C=card("grcf","Your feedback",rows.length?`<span>Newest first</span>`:"");[sv,nw].forEach(x=>x&&C.appendChild(x));if(em){em.classList.add("grempty");C.appendChild(em)}
    const list=el(`<div class="grrows"></div>`);rows.forEach(r=>list.appendChild(r));if(rows.length)C.appendChild(list);L.appendChild(C);
    const G=card("grcg","Get feedback");G.appendChild(el(`<p class="grp">${ask?"Ask a colleague with a link, or note down feedback you were given.":"Note down feedback you were given."}</p>`));
@@ -20062,7 +20068,7 @@ html.pzhd.clin body #app .nvband.pzhb.pzhb>.pztb>button:focus-visible{outline:2p
    if(card&&hasDark(el)){el=el.nextElementSibling;continue}
    const seg=[el];let j=el.nextElementSibling;while(j&&!isFoot(j)&&(!flow(j)||(!cards(j)&&!isSec(j)))){if(flow(j))seg.push(j);j=j.nextElementSibling}
    const kind=x=>x.tagName+"."+[...x.classList].filter(c=>!/^pz/.test(c)).sort().join("."),nx=j&&j.nextElementSibling;
-   const box=j&&isCard(j)&&!j.matches("button,a,label,details,summary,input,select,textarea,ul,ol,table")&&!(nx&&flow(nx)&&kind(nx)===kind(j));
+   const box=j&&isCard(j)&&!j.matches("button,a,label,details,summary,input,select,textarea,ul,ol,table,.pzsave,#cfbar")&&!(nx&&flow(nx)&&kind(nx)===kind(j));
    /* v574 (owner, 2 Dec 2026 15:37, the New entry form "looks a bit skewed"): a form label keeps its own look, and a text box
       moved into a card gets the card's inset as margin, not as padding inside the box */
    const tag=x=>x.classList.add(isSec(x)?"pzcl":x.matches("label,.cfl")?"pzcc":plain(x)?"pzct":"pzcc");
@@ -20419,7 +20425,8 @@ html.clin body #app .pzwc>.pzcg{box-shadow:none!important;border:1px solid var(-
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pull()});
  /* once signed in: fetch, then the Sunday screen if a reminder asked for it */
  {let n=0;const t=setInterval(()=>{if(on()){clearInterval(t);pull(true).then(()=>sunTry())}else if(++n>120)clearInterval(t)},500)}
- window.pzLeave={model,pull:()=>pull(true),get state(){return LV},sunOpen,get dbg(){return {sunWant,busy,lvNo,lv:!!LV,uid:lvUid,hash:location.hash,why:sunWhy}},
+ window.pzLeave={model,pull:()=>pull(true),row:(n,j)=>row(model(),n,j),   /* v622/v623: the Profile's Your progress card and the streak milestone draw the same WeekRow */
+  get state(){return LV},sunOpen,get dbg(){return {sunWant,busy,lvNo,lv:!!LV,uid:lvUid,hash:location.hash,why:sunWhy}},
   /* for tests: forget this visit's answers and the cached state */
   reset(){forget();lvNo=false;try{localStorage.removeItem(ckey())}catch(e){}}};
  function forget(){closed={};res=null;ask=false;how=false;just=0;msg="";LV=null;lvAt=0;lvUid=null;sunWant=false;busy=false;const w=document.getElementById("lvsun");if(w)w.remove();try{A().removeAttribute("aria-hidden")}catch(e){}}
@@ -21447,7 +21454,7 @@ html.clin[data-theme="dark"] #app .insz-d{border-color:#3a4d6b;background:#1b2b4
   inD.forEach(id=>{delete y.rm[id]});   /* back in an item here (Undo, say): not to be removed */
   Object.keys(y.f).forEach(id=>{if(inE.has(id)){delete y.f[id];delete y.rm[id]}else if(!inD.has(id)){letGo([id],LATER());delete y.f[id]}})}catch(e){}}
  /* any file still used anywhere in the portfolio on this device (entries, inbox, the open form and its saved copy, placements, preceptorship, audit pack...) */
- const usedHere=()=>{const o=new Set();(JSON.stringify([S.cpd||[],S.drafts||[],(typeof cf!=="undefined"?cf:null),S.cfDraft||null,S.cm||null,S.plc||[],S.hc||null,S.pre||null,S.gr||null]).match(/"(?:ph|pd)[a-z0-9]{8,}"/g)||[]).forEach(x=>o.add(x.slice(1,-1)));return o};
+ const usedHere=()=>{const o=new Set();(JSON.stringify([S.cpd||[],S.drafts||[],S.plans||[],(typeof cf!=="undefined"?cf:null),S.cfDraft||null,S.cm||null,S.plc||[],S.hc||null,S.pre||null,S.gr||null]).match(/"(?:ph|pd)[a-z0-9]{8,}"/g)||[]).forEach(x=>o.add(x.slice(1,-1)));return o};
  function letGo(ids,wait){const y=FS(),t=Date.now()+(wait||0);ids.forEach(id=>{if(!y.rm[id])y.rm[id]=t})}
  /* ask the account which of the listed files nothing uses, then remove those (a page of 100 at a time) */
  async function forget(uid){const y=FS(),now=Date.now(),here=usedHere();
@@ -22744,7 +22751,7 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
  const figDom=()=>{const o={};document.querySelectorAll("#app span").forEach(sp=>{const t=sp.textContent.trim();if(/^(Hours?|Minutes?|Entr(y|ies)), last 12 months$/.test(t)){const b=sp.parentElement&&sp.parentElement.querySelector("b");if(b)o[t.split(",")[0].replace(/ies$/,"y").replace(/s$/,"")]=b.textContent.trim()}});return o};
  /* the celebration comes from the save itself (the core only asks for one when its own older rules see something new) */
  {const s0=cpdSave;cpdSave=function(){let B=null;const c=typeof cf!=="undefined"?cf:null;
-   try{const old=c&&c.id?(S.cpd||[]).find(x=>x&&x.id===c.id):null;B={X:pfXp(),F:figDom(),refl:!!(old&&reflOk(old)),id:c&&c.id,ids:new Set((S.cpd||[]).map(x=>x&&x.id)),at:Date.now()}}catch(e){B=null}
+   try{const old=c&&c.id?(S.cpd||[]).find(x=>x&&x.id===c.id):null;B={X:pfXp(),F:figDom(),refl:!!(old&&reflOk(old)),id:c&&c.id,ids:new Set((S.cpd||[]).map(x=>x&&x.id)),at:Date.now(),M:skNow(),yw4:window.pzAchPreYw4?pzAchPreYw4():null}}catch(e){B=null}
    const r=s0.apply(this,arguments);
    /* only a save that went through (the form closed) */
    try{if(B&&c&&!(typeof cf!=="undefined"&&cf===c))setTimeout(()=>celebrate(B),60)}catch(e){}
@@ -22760,14 +22767,20 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
    const e=(S.cpd||[]).find(x=>x&&(B.id?x.id===B.id:!B.ids.has(x.id)));if(!e)return;
    const X=pfXp(),gain=Math.max(0,X.tot-B.X.tot),up=X.lv>B.X.lv,refl=reflOk(e)&&!B.refl;
    const R={e,X,B,gain,up,refl};
+   /* v623: did this save make the week streak grow? (the Your progress page's own count: leave weeks keep it) */
+   if(window.PZ_STK&&B.M){const M1=skNow();if(M1&&M1.streak>B.M.streak&&M1.streak>=2)R.sk={from:B.M.streak,to:M1.streak,longest:M1.streak>Math.max(B.M.best,B.M.streak),mile:M1.streak>=4&&M1.streak%4===0}}
    setTimeout(()=>{try{figRoll(B.F)}catch(x){}},0);
    later(()=>{land(e.id);
     /* stage 2: a medal earned by this save takes the celebration when it's the biggest thing */
     try{if(typeof window.pzAchTake==="function"&&window.pzAchTake(R))return}catch(x){}
     if(Date.now()-msTook<3000)return;   /* the core's milestone card is showing */
-    if((refl||up)&&!quiet()&&listOk())card(R);else pill(R)})}catch(x){console.error("rewards",x)}}
+    if(R.sk&&R.sk.mile&&!quiet()&&listOk()&&skCard(R))return;
+    if((refl||up)&&!quiet()&&listOk())card(R);else if(R.sk)spill(R);else pill(R)})}catch(x){console.error("rewards",x)}}
+ function skNow(){try{const m=window.pzLeave&&pzLeave.model();return m?{streak:+m.streak||0,best:+m.best||0}:null}catch(e){return null}}
  /* the computer's card takes the CPD log's right column only */
  const listOk=()=>{try{return !DK()||(tab==="cpd"&&pf==="cpd"&&cp.v==="list"&&!!document.querySelector("#app .dkr"))}catch(e){return false}};
+ /* v623: the streak milestone with its medal (4 or 12 weeks), from the medals' choice */
+ window.pzRwStreak=(R,x,mh)=>{if(!listOk()||!R.sk||!R.sk.mile||+x.d.num!==R.sk.to)return false;R.skm={html:mh,id:x.d.id,p:x.p};return skCard(R)};
  window.pzRwCardMedal=(R,x,mh)=>{if(!listOk())return false;R.medal={html:mh,title:x.d.title,line:x.d.line(x.c)};card(R);return true};
  /* after the core's own move into the CPD log has settled */
  function later(fn){setTimeout(()=>{try{fn()}catch(e){console.error("rewards",e)}},RM()?120:350)}
@@ -22841,6 +22854,44 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
   sh.addEventListener("touchmove",e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);sh.style.transform=`translateY(${dy}px)`},{passive:true});
   sh.addEventListener("touchend",()=>{if(dy>90)closeCard(false);else sh.style.transform="";y0=null})}
 
+
+ /* ---------- v623: the StreakPill ---------- */
+ const FLAME=(s,w)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||1.9}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5"/></svg>`;
+ const wks=n=>n+" "+(n===1?"week":"weeks")+" in a row";
+ function spill(R){document.querySelectorAll(".pzpill").forEach(x=>x.remove());const X=R.X,n=R.sk.to,f=R.sk.from,still=RM()||quiet();
+  const el=document.createElement("button");el.type="button";el.className="pzpill pzspill"+(RM()?" rm":"")+(still?" still":"");
+  const k=Math.min(n,8);
+  el.innerHTML=`<span class="pzrg pzsrg" style="width:44px;height:44px"><svg width="44" height="44" viewBox="0 0 36 36" aria-hidden="true"><circle class="pzsrgf" pathLength="100" cx="18" cy="18" r="15.9" fill="none" stroke="#ff6b57" stroke-width="3.2" stroke-linecap="round"/></svg><span class="pzsfl">${FLAME(20)}</span></span>`+
+   `<span class="pzplt"><b class="pzsnt">${wks(still?n:f)}</b><span>Saved to your CPD log</span><span class="pzsdots" aria-hidden="true">${Array.from({length:k},(_,i)=>`<i class="${i===k-1?"new":""}"></i>`).join("")}</span></span>${R.gain?`<span class="pzplx">+${R.gain} XP</span>`:""}`;
+  const t=`${wks(n)}. Saved to your CPD log.${R.gain?` Plus ${R.gain} XP.`:""}`;el.setAttribute("aria-label",t+` Level ${X.lv}. See how XP works`);say(t);
+  el.onclick=()=>{el.remove();try{pf="xp";tab="cpd";home();window.scrollTo(0,0)}catch(e){}};
+  document.body.appendChild(el);vib(10);
+  /* the number counts up from the old streak once the pill has risen */
+  if(!still&&n>f){const b=el.querySelector(".pzsnt"),steps=Math.min(n-f,12),inc=Math.ceil((n-f)/steps),dt=Math.max(60,Math.min(220,600/steps));let v=f;setTimeout(function tk(){if(!b.isConnected)return;v=Math.min(n,v+inc);b.textContent=wks(v);if(v<n)setTimeout(tk,dt)},1500)}
+  const go=()=>{if(el.matches(":hover,:focus")){setTimeout(go,1500);return}el.classList.add("go");setTimeout(()=>el.remove(),RM()?320:760)};setTimeout(go,RM()?4000:5100)}
+ window.pzRwSpill=spill;   /* for tests */
+
+ /* ---------- v623: the StreakMilestone (the RewardCard, for every fourth week) ---------- */
+ const SKL={4:"A month without a gap. Steady weeks make a steady record.",8:"Two months without a gap.",12:"Three months without a gap.",26:"Half a year without a gap.",52:"A year without a gap."};
+ function skCard(R){closeCard(true);const X=R.X,B=R.B.X,e=R.e,dk=DK(),n=R.sk.to;lastFocus=document.activeElement;
+  const q=R.refl?quote(e):"",pl=pillsOf(e);const f0=R.up?0:Math.max(0,Math.min(1,B.f)),f1=Math.max(0,Math.min(1,X.f));const gainW=Math.max(0,f1-f0);
+  const disc=`<svg class="pzsk-d" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36" fill="#0a1f3d"/><circle class="c" cx="40" cy="40" r="37" fill="none" stroke="#ff6b57" stroke-width="4" stroke-linecap="round" transform="rotate(-90 40 40)" pathLength="100"/><g transform="translate(22 21) scale(1.5)" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${FLAME(24,1.9).replace(/<svg[^>]*>/,"").replace("</svg>","")}</g></svg>`;
+  let row="";try{row=window.pzLeave&&pzLeave.row?pzLeave.row(12,!RM()):""}catch(x){}
+  const body=`<div class="pzrw-h pzsk-h">${R.skm?R.skm.html:disc}<div class="pzrise" style="--d:.5s"><h2 id="pzrw-hd" tabindex="-1">${E2(wks(n))}</h2><p>${E2(SKL[n]||n+" weeks without a gap.")}</p></div></div>`+
+   (R.refl&&q?`<div class="pzrise pzrw-q" style="--d:1s"><span class="pzrw-k">How it’ll change your practice</span><div class="pzrw-qt">${E2(q)}</div></div>`:"")+
+   `<div class="pzrw-r pzrise" style="--d:1.3s"><div class="pzrw-rh"><b>Your weeks</b>${R.sk.longest?`<span class="pzsk-lg"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Your longest yet</span>`:""}</div>${row}</div>`+
+   `<div class="pzrw-r pzrise" style="--d:1.8s"><div class="pzrw-rh"><b>${R.gain?`<span class="pzrw-x">+${R.gain} XP</span> · `:""}<span class="pzrw-lv${R.up?" up":""}">Level ${X.lv}</span></b><span>${X.nx?(X.nx-X.tot).toLocaleString("en-GB")+" XP to Level "+(X.lv+1):""}</span></div><div class="pzrw-b" role="img" aria-label="${Math.round(f1*100)}% of the way to level ${X.lv+1}"><i style="width:${(f0*100).toFixed(1)}%"></i><i class="gain" style="left:${(f0*100).toFixed(1)}%;width:${(gainW*100).toFixed(1)}%"></i></div></div>`+
+   (R.refl?`<div class="pzrw-r pzrise" style="--d:2.1s"><div class="pzrw-rh"><b>Pillars of practice</b><span>Where this counts</span></div>${pl.length?`<div class="pzrw-pc">${pl.map(p=>`<span class="pzrw-chip">${E2(PILLN[p]||p)} <b>+1</b></span>`).join("")}</div>`:`<button type="button" class="pzrw-add" onclick="pzRwPillars(${JSON.stringify(String(e.id)).replace(/"/g,"&quot;")})">Add pillars of practice to see where this counts</button>`}</div>`:"")+
+   `<div class="pzrise" style="--d:2.4s"><button type="button" class="pzrw-done" onclick="pzRwClose()">Done</button><button type="button" class="pzsk-sh" onclick="pzRwShare()">Share</button></div>`;
+  const sr=`${wks(n)}. ${SKL[n]||n+" weeks without a gap."} ${R.sk.longest?"Your longest yet. ":""}${R.gain?`Plus ${R.gain} XP. `:""}`;
+  skShare={n,medal:R.skm||null};
+  const w=document.createElement("div");w.id="pzrw";w.className="pzrw pzsk "+(dk?"dk":"ph")+(RM()?" rm":"");
+  if(dk){const col=document.querySelector("#app .dkr");if(!col){spill(R);return true}w.setAttribute("role","dialog");w.setAttribute("aria-labelledby","pzrw-hd");w.innerHTML=`<div class="pzrw-in">${body}</div><p class="pzsr">${E2(sr)}</p>`;col.innerHTML="";col.appendChild(w);col.scrollTop=0}
+  else{w.innerHTML=`<div class="pzrw-scrim" onclick="pzRwClose()"></div><div class="pzrw-sh" role="dialog" aria-modal="true" aria-labelledby="pzrw-hd"><div class="pzrw-grab" aria-hidden="true"></div>${body}<p class="pzsr">${E2(sr)}</p></div>`;document.body.appendChild(w);swipe(w.querySelector(".pzrw-sh"))}
+  vib([12,40,18]);setTimeout(()=>{const h=document.getElementById("pzrw-hd");if(h)try{h.focus({preventScroll:true})}catch(x){}},60);return true}
+ let skShare=null;
+ window.pzRwShare=function(){const s=skShare;if(!s)return;try{if(s.medal&&window.pzAchShare)return pzAchShare(s.medal.id,s.medal.p);if(window.pzStreakShare)return pzStreakShare(s.n)}catch(e){console.error(e)}};
+ window.pzRwSkCard=skCard;   /* for tests */
  /* ---------- Profile: Celebrations, Full or Quiet ---------- */
  window.pzCelebT=function(){S.celeb=S.celeb==="quiet"?"full":"quiet";save();meScreen();setTimeout(()=>{const b=document.getElementById("pzcelrow");if(b)b.focus()},60)};
  if(typeof meScreen==="function"){const m0=meScreen;meScreen=function(){const r=m0.apply(this,arguments);try{if(window.meSub)return r;const a=A();if(!a||a.querySelector("#pzcelrow"))return r;
@@ -22922,7 +22973,23 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
 .pzrw.rm .pzrw-sh{animation:pzfade .3s ease}
 @media (prefers-reduced-motion:reduce){.pzrolln,.pzplus{animation:none}.pzplus{display:none}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pzrw-qt{background:#0e2748;color:#e8f1ff}:root:not([data-theme="light"]) .pzrw-wk i{background:#e8f1ff}:root:not([data-theme="light"]) .pzrw-wk i.off,:root:not([data-theme="light"]) .pzrw-b{background:#1a3354}:root:not([data-theme="light"]) .pzrw-b i{background:#e8f1ff}:root:not([data-theme="light"]) .pzrw-chip{background:#1a3354;color:#e8f1ff}:root:not([data-theme="light"]) #app .swp.pzland::before{background:#12305a}}
-:root[data-theme="dark"] .pzrw-qt{background:#0e2748;color:#e8f1ff}:root[data-theme="dark"] .pzrw-wk i{background:#e8f1ff}:root[data-theme="dark"] .pzrw-wk i.off,:root[data-theme="dark"] .pzrw-b{background:#1a3354}:root[data-theme="dark"] .pzrw-b i{background:#e8f1ff}:root[data-theme="dark"] .pzrw-chip{background:#1a3354;color:#e8f1ff}`;document.head.appendChild(st);
+:root[data-theme="dark"] .pzrw-qt{background:#0e2748;color:#e8f1ff}:root[data-theme="dark"] .pzrw-wk i{background:#e8f1ff}:root[data-theme="dark"] .pzrw-wk i.off,:root[data-theme="dark"] .pzrw-b{background:#1a3354}:root[data-theme="dark"] .pzrw-b i{background:#e8f1ff}:root[data-theme="dark"] .pzrw-chip{background:#1a3354;color:#e8f1ff}
+.pzspill{padding-top:12px;padding-bottom:12px}
+.pzsrg svg{transform:rotate(-90deg)}.pzsrgf{stroke-dasharray:100;stroke-dashoffset:100;animation:pzring .6s cubic-bezier(.5,0,.1,1) 1.2s forwards}
+.pzspill.still .pzsrgf,.pzspill.rm .pzsrgf{animation:none;stroke-dashoffset:0}
+.pzsfl{position:absolute;display:grid;place-items:center;color:#fff}
+.pzsdots{display:flex!important;align-items:center;gap:6px;margin-top:6px;font-size:0!important}
+.pzsdots i{display:block;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.55)}
+.pzsdots i.new{width:10px;height:10px;background:#ff6b57;box-shadow:0 0 0 3px rgba(255,107,87,.28);animation:pzpop .7s cubic-bezier(.22,.7,.12,1) 2.2s backwards}
+.pzspill.still .pzsdots i.new,.pzspill.rm .pzsdots i.new{animation:none}
+.pzsk-d{flex-shrink:0;width:72px;height:72px}.pzsk-d .c{stroke-dasharray:100;stroke-dashoffset:100;animation:pzdraw 1s cubic-bezier(.5,0,.1,1) .35s forwards}
+.pzrw.rm .pzsk-d .c{animation:none;stroke-dashoffset:0}
+.pzsk-lg{display:inline-flex;align-items:center;gap:4px;font-size:13px!important;font-weight:600;color:#16813f}
+.pzsk .pzrw-h .pzmd,.pzsk .pzrw-h svg.pzsk-d{flex-shrink:0}
+.pzsk-sh{display:block;width:100%;min-height:44px;margin-top:6px;border:0;background:none;color:var(--pri,#1a6bff);font:600 15px/1 inherit;font-family:inherit;cursor:pointer}
+.pzsk .lvwk{margin-top:2px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pzsk-lg{color:#5ce08f}:root:not([data-theme="light"]) .pzsk-sh{color:#5ca3ff}}
+:root[data-theme="dark"] .pzsk-lg{color:#5ce08f}:root[data-theme="dark"] .pzsk-sh{color:#5ca3ff}`;document.head.appendChild(st);
 })();
 
 /* ---------- v586: rewards, stage 2 (owner's brief 3 Dec 2026 21:49, sections 6 to 10 and 12; trial built overnight).
@@ -23001,7 +23068,7 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
   ["mrefl4","m",2,"4","REFLECTIONS","4 reflections in a month",c=>`Four reflections written in ${MON[+c.ym.slice(5)-1]}.`,c=>c.rM>=4,c=>[c.rM,4],null],
   ["mfirst","m",1,null,"MONTH","First entry of the month",c=>`An entry logged in ${MON[+c.ym.slice(5)-1]}.`,c=>c.inM.length>=1,c=>[c.inM.length,1],IC.cal],
   ...[[10,2],[25,3],[50,3],[100,4]].map(([n,s])=>[`yh${n}`,"y",s,String(n),"HOURS",`${n} hours of CPD this year`,c=>`That's ${n} hours spent getting better at your job, each one logged and ready for your audit.`,c=>c.hY>=n,c=>[Math.floor(c.hY),n],null]),
-  ...[[12,2],[26,3]].map(([n,s])=>[`yw${n}`,"y",s,String(n),"WEEKS",`${n} weeks in a row`,c=>`${n} weeks without a gap, leave weeks included.`,c=>c.best>=n,c=>[c.best,n],null]),
+  ...(window.PZ_STK?[[4,2],[12,2],[26,3]]:[[12,2],[26,3]]).map(([n,s])=>[`yw${n}`,"y",s,String(n),"WEEKS",`${n} weeks in a row`,c=>`${n} weeks without a gap, leave weeks included.`,c=>c.best>=n,c=>[c.best,n],null]),
   ["ywall","y",4,"52","WEEKS","Every week of the year",c=>"An entry, or a leave week, in every week of the CPD year.",c=>c.allYear,c=>[c.yDone,c.yw.length],null],
   ...[[10,2],[25,3],[50,4]].map(([n,s])=>[`yr${n}`,"y",s,String(n),"REFLECTIONS",`${n} reflections this year`,c=>`${n} reflections this CPD year. That's what turns activities into learning.`,c=>c.rY>=n,c=>[c.rY,n],null]),
   ["ypill","y",3,null,"PILLARS","Every pillar of practice",c=>"Clinical practice, education, leadership and research, all covered this year.",c=>["c","e","l","r"].every(p=>c.pills.has(p)),c=>[c.pills.size,4],IC.pil],
@@ -23067,13 +23134,23 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
  function queue(list){if(!list.length)return;S.achQ=(Array.isArray(S.achQ)?S.achQ:[]).concat(list.map(x=>x.k||x.d.id)).slice(-10);save()}
  /* a medal for a month or CPD year that has ended says which */
  const titled=(d,p)=>{const t=today();if(d.sc==="m"&&p&&p!==t.slice(0,7))return `${d.title} (${fmtP(p)})`;if(d.sc==="y"&&p&&p!==cyLab(cyOf(t)))return `${d.title.replace(/ this year$/,"")} (${p})`;return d.title};
+ /* v623: "4 weeks in a row" is new. Anyone who already had it (this CPD year, or the one just ended) gets it quietly,
+    once, before any save can celebrate it: the "New medal" pill at most. */
+ window.pzAchYw4=function(){try{if(!window.PZ_STK||S.yw4Init||!S.achInit)return false;if(window.pzAchCards&&pzAchCards.synced&&!pzAchCards.synced())return false;S.yw4Init=today();const L=fresh(["yw4"]);if(L.length){earn(L,true);queue(L);setTimeout(smallPill,2500)}save();return L.length}catch(e){return false}};
+ window.pzAchPreYw4=function(){try{return window.PZ_STK&&S.achInit?fresh(["yw4"]):null}catch(e){return null}};   /* what was true before a save */
+ {const h0=window.home;if(typeof h0==="function"){window.home=function(){const r=h0.apply(this,arguments);try{if(window.PZ_STK&&!S.yw4Init&&S.achInit&&(S.cpd||[]).length)pzAchYw4()}catch(e){}return r};try{home=window.home}catch(e){}}}
  window.pzAchTake=function(R){try{
+   /* v623 (Fable review): "4 weeks in a row" already true before this save (on any device, whatever has synced) is given
+      quietly here, so only a save that makes it true celebrates it */
+   try{if(window.PZ_STK&&S.achInit){const was=(R&&R.B&&R.B.yw4||[]).filter(x=>!ACH()[x.k]);if(was.length){earn(was,true);queue(was);setTimeout(smallPill,5600)}}}catch(e){}
    /* someone's very first entry: start counting now, and celebrate it */
    /* (a new entry that is the only one, not an edit of someone's single older entry) */
    if(!S.achInit){const first=R&&R.B&&!R.B.id&&(S.cpd||[]).filter(e=>e&&!e.auto).length<=1;if(first){S.achInit=today();S.achHello=0;save()}else{init(true);return false}}const L0=fresh();if(!L0.length)return false;earn(L0);
    /* medals for a month or year that has ended (an older entry caught up) wait as pills; the celebration is for now */
    const old=L0.filter(x=>x.past),L=L0.filter(x=>!x.past);if(!L.length){queue(old);setTimeout(smallPill,5600);return false}queue(old);
-   L.sort((a,b)=>b.d.sz-a.d.sz);const top=L[0],rest=L.slice(1);
+   L.sort((a,b)=>b.d.sz-a.d.sz);let top=L[0],rest=L.slice(1);
+   /* v623: a size 2 streak medal (4 or 12 weeks) earned by this save shows on the streak milestone card */
+   if(window.PZ_STK&&top.d.sz===2&&!quiet()&&R&&R.sk&&R.sk.mile){const sk=L.find(x=>x.d.sz===2&&(x.d.id==="yw4"||x.d.id==="yw12")&&+x.d.num===R.sk.to);if(sk&&window.pzRwStreak&&window.pzRwStreak(R,sk,medal(sk.d,{s:72,yr:sk.p}))){queue(L.filter(x=>x!==sk));return true}}
    if(quiet()){queue(L);setTimeout(smallPill,5600);return false}   /* after the save's own note has gone */
    if(top.d.sz>=3){queue(rest);big(top);return true}
    if(top.d.sz===2){const fi=top.d.id==="mweeks"&&R&&R.e?(top.c.mw||[]).indexOf(pfMon(String(R.e.d||""))):-1;
@@ -23156,7 +23233,7 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
     order (on a computer, This month with its ring on the right). A medal not earned yet shows in the Next up style with
     what's done so far, and opens a sheet (phone) or dialog (computer) on what it takes. Progress is Next up's own. ---------- */
  const ORD={c:["cfirst","cfrefl","ch100","ch250","ch500","ch1000","ce100","ce250","ce500","cy1","cy2","cy5","cy10","cpre"],
-  y:["yh10","yh25","yh50","yh100","yw12","yw26","ywall","yr10","yr25","yr50","ypill","yaudit"],m:["mweeks","mrefl4","mfirst"]};
+  y:["yh10","yh25","yh50","yh100",...(window.PZ_STK?["yw4"]:[]),"yw12","yw26","ywall","yr10","yr25","yr50","ypill","yaudit"],m:["mweeks","mrefl4","mfirst"]};
  const GRP={c:["Career","CAREER"],y:["This CPD year","CPD YEAR"],m:["Every month","EVERY MONTH"]};
  /* what each one takes, in one line */
  const TAKES=d=>{const n=+String(d.num||"").replace(/,/g,"")||0;
@@ -23589,6 +23666,15 @@ html.clin[data-theme="dark"]{--pzall-tr:#2a4266;--pzall-fill:#e8f1ff;--pzall-cnt
   if(f&&navigator.canShare&&navigator.share){let ok=false;try{ok=navigator.canShare({files:[f]})}catch(e){}
    if(ok){sharing=true;try{await navigator.share({files:[f],title:"Phyzly"})}catch(e){if(!(e&&e.name==="AbortError"))download(blob,name)}finally{sharing=false}return}}
   download(blob,name)}
+ /* v623: the streak milestone's share picture without a medal: the flame disc and "8 weeks in a row" on the navy ground.
+    The number of weeks only: never a title, a date of an entry or anyone's words. */
+ function streakCard(n){const W=1080,H=1080,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");ground(g,W,H);wordmark(g,80,128,64);
+  const cx=W/2,cy=430,r=190;g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fillStyle="#0a1f3d";g.fill();g.lineWidth=22;g.strokeStyle="#ff6b57";g.beginPath();g.arc(cx,cy,r+6,0,Math.PI*2);g.stroke();
+  g.save();g.translate(cx-120,cy-120);g.scale(10,10);g.strokeStyle="#fff";g.lineWidth=1.9;g.lineCap="round";g.lineJoin="round";g.stroke(new Path2D("M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5"));g.restore();
+  g.textAlign="center";g.fillStyle="#ff6b57";g.font=`700 30px ${FONT}`;g.fillText("WEEK STREAK",W/2,720);
+  g.fillStyle="#fff";g.font=`800 72px ${FONT}`;g.fillText(`${n} ${n===1?"week":"weeks"} in a row`,W/2,810);
+  g.font=`500 26px ${FONT}`;g.fillStyle="#8fa2bf";g.textAlign="left";g.fillText("CPD portfolio for physiotherapists",80,H-80);return c}
+ window.pzStreakShare=function(n){n=Math.max(1,Math.floor(+n||0));send(streakCard(n),`phyzly-${n}-weeks.png`)};
  window.pzAchShare=function(id,p){const k=id+"|"+(p||""),v=(S.ach||{})[k];send(medalCard(id,p||"",v&&v.at||today()),`phyzly-${id}.png`)};
  window.pzAchShareYear=function(){if(!story)return;send(yearCard(story.Y),`phyzly-cpd-year-${story.Y.lab.replace("/","-")}.png`)};
  window.pzAchCards={synced:()=>synced(),medalCard,yearCard,yearData,ready:()=>{try{if(document.fonts&&document.fonts.load)document.fonts.load("800 64px Inter")}catch(e){}}};
@@ -23989,7 +24075,7 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
  function agreeH(){return top("pzVoiceBackIntro()","Back","Talk it through")+`<div class="pzvsc"><h2 id="pzvch">Before you talk it through</h2>`+
    (RECON()?`<p class="pzvlead">Your recording goes to Microsoft’s speech service in the UK (Azure, London) to be written out. Microsoft says it doesn’t keep the recording or the words once it has answered. Phyzly doesn’t keep the recording either.</p><p class="pzvlead"><b>Your recording reaches Microsoft before Phyzly can check the words for patient details, so don’t say anything that could identify a patient.</b></p>`:"")+
    `<p class="pzvlead">The words you check go to Anthropic, an AI service that processes them in the United States, to be sorted under the headings of a reflection model. Anthropic works for Phyzly under contract and may not use them to train its AI. It says it normally deletes them within 30 days.</p><p class="pzvlead">Nothing is saved in Phyzly until you save the entry.</p>`+
-   `<button type="button" class="pzvchk${V.ack?" on":""}" role="checkbox" aria-checked="${!!V.ack}" onclick="pzVoiceAck()"><i aria-hidden="true">${V.ack?IC.tick:""}</i><span><b>${RECON()?"I agree to Phyzly sending my recording to Microsoft to be written out, and the words I check to Anthropic to be sorted, including anything about my health or anything else sensitive about me that I say.":"I agree to Phyzly sending the words I check to Anthropic to be sorted, including anything about my health or anything else sensitive about me that I write."}</b><small>You can withdraw it in Profile.</small></span></button>`+
+   `<button type="button" class="pzvchk${V.ack?" on":""}" role="checkbox" aria-checked="${!!V.ack}" onclick="pzVoiceAck()"><i aria-hidden="true">${V.ack?IC.tick:""}</i><span><b>${RECON()?"I agree to Phyzly sending my recording to Microsoft to be written out, and the words I check to Anthropic to be sorted, including anything about my health or anything else sensitive about me that I say.":"I agree to Phyzly sending the words I check to Anthropic to be sorted, including anything about my health or anything else sensitive about me that I write."}</b><small>You can withdraw it in ${window.PZ_LEGAL_SET?"Settings":"Profile"}.</small></span></button>`+
    (V.err?`<p class="pzverr" role="alert">${E2(V.err)}</p>`:"")+`</div><div class="pzvbar"><button type="button" class="go${V.ack?"":" pzvoff"}" ${V.ack?"":'aria-disabled="true"'} onclick="pzVoiceAgree()">Agree and continue</button><button type="button" class="lnk pzvalt" onclick="pzVoiceClose()">Not now</button></div>`}
  window.pzVoiceAck=()=>{if(!V)return;V.ack=!V.ack;V.err="";draw("#pzvc .pzvchk")};
  window.pzVoiceAgree=async function(){if(!V)return;if(!V.ack){V.err="Tick the box to continue. If you’d rather not, choose Not now.";draw("#pzvc .pzvchk");return}const v=V;let ok=false;
@@ -24445,9 +24531,9 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
      sensitive information paragraph, the lawful bases, the database provider's row and technical records, account
      deletion */
   short:`<li>If you use Talk it through, your recording goes to Microsoft's speech service in the UK to be written out, and the words you check go to the same AI service to be sorted. We don't keep the recording.</li>`,
-  sens:` Talk it through has its own agreement, asked before you first use it, for your recording and the words you check, including anything sensitive about yourself that you say. You can withdraw it at any time from Profile.`,
+  sens:` Talk it through has its own agreement, asked before you first use it, for your recording and the words you check, including anything sensitive about yourself that you say. You can withdraw it at any time ${window.PZ_LEGAL_SET?"in Settings, under Privacy and terms":"from Profile"}.`,
   basis:`<div class="pzlr"><b>Writing out your recording and sorting your words with Talk it through</b><div><span>What we use:</span> Your recording, which we don't keep, and the words you check</div><div><span>Our lawful basis:</span> Contract: it is part of the service, and happens only when you start it and agree. For anything it says about your own health, or anything else sensitive about you: your explicit consent, which you can withdraw at any time</div></div><div class="pzlr"><b>Counting Talk it through goes</b><div><span>What we use:</span> The free goes you've used, the number and length of recordings and the number of sorts each day for two days, and a short record of each go for a day</div><div><span>Our lawful basis:</span> Legitimate interests: keeping Talk it through within fair limits and its cost under control</div></div>`,
-  right:`<li>withdraw your agreement to Talk it through at any time, from Profile, Talk it through. Withdrawing doesn't recall what has already been sent;</li>`,
+  right:`<li>withdraw your agreement to Talk it through at any time, ${window.PZ_LEGAL_SET?"in Settings, under Privacy and terms,":"from Profile,"} Talk it through. Withdrawing doesn't recall what has already been sent;</li>`,
   keep:`<li><b>Talk it through:</b> we don't keep your recording. The number and length of recordings written out, and the number of sorts, each day: 2 days. A record of each go: 1 day. The count of free goes you've used, and the dates you agreed or withdrew: until you delete your account. The AI service's copies of the words you sent to be sorted: as for AI drafting.</li>`};
  try{if(typeof pzlPrivacy==="function"){const pv1=pzlPrivacy;pzlPrivacy=function(){let h=pv1.apply(this,arguments);if(!ON())return h;
    /* What we collect: after AI drafting's part (or before Find details, or Your inbox) */
@@ -27371,6 +27457,963 @@ html.pzdock.pznav3 #qaw>#nav .nb i{width:22px!important;height:22px!important}
 html.pzdock.pznav3 #qaw>#nav .nb i svg{width:22px;height:22px}
 `;(document.head||R).appendChild(css);
 })();
+
+/* ---------- v619: Upcoming, planned CPD and certificate renewals (design brief approved by the owner on 10 Dec 2026,
+   design/briefs/2026-12-10-upcoming/BRIEF.md; built overnight 11 Dec). Portfolio only, behind PZ_UPC (patch576a).
+   1. Planned CPD. A new entry dated after today (UK time) is a plan: a note under Date, "Time planned", no reflection,
+      a Reminders card (Ask me how it went, Remind me the day before, Add to my calendar) and "Save as planned". A plan
+      is never an entry (S.plans, its own saved group): it counts nowhere and isn't in the CPD log until it's logged.
+      From the day after its date it's "ready to log": Log it (the normal form, filled in) or I didn't go (with Undo).
+   2. Certificate renewals. "Certificate runs out" under Photos and evidence in More about this entry (and a row on a
+      computer's open entry): a date, a reminder 1, 2 or 3 months before (2 by default), Add to my calendar. One date
+      per entry (e.cr = {d, m}); clearing the date removes the reminder.
+   3. Upcoming. One list (plans; certificates; Preceptorship review points not yet held; key dates the app already
+      holds: the HCPC renewal window for the person's profession, and the date of the appraisal in progress), a card on
+      Portfolio home (phone: under the CPD log card; computer: top of the right column, after the CPD log from 1024 to
+      1199px) and See all (pf "up").
+   Reminders are sent by the push function (backend/functions/push, version 4) from backend/041_upcoming.sql; never with
+   the entry's title. "Add to my calendar" makes a calendar file on the device; nothing is sent anywhere.
+   Phyzly never reads anyone's calendar. ---------- */
+(function(){try{
+ if(window.PZ_ONLY!=="portfolio"||!window.PZ_UPC)return;
+ const R=document.documentElement;
+ const A=()=>document.getElementById("app");
+ const DAYR=/^\d{4}-\d{2}-\d{2}$/;
+ /* a real calendar date (2027-02-30 isn't) */
+ const DAY={test:v=>{v=String(v||"");if(!DAYR.test(v))return false;const d=new Date(v+"T12:00:00Z");return !isNaN(d)&&d.toISOString().slice(0,10)===v}};
+ const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const desk=()=>window.matchMedia("(min-width:1024px)").matches;
+ const RM=()=>{try{return window.matchMedia("(prefers-reduced-motion:reduce)").matches}catch(e){return false}};
+ const sayIt=t=>{try{if(typeof say==="function")say(t)}catch(e){}};
+
+ /* ---------- dates: UK time ---------- */
+ let UKF=null;
+ function today(){if(window.__pzToday&&DAY.test(window.__pzToday))return window.__pzToday;   /* __pzToday: tests only */
+  try{UKF=UKF||new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"});const p=Object.fromEntries(UKF.formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+"-"+p.month+"-"+p.day}
+  catch(e){return isoD(new Date())}}
+ const addD=(d,n)=>new Date(Date.parse(d+"T12:00:00Z")+n*864e5).toISOString().slice(0,10);
+ const days=(a,b)=>Math.round((Date.parse(b+"T12:00:00Z")-Date.parse(a+"T12:00:00Z"))/864e5);
+ /* months before a date, clamped to the month's last day (31 Mar less 1 month is 28 or 29 Feb) */
+ function addMo(d,n){const y=+d.slice(0,4),m=+d.slice(5,7)-1+n,dd=+d.slice(8,10);const Y=y+Math.floor(m/12),M=((m%12)+12)%12;const last=new Date(Date.UTC(Y,M+1,0)).getUTCDate();return Y+"-"+String(M+1).padStart(2,"0")+"-"+String(Math.min(dd,last)).padStart(2,"0")}
+ const dt=d=>new Date(d+"T12:00:00Z");
+ /* "Tue 15 Dec", with the year only when more than 12 months away */
+ function wd(d,o){o=o||{};const far=d>addMo(today(),12);try{return dt(d).toLocaleDateString("en-GB",Object.assign({timeZone:"UTC",weekday:"short",day:"numeric",month:"short"},far||o.y?{year:"numeric"}:{})).replace(",","")}catch(e){return d}}
+ const longD=d=>{try{return dt(d).toLocaleDateString("en-GB",{timeZone:"UTC",weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){return d}};
+ const dm=d=>{try{return dt(d).toLocaleDateString("en-GB",{timeZone:"UTC",day:"numeric",month:"short"})}catch(e){return d}};
+ const dmy=d=>{try{return dt(d).toLocaleDateString("en-GB",{timeZone:"UTC",day:"numeric",month:"short",year:"numeric"})}catch(e){return d}};
+ const hrs=m=>{try{return fmtH(m)}catch(e){return m+" min"}};
+
+ /* ---------- the data ---------- */
+ const sid=x=>typeof x==="string"&&/^[\w.~:@+-]{1,200}$/.test(x)?x:"";
+ /* a plan as kept (also checks plans that come from the account; patch576a's FIX uses it) */
+ window.pzPlanClean=function(p){if(!p||typeof p!=="object"||Array.isArray(p))return null;const id=String(p.id||"");if(!/^pl_[a-z0-9]{6,24}$/.test(id)||!DAY.test(String(p.d||"")))return null;
+  const o={id,d:p.d,t:String(p.t||"").replace(/\s+/g," ").trim().slice(0,120),ty:String(p.ty||"other").slice(0,30),m:Math.max(0,Math.min(1440,Math.round(+p.m||0))),ask:p.ask?1:0,eve:p.eve?1:0};
+  if(!o.t)return null;if(/^\d{2}:\d{2}$/.test(String(p.tm||"")))o.tm=p.tm;if(p.pre)o.pre=1;
+  if(Array.isArray(p.tg)){const t=p.tg.filter(x=>typeof x==="string").map(x=>x.slice(0,30)).slice(0,8);if(t.length)o.tg=t}
+  if(Array.isArray(p.pp)){const t=p.pp.filter(x=>typeof x==="string").map(x=>x.slice(0,20)).slice(0,4);if(t.length)o.pp=t}
+  if(typeof p.ref==="string"&&p.ref.trim())o.ref=p.ref.slice(0,2000);
+  if(Array.isArray(p.ph)){const t=p.ph.map(sid).filter(Boolean).slice(0,12);if(t.length)o.ph=t}
+  /* the rest of the entry's extras (To read later, references, supervision, sessions...), as the form held them */
+  if(p.x&&typeof p.x==="object"&&!Array.isArray(p.x)){try{const j=JSON.stringify(p.x);if(j.length<20000)o.x=JSON.parse(j)}catch(e){}}
+  if(typeof p.at==="string"&&p.at.length<40)o.at=p.at;
+  return o};
+ /* a certificate's run-out date and notice (patch576a keeps it on the saved entry) */
+ window.pzCrClean=function(c){if(!c||typeof c!=="object"||!DAY.test(String(c.d||"")))return null;const m=[1,2,3].includes(+c.m)?+c.m:2;return {d:c.d,m}};
+ const plans=()=>Array.isArray(S.plans)?S.plans.filter(p=>p&&p.id&&DAY.test(p.d||"")):[];
+ const byPlan=id=>plans().find(p=>p.id===id)||null;
+ const newId=()=>"pl_"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+ function putPlan(p){const c=pzPlanClean(p);if(!c)return null;const L=plans().filter(x=>x.id!==c.id);L.push(c);L.sort((a,b)=>a.d.localeCompare(b.d)||a.id.localeCompare(b.id));S.plans=L;save();return c}
+ function dropPlan(id){S.plans=plans().filter(x=>x.id!==id);if(!S.plans.length)S.plans=[];save()}
+ const ready=p=>p.d<today();
+
+ /* everything in Upcoming, in date order. {k:"plan"|"cert"|"rv"|"key", d, t, sub, end, go, label} */
+ function items(){const td=today(),out=[];
+  plans().filter(p=>!ready(p)).forEach(p=>out.push({k:"plan",d:p.d,p,t:p.t,sub:wd(p.d)+" · Planned · "+hrs(p.m),go:`pzPlOpen('${p.id}')`,sr:`${p.t}, planned for ${longD(p.d)}, ${hrs(p.m)}`}));
+  (S.cpd||[]).forEach(e=>{const c=e&&pzCrClean(e.cr);if(!c)return;const rem=addMo(c.d,-c.m);const n=days(td,c.d);let end="",sub="Runs out "+wd(c.d),sr=`${e.t}, certificate runs out ${longD(c.d)}`;
+   if(n<0){end="Ran out "+dm(c.d);sub="Certificate";sr=`${e.t}, certificate ran out ${longD(c.d)}`}
+   else if(td>=rem)end=n===0?"Runs out today":n<14?(n===1?"1 day left":n+" days left"):Math.round(n/7)+" weeks left";
+   out.push({k:"cert",d:c.d,t:e.t,sub,end,go:`pzCrOpen('${E(e.id)}')`,sr:sr+(end?", "+end:"")})});
+  /* Preceptorship review points not yet held */
+  try{const P=S.pre;if(P&&P.start&&!P.fin&&!P.done&&typeof preRv==="function"&&typeof preDue==="function"){const ms=P.ms||{};
+   preRv().forEach(x=>{if(!x||ms[x.id])return;const d=preDue(x);if(!DAY.test(d||""))return;out.push({k:"rv",d,t:x.n,sub:wd(d)+" · Review point",go:"pzUpPre()",sr:`${x.n}, review point, ${longD(d)}`})})}}catch(e){}
+  /* key dates the app already holds */
+  try{if(typeof window.pzAuPeriod==="function"){const P=window.pzAuPeriod();if(P&&P.row&&P.wo&&P.dl){
+   if(td<P.wo)out.push({k:"key",d:P.wo,t:"HCPC renewal opens",sub:wd(P.wo)+" · Key date",go:"pzUpHc()",sr:`HCPC renewal opens, key date, ${longD(P.wo)}`});
+   else if(td<=P.dl)out.push({k:"key",d:P.dl,t:"HCPC renewal closes",sub:wd(P.dl)+" · Key date",go:"pzUpHc()",sr:`HCPC renewal closes, key date, ${longD(P.dl)}`})}}}catch(e){}
+  try{const a=S.ap;if(a&&typeof a==="object"&&DAY.test(String(a.on||""))&&a.on>=td)out.push({k:"key",d:a.on,t:"Appraisal",sub:wd(a.on)+" · Key date",go:"pzUpAp()",sr:`Appraisal, key date, ${longD(a.on)}`})}catch(e){}
+  out.sort((a,b)=>a.d.localeCompare(b.d)||String(a.t).localeCompare(String(b.t)));return out}
+ const readyL=()=>plans().filter(ready).sort((a,b)=>a.d.localeCompare(b.d));
+ window.pzUpItems=()=>({ready:readyL(),items:items()});   /* for tests */
+
+ /* ---------- icons (line, as in the style guide) ---------- */
+ const SV=(p,s)=>`<svg width="${s||20}" height="${s||20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+ const IC={cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  renew:'<path d="M20 12a8 8 0 0 1-14.3 4.9M4 12A8 8 0 0 1 18.3 7.1"/><path d="M18.5 3v4.3h-4.3M5.5 21v-4.3h4.3"/>',
+  ppl:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8"/><path d="M15.5 5.6a3 3 0 0 1 0 5.8M17.5 14.9c1.6.6 2.7 2.2 3 4.6"/>',
+  flag:'<path d="M5.5 21V4M5.5 4.5h11l-2 4 2 4h-11"/>',chev:'<path d="M9 5.5l6.5 6.5L9 18.5"/>'};
+ const tile=it=>{if(it.k==="plan"){try{return nvTile({ty:it.p.ty})}catch(e){}}return `<span class="pzupt" aria-hidden="true">${SV(it.k==="cert"?IC.renew:it.k==="rv"?IC.ppl:IC.flag,18)}</span>`};
+ const row=it=>`<button type="button" class="pfc-e pzupr pzup-${it.k}" onclick="${it.go}" aria-label="${E(it.sr)}">${tile(it)}<span class="nvrt"><b>${E(it.t)}</b><small>${E(it.sub)}</small></span>${it.end?`<span class="pzupe">${E(it.end)}</span>`:`<span class="pzupc" aria-hidden="true">${SV(IC.chev,18)}</span>`}</button>`;
+ function readyBox(p,onPage){const y=addD(today(),-1);const when=p.d===y?"Planned for yesterday. How did it go?":"Planned for "+wd(p.d)+".";
+  return `<div class="pzupb" role="group" aria-labelledby="pzupb-${p.id}"><small>${onPage?"Planned · "+E(wd(p.d)):"Ready to log"}</small><b id="pzupb-${p.id}">${E(p.t)}</b><p>${onPage?"How did it go? It counts once you log it.":E(when)}</p>`+
+   `<div class="pzupbb"><button type="button" class="go pzuplog" onclick="pzPlLog('${p.id}')">Log it</button><button type="button" class="pzupno" onclick="pzPlNo('${p.id}')">I didn’t go</button></div></div>`}
+
+ /* ---------- the card on Portfolio home ---------- */
+ function card(){const rd=readyL(),L=items();if(!rd.length&&!L.length)return "";
+  return `<section class="inscard pzupcard" id="pzupcard" aria-labelledby="pzupcardh"><div class="pzcardh pzuph"><h2 class="pzcardt" id="pzupcardh">Upcoming</h2><button type="button" class="pzsa" aria-label="See all upcoming" onclick="pzUpOpen()">See all</button></div>`+
+   (rd.length?readyBox(rd[0],false):"")+(L.length?`<div class="pfc-l pzupl">${L.slice(0,3).map(row).join("")}</div>`:"")+`</section>`}
+ function place(){const a=A();if(!a)return;a.querySelectorAll(":scope #pzupcard").forEach(x=>x.remove());
+  let ok=false;try{ok=tab==="cpd"&&pf==="home"&&!cf}catch(e){}if(!ok)return;const h=card();if(!h)return;
+  const t=document.createElement("template");t.innerHTML=h;const c=t.content.firstElementChild;
+  const hero=a.querySelector(":scope>.pfhero");const col=a.querySelector(":scope .pzcol2");
+  if(desk()&&window.innerWidth>=1200&&col){const lead=[...col.children].filter(x=>x.matches(".pzdrn,.note,.pznotice,#lvslot"));const at=lead.length?lead[lead.length-1].nextElementSibling:col.firstElementChild;col.insertBefore(c,at);c.classList.add("pzupraised")}
+  else if(hero)hero.after(c);else return;
+  R.classList.toggle("pzuphome",true)}
+ {const h0=window.home;window.home=function(){const r=h0.apply(this,arguments);try{place();form();deskRow()}catch(e){console.error("upcoming",e)}return r};try{home=window.home}catch(e){}}
+ let rw=0;window.addEventListener("resize",()=>{clearTimeout(rw);rw=setTimeout(()=>{try{const c=document.getElementById("pzupcard");if(!c)return;const want=desk()&&window.innerWidth>=1200;if(want!==c.classList.contains("pzupraised"))place()}catch(e){}},120)});
+
+ /* ---------- See all ---------- */
+ window.pzUpOpen=function(){try{cf=null}catch(e){}tab="cpd";pf="up";try{pe=null}catch(e){}home();window.scrollTo(0,0)};
+ window.pzUpPre=function(){tab="cpd";pf="pre";try{pe=null}catch(e){}home();window.scrollTo(0,0)};
+ window.pzUpHc=function(){try{hcLand()}catch(e){try{openHc()}catch(x){}}};
+ window.pzUpAp=function(){try{apHome()}catch(e){}};
+ const MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
+ function page(){const td=today(),rd=readyL(),L=items(),ym=td.slice(0,7),months=[ym,addMo(td.slice(0,7)+"-01",1).slice(0,7),addMo(td.slice(0,7)+"-01",2).slice(0,7)];
+  const g={};L.forEach(it=>{const m=it.d.slice(0,7),k=m<months[0]?months[0]:months.includes(m)?m:"later";(g[k]=g[k]||[]).push(it)});
+  const nm=k=>k==="later"?"Later":MON[+k.slice(5,7)-1]+(k.slice(0,4)!==td.slice(0,4)?" "+k.slice(0,4):"");
+  const order=months.concat(["later"]).filter(k=>g[k]&&g[k].length);
+  let h=head()+tabs()+bk("pf='home';home();window.scrollTo(0,0)","Portfolio")+`<h1 style="font-size:1.6rem;margin:6px 0 2px">Upcoming</h1><p class="tag" style="margin:0 0 12px">What’s planned, due and running out.</p><div class="pzuppg">`;
+  if(rd.length)h+=`<section class="inscard pzupcard pzupfirst" aria-labelledby="pzuprdh"><h2 class="pzcardt" id="pzuprdh">Ready to log</h2>${rd.map(p=>readyBox(p,true)).join("")}</section>`;
+  order.forEach((k,i)=>{const first=!rd.length&&i===0;const lst=`<div class="pfc-l pzupl">${g[k].map(row).join("")}</div>`;
+   if(first)h+=`<section class="inscard pzupcard pzupfirst pzupm" aria-labelledby="pzupm-${k}"><h2 class="pzcardt" id="pzupm-${k}">${nm(k)}</h2>${lst}</section>`;
+   else h+=`<h2 class="sec pzupsec" id="pzupm-${k}">${nm(k)}</h2><section class="inscard pzupcard pzupm" aria-labelledby="pzupm-${k}">${lst}</section>`});
+  if(!rd.length&&!order.length)h+=`<section class="inscard pzupcard pzupfirst"><p class="pzupnone">Nothing coming up. Plans, certificates that run out and key dates show here.</p></section>`;
+  h+=`<p class="pzupsm">To plan something, add an entry and choose a future date. Phyzly never reads ${desk()?"your":"your phone’s"} calendar.</p></div>`;
+  return h}
+ {const ps=window.portScreen||portScreen;const nps=function(){try{if(pf==="up"){const a=A();if(a){a.innerHTML=page();return}}}catch(e){console.error("upcoming page",e)}return ps.apply(this,arguments)};try{portScreen=nps}catch(e){}window.portScreen=nps}
+
+ /* ---------- Log it, I didn't go ---------- */
+ const back=()=>{try{return pf==="up"?"up":"pf"}catch(e){return "pf"}};
+ window.pzPlLog=function(id){const p=byPlan(id);if(!p)return home();const from=back();cpdNew();
+  fill(p);
+  cf.__fromPlan=p.id;cf.__ret=from;cf.from=from==="pf"?"pf":"";fresh();home();window.scrollTo(0,0)};
+ const XK=["id","d","t","ty","m","tm","r","err","del","from","ph","phGone","mErr","plAsk","plEve","phMsg","drf","cap","fu","ai","cr"];
+ function fill(p){Object.assign(cf,{d:p.d,t:p.t,ty:p.ty,m:p.m,tm:p.tm||""});if(p.x)Object.keys(p.x).forEach(k=>{if(!XK.includes(k)&&!k.startsWith("__"))cf[k]=JSON.parse(JSON.stringify(p.x[k]))});
+  ["pre","tg","pp","ref"].forEach(k=>{if(p[k]!=null)cf[k]=JSON.parse(JSON.stringify(p[k]))});if(p.ph)cf.ph=p.ph.slice()}
+ const fresh=()=>{try{pzSnap.set(cf,pzSer(cf))}catch(e){}};
+ let und=null;
+ function undoBar(msg,fn){document.querySelectorAll(".pzundo").forEach(x=>x.remove());if(und)clearTimeout(und.t);
+  const d=document.createElement("div");d.className="pzundo";d.setAttribute("role","status");d.innerHTML=`<span>${E(msg)}</span><button type="button">Undo</button>`;document.body.appendChild(d);
+  const fin=()=>{if(und&&und.d===d){const f=und.done;und=null;try{f&&f()}catch(e){}}d.remove()};
+  d.querySelector("button").onclick=()=>{if(und){clearTimeout(und.t);und=null}d.remove();fn()};und={d,t:setTimeout(fin,6000),done:null};return und}
+ window.pzPlNo=function(id){const p=byPlan(id);if(!p)return;dropPlan(id);home();
+  const u=undoBar("Taken out of Upcoming. Nothing was logged.",()=>{putPlan(p);home();sayIt("Undone. It’s back in Upcoming.")});
+  u.done=()=>{(p.ph||[]).forEach(x=>{try{phDel(x).catch(()=>{})}catch(e){}})};sayIt("Taken out of Upcoming. Nothing was logged.")};
+
+ /* ---------- opening a plan ---------- */
+ window.pzPlOpen=function(id){const p=byPlan(id);if(!p)return home();const from=back();cpdNew();
+  fill(p);
+  cf.__plan=p.id;cf.plAsk=p.ask?1:0;cf.plEve=p.eve?1:0;cf.__ret=from;cf.from=from==="pf"?"pf":"";fresh();home();window.scrollTo(0,0)};
+ window.pzCrOpen=function(id){try{cpdEdit(id,back()==="pf"?"pf":"")}catch(e){}try{if(cf){cf.__ret=back()}}catch(e){}};
+
+ /* ---------- the form ---------- */
+ const canPlan=()=>{try{return !cf.id&&!cf.drf&&!cf.cap&&!cf.fu&&(!cf.from||cf.from==="pf"||!!cf.__plan||!!cf.__fromPlan)}catch(e){return false}};
+ const isPlanned=()=>{try{return !!cf&&cp.v==="form"&&canPlan()&&DAY.test(String(cf.d||""))&&cf.d>today()}catch(e){return false}};
+ window.pzUpPlanned=isPlanned;
+ window.pzPlT=function(k){if(!cf)return;if(k==="ask")cf.plAsk=cf.plAsk===0?1:0;else cf.plEve=cf.plEve?0:1;cfRe();setTimeout(()=>{const b=document.getElementById("pzpl-"+k);if(b)try{b.focus({preventScroll:true})}catch(e){}},0)};
+ function form(){if(!(typeof cf!=="undefined"&&cf&&cp.v==="form"))return;const dIn=document.getElementById("cf-d");if(!dIn)return;
+  const C=dIn.closest(".dkr")||A();const crow=dIn.closest(".cr")||dIn.parentNode;
+  if(isPlanned()){const ask=cf.plAsk===0?0:1,eve=cf.plEve?1:0;
+   if(!document.getElementById("pzplnote")){const n=document.createElement("div");n.id="pzplnote";n.className="pzplnote";n.setAttribute("role","status");
+    n.innerHTML=SV(IC.cal,20)+`<span><b>This date is in the future, so it’s saved as planned.</b> It counts towards your hours once you’ve logged it.</span>`;crow.after(n)}
+   const tl=document.getElementById("cf-tl");if(tl)tl.textContent="Time planned";
+   const fw=C.querySelector(".cffwh"),more=document.getElementById("cfmore");
+   if(fw&&more){let x=fw;while(x&&x!==more){if(x.nodeType===1){x.hidden=true;x.classList.add("pzplhid")}x=x.nextElementSibling}
+    if(!document.getElementById("pzplr")){const t=document.createElement("template");
+     t.innerHTML=`<h2 class="sec pzplrh" id="pzplrh">Reminders</h2><div class="cfopt pzplr" id="pzplr" role="group" aria-labelledby="pzplrh">`+
+      `<button type="button" class="pzrow" id="pzpl-ask" role="switch" aria-checked="${!!ask}" onclick="pzPlT('ask')"><span>Ask me how it went<small>The day after: ${E(wd(addD(cf.d,1)))}</small></span><span class="pzsw" aria-hidden="true"></span></button>`+
+      `<button type="button" class="pzrow" id="pzpl-eve" role="switch" aria-checked="${!!eve}" onclick="pzPlT('eve')"><span>Remind me the day before<small>${E(wd(addD(cf.d,-1)))}</small></span><span class="pzsw" aria-hidden="true"></span></button>`+
+      pzRowH("pzpl-cal","Add to my calendar","Saves a calendar file to your device","pzPlCal()")+`</div>`;more.before(t.content)}}
+   const sv=document.querySelector("#cfbar button.go");if(sv){sv.textContent="Save as planned";sv.classList.add("pzplsv")}
+   if(cf.__plan&&!document.getElementById("pzpldel")){const t=document.createElement("template");t.innerHTML=`<div class="pzpldw"><button type="button" class="opt pzpldel" id="pzpldel" onclick="pzPlDel(this)">Delete</button></div>`;const bar=document.getElementById("cfbar");const opt=document.getElementById("cfopt");(opt||bar).after(t.content)}
+   document.getElementById("cfr-cr")&&document.getElementById("cfr-cr").remove();const g=document.getElementById("cfg-cr");if(g)g.remove();
+   R.classList.add("pzplform")}
+  else{R.classList.remove("pzplform");crRow()}}
+ /* the date: moving across today switches the form straight away */
+ document.addEventListener("change",e=>{const t=e.target;if(!t||t.id!=="cf-d"||!cf)return;const was=R.classList.contains("pzplform");cf.d=t.value;const now=isPlanned();
+  if(was!==now)setTimeout(()=>{cfRe();const d=document.getElementById("cf-d");if(d)try{d.focus({preventScroll:true})}catch(x){}sayIt(now?"This date is in the future, so it’s saved as planned.":"This entry counts towards your hours when you save it.")},0);
+  else if(now){const a=document.querySelector("#pzpl-ask small"),v=document.querySelector("#pzpl-eve small");if(a)a.textContent="The day after: "+wd(addD(cf.d,1));if(v)v.textContent=wd(addD(cf.d,-1))}},true);
+ /* Save as planned */
+ function savePlan(){if(cfPhBusy===cf||cf.phMsg==="Adding…"){try{toast("Wait a moment: your photos are still being added.")}catch(e){}return}
+  try{if(!String(cf.t||"").trim()&&cf.ty==="mentor")cf.t=svClean(cf.sv).k||"Supervision"}catch(e){}
+  if(!String(cf.t||"").trim()){cf.err="Add a title.";return home()}if(cf.mErr){cf.err=cf.mErr;return home()}
+  const m=Math.max(0,Math.min(1440,Math.round(+cf.m||0)));
+  const p={id:cf.__plan||cf.__fromPlan||newId(),d:cf.d,t:cf.t,ty:cf.ty,m,tm:cf.tm,ask:cf.plAsk===0?0:1,eve:cf.plEve?1:0,pre:cf.pre,tg:(()=>{try{return tgClean(cf.tg)}catch(e){return cf.tg}})(),pp:cf.pp,ref:cf.ref,ph:cf.ph,at:new Date().toISOString().slice(0,10),x:(()=>{const x={};Object.keys(cf).forEach(k=>{if(!XK.includes(k)&&!k.startsWith("__")&&!["pre","tg","pp","ref"].includes(k)&&cf[k]!=null)x[k]=cf[k]});return x})()};
+  const old=byPlan(p.id);const c=putPlan(p);if(!c){cf.err="Add a title.";return home()}
+  (cf.phGone||[]).forEach(id=>{try{phDel(id).catch(()=>{})}catch(e){}});try{pzDraftClear()}catch(e){}
+  const ret=cf.__ret;cf=null;cp.v="list";tab="cpd";pf=ret==="up"?"up":"home";home();window.scrollTo(0,0);
+  const msg=old?"Plan saved.":"Saved as planned. It’s in Upcoming on Portfolio.";try{toast(msg)}catch(e){}sayIt(msg)}
+ window.pzPlDel=function(b){if(!cf||!cf.__plan)return;if(!b.dataset.arm){b.dataset.arm="1";b.textContent="Yes, delete";b.classList.add("pzarm");return}
+  const p=byPlan(cf.__plan);dropPlan(cf.__plan);(p&&p.ph||[]).concat(cf.phGone||[]).forEach(id=>{try{phDel(id).catch(()=>{})}catch(e){}});try{pzDraftClear()}catch(e){}const ret=cf.__ret;cf=null;cp.v="list";tab="cpd";pf=ret==="up"?"up":"home";home();window.scrollTo(0,0);sayIt("Plan deleted.")};
+ {const cs=window.cpdSave;window.cpdSave=function(){try{if(isPlanned())return savePlan()}catch(e){console.error("plan save",e)}
+   let pid=null,ret=null;try{pid=cf&&(cf.__fromPlan||cf.__plan);ret=cf&&cf.__ret}catch(e){}
+   const r=cs.apply(this,arguments);
+   try{if(!cf){if(pid)dropPlan(pid);if(ret==="up"){tab="cpd";pf="up";home();window.scrollTo(0,0)}}}catch(e){}
+   return r};try{cpdSave=window.cpdSave}catch(e){}}
+ {const cc=window.cpdCancel;window.cpdCancel=function(){let ret=null;try{ret=cf&&cf.__ret}catch(e){}const r=cc.apply(this,arguments);try{if(ret==="up"&&!cf){tab="cpd";pf="up";home();window.scrollTo(0,0)}}catch(e){}return r};try{cpdCancel=window.cpdCancel}catch(e){}}
+
+ /* ---------- Certificate runs out ---------- */
+ const crVal=c=>c?dmy(c.d)+" · reminder "+c.m+(c.m===1?" month":" months")+" before":"Not set";
+ window.pzCrSet=function(v){if(!cf)return;if(!DAY.test(String(v||""))){delete cf.cr}else cf.cr={d:v,m:(cf.cr&&[1,2,3].includes(+cf.cr.m))?+cf.cr.m:2};const r=document.querySelector("#cfr-cr small");if(r)r.textContent=crVal(pzCrClean(cf.cr));const b=document.getElementById("cfr-cr");if(b)b.setAttribute("aria-label","Certificate runs out, "+crVal(pzCrClean(cf.cr)));pills()};
+ window.pzCrM=function(m){if(!cf||!cf.cr||!DAY.test(String(cf.cr.d||"")))return;cf.cr.m=m;const r=document.querySelector("#cfr-cr small");if(r)r.textContent=crVal(pzCrClean(cf.cr));pills()};
+ function pills(){const c=cf&&pzCrClean(cf.cr);document.querySelectorAll("#cfg-cr .pzcrp").forEach(b=>{const on=!!c&&+b.dataset.m===c.m;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));b.disabled=!c});const k=document.getElementById("pzcrcal");if(k)k.disabled=!c}
+ function crRow(){if(document.getElementById("cfr-cr"))return;const ph=document.getElementById("cfg-ph");if(!ph)return;
+  const c=pzCrClean(cf.cr),op=typeof cfOpenK==="function"&&cfOpenK("cr");const t=document.createElement("template");
+  t.innerHTML=pzRowH("cfr-cr","Certificate runs out",crVal(c),"cfRowT('cr')",`aria-expanded="${!!op}" aria-controls="cfg-cr"`)+
+   `<div class="cfgrp pzcrg" id="cfg-cr"${op?"":" hidden"}><label class="cfl" for="cf-crd">Runs out on</label><div class="cr"><div><input id="cf-crd" class="cin" type="date" value="${c?E(c.d):""}" onchange="pzCrSet(this.value)"></div></div>`+
+   `<div class="cfl" id="cf-crml">Remind me</div><div class="pzcrps" role="group" aria-labelledby="cf-crml">${[1,2,3].map(m=>`<button type="button" class="pzcrp${c&&c.m===m?" on":""}" data-m="${m}" aria-pressed="${!!(c&&c.m===m)}"${c?"":" disabled"} onclick="pzCrM(${m})">${m} ${m===1?"month":"months"} before</button>`).join("")}</div>`+
+   `<button type="button" class="opt pzcal" id="pzcrcal"${c?"":" disabled"} onclick="pzCrCal()">${SV(IC.cal,20)}<span>Add to my calendar</span></button>`+
+   `<p class="pzcrn">A personal reminder. Your employer’s training record is the official one.</p></div>`;
+  ph.after(t.content)}
+ /* a computer's open entry: a row after Tags */
+ function deskRow(){try{if(!desk())return;const a=A();if(!a)return;const box=a.querySelector(".dkr .pzevr");if(!box||box.querySelector(".pzevcr"))return;
+  const id=(window.pzDeskState&&pzDeskState().openId)||"";const e=(S.cpd||[]).find(x=>x&&x.id===id);if(!e)return;const c=pzCrClean(e.cr);
+  const t=document.createElement("template");t.innerHTML=`<button type="button" class="pzrw pzevcr" onclick="pzEdit(&quot;${E(e.id)}&quot;)"><span class="pzri">${SV(IC.renew,20)}</span><span class="pzrt">Certificate runs out</span><span class="pzrv">${E(c?dmy(c.d):"Not set")}</span>${SV('<path d="M9 5l7 7-7 7"/>',18)}</button>`;
+  const rows=[...box.querySelectorAll(":scope>.pzrw")],tg=rows.find(r=>/^Tags$/.test((r.querySelector(".pzrt")||{}).textContent||""));if(tg)tg.after(t.content);else box.appendChild(t.content)}catch(e){}}
+
+ /* ---------- Add to my calendar: a file on the device, nothing sent ---------- */
+ function ics(title,d){const st=d.replace(/-/g,""),en=addD(d,1).replace(/-/g,""),now=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+Z$/,"Z");
+  const esc=s=>String(s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");
+  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Phyzly//Portfolio//EN","CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:"+Date.now().toString(36)+Math.random().toString(36).slice(2,10)+"@phyzly.app","DTSTAMP:"+now,"DTSTART;VALUE=DATE:"+st,"DTEND;VALUE=DATE:"+en,"SUMMARY:"+esc(title),"DESCRIPTION:Phyzly","TRANSP:TRANSPARENT","END:VEVENT","END:VCALENDAR"].join("\r\n")+"\r\n"}
+ function give(title,d){try{const b=new Blob([ics(title,d)],{type:"text/calendar;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;
+   a.download=(String(title).replace(/[^\p{L}\p{N} _.-]/gu,"").trim().slice(0,60)||"Phyzly")+".ics";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},1500);window.__pzIcs=ics(title,d);sayIt("Calendar file saved.")}catch(e){}}
+ window.pzPlCal=function(){if(!cf||!DAY.test(String(cf.d||"")))return;give(String(cf.t||"").trim()||"Planned CPD",cf.d)};
+ window.pzCrCal=function(){const c=cf&&pzCrClean(cf.cr);if(!c)return;give((String(cf.t||"").trim()||"Certificate")+" runs out",c.d)};
+
+ /* ---------- the look (the style guide's tokens; no new colours or sizes) ---------- */
+ const st=document.createElement("style");st.id="pzupcss";st.textContent=`
+#app .pzupcard{gap:12px;padding:20px}
+#app .pzupcard .pzcardh{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+#app .pzupcard .pfc-l.pzupl{border-top:0}
+html.pzo #app .pzupraised,html.pzo #app .pzupfirst{box-shadow:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06)}
+@media (prefers-color-scheme:dark){html.clin:root:not([data-theme="light"]) #app :is(.pzupraised,.pzupfirst){box-shadow:0 8px 24px rgba(0,0,0,.35)}}
+html.clin[data-theme="dark"] #app :is(.pzupraised,.pzupfirst){box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#app .pzupcard.pzupraised{margin:0 0 20px}
+#app .pzupr .pzupt{display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;border-radius:12px;background:var(--tyo,#f4f7fb);color:var(--tyoi,#4a6285)}
+#app .pzupr .pzupc{flex:none;display:inline-flex;color:var(--mute)}
+#app .pzupr .pzupe{flex:none;font-size:15px;line-height:1.3;font-weight:600;color:var(--attn);text-align:right}
+#app .pzupb{display:flex;flex-direction:column;padding:16px;border-radius:12px;background:var(--tyo,#f4f7fb)}
+#app .pzupb small{display:block;font-size:12px;line-height:1.3;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+#app .pzupb b{display:block;margin:6px 0 0;font-size:17px;line-height:1.35;font-weight:600;color:var(--ink)}
+#app .pzupb p{margin:4px 0 0;font-size:15px;line-height:1.45;color:var(--mute)}
+#app .pzupbb{display:flex;align-items:center;gap:16px;margin-top:14px;flex-wrap:wrap}
+#app .pzupbb .go.pzuplog{width:auto;min-height:44px;margin:0;padding:0 20px;border-radius:999px}
+#app .pzupno{min-height:44px;padding:0 4px;border:0;background:none;color:var(--pri,#1a6bff);font-family:inherit;font-size:15px;line-height:1.3;font-weight:600;cursor:pointer}
+#app .pzupno:focus-visible,#app .pzupr:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:2px}
+#app .pzupcard .pzupb+.pzupb{margin-top:12px}
+#app .pzupsec{margin:22px 0 10px}
+#app .pzupsm{margin:20px 0 0;font-size:13px;line-height:1.45;color:var(--mute)}
+#app .pzupnone{margin:0;font-size:15px;line-height:1.45;color:var(--mute)}
+@media (min-width:1024px){#app .pzuppg{max-width:760px}}
+#app .pzplnote{display:flex;align-items:flex-start;gap:10px;margin:10px 0 0;padding:12px 14px;border-radius:12px;background:var(--tint);color:var(--ink);font-size:15px;line-height:1.45}
+#app .pzplnote svg{flex:none;margin-top:1px}
+#app .pzplnote b{font-weight:600}
+#app .pzplr{margin:0 0 8px}
+#app .pzpldw{margin:16px 0 0}
+#app .pzpldel{width:100%;min-height:52px}
+#app .pzpldel.pzarm{border-color:var(--bad);color:var(--bad)}
+#app .pzcrg .cfl{margin-top:12px}
+#app .pzcrps{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 0}
+#app .pzcrp{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--card,#fff);color:var(--ink);font-family:inherit;font-size:15px;line-height:1.2;font-weight:600;cursor:pointer}
+#app .pzcrp.on{background:var(--cta,#0a1f3d);border-color:var(--cta,#0a1f3d);color:var(--cta-ink,#fff)}
+#app .pzcrp:disabled,#app .pzcal:disabled{opacity:.5;cursor:default}
+#app .pzcal{display:inline-flex;align-items:center;gap:8px;width:auto;min-height:44px;margin:14px 0 0;padding:0 16px;border-radius:999px}
+#app .pzcrn{margin:12px 0 4px;font-size:13px;line-height:1.45;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){#app .pzupcard,#app .pzupr,#app .pzcrg{animation:none!important;transition:none!important}}
+`;document.head.appendChild(st);
+}catch(e){console.error("pz upcoming",e)}})();
+
+/* ---------- v620: the Development plan redesign (design brief approved by the owner on 10 Dec 2026,
+   design/briefs/2026-12-10-development-plan/BRIEF.md; built overnight 11 Dec). Portfolio only, behind PZ_GR2
+   (patch577a). The same data, a new arrangement:
+   - Three tabs: Plan, SWOC, Feedback, opening on Plan (patch577a: the tabs, openGr, grTab, the tour).
+   - Plan: Next step (the first step not done of the open goal with the soonest date; no date last, in list order),
+     then each open goal with its ring, its line and its steps ticked in place, "+ Add a step" in place, "+ Add a goal",
+     From your SWOC, Done. Before the first goal: "Build your plan". Ticking is the Action plan's own grApT.
+   - Computer: the existing two columns (pz_gr.js): Plan on the left with the tabs above it; Start from your SWOC and
+     Done on the right.
+   Everything else on the page (the goal's own form, SWOC, Feedback, snapshots, export) is the existing code, tidied
+   by the passes further down. ---------- */
+(function(){try{
+ if(window.PZ_ONLY!=="portfolio"||!window.PZ_GR2||typeof grScreen!=="function")return;
+ const DK=()=>!!(window.matchMedia&&matchMedia("(min-width:1024px)").matches);
+ const RM=()=>{try{return matchMedia("(prefers-reduced-motion:reduce)").matches}catch(e){return false}};
+ const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const SV=(d,s)=>`<svg aria-hidden="true" width="${s||18}" height="${s||18}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+ const IC={plus:'<path d="M12 5v14M5 12h14"/>',chev:'<path d="M9 5.5l6.5 6.5L9 18.5"/>',tick:'<path d="M6 12.5l4 4 8-9"/>'};
+ function tell(t){let r=document.getElementById("gr2live");if(!r){r=document.createElement("div");r.id="gr2live";r.setAttribute("role","status");r.setAttribute("aria-live","polite");r.style.cssText="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)";document.body.appendChild(r)}r.textContent="";setTimeout(()=>{r.textContent=t},60)}
+ const goals=()=>{try{return grS().gl||[]}catch(e){return []}};
+ const stepsOf=g=>(g.st||[]).filter(x=>x&&String(x.t||"").trim());
+ const byD=d=>{try{return dFmt(d)}catch(e){return d}};
+ const shortD=d=>{try{return new Date(d+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"})}catch(e){return d}};
+ /* open goals: a date first (soonest first), then no date, in list order */
+ function openGoals(){const L=goals().filter(g=>!g.done);return L.map((g,i)=>({g,i})).sort((a,b)=>{const x=a.g.by||"",y=b.g.by||"";if(x&&y)return x.localeCompare(y)||a.i-b.i;if(x)return -1;if(y)return 1;return a.i-b.i}).map(o=>o.g)}
+ function nextStep(){for(const g of openGoals()){const s=stepsOf(g).find(x=>!x.done);if(s)return {g,s}}return null}
+ window.pzGrNext=()=>{const n=nextStep();return n?{goal:n.g.t,step:n.s.t}:null};   /* for tests */
+ function line(g){const L=stepsOf(g),n=L.filter(x=>x.done).length;return [g.by?"By "+byD(g.by):"No date",L.length?`${n} of ${L.length} ${L.length===1?"step":"steps"}`:"No steps yet"].join(" · ")}
+ /* the GoalRing: 36px, 3.5px; the done share from the top, clockwise, rounded */
+ function ring(g){const L=stepsOf(g),n=L.filter(x=>x.done).length,f=L.length?n/L.length:0,r=16.25,c=2*Math.PI*r;
+  const alt=L.length?`${n} of ${L.length} ${L.length===1?"step":"steps"} done`:"No steps yet";
+  return `<span class="grring" role="img" aria-label="${E(alt)}"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="${r}" fill="none" stroke="var(--grtrack,var(--line))" stroke-width="3.5"/>`+
+   (f>0?`<circle class="grringv" cx="18" cy="18" r="${r}" fill="none" stroke="var(--grring,var(--navy,var(--ink)))" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${(c*f).toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90 18 18)"/>`:"")+`</svg></span>`}
+ const doneDisc=`<span class="grdisc" aria-hidden="true">${SV(IC.tick,16)}</span>`;
+ /* a step's tick row (the Action plan's checkbox, named with the step and its goal) */
+ function stepRow(g,x){const dn=!!x.done,id="grap-"+g.id+"-"+x.id;
+  return `<div class="grst${dn?" dn":""}"><button type="button" class="grstk" id="${E(id)}" role="checkbox" aria-checked="${dn}" aria-label="${E(x.t)}, ${E(g.t)}" onclick="grApT('${E(g.id)}','${E(x.id)}')"><span class="grstb" aria-hidden="true">${dn?SV(IC.tick,14):""}</span><span class="grstt">${E(x.t)}</span></button></div>`}
+ let showAll={},adding=null,swAll=false,doneOpen=false;
+ window.pzGrShowAll=id=>{showAll[id]=1;home();setTimeout(()=>{const g=[...document.querySelectorAll('#app .grgb')].find(b=>b.querySelector('#grsn-'+id+',[data-g="'+id+'"]')||b.querySelector('[id^="grap-'+id+'-"]'));const r=g&&g.querySelectorAll('.grstk')[5];if(r)try{r.focus({preventScroll:true})}catch(e){}},30)};
+ const drafts={};window.pzGrDraft=(id,v)=>{drafts[id]=v};
+ window.pzGrAddStep=id=>{adding=id;home();setTimeout(()=>{const n=document.getElementById("grsn-"+id);if(n)try{n.focus()}catch(e){}},30)};
+ window.pzGrStepIn=function(id){const e=document.getElementById("grsn-"+id),t=e?e.value.replace(/\s+/g," ").trim().slice(0,160):"";const g=goals().find(x=>x.id===id);
+  if(!g||!t){adding=null;home();return}g.st=Array.isArray(g.st)?g.st:[];if(g.st.length>=20){try{toast("A goal can have 20 steps.")}catch(x){}return}
+  g.st.push({id:cpId(),t,done:false});save();adding=id;delete drafts[id];home();tell("Step added.");setTimeout(()=>{const n=document.getElementById("grsn-"+id);if(n)try{n.focus()}catch(x){}},30)};
+ window.pzGrStepKey=function(ev,id){if(ev.key==="Enter"){ev.preventDefault();pzGrStepIn(id)}else if(ev.key==="Escape"){adding=null;delete drafts[id];home();setTimeout(()=>{const b=document.querySelector('#app .gradds[data-g="'+id+'"]');if(b)try{b.focus({preventScroll:true})}catch(e){}},30)}};
+ function goalBlock(g){const L=stepsOf(g),todo=L.filter(x=>!x.done),dn=L.filter(x=>x.done),all=todo.concat(dn),many=all.length>5&&!showAll[g.id],shown=many?all.slice(0,5):all;
+  return `<div class="grgb"><button type="button" class="grgh" onclick="grGlOpen('${E(g.id)}','pl')">${ring(g)}<span class="grghx"><b>${E(g.t)}</b><small>${E(line(g))}</small></span><span class="grchv">${SV(IC.chev)}</span></button>`+
+   (shown.length?`<div class="grsts">${shown.map(x=>stepRow(g,x)).join("")}</div>`:"")+
+   (many?`<button type="button" class="grlk grshow" onclick="pzGrShowAll('${E(g.id)}')">Show all ${all.length}</button>`:"")+
+   (adding===g.id?`<div class="grsadd"><input id="grsn-${E(g.id)}" class="cin" maxlength="160" placeholder="A step towards it" aria-label="A new step for ${E(g.t)}" value="${E(drafts[g.id]||"")}" oninput="pzGrDraft('${E(g.id)}',this.value)" onkeydown="pzGrStepKey(event,'${E(g.id)}')"><button type="button" class="grb grbd" onclick="pzGrStepIn('${E(g.id)}')">Add</button></div>`
+    :(g.st||[]).length>=20?"":`<button type="button" class="grlk gradds" data-g="${E(g.id)}" onclick="pzGrAddStep('${E(g.id)}')" aria-label="Add a step to ${E(g.t)}">+ Add a step</button>`)+`</div>`}
+ try{PZ_UI_K.add("_mo")}catch(e){}
+ const QN={s:"Strength",w:"Weakness",o:"Opportunity",c:"Challenge"};
+ function fromSwoc(){const G=grS(),open=new Set();goals().filter(g=>!g.done).forEach(g=>(g.sw||[]).forEach(id=>open.add(id)));return (G.sw||[]).filter(x=>!open.has(x.id)).sort((x,y)=>"wocs".indexOf(x.q)-"wocs".indexOf(y.q))}
+ const ptRow=x=>`<div class="grpt"><span><b>${E(x.t)}</b><small>${QN[x.q]||""} · no goal yet</small></span><button type="button" class="grlk" onclick="grGlNew({sw:['${E(x.id)}'],back:'pl'})" aria-label="Make a goal from: ${E(x.t)}">Make a goal</button></div>`;
+ window.pzGrSwAll=()=>{swAll=true;home();setTimeout(()=>{const r=document.querySelectorAll('#app .grfrom .grlk')[3];if(r)try{r.focus({preventScroll:true})}catch(e){}},30)};window.pzGrDone=()=>{doneOpen=!doneOpen;home();setTimeout(()=>{const b=document.querySelector('#app .grdr');if(b)try{b.focus({preventScroll:true})}catch(e){}},30)};
+ window.pzGrTick=(gid,sid)=>{grApT(gid,sid);setTimeout(()=>{const b=document.querySelector('#app .grnext button')||document.getElementById('grgoalsh')||document.querySelector('#app .grsech');if(b){if(!b.matches('button'))b.tabIndex=-1;try{b.focus({preventScroll:true})}catch(e){}}},60)};
+ function buildCard(G){const fb=grFbAll().length,sw=(G.sw||[]).length;
+  const rowB=(n,mark,name,sub,on)=>`<${on?`button type="button" onclick="${on}"`:"div"} class="grbr">${mark?doneDisc:`<span class="grbn" aria-hidden="true">${n}</span>`}<span class="grghx"><b>${name}</b><small>${sub}</small></span>${on?`<span class="grchv">${SV(IC.chev)}</span>`:""}</${on?"button":"div"}>`;
+  return `<section class="grc grbuild grraised" aria-labelledby="grbuildh"><h2 id="grbuildh" class="grct">Build your plan</h2><p class="grp">Three steps. Start wherever you like.</p><div class="grbrs">`+
+   rowB(1,fb>0,"Gather feedback",fb?`${fb} ${fb===1?"piece":"pieces"} so far`:"Ask a colleague or note it down","grTab('fb')")+
+   rowB(2,sw>0,"Write your SWOC",sw?`${sw} ${sw===1?"point":"points"} so far`:"Your own view of your practice","grTab('sw')")+
+   rowB(3,false,"Set your first goal","One thing you want to get better at","")+`</div><button type="button" class="go grgo" onclick="grGlNew()">Add a goal</button></section>`}
+ function plan(G){const all=goals(),open=openGoals(),done=all.filter(g=>g.done).sort((a,b)=>String(b.dn||"").localeCompare(String(a.dn||""))),pts=fromSwoc(),dk=DK();
+  let L="",R="";
+  if(!all.length){L+=buildCard(G);
+   if(pts.length){const sh=swAll?pts:pts.slice(0,3);const c=`<section class="grc grfrom" aria-labelledby="grfromh">${dk?`<h2 class="grct" id="grfromh">Start from your SWOC</h2>`:`<h2 class="grsl" id="grfromh">Or start from a SWOC point</h2>`}<div class="grrows">${sh.map(ptRow).join("")}</div>${!dk&&pts.length>3&&!swAll?`<button type="button" class="grlk" onclick="pzGrSwAll()">Show all ${pts.length}</button>`:""}</section>`;if(dk)R+=c;else L+=c}}
+  else{const n=nextStep();
+   if(n)L+=`<section class="grc grnext grraised" aria-labelledby="grnexth"><small class="grk">Next step</small><h2 class="grct" id="grnexth">${E(n.s.t)}</h2><p class="grp">For “${E(n.g.t)}”${n.g.by?" · by "+E(shortD(n.g.by)):""}</p><button type="button" class="go grgo" onclick="pzGrTick('${E(n.g.id)}','${E(n.s.id)}')">Tick it off</button></section>`;
+   if(open.length){if(dk)L+=`<section class="grc grgoals${n?"":" grraised"}" aria-labelledby="grgoalsh"><h2 class="grct" id="grgoalsh">Your goals</h2>${open.map(goalBlock).join("")}<button type="button" class="grb grbl gradd" onclick="grGlNew()">${SV(IC.plus)}Add a goal</button></section>`;
+    else L+=`<h2 class="sec grsech">Your goals</h2>`+open.map(g=>`<section class="grc grgcard">${goalBlock(g)}</section>`).join("")+`<button type="button" class="grb grbl gradd" onclick="grGlNew()">${SV(IC.plus)}Add a goal</button>`}
+   else L+=`<button type="button" class="grb grbl gradd" onclick="grGlNew()">${SV(IC.plus)}Add a goal</button>`;
+   if(pts.length){const lim=dk?8:3,sh=swAll?pts:pts.slice(0,lim);const c=`<section class="grc grfrom" aria-labelledby="grfromh">${dk?`<h2 class="grct" id="grfromh">Start from your SWOC</h2>`:`<h2 class="grsl" id="grfromh">From your SWOC</h2>`}<div class="grrows">${sh.map(ptRow).join("")}</div>${pts.length>lim&&!swAll?`<button type="button" class="grlk grshow" onclick="pzGrSwAll()">Show all ${pts.length}</button>`:""}</section>`;if(dk)R+=c;else L+=c}
+   if(done.length){const rows=done.map(g=>`<button type="button" class="grgh grdn" onclick="grGlOpen('${E(g.id)}','pl')">${doneDisc}<span class="grghx"><b>${E(g.t)}</b><small>Done ${E(byD(g.dn||""))}</small></span><span class="grchv">${SV(IC.chev)}</span></button>`).join("");
+    if(dk)R+=`<section class="grc grdone" aria-labelledby="grdoneh"><h2 class="grct" id="grdoneh">Done</h2>${rows}</section>`;
+    else L+=`<section class="grc grdone">`+`<button type="button" class="grgh grdr" aria-expanded="${doneOpen}" onclick="pzGrDone()"><span class="grghx"><b>Done</b><small>${done.length} ${done.length===1?"goal":"goals"} · ${E(done[0].t)}</small></span><span class="grchv${doneOpen?" open":""}">${SV(IC.chev)}</span></button>`+(doneOpen?`<div class="grdns">${rows}</div>`:"")+`</section>`}}
+  L+=`<p class="grsm">Private to you. Snapshots and export are in More options.</p>`;
+  return dk?`<div class="grdk grdk-pl grpl2"><div class="grl">${L}</div><div class="grr">${R}</div></div>`:`<div class="grpl2">${L}</div>`}
+
+ /* ---------- computer: beside an open goal, the goals as compact rows with their rings ---------- */
+ let outer=null;
+ function compact(){const open=openGoals(),done=goals().filter(g=>g.done).sort((a,b)=>String(b.dn||"").localeCompare(String(a.dn||""))),cur=outer&&outer.id;
+  const row=g=>`<button type="button" class="grcr${g.id===cur?" on":""}"${g.id===cur?' aria-current="true"':""} onclick="grGlRd();grGlOpen('${E(g.id)}','pl')">${g.done?doneDisc:ring(g)}<span class="grghx"><b>${E(g.t)}</b><small>${g.done?"Done "+E(byD(g.dn||"")):E(line(g))}</small></span></button>`;
+  return `<div class="grpl2 grcmp">`+(open.length?`<div class="grcrs">${open.map(row).join("")}</div>`:"")+(done.length?`<h2 class="sec grsech">Done</h2><div class="grcrs">${done.map(row).join("")}</div>`:"")+`</div>`}
+
+ /* ---------- a goal, open: the optional parts become rows under "More about this goal" ---------- */
+ const nm=x=>(x&&x.textContent||"").replace(/\s+/g," ").trim();
+ function goalForm(){const f=grf;if(!f||f.k!=="gl"||f.dv)return;const t=document.getElementById("gl-t");if(!t)return;const R=t.parentElement;if(R.querySelector(":scope>.grmore"))return;
+  const kids=()=>[...R.children],cfl=re=>kids().find(x=>x.matches("div.cfl")&&re.test(nm(x)));
+  const st=cfl(/^What will you do\?/);if(st)st.textContent="Steps";
+  /* the end of the form's fields: Save, or what follows it once the Save bar has taken it */
+  const save=kids().find(x=>x.matches("button.go,button.opt,.pzsave,.pzfoot,.grdel"))||null;
+  const between=(a,b)=>{const o=[];let n=a;while(n&&n!==b){o.push(n);n=n.nextElementSibling}return o};
+  const lab=id=>R.querySelector(`:scope>label[for="${id}"]`),el=id=>document.getElementById(id);
+  const swH=cfl(/^SWOC points it works on/),pgH=cfl(/^Progress/);
+  const pre=kids().find(x=>x.matches("button.ock")&&/Part of my preceptorship/.test(nm(x)));
+  f._mo=f._mo||{};const G=grS();
+  const pts=(f.sw||[]).map(id=>(G.sw||[]).find(x=>x.id===id)).filter(Boolean),ln=(f.ev||[]).filter(e=>{try{return grEv(e)}catch(x){return false}});
+  const nC=ln.filter(e=>e.k==="cpd").length,nF=ln.length-nC;
+  const val={m:String(f.m||"").trim()||"Not set",hp:String(f.hp||"").trim()||"Not set",sw:pts.length?pts.map(x=>x.t).join(", "):"Not set",
+   pg:ln.length?[nC?`${nC} CPD ${nC===1?"entry":"entries"}`:"",nF?`${nF} feedback`:""].filter(Boolean).join(" and ")+" linked":"No CPD or feedback linked yet"};
+  const parts=[["m","How you’ll know you’ve done it",[lab("gl-m"),el("gl-m")]],["hp","Help you need",[lab("gl-hp"),el("gl-hp")]],["pre"],
+   ["sw","SWOC points it works on",swH?between(swH,pgH||save):[]],["pg","Progress",pgH?between(pgH,save):[]]];
+  const H=document.createElement("h2");H.className="sec grmh";H.textContent="More about this goal";
+  const box=document.createElement("div");box.className="grmore";
+  parts.forEach(([k,name,els])=>{
+   if(k==="pre"){if(!pre)return;const on=!!f.pre;const r=document.createElement("div");r.className="grmr grmsw";
+    r.innerHTML=`<span class="grghx"><span class="grmn" id="grmpre">Part of my preceptorship</span></span><button type="button" class="grsw" id="grswpre" role="switch" aria-checked="${on}" aria-labelledby="grmpre" onclick="grGlRd();grf.pre=!grf.pre;cfRe();setTimeout(()=>{const b=document.getElementById('grswpre');if(b)try{b.focus({preventScroll:true})}catch(e){}},30)"><i aria-hidden="true"></i></button>`;
+    pre.remove();box.appendChild(r);return}
+   els=els.filter(Boolean);if(!els.length)return;const open=!!f._mo[k];
+   const r=document.createElement("button");r.type="button";r.className="grmr";r.id="grmr-"+k;r.setAttribute("aria-expanded",String(open));r.setAttribute("aria-controls","grmb-"+k);
+   r.innerHTML=`<span class="grghx"><span class="grmn">${name}</span><small class="grmv">${E(val[k])}</small></span><span class="grchv${open?" open":""}">${SV(IC.chev)}</span>`;
+   r.onclick=()=>{try{grGlRd()}catch(e){}f._mo[k]=!f._mo[k];cfRe();setTimeout(()=>{const b=document.getElementById("grmr-"+k);if(b)try{b.focus({preventScroll:true})}catch(e){}if(f._mo[k]){const x=document.querySelector("#grmb-"+k+" textarea,#grmb-"+k+" input");if(x&&/^(gl-m|gl-hp)$/.test(x.id))try{x.focus()}catch(e){}}},30)};
+   const b=document.createElement("div");b.className="grmb";b.id="grmb-"+k;b.hidden=!open;
+   els.forEach((x,i)=>{if(i===0&&x.matches("label,.cfl"))x.classList.add("grmlab");b.appendChild(x)});
+   box.appendChild(r);box.appendChild(b);
+   const ta=b.querySelector("#gl-m,#gl-hp");if(ta)ta.addEventListener("input",()=>{const v=r.querySelector(".grmv");if(v)v.textContent=ta.value.trim()||"Not set"})});
+  if(save){save.before(H);save.before(box)}else{R.appendChild(H);R.appendChild(box)}
+  /* Delete goal: a red text button at the very end */
+  const del=kids().find(x=>x.matches("button.opt")&&/^(Delete goal|Yes, delete)$/.test(nm(x)));if(del){del.classList.add("grdel");del.removeAttribute("style");R.appendChild(del)}
+  kids().forEach(x=>{if(x.matches("button.opt")&&/^(Mark as done|Reopen)$/.test(nm(x))){x.classList.add("grmd");x.removeAttribute("style")}})}
+ /* the Save bar: Mark as done (or Reopen) beside Save */
+ function goalBar(){if(typeof pf==="undefined"||pf!=="gr"||!grf||grf.k!=="gl"||grf.dv)return;const bar=document.getElementById("pzsave");if(!bar)return;const md=document.querySelector("#app button.grmd");
+  if(md&&md.parentElement!==bar){bar.prepend(md);bar.classList.add("grbar2")}const del=document.querySelector("#app button.grdel");
+  if(del&&bar.nextElementSibling!==del&&del.parentElement===bar.parentElement){/* stays above the bar on the page */}}
+ {const pc=pzCalm;pzCalm=function(R){const r=pc.apply(this,arguments);try{goalBar()}catch(e){}try{swocPrint()}catch(e){}return r};try{window.pzCalm=pzCalm}catch(e){}}
+ window.pzGrForm=goalForm;
+ {const gs=grScreen;grScreen=function(){outer=grf;try{return gs.apply(this,arguments)}finally{outer=null;try{goalForm()}catch(e){console.error("gr2 form",e)}try{swoc();feedback()}catch(e){console.error("gr2 tabs",e)}}};window.grScreen=grScreen}
+
+ /* ---------- SWOC: four ordinary cards with "+ Add" in the heading row; "Make a goal" on points without one ---------- */
+ const QW={s:"strength",w:"weakness",o:"opportunity",c:"challenge"};
+ function swoc(){const a=document.getElementById("app");if(!a)return;const open=new Set();goals().filter(g=>!g.done).forEach(g=>(g.sw||[]).forEach(id=>open.add(id)));
+  a.querySelectorAll(".grm>section.grq").forEach(sec=>{if(sec.dataset.gr2)return;sec.dataset.gr2="1";
+   const add=sec.querySelector(":scope>button.gra"),q=add&&((add.getAttribute("onclick")||"").match(/grItem\(null,'(\w)'\)/)||[])[1],hd=sec.querySelector(":scope>.grh");if(!add||!q||!hd)return;
+   const row=document.createElement("div");row.className="grqh";hd.before(row);row.appendChild(hd);row.appendChild(add);add.textContent="+ Add";add.setAttribute("aria-label","Add "+(q==="o"?"an ":"a ")+QW[q]);add.classList.add("grqa");
+   const items=[...sec.querySelectorAll(":scope>button.gri")],ds=sec.querySelector(":scope>small");if(ds&&items.length)ds.remove();
+   items.forEach(b=>{const id=((b.getAttribute("onclick")||"").match(/grItem\('([^']+)'\)/)||[])[1];if(!id)return;const w=document.createElement("div");w.className="grir";b.before(w);w.appendChild(b);
+    if(q!=="s"&&!open.has(id)){const m=document.createElement("button");m.type="button";m.className="grlk grmk";m.textContent="Make a goal";m.setAttribute("aria-label","Make a goal from: "+nm(b.querySelector("b")));m.setAttribute("onclick",`grGlNew({sw:['${E(id)}'],back:'pl'})`);w.appendChild(m)}
+    else b.insertAdjacentHTML("beforeend",`<span class="grchv" aria-hidden="true">${SV(IC.chev)}</span>`)})})}
+ function swocPrint(){const a=document.getElementById("app");if(!a||!gv||gv.tab!=="sw"||grf||gv.v!=="home")return;
+  const L="Your own view of your practice, not an assessment. Private unless you export it. Snapshots and export are in More options.";
+  [...a.querySelectorAll("p.tag")].forEach(p=>{if(/^Snapshots and export are in More options/.test(nm(p))){p.textContent=L;p.classList.add("grsm2")}});
+  [...a.querySelectorAll(".note")].forEach(n=>{if(/^Your own view of your practice, to bring to supervision/.test(nm(n))){if(a.querySelector(".grsm2"))n.remove();else{const p=document.createElement("p");p.className="tag grsm2";p.textContent=L;n.replaceWith(p)}}})}
+
+ /* ---------- Feedback: one "Get feedback" card on a phone too; "In your SWOC" or "Add to my SWOC" at the foot of each ---------- */
+ const SEND='<path d="M4 12l16-8-6 16-2.5-6.5z"/>';
+ function feedback(){const a=document.getElementById("app");if(!a)return;const G=grS(),used=new Set();(G.sw||[]).forEach(x=>(x.ev||[]).forEach(e=>{if(e.k==="fb")used.add(e.id)}));
+  const rows=[...a.querySelectorAll('button.opt[onclick^="grFb(\'"]')].filter(r=>r.parentElement===a||r.parentElement.matches(".dkl,.grrows"));
+  rows.forEach(r=>{if(r.dataset.gr2)return;r.dataset.gr2="1";const id=((r.getAttribute("onclick")||"").match(/grFb\('([^']+)'\)/)||[])[1];const pill=r.querySelector(".bd.t");if(pill)pill.remove();
+   const w=document.createElement("div");w.className="grfbr";r.before(w);w.appendChild(r);
+   if(used.has(id))w.insertAdjacentHTML("beforeend",`<p class="grfu">${SV(IC.tick,16)}In your SWOC</p>`);
+   else{const m=document.createElement("button");m.type="button";m.className="grlk grfadd";m.textContent="Add to my SWOC";m.setAttribute("aria-label","Add to my SWOC: "+nm(r.querySelector("b")));m.setAttribute("onclick",`grItemFrom('fb','${E(id)}')`);w.appendChild(m)}});
+  if(DK()||grf||!gv||gv.v!=="home"||gv.tab!=="fb")return;
+  const add=a.querySelector(':scope>button.go[onclick^="grFb()"]'),ask=a.querySelector(':scope>button[onclick*="grGo(\'ask\'"]');if(!add||a.querySelector(":scope>.grget"))return;
+  const C=document.createElement("section");C.className="grc grget grraised";C.setAttribute("aria-labelledby","grgeth");
+  C.innerHTML=`<h2 class="grct" id="grgeth">Get feedback</h2><p class="grp">${ask?"Ask a colleague with a link, or note down feedback you were given.":"Note down feedback you were given."}</p>`;add.before(C);
+  if(ask){ask.className="go grgo";ask.removeAttribute("style");ask.innerHTML=SV(SEND)+"<span>Ask someone for feedback</span>";C.appendChild(ask)}
+  add.className=ask?"grb grbl gradd":"go grgo";add.textContent="+ Add feedback yourself";C.appendChild(add);
+  const first=a.querySelector(":scope>.grfbr");if(first&&!a.querySelector(":scope>.sec")){const h=document.createElement("h2");h.className="sec grsech";h.textContent="Your feedback";first.before(h)}}
+ /* the Plan tab (patch577a sends Goals and Action plan here) */
+ grPlH=function(G){try{return DK()&&outer&&outer.k==="gl"?compact():plan(G)}catch(e){console.error("plan",e);return ""}};
+ try{grApH=grPlH}catch(e){}
+
+ const st=document.createElement("style");st.id="pzgr2css";st.textContent=`
+:root{--grb:#1a6bff;--grbs:#1458d6;--grok:#16813f;--grokink:#fff;--grbad:#b42318}
+@media (prefers-color-scheme:dark){html.clin:root:not([data-theme="light"]){--grb:#5ca3ff;--grbs:#5ca3ff;--grok:#5ce08f;--grokink:#062a14;--grbad:#ff8f88}}
+html.clin[data-theme="dark"]{--grb:#5ca3ff;--grbs:#5ca3ff;--grok:#5ce08f;--grokink:#062a14;--grbad:#ff8f88}
+#app .grpl2{display:flex;flex-direction:column;gap:16px}
+#app .grpl2 .grl,#app .grpl2 .grr{display:flex;flex-direction:column;gap:16px;min-width:0}
+#app .grpl2 .grc{box-sizing:border-box;margin:0;padding:20px;border:0;border-radius:20px;background:var(--card,#fff);color:var(--ink);box-shadow:var(--sh1,0 1px 3px rgba(10,31,61,.07))}
+#app .grpl2 .grgcard{border-radius:16px;padding:16px 20px}
+html.pzo #app .grpl2 .grraised{box-shadow:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06)}
+@media (prefers-color-scheme:dark){html.clin:root:not([data-theme="light"]) #app :is(.grpl2 .grraised,.grget){box-shadow:0 8px 24px rgba(0,0,0,.35)}html.clin:root:not([data-theme="light"]){--grring:var(--ink);--grtrack:#3d6296}}
+html.clin[data-theme="dark"] #app :is(.grpl2 .grraised,.grget){box-shadow:0 8px 24px rgba(0,0,0,.35)}html.clin[data-theme="dark"]{--grring:var(--ink);--grtrack:#3d6296}
+#app .grpl2 .grk{display:block;font-size:12px;line-height:1.3;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+#app .grpl2 .grct{margin:6px 0 0;font-size:22px!important;line-height:1.3!important;font-weight:700!important;letter-spacing:-.01em}
+#app .grpl2 .grgoals>.grct,#app .grpl2 .grfrom>.grct,#app .grpl2 .grdone>.grct,#app .grpl2 .grbuild>.grct{margin:0 0 4px}
+#app .grpl2 .grp{margin:6px 0 0;font-size:15px;line-height:1.45;color:var(--mute)}
+#app .grpl2 .grgo{margin:14px 0 0}
+#app .grpl2 .grsech{margin:8px 0 -4px}
+#app .grpl2 h2.grsl{margin:0 0 4px;font-size:15px!important;line-height:1.4!important;font-weight:600!important;letter-spacing:0!important;color:var(--mute)}
+#app .grpl2 .grgb+.grgb{border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
+#app .grpl2 .grgh{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:10px 0;border:0;background:none;color:var(--ink);text-align:left;font-family:inherit;cursor:pointer}
+#app .grpl2 .grghx{flex:1;min-width:0}#app .grpl2 .grghx b{display:block;font-size:17px;line-height:1.35;font-weight:600}
+#app .grpl2 .grghx small{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:var(--mute)}
+#app .grpl2 .grchv{flex:none;display:inline-flex;color:var(--mute)}#app .grpl2 .grchv.open svg{transform:rotate(90deg)}
+#app .grring{flex:none;display:inline-flex;width:36px;height:36px}
+#app .grringv{transition:stroke-dasharray .55s cubic-bezier(.22,.7,.12,1)}
+#app .grdisc{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;margin:0 3px;border-radius:50%;background:var(--grok);color:var(--grokink)}
+#app .grpl2 .grsts{border-top:1px solid var(--line)}
+#app .grpl2 .grshow{display:block}
+#app .grpl2 :is(.grct,.grp,.grghx b,.grstt,.grpt b){overflow-wrap:anywhere}
+#app .grpl2 .grst{border-bottom:1px solid var(--line)}
+#app .grpl2 .grstk{display:flex;align-items:center;gap:14px;width:100%;min-height:48px;padding:10px 0;border:0;background:none;color:var(--ink);text-align:left;font:inherit;font-size:17px;line-height:1.4;cursor:pointer}
+#app .grpl2 .grstb{flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:1.75px solid var(--ink);box-sizing:border-box;margin:0 6px}
+#app .grpl2 .grst.dn .grstb{background:var(--grok);border-color:var(--grok);color:var(--grokink)}
+#app .grpl2 .grst.dn .grstt{text-decoration:line-through;color:var(--mute)}
+#app .grpl2 .grlk{min-height:44px;padding:0;border:0;background:none;color:var(--grb);font-family:inherit;font-size:15px;line-height:1.3;font-weight:600;text-align:left;cursor:pointer}
+#app .grpl2 .grpt .grlk{color:var(--grbs);flex:none}
+#app .grpl2 .grsadd{display:flex;gap:8px;align-items:center;margin:10px 0 4px}#app .grpl2 .grsadd .cin{flex:1;min-width:0}
+#app .grpl2 .grb{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
+#app .grpl2 .grbd{border:0;background:var(--cta,#0a1f3d);color:var(--cta-ink,#fff)}
+#app .grpl2 .grbl{border:1px solid var(--line);background:var(--card,#fff);color:var(--ink)}
+#app .grpl2 .gradd{width:100%;min-height:50px;font-size:17px}
+@media (min-width:1024px){#app .grpl2 .grgo{width:auto;min-width:140px;min-height:44px;padding:0 24px;align-self:flex-start;display:inline-flex;align-items:center;justify-content:center}#app .grpl2 .grnext{display:flex;flex-direction:column;align-items:flex-start}#app .grpl2 .gradd{width:auto;min-height:44px;font-size:15px;margin-top:12px;align-self:flex-start}}
+#app .grpl2 .grpt{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:8px 0;border-bottom:1px solid var(--line)}
+#app .grpl2 .grpt:last-child{border-bottom:0}#app .grpl2 .grpt b{display:block;font-size:17px;line-height:1.35;font-weight:600}#app .grpl2 .grpt small{display:block;font-size:13px;color:var(--mute)}
+#app .grpl2 .grbrs{margin:12px 0 0;border-top:1px solid var(--line)}
+#app .grpl2 .grbr{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:8px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;font-family:inherit;cursor:pointer}
+#app .grpl2 div.grbr{cursor:default}
+#app .grpl2 .grbn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--tint);color:var(--grbs);font-size:15px;font-weight:700}
+#app .grpl2 .grbr .grdisc{width:28px;height:28px;margin:0}
+#app .grpl2 .grsm{margin:4px 0 0;font-size:13px;line-height:1.45;color:var(--mute)}
+#app .grpl2 .grdr{min-height:56px;padding:0}
+@media (min-width:1024px){#app .grdk.grpl2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:24px;align-items:start}#app .grpl2 .grl>.grtabs{margin:0}}
+#app .grcmp .grcrs{display:flex;flex-direction:column;gap:10px}
+#app .grcmp .grcr{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:14px 16px;border:1px solid transparent;border-radius:16px;background:var(--card,#fff);box-shadow:var(--sh1,0 1px 3px rgba(10,31,61,.07));color:var(--ink);text-align:left;font-family:inherit;cursor:pointer}
+#app .grcmp .grcr.on{background:var(--tint);border-color:var(--grb)}
+#app .grcmp .grcr b{display:block;font-size:17px;line-height:1.35;font-weight:600}#app .grcmp .grcr small{display:block;margin-top:2px;font-size:15px;color:var(--mute)}
+#app .grcmp .grsech{margin:14px 0 0}
+#app h2.grmh{margin:18px 0 8px}
+#app .grmore{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;background:var(--card,#fff);overflow:hidden}
+#app .grmore>.grmr{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 16px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;font-family:inherit;cursor:pointer;box-sizing:border-box}
+#app .grmore>.grmr:first-child{border-top:0}
+#app .grmore .grghx{flex:1;min-width:0}#app .grmore .grmn{display:block;font-size:17px;line-height:1.35}#app .grmore .grmv{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:var(--mute);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#app .grmore .grchv{flex:none;display:inline-flex;color:var(--mute)}#app .grmore .grchv.open svg{transform:rotate(90deg)}
+#app .grmore>.grmb{padding:0 16px 14px;display:flex;flex-direction:column;gap:8px}#app .grmore>.grmb[hidden]{display:none}
+#app .grmore .grmlab{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#app .grmsw{cursor:default!important}
+#app .grsw{flex:none;position:relative;width:51px;height:31px;border-radius:999px;border:1.5px solid var(--field,#8696ad);box-sizing:border-box;background:var(--line);cursor:pointer;padding:0}
+#app .grsw i{position:absolute;top:1px;left:1px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
+#app .grsw[aria-checked="true"]{background:var(--grok);border-color:var(--grok)}#app .grsw[aria-checked="true"] i{transform:translateX(20px)}
+#app .grsw:focus-visible{outline:2px solid var(--grb);outline-offset:2px}
+#app button.grdel{display:block;margin:18px auto 8px!important;min-height:44px;padding:0 16px;border:0!important;background:none!important;box-shadow:none!important;color:var(--grbad);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;width:auto}
+#app .pzsave.grbar2{display:flex;gap:12px;align-items:stretch}#app .pzsave.grbar2>.grmd{flex:none;width:auto;min-width:120px;margin:0!important;padding:0 22px;border-radius:999px;border:1px solid var(--line);background:var(--card,#fff);color:var(--ink);text-align:center;min-height:50px;font-size:17px}#app .pzsave.grbar2>.go{flex:1;margin:0!important}
+@media (prefers-reduced-motion:reduce){#app .grsw i{transition:none}}
+#app .grm>section.grq{border:0!important;border-radius:20px;background:var(--card,#fff);box-shadow:var(--sh1,0 1px 3px rgba(10,31,61,.07))}
+#app .grqh{width:100%;box-sizing:border-box;align-self:stretch;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+#app .grqh>.grh{flex:1;min-width:0;font-size:22px!important;line-height:1.3;font-weight:700!important;letter-spacing:-.01em}
+#app .grqh>.grqa{flex:none;width:auto!important;margin-left:auto!important;min-height:44px;padding:0;border:0!important;background:none;color:var(--grb)!important;font-size:15px;font-weight:600;text-decoration:none!important;margin:0 0 0 auto!important}
+#app .grir{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line)}
+#app .grir>.gri{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;column-gap:10px;border-top:0!important;text-align:left}
+#app .grir>.gri>b,#app .grir>.gri>small{grid-column:1}#app .grir>.gri>.grchv{grid-column:2;grid-row:1/span 2;align-self:center;display:inline-flex;color:var(--mute)}
+#app .grir>.grmk,#app .grfbr .grlk{flex:none;min-height:44px;padding:0;border:0;background:none;color:var(--grbs);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;text-align:left}
+#app .grsm2{font-size:13px!important;line-height:1.45;color:var(--mute)}
+#app .grfbr{box-sizing:border-box;margin:0 0 12px;border-radius:20px;background:var(--card,#fff);box-shadow:var(--sh1,0 1px 3px rgba(10,31,61,.07))}
+#app .grfbr>button.opt{margin:0!important;box-shadow:none!important;border:0!important;border-radius:20px 20px 0 0;background:none!important}
+#app .grfbr>.grfu,#app .grfbr>.grfadd{display:flex;align-items:center;gap:6px;margin:0 16px!important;padding:10px 0 12px;border-top:1px solid var(--line)!important;width:calc(100% - 32px);box-sizing:border-box}
+#app .grfbr>.grfu{max-width:none!important;font-size:13px;font-weight:600;color:var(--mute)}
+#app .grget{box-sizing:border-box;margin:0 0 12px;padding:20px;border-radius:20px;background:var(--card,#fff);display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06)}
+#app .grget .grct{margin:0;font-size:22px!important;line-height:1.3;font-weight:700!important;letter-spacing:-.01em}#app .grget .grp{margin:0;font-size:15px;line-height:1.45;color:var(--mute)}
+#app .grget>.go{margin:4px 0 0!important;display:flex;align-items:center;justify-content:center;gap:10px}
+#app .grget>.grb{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:999px;border:1px solid var(--line);background:var(--card,#fff);color:var(--ink);font-family:inherit;font-size:17px;font-weight:600;cursor:pointer;width:100%;margin:0!important}
+@media (max-width:1023px){html.pzo #app .grm>section.grq:first-child{box-shadow:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06)}}
+@media (min-width:1024px){#app .grdk-sw .grrow{display:block}#app .grdk-sw .grrest{padding:0!important;background:none!important;box-shadow:none!important;border:0!important}#app .grdk-sw .grrest>.grsm2{margin:28px 4px 0!important}
+ #app .grrows>.grfbr{margin:0;border-radius:0;box-shadow:none;background:none;border-bottom:1px solid var(--line)}#app .grrows>.grfbr:last-child{border-bottom:0}
+ #app .grrows>.grfbr>button.opt{padding:14px 0 12px!important;border-bottom:0!important}#app .grrows>.grfbr>.grfu,#app .grrows>.grfbr>.grfadd{margin:0!important;width:100%}}
+@media (prefers-reduced-motion:reduce){#app .grringv{transition:none}}
+`;document.head.appendChild(st);
+}catch(e){console.error("pz gr2",e)}})();
+
+/* ---------- v621: the Appraisals redesign (design brief approved by the owner on 10 Dec 2026,
+   design/briefs/2026-12-10-appraisals/BRIEF.md; built overnight 11 Dec). Portfolio only, behind PZ_AP2 (patch578a).
+   The same data, a new arrangement:
+   - The pack page (pzAp2Pack, called by the core's apScreen for the pack itself): header line and figures; Your notes
+     (NotesBar, rows that open in place); From your portfolio (six rows); Before you meet (pay progression, share link,
+     appraiser's confirmation, each opening in place); More (Details, Finish and file, Discard); the bar (Create PDF
+     until the appraisal date, Finish and file from the day after). Computer: two columns.
+   - Appraisals home: the card for the one in progress.
+   - Start an appraisal / Details: two cards.
+   - Your questions: a row a question, one open at a time, Move up / Move down, dragging by the grip.
+   - Finish and file: one line, objectives as tick rows, one 760px column on a computer; the Filed moment after.
+   Everything the pages do (saving notes, the PDF, links, filing, discarding) is the existing code. ---------- */
+(function(){try{
+ if(window.PZ_ONLY!=="portfolio"||!window.PZ_AP2||typeof apS!=="function")return;
+ const DK=()=>!!(window.matchMedia&&matchMedia("(min-width:1024px)").matches);
+ const RM=()=>{try{return matchMedia("(prefers-reduced-motion:reduce)").matches}catch(e){return false}};
+ const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const SV=(d,s)=>`<svg aria-hidden="true" width="${s||18}" height="${s||18}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+ const IC={chev:'<path d="M9 5.5l6.5 6.5L9 18.5"/>',tick:'<path d="M6 12.5l4 4 8-9"/>',grip:'<circle cx="9" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.4" fill="currentColor" stroke="none"/>'};
+ const chev=`<span class="ap2chv" aria-hidden="true">${SV(IC.chev)}</span>`,tick=`<span class="ap2tk" aria-hidden="true">${SV(IC.tick,16)}</span>`;
+ /* today in UK time (the brief: "Days to go" counts whole days in UK time) */
+ const ukToday=()=>{try{if(window.__pzToday)return window.__pzToday;const p=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+"-"+p.month+"-"+p.day}catch(e){return isoD(new Date())}};
+ const days=(a,b)=>Math.round((Date.parse(b+"T12:00:00Z")-Date.parse(a+"T12:00:00Z"))/864e5);
+ const DAY=x=>/^\d{4}-\d{2}-\d{2}$/.test(String(x||""));
+ const short=d=>{try{return new Date(d+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"})}catch(e){return d}};
+ const long=d=>{try{return new Date(d+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}catch(e){return d}};
+ /* where the appraisal stands: before (no date, or the date not passed), on the day, after (from the day after) */
+ function stage(){const A=apS(),t=ukToday(),on=DAY(A.on)?A.on:"";return {on,t,after:!!on&&on<t,today:!!on&&on===t,left:on?days(t,on):null}}
+ window.pzApStage=stage;   /* for tests */
+ const nm=()=>apNm(apS().k);
+ function tell(t){let r=document.getElementById("ap2live");if(!r){r=document.createElement("div");r.id="ap2live";r.setAttribute("role","status");r.setAttribute("aria-live","polite");r.style.cssText="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)";document.body.appendChild(r)}r.textContent="";setTimeout(()=>{r.textContent=t},60)}
+ function notesBar(w,n){return `<div class="ap2bar" role="img" aria-label="${w} of ${n} notes written">${apQs().map(q=>`<span class="${String((S.ap||{})[q[0]]||"").trim()?"on":""}"></span>`).join("")}</div>`}
+ const open=new Set();let fmtOpen=false;
+ window.pzApTog=function(id){if(open.has(id))open.delete(id);else open.add(id);const b=document.getElementById("ap2r-"+id),g=document.getElementById("ap2g-"+id);
+  if(b&&g){const o=open.has(id);b.setAttribute("aria-expanded",String(o));g.hidden=!o;const c=b.querySelector(".ap2chv");if(c)c.classList.toggle("open",o);if(o){const ta=g.querySelector("textarea");if(ta&&id.indexOf("n-")===0)try{ta.focus({preventScroll:true})}catch(e){}}}else home()};
+ window.pzApNote=function(ta,k){try{apSet(k,ta.value)}catch(e){}const A=S.ap||{},b=document.getElementById("ap2r-n-"+k),v=String(ta.value||"").trim();
+  if(b){const sm=b.querySelector("small");if(sm)sm.textContent=v?pzCut(v,60):"Not started";const t=b.querySelector(".ap2end");if(t)t.innerHTML=v?tick:chev.replace("ap2chv","ap2chv"+(open.has("n-"+k)?" open":""))}
+  const Q=apQs(),w=Q.filter(q=>String(A[q[0]]||"").trim()).length;document.querySelectorAll(".ap2bar").forEach(x=>{x.outerHTML=notesBar(w,Q.length)});
+  document.querySelectorAll(".ap2wc").forEach(x=>{x.textContent=`${w} of ${Q.length} written`});
+  document.querySelectorAll('[data-ap2f="notes"] b').forEach(x=>{x.textContent=`${w} of ${Q.length}`})};
+ /* a row of a rows card: a button that opens what's under it, or one that goes somewhere */
+ const row=(id,name,val,o)=>{o=o||{};const op=open.has(id);const end=o.end!=null?o.end:o.go?chev:`<span class="ap2chv${op?" open":""}" aria-hidden="true">${SV(IC.chev)}</span>`;
+  if(o.go)return `<button type="button" class="ap2row${o.cls?" "+o.cls:""}" id="ap2r-${id}" onclick="${o.go}"${o.al?` aria-label="${E(o.al)}"`:""}><span class="ap2rt"><span class="ap2rn">${name}</span>${val!=null?`<small>${E(val)}</small>`:""}</span><span class="ap2end">${end}</span></button>`;
+  if(o.still)return `<div class="ap2row ap2still${o.cls?" "+o.cls:""}" id="ap2r-${id}"><span class="ap2rt"><span class="ap2rn">${name}</span>${val!=null?`<small>${E(val)}</small>`:""}</span></div>`;
+  return `<button type="button" class="ap2row${o.cls?" "+o.cls:""}" id="ap2r-${id}" aria-expanded="${op}" aria-controls="ap2g-${id}" onclick="pzApTog('${id}')"><span class="ap2rt"><span class="ap2rn">${name}</span>${val!=null?`<small>${E(val)}</small>`:""}</span><span class="ap2end">${end}</span></button><div class="ap2grp" id="ap2g-${id}"${op?"":" hidden"}>${o.body||""}</div>`};
+ const strip=(html,re)=>String(html||"").replace(re,"");
+
+ /* ---------- the pack page ---------- */
+ window.pzAp2Pack=function(){const A=apS(),st=stage(),N=nm(),rows=apRows(),X=xpStats(rows),f=apFrom(),to=apTo();
+  const Q=apQs(),w=Q.filter(q=>String(A[q[0]]||"").trim()).length,hrs=Math.round((X.min||0)/60);
+  let fb=0;try{fb=grFbAll().filter(x=>x.d>=f&&x.d<=to).length}catch(e){}let G={sw:[],gl:[]};try{G=grS()}catch(e){}
+  const who=String(A.apr||"").trim();
+  const line=st.on?(st.after?"Held on ":"")+long(st.on)+(who?" with "+who:"")+".":who?"With "+who+". No date set yet.":"No date set yet.";
+  const figs=st.on&&!st.after?[[String(st.left),st.today?"Today":"Days to go","days"],[w+" of "+Q.length,"Notes written","notes"],[String(X.n),"CPD entries","cpd"]]
+   :[[w+" of "+Q.length,"Notes written","notes"],[String(X.n),"CPD entries","cpd"],[String(hrs),"CPD hours","hrs"]];
+  const head0=head()+tabs()+bk("apBack()","Appraisals")+`<h1 style="font-size:1.5rem;margin:6px 0 2px">Your ${E(N)}</h1><p class="tag ap2ln" style="margin:0 0 8px">${E(line)}</p>`+
+   `<div class="nvst ap2fig" role="group" aria-label="Your ${E(N)} in numbers">${figs.map(x=>`<div data-ap2f="${x[2]}"><b>${E(x[0])}</b><span>${E(x[1])}</span></div>`).join("")}</div>`;
+  /* Your notes */
+  const notes=`<section class="ap2c ap2notes ap2raised" id="apnotes" aria-labelledby="ap2nh"><div class="ap2hd"><h2 id="ap2nh">Your notes</h2><button type="button" class="ap2lk" id="apqe" onclick="apQsOpen()">Edit questions</button></div>`+
+   notesBar(w,Q.length)+`<p class="ap2wc">${w} of ${Q.length} written</p><div class="ap2rows">`+
+   Q.map(([k,q,hint])=>{const v=String(A[k]||"").trim(),id="n-"+k;return row(id,E(q),v?pzCut(v,60):"Not started",{cls:"ap2q",end:v?tick:null,
+    body:(hint?`<p class="ap2hint">${E(hint)}</p>`:"")+`<textarea id="ap-${k}" class="cin" rows="4" maxlength="2000" aria-label="${E(q)}" oninput="pzApNote(this,'${k}')">${E(A[k]||"")}</textarea>`})}).join("")+`</div></section>`+
+   `<p class="ap2sm">Optional, and saved as you type. They go at the start of the pack.</p>`;
+  /* From your portfolio */
+  let pp="None chosen yet";try{const P=ppStats(rows);if(P.any)pp=PPL().filter(p=>P[p[0]].n).map(p=>p[1].split(" ")[0]+" "+P[p[0]].n).join(" · ")}catch(e){}
+  const port=`<section class="ap2c ap2port" aria-labelledby="ap2ph"><div class="ap2hd"><h2 id="ap2ph">From your portfolio</h2><button type="button" class="ap2lk" onclick="pzApDates()">Change dates</button></div><p class="ap2per">${E(long(f).replace(/ \d{4}$/,f.slice(0,4)===to.slice(0,4)?"":" "+f.slice(0,4)))} to ${E(long(to))}</p><div class="ap2rows">`+
+   row("p-cpd","CPD",null,{go:"apPortGo('cpd')",end:`<span class="ap2v">${X.n} ${X.n===1?"entry":"entries"} · ${hrs} hr</span>${chev}`,al:`CPD: ${X.n} entries, ${hrs} hours`})+
+   row("p-rf","Reflections",null,{go:"apPortGo('rf')",end:`<span class="ap2v">${X.refl} of ${X.n}</span>${chev}`,al:`Reflections: ${X.refl} of ${X.n}`})+
+   row("p-fb","Feedback",null,{go:"apPortGo('fb')",end:`<span class="ap2v">${fb} ${fb===1?"piece":"pieces"}</span>${chev}`,al:`Feedback: ${fb} ${fb===1?"piece":"pieces"}`})+
+   row("p-sw","SWOC",null,{go:"apPortGo('sw')",end:`<span class="ap2v">${G.sw.length} ${G.sw.length===1?"point":"points"}</span>${chev}`,al:`SWOC: ${G.sw.length} points`})+
+   row("p-gl","Goals",null,{go:"apPortGo('pl')",end:`<span class="ap2v">${(G.gl||[]).length}</span>${chev}`,al:`Goals: ${(G.gl||[]).length}`})+
+   row("p-pp","Four pillars",null,{go:"apPortGo('pp')",end:`<span class="ap2v">${E(pp)}</span>${chev}`,al:`Four pillars: ${pp}`})+`</div></section>`;
+  /* Before you meet */
+  const tk=A.k==="eng"||A.k==="wal"?["lt","tr"]:A.k==="sco"?["lt"]:[],ans=tk.filter(x=>A[x]).length;
+  let pay="";const core=apCore();
+  if(A.k&&core.pay){pay=row("b-pay","Pay progression checks",!tk.length?"About pay progression":ans===0?"Not answered":tk.length===1?"Answered":ans===1?"1 of 2 answered":"Both answered",{body:core.pay})}
+  let share="";if(core.share){const h=apShCur();share=row("b-sh","Share a read-only link",apShLive(h)?"Shared until "+short(String(h.x).slice(0,10)):"Not shared",{body:core.share})}
+  let conf="";if(core.conf){const L=(()=>{try{return apSoAns()}catch(e){return []}})(),cf=L.find(a=>a.out==="confirmed"&&a.ok),wt=(()=>{try{return apSoWait()}catch(e){return null}})();
+   if(!(st.on&&st.on<=st.t)&&!cf&&!wt&&!L.length)conf=row("b-so","Appraiser’s confirmation",st.on?`After your ${N} on ${short(st.on)}`:`Once your ${N} has a date`,{still:true});
+   else conf=row("b-so","Appraiser’s confirmation",cf?"Confirmed":wt?"Waiting for "+(wt.who||"your appraiser"):`Ask ${who||"your appraiser"} to confirm it took place`,{body:core.conf})}
+  const before=pay||share||conf?`<h2 class="sec ap2sec">${st.after?"After your "+E(N):"Before you meet"}</h2><div class="ap2c ap2rc"><div class="ap2rows">${pay}${share}${conf}</div></div>`:"";
+  /* More */
+  const det=[A.k?apKName(A.k).replace(/^NHS appraisal$/,"Appraisal"):"",st.on?long(st.on):"",who].filter(Boolean).join(" · ")||"Choose the type";
+  let dx={};try{dx=apDx||{}}catch(e){}
+  const more=`<h2 class="sec ap2sec">More</h2><div class="ap2c ap2rc"><div class="ap2rows">`+row("m-det","Details",det,{go:"apSuOpen('edit')"})+
+   (st.after?row("m-fmt","Format",A.fmt==="txt"?"Copy as text":"PDF document",{go:"pzApFmt()"}):row("m-fin",`Finish and file this ${E(N)}`,"After your meeting",{go:"apFinOpen()"}))+
+   `<button type="button" class="ap2row ap2dx${dx.arm?" on":""}" id="apdx" ${dx.busy?'disabled aria-busy="true"':""} onclick="apDxGo()"><span class="ap2rt"><span class="ap2rn">${dx.busy?"Discarding…":dx.arm?"Yes, discard this "+E(N):"Discard this "+E(N)}</span>${dx.arm?`<small>Tap again to delete your notes and details for this ${E(N)}. Your CPD, feedback, SWOC and goals stay as they are.</small>`:""}</span></button>`+
+   (dx.err?`<p class="fb bad" role="alert" style="margin:6px 16px">${E(dx.err)}</p>`:"")+`</div></div>`+
+   `<p class="ap2sm">Your employer’s appraisal form is the official record. Check the pack for patient details before you share it.</p>`;
+  /* the bar */
+  const txt=A.fmt==="txt",GO=txt?"Copy text":"Create PDF";
+  const bar=`<p id="cpm" class="tag" role="status">${E(XP.msg||"")}</p><div id="xprw">${xpReadyHtml("ap")}</div><div class="pzsave apbar ap2bar2" id="apbar">`+
+   (st.after?`<button class="opt apfmt" id="apfmt" ${XP.busy?"disabled":""} onclick="apGo()" aria-label="${txt?"Copy as text":"Create PDF"}"><span>${txt?"Text":"PDF"}</span><small>${txt?"Copy":"Create"}</small></button><button class="go xpgo ap2fin" onclick="apFinOpen()">Finish and file</button>`
+    :`<button class="opt apfmt" id="apfmt" aria-haspopup="dialog" aria-label="Format: ${txt?"Copy as text":"PDF document"}. Change" onclick="pzApFmt()"><span>${txt?"Text":"PDF"}</span><small>Change</small></button><button class="go xpgo" ${XP.busy?"disabled":""} onclick="apGo()">${GO}</button>`)+`</div>`;
+  const lob=(()=>{try{return apLobH()}catch(e){return ""}})(),rem=(()=>{try{return apRemIn()}catch(e){return ""}})();
+  if(DK())app.innerHTML=head0+`<div class="ap2dk">`+`<div class="ap2l">${rem}${port}${before}${more.replace('<p class="ap2sm">','<p class="ap2sm ap2off">')}${lob}</div><div class="ap2r"><div class="ap2panel">${notes.replace(" ap2raised","")}<p class="ap2sm">Your employer’s appraisal form is the official record. Check the pack for patient details before you share it.</p>${bar}</div></div></div>`;
+  else app.innerHTML=head0+rem+notes+lob+port+before+more+bar};
+ /* the parts of today's page that open in place, as the core draws them (pay progression, share, confirmation) */
+ function apCore(){const o={};try{const A=apS();const tri=(k,lab)=>{const v=A[k]||"";return `<div class="aphr"><div class="cfl" id="ap-${k}l">${lab}</div><button class="aph" aria-label="Why is this asked?" onclick="apHelp('${k}')"><span aria-hidden="true">?</span></button></div><div class="chipw" role="radiogroup" aria-labelledby="ap-${k}l">${[["y","Yes"],["n","Not yet"],["u","Not sure"]].map(([x,t])=>`<button class="chipb${v===x?" on":""}" role="radio" aria-checked="${v===x}" onclick="apTog('${k}','${x}')">${t}</button>`).join("")}</div>`};
+   const P={eng:"At a pay step, your manager checks that you've had an appraisal in the last 12 months and done your statutory and mandatory training (and that you have no formal capability process or live disciplinary sanction). Your manager confirms it, not Phyzly. These are just your own notes.",
+    wal:"At a pay step, your manager checks that you've had a PADR in the last 12 months and done your statutory and mandatory training (and that you have no formal capability process or live disciplinary sanction). Your manager confirms it, not Phyzly. These are just your own notes.",
+    sco:"In NHS Scotland your increment is normally automatic. It can be paused only if you're at stage 2 or beyond of a formal capability process, or if you've chosen not to do required statutory and mandatory training in time. Your appraisal should happen at least once a year and is recorded on Turas Appraisal, but it isn't a pay condition. Your employer decides this, not Phyzly. These are just your own notes.",
+    ni:"In Health and Social Care, you move up a pay point once you've served the set time, as long as your performance is satisfactory and you show the knowledge and skills for your post (your KSF outline). There's no fixed checklist to tick here. Your employer decides this, not Phyzly."};
+   if(P[A.k])o.pay=`<p class="ap2hint">${E(P[A.k])}</p>`+(A.k==="eng"?tri("lt","Statutory and mandatory training done?")+tri("tr","Appraisal in the last 12 months?"):A.k==="wal"?tri("lt","Statutory and mandatory training done?")+tri("tr","PADR in the last 12 months?"):A.k==="sco"?tri("lt","Statutory and mandatory training done?"):"");
+   const sh=apShOn()?apShH():"";if(sh)o.share=strip(sh,/^<div class="sec">Share by link<\/div>/);
+   const so=soOn()?apSoH():"";if(so)o.conf=strip(so,/^<div class="sec">Appraiser's confirmation by link<\/div>/)}catch(e){console.error("ap2 core",e)}return o}
+ const PPL=()=>{try{return PP}catch(e){return []}};
+ window.pzApFmt=function(){const A=apS(),txt=A.fmt==="txt";const o=(on,t,s,v)=>`<button class="opt"${on?' aria-current="true"':""} data-close onclick="apSet('fmt','${v}');XP.ready=null;home()"><span><b>${t}</b><small style="display:block;color:var(--mute);font-weight:500">${s}</small></span>${on?'<span aria-hidden="true">✓</span>':""}</button>`;
+  pzSheet(`<h2 style="margin:6px 0 4px;font-size:1.25rem">Format</h2><div class="cftyl" role="group" aria-label="Format">${o(!txt,"PDF document","To read, print or send to your appraiser.","pdf")+o(txt,"Copy as text","To paste into your employer's appraisal form.","txt")}</div>`,"Format","apfmt")};
+ window.pzApDates=function(){apSuOpen("edit");setTimeout(()=>{const x=document.getElementById("ap-sf");if(x)try{x.focus();x.scrollIntoView({block:"center"})}catch(e){}},80)};
+ window.apPortGo=function(k){try{if(k==="cpd"||k==="rf"){tab="cpd";pf="cpd";cp={v:"list",x:"cpd"};cf=null;home();window.scrollTo(0,0);return}if(k==="pp"){ppHelp();return}openGr(k)}catch(e){console.error(e)}};
+
+ /* ---------- Appraisals home: the card for the one in progress ---------- */
+ function homeCard(){open.clear();const a=document.getElementById("app"),c=a&&a.querySelector("#apcont");
+  if(a)[...a.querySelectorAll(".note")].forEach(n=>{if(/official record/.test(n.textContent||"")){const p=document.createElement("p");p.className="ap2sm";p.textContent=(n.textContent||"").replace(/\s+/g," ").trim();n.replaceWith(p)}});
+  if(!c||c.dataset.ap2)return;c.dataset.ap2="1";const A=apS(),st=stage(),N=apNm(A.k),Q=apQs(),w=Q.filter(q=>String(A[q[0]]||"").trim()).length,who=String(A.apr||"").trim();
+  let left="";if(st.on&&!st.after){const d=st.left;left=d===0?"today":d<14?`${d} ${d===1?"day":"days"} to go`:`${Math.round(d/7)} weeks to go`}
+  const sub=[st.on?(st.after?"Held on ":"")+long(st.on)+(who?" with "+who:""):who?"With "+who:"",left].filter(Boolean).join(" · ");
+  c.classList.add("ap2home");c.innerHTML=`<b class="ap2ht">Your ${E(N)}</b>${sub?`<small class="ap2hs">${E(sub)}</small>`:""}${notesBar(w,Q.length)}<small class="ap2wc">${w} of ${Q.length} notes written</small><span class="go apgo">Continue</span>`;
+  c.setAttribute("aria-label",`Your ${N}. ${sub?sub+". ":""}${w} of ${Q.length} notes written. Continue`)}
+
+ /* ---------- Start an appraisal / Details: two cards ---------- */
+ function setup(){const a=document.getElementById("app");if(!a||a.querySelector(".ap2su"))return;const xs=a.querySelector('.xpfs[aria-labelledby="ap-skl"]');if(!xs)return;const lab=document.getElementById("ap-skl");
+  const c1=document.createElement("section");c1.className="ap2c ap2su ap2raised";c1.setAttribute("aria-labelledby","ap2suh");c1.innerHTML=`<h2 id="ap2suh">Which appraisal?</h2>`;lab.before(c1);lab.remove();xs.setAttribute("aria-labelledby","ap2suh");xs.classList.add("ap2radio");c1.appendChild(xs);
+  [...xs.querySelectorAll("button.xpf")].forEach(b=>{const on=b.classList.contains("on");const k=b.querySelector(".xpk");if(k)k.outerHTML=`<span class="ap2rd${on?" on":""}" aria-hidden="true">${on?SV(IC.tick,14):""}</span>`});
+  const c2=document.createElement("section");c2.className="ap2c ap2su2";c2.setAttribute("aria-labelledby","ap2su2h");c2.innerHTML=`<h2 id="ap2su2h">Dates and appraiser</h2>`;c1.after(c2);
+  let n=c2.nextElementSibling;const stop=x=>!x||x.matches(".pzsave,.pzfoot")||x.id==="ap-sql";
+  while(!stop(n)){const nx=n.nextElementSibling;c2.appendChild(n);n=nx}
+  const per=[...c2.querySelectorAll("p.tag")].find(p=>/^Usually the 12 months/.test(p.textContent||""));if(per)per.textContent="Usually the 12 months since your last one. Leave To empty to run up to your appraisal date.";
+  const q=document.getElementById("ap-sql");if(q){const c3=document.createElement("section");c3.className="ap2c ap2su3";q.before(c3);let m=q;while(m&&!m.matches(".pzsave,.pzfoot")){const nx=m.nextElementSibling;c3.appendChild(m);m=nx}}}
+
+ /* ---------- Your questions: a row a question, one open at a time, Move up / Move down, drag by the grip ---------- */
+ let qOpen=-1;
+ function questions(){const a=document.getElementById("app"),ol=a&&a.querySelector("ol.apql");if(!ol||ol.dataset.ap2)return;ol.dataset.ap2="1";const f=apQe;if(!f)return;const A=S.ap||{},N=f.qs.length;
+  if(qOpen>=N)qOpen=-1;const ie=f.ierr&&/^apq-(\d+)$/.exec(String(f.ierr.id||""));if(ie&&+ie[1]<N)qOpen=+ie[1];
+  const intro=[...a.querySelectorAll("p.tag")].find(p=>/^Match your employer/.test(p.textContent||""));if(intro)intro.textContent="Match your employer’s form. Each note stays with its question.";
+  const card=document.createElement("section");card.className="ap2c ap2qs ap2raised";card.setAttribute("aria-label","Your questions");ol.before(card);
+  [...ol.children].forEach((li,i)=>{const ta=li.querySelector("textarea"),bt=li.querySelector(".apqb"),lab=li.querySelector("label");const q=f.qs[i];if(!ta||!q)return;
+   const has=String(A[q[0]]||"").trim(),op=qOpen===i,t=String(ta.value||"").trim()||"New question";
+   const r=document.createElement("div");r.className="ap2qr"+(op?" open":"");r.dataset.i=i;
+   r.innerHTML=`<span class="ap2grip" draggable="true" aria-hidden="true" title="Drag to move">${SV(IC.grip)}</span><button type="button" class="ap2row ap2qb" id="ap2q-${i}" aria-expanded="${op}" aria-controls="ap2qg-${i}"><span class="ap2rt"><span class="ap2rn">${E(t)}</span>${has?"<small>Has a note</small>":""}</span><span class="ap2end"><span class="ap2chv${op?" open":""}" aria-hidden="true">${SV(IC.chev)}</span></span></button>`;
+   const g=document.createElement("div");g.className="ap2grp ap2qg";g.id="ap2qg-"+i;g.hidden=!op;if(lab){lab.classList.add("ap2vh");lab.textContent="Question "+(i+1);g.appendChild(lab)}g.appendChild(ta);
+   const ie=li.querySelector(".fbinl,.ierr,[id$='-e']");if(ie&&ie!==ta)g.appendChild(ie);
+   if(bt){const up=bt.querySelector("#apqu-"+i),dn=bt.querySelector("#apqd-"+i),rm=bt.querySelector("#apqx-"+i);
+    if(up){up.textContent="Move up";up.setAttribute("aria-label","Move question "+(i+1)+" up");up.onclick=null;up.removeAttribute("onclick");up.addEventListener("click",()=>move(i,-1))}
+    if(dn){dn.textContent="Move down";dn.setAttribute("aria-label","Move question "+(i+1)+" down");dn.removeAttribute("onclick");dn.addEventListener("click",()=>move(i,1))}
+    if(rm)rm.classList.add("ap2rm");bt.classList.add("ap2qbt");g.appendChild(bt)}
+   r.querySelector(".ap2qb").addEventListener("click",()=>{try{apQeRd()}catch(e){}qOpen=qOpen===i?-1:i;home();setTimeout(()=>{const b=document.getElementById("ap2q-"+i);if(b)try{b.focus({preventScroll:true})}catch(e){}if(qOpen===i){const x=document.getElementById("apq-"+i);if(x)try{x.focus()}catch(e){}}},30)});
+   ta.addEventListener("input",()=>{const n=r.querySelector(".ap2rn");if(n)n.textContent=ta.value.trim()||"New question"});
+   card.appendChild(r);card.appendChild(g)});
+  const add=a.querySelector(".apqadd");if(add){add.className="ap2lk ap2qadd";add.innerHTML="+ Add a question";add.addEventListener("click",()=>{qOpen=apQe.qs.length},true);card.appendChild(add)}
+  ol.remove();
+  /* under the card: Save as a template (opens in place) and Use the standard questions */
+  const std=a.querySelector(".apqstd"),tsec=[...a.querySelectorAll("div.sec")].find(x=>/^Save as a template/.test(x.textContent||""));
+  const rc=document.createElement("div");rc.className="ap2c ap2rc ap2qmore";card.after(rc);const rr=document.createElement("div");rr.className="ap2rows";rc.appendChild(rr);
+  if(tsec){const op=open.has("q-tpl");rr.insertAdjacentHTML("beforeend",`<button type="button" class="ap2row" id="ap2r-q-tpl" aria-expanded="${op}" aria-controls="ap2g-q-tpl" onclick="pzApTog('q-tpl')"><span class="ap2rt"><span class="ap2rn">Save as a template</span><small>To choose when you start your next appraisal</small></span><span class="ap2end"><span class="ap2chv${op?" open":""}" aria-hidden="true">${SV(IC.chev)}</span></span></button><div class="ap2grp" id="ap2g-q-tpl"${op?"":" hidden"}></div>`);
+   const g=rr.querySelector("#ap2g-q-tpl");let n=tsec.nextElementSibling;tsec.remove();while(n&&!n.matches(".pzsave,.pzfoot,div.cfl")){const nx=n.nextElementSibling;g.appendChild(n);n=nx}}
+  if(std){const p=std.parentElement;rr.insertAdjacentHTML("beforeend",`<button type="button" class="ap2row" id="ap2r-q-std" onclick="apQeStd()"><span class="ap2rt"><span class="ap2rn">Use the standard questions</span><small>Put back the ${AP_Q.length} standard questions</small></span><span class="ap2end">${chev}</span></button>`);if(p&&p.matches("p"))p.remove();else std.remove()}
+  /* dragging by the grip */
+  let from=-1;card.querySelectorAll(".ap2grip").forEach(gr=>{const r=gr.closest(".ap2qr");
+   gr.addEventListener("dragstart",e=>{from=+r.dataset.i;try{e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",String(from))}catch(x){}r.classList.add("drag")});
+   gr.addEventListener("dragend",()=>r.classList.remove("drag"))});
+  card.querySelectorAll(".ap2qr").forEach(r=>{r.addEventListener("dragover",e=>{if(from<0)return;e.preventDefault();r.classList.add("over")});r.addEventListener("dragleave",()=>r.classList.remove("over"));
+   r.addEventListener("drop",e=>{e.preventDefault();r.classList.remove("over");const to=+r.dataset.i;if(from>=0&&to!==from)moveTo(from,to);from=-1})});
+  /* touch: press and hold the grip, move, let go */
+  card.querySelectorAll(".ap2grip").forEach(gr=>{const r=gr.closest(".ap2qr");let ty=null;
+   gr.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")return;ty=e.clientY;try{gr.setPointerCapture(e.pointerId)}catch(x){}r.classList.add("drag")});
+   gr.addEventListener("pointerup",e=>{if(ty==null)return;r.classList.remove("drag");const L=[...card.querySelectorAll(".ap2qr")];const tgt=L.find(x=>{const b=x.getBoundingClientRect();return e.clientY>=b.top&&e.clientY<b.bottom});ty=null;if(tgt&&tgt!==r)moveTo(+r.dataset.i,+tgt.dataset.i)});
+   gr.addEventListener("pointercancel",()=>{ty=null;r.classList.remove("drag")})})}
+ function moveTo(i,j){try{apQeRd()}catch(e){}const f=apQe;if(!f||j<0||j>=f.qs.length||i===j)return;const x=f.qs.splice(i,1)[0];f.qs.splice(j,0,x);f.del=null;if(qOpen===i)qOpen=j;else if(qOpen>=0){if(i<qOpen&&j>=qOpen)qOpen--;else if(i>qOpen&&j<=qOpen)qOpen++}home();tell(`Question ${i+1} moved to ${j+1}`)
+  setTimeout(()=>{const b=document.getElementById("ap2q-"+j);if(b)try{b.focus({preventScroll:true})}catch(e){}},30)}
+ function move(i,d){const j=i+d;if(!apQe||j<0||j>=apQe.qs.length)return;moveTo(i,j);setTimeout(()=>{const b=document.getElementById((d<0?"apqu-":"apqd-")+j);if(b&&!b.disabled)try{b.focus()}catch(e){}},40)}
+ window.pzApMove=moveTo;
+
+ /* ---------- Finish and file: objectives as tick rows ---------- */
+ function obList(f){if(!Array.isArray(f.obl)){f.obl=String(f.ob||"").split(/\n+/).map(x=>x.replace(/^\s*(?:[-*•]|\d+[.)])\s*/,"").trim()).filter(Boolean).slice(0,10).map(t=>({t,on:true}))}return f.obl}
+ function obSync(){const f=apFin;if(!f||!Array.isArray(f.obl))return;const fd=document.getElementById("ap-fd");if(fd)f.on=fd.value;document.querySelectorAll("#ap2obs .ap2ob").forEach((r,i)=>{const t=r.querySelector("input.ap2obt");if(t&&f.obl[i])f.obl[i].t=t.value.slice(0,200)});
+  f.ob=f.obl.filter(x=>x.on&&String(x.t||"").trim()).map(x=>String(x.t).replace(/\n+/g," ").trim()).join("\n")}
+ window.pzApObT=function(i){obSync();const f=apFin;if(!f||!f.obl[i])return;f.obl[i].on=!f.obl[i].on;obSync();home();setTimeout(()=>{const b=document.getElementById("ap2obk-"+i);if(b)try{b.focus()}catch(e){}},30)};
+ window.pzApObAdd=function(){obSync();const f=apFin;if(!f)return;if(f.obl.length>=10){f.err="Up to 10 objectives. Combine some, or add the rest to your Development plan afterwards.";home();return}f.obl.push({t:"",on:true});obSync();home();setTimeout(()=>{const x=document.getElementById("ap2obt-"+(f.obl.length-1));if(x)try{x.focus()}catch(e){}},30)};
+ function finish(){const a=document.getElementById("app"),fo=document.getElementById("ap-fo");if(!a||!fo||a.querySelector("#ap2obs"))return;const f=apFin;if(!f)return;const N=nm(),L=obList(f);
+  const h1=a.querySelector("h1"),ln=h1&&h1.nextElementSibling;if(ln&&ln.matches("p.tag"))ln.textContent="Keeps a fixed copy and adds your objectives to your goals.";
+  const lab=a.querySelector('label[for="ap-fo"]'),hint=lab&&lab.nextElementSibling&&lab.nextElementSibling.matches("p.tag")?lab.nextElementSibling:null;
+  const fromNote=apQs().some(q=>q[0]==="next")&&String((S.ap||{}).next||"").trim();
+  const box=document.createElement("div");box.id="ap2obs";box.className="ap2obs";
+  box.innerHTML=`<div class="cfl" id="ap2obh">Objectives you agreed</div><p class="ap2hint">Each ticked one becomes a goal in your development plan.</p><div class="ap2obl" role="group" aria-labelledby="ap2obh">`+
+   L.map((o,i)=>`<div class="ap2ob${o.on?" on":""}"><button type="button" class="ap2obk" id="ap2obk-${i}" role="checkbox" aria-checked="${!!o.on}" aria-label="${E(o.t||"New objective")}" onclick="pzApObT(${i})"><span class="ap2box" aria-hidden="true">${o.on?SV(IC.tick,16):""}</span></button><input class="ap2obt cin" id="ap2obt-${i}" maxlength="200" value="${E(o.t)}" aria-label="Objective ${i+1}" placeholder="An objective you agreed" oninput="this.closest('.ap2ob').querySelector('.ap2obk').setAttribute('aria-label',this.value||'New objective')"></div>`).join("")+`</div>`+
+   (L.length<10?`<button type="button" class="ap2lk ap2obadd" onclick="pzApObAdd()">+ Add an objective</button>`:"");
+  fo.before(box);fo.hidden=true;fo.setAttribute("aria-hidden","true");fo.tabIndex=-1;if(lab)lab.remove();if(hint)hint.remove();
+  const sm=document.createElement("p");sm.className="ap2sm";sm.textContent=(fromNote?"Suggested from your note on next year; change them to what you agreed. ":"")+`A fixed copy is kept under Finished appraisals, ready to open or send again. This ${N} then empties, ready for next year, keeping the type, appraiser and questions.`;
+  const bar=document.getElementById("apfinbar");
+  /* one card, then the small print, then the bar */
+  const card=document.createElement("section");card.className="ap2c ap2fin ap2raised";const first=a.querySelector('label[for="ap-fd"]');if(first){first.before(card);let n=first;while(n&&n!==bar&&!n.matches(".pzfoot")){const nx=n.nextElementSibling;card.appendChild(n);n=nx}}
+  card.after(sm);a.classList.add("ap2finpg");
+  box.querySelectorAll("input.ap2obt").forEach(x=>x.addEventListener("input",obSync))}
+ /* reading the objectives before filing: the core reads #ap-fo */
+ {const r0=apFinRd;apFinRd=function(){try{obSync();const fo=document.getElementById("ap-fo");if(fo&&apFin&&Array.isArray(apFin.obl))fo.value=apFin.ob}catch(e){}return r0.apply(this,arguments)};window.apFinRd=apFinRd}
+ /* after filing: the Filed moment */
+ {const g0=apFinGo;apFinGo=async function(){const n0=apPast().length,A=apS(),Q=apQs(),w=Q.filter(q=>String(A[q[0]]||"").trim()).length;let n=0;try{n=xpStats(apRows()).n}catch(e){}
+   const N=apNm(A.k),gl0=(()=>{try{return grS().gl.length}catch(e){return 0}})();
+   const r=await g0.apply(this,arguments);
+   try{const P=apPast();if(P.length>n0||(P[0]&&P[0].at===ukToday()&&!apOn())){if(apFin)return r;const ng=Math.max(0,(()=>{try{return grS().gl.length}catch(e){return 0}})()-gl0);filed(N,w,n,ng,P[0]&&P[0].id)}}catch(e){console.error("ap2 filed",e)}
+   return r};window.apFinGo=apFinGo}
+ function filed(N,w,n,g,id){document.querySelectorAll("#apfiled").forEach(x=>x.remove());let quiet=false;try{quiet=S.celeb==="quiet"}catch(e){}
+  const d=document.createElement("div");d.id="apfiled";d.className=RM()||quiet?"rm":"";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","apfh");
+  d.innerHTML=`<div class="apfin2"><span class="apfok" aria-hidden="true"><svg viewBox="0 0 24 24" width="44" height="44"><path d="M6.5 12.5l3.6 3.6 7.4-7.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h2 id="apfh" tabindex="-1">${E(N)} filed</h2><p>A fixed copy is in Finished appraisals, and your objectives are in your goals.</p><div class="apfig3"><div><b>${w}</b><span>${w===1?"note":"notes"} written</span></div><div><b>${n}</b><span>CPD ${n===1?"entry":"entries"}</span></div><div><b>${g}</b><span>new ${g===1?"goal":"goals"}</span></div></div></div><div class="apfbt"><button type="button" class="apfdn" onclick="pzApFiledX()">Done</button><button type="button" class="apfsee" onclick="pzApFiledX('${E(id||"")}')">See the filed copy</button></div>`;
+  document.body.appendChild(d);d.__prev=document.activeElement;const app=document.getElementById("app"),nav=document.getElementById("nav");[app,nav].forEach(x=>{if(x){x.setAttribute("inert","");x.dataset.apinert="1"}});
+  setTimeout(()=>{const h=d.querySelector("#apfh");if(h)try{h.focus({preventScroll:true})}catch(e){}},50);
+  d.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();pzApFiledX()}if(e.key==="Tab"){const L=[...d.querySelectorAll("button")],i=L.indexOf(document.activeElement);e.preventDefault();L[i<0?(e.shiftKey?L.length-1:0):(i+(e.shiftKey?-1:1)+L.length)%L.length].focus()}});
+  setTimeout(()=>document.querySelectorAll(".toast").forEach(t=>t.remove()),0)}
+ window.pzApFiledX=function(id){const d=document.getElementById("apfiled");document.querySelectorAll("[data-apinert]").forEach(x=>{x.removeAttribute("inert");delete x.dataset.apinert});if(d)d.remove();
+  open.clear();if(id&&apPast().some(r=>r.id===id))apGo2("past:"+id);else try{apGo2("home")}catch(e){apHome()}
+  setTimeout(()=>{const h=document.querySelector("#app h1");if(h){h.tabIndex=-1;try{h.focus({preventScroll:true})}catch(e){}}},80)};
+ window.pzApFiled=filed;   /* for tests */
+
+ /* ---------- after each draw ---------- */
+ {const s0=apScreen;apScreen=function(){if(apv!=="qs")qOpen=-1;const ae=document.activeElement,keep=ae&&ae.id&&/^(ap-|apq-|ap2obt-)/.test(ae.id)&&typeof ae.selectionStart==="number"?{id:ae.id,a:ae.selectionStart,b:ae.selectionEnd}:null;const r=s0.apply(this,arguments);
+   if(keep)setTimeout(()=>{const x=document.getElementById(keep.id);if(x&&document.activeElement===x)try{x.setSelectionRange(keep.a,keep.b)}catch(e){}else if(x&&(document.activeElement===document.body||!document.activeElement))try{x.focus({preventScroll:true});x.setSelectionRange(keep.a,keep.b)}catch(e){}},0);try{if(apv==="home")homeCard();else if(apv==="setup")setup();else if(apv==="qs")questions();else if(apv==="fin")finish()}catch(e){console.error("ap2",e)}try{post()}catch(e){}return r};window.apScreen=apScreen}
+ /* one-off notices don't belong on the pack page */
+ {const h0=window.home;window.home=function(){const r=h0.apply(this,arguments);try{post()}catch(e){console.error("ap2 post",e)}return r};try{home=window.home}catch(e){}}
+ function post(){const a=document.getElementById("app");if(!a)return;const on=typeof cp!=="undefined"&&cp.x==="ap"&&cp.v==="export"&&tab==="cpd"&&pf==="cpd"&&apv==="edit"&&!!a.querySelector(".ap2notes");
+  a.classList.toggle("ap2pg",on);a.classList.toggle("ap2finpg",!!a.querySelector("#ap2obs"));if(!on)return;a.querySelectorAll("#pzachh").forEach(x=>x.remove());
+  const band=a.querySelector(":scope>.nvband"),fg=a.querySelector(":scope>.ap2fig");if(band&&fg){band.appendChild(fg);fg.classList.add("pzfg")}
+  const f2=a.querySelector(":scope>.nvband>.ap2fig");if(f2)f2.querySelectorAll(".pzwc").forEach(w=>{[...w.children].forEach(c=>{c.classList.remove("pzct","pzcc","pzcp","pzcm");w.before(c)});w.remove()})}
+ {let t=0;try{new MutationObserver(()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;try{post()}catch(e){}})}).observe(document.getElementById("app")||document.body,{childList:true})}catch(e){}}
+
+ const st=document.createElement("style");st.id="pzap2css";st.textContent=`
+:root{--ap2b:#1a6bff;--ap2bs:#1458d6;--ap2bad:#b42318;--ap2bar:#0a1f3d;--ap2trk:#dce4f0;--ap2tick:#fff}
+@media (prefers-color-scheme:dark){html.clin:root:not([data-theme="light"]){--ap2b:#5ca3ff;--ap2bs:#5ca3ff;--ap2bad:#ff8f88;--ap2bar:var(--ink);--ap2trk:#3d6296;--ap2tick:#0a1f3d}}
+html.clin[data-theme="dark"]{--ap2b:#5ca3ff;--ap2bs:#5ca3ff;--ap2bad:#ff8f88;--ap2bar:var(--ink);--ap2trk:#3d6296;--ap2tick:#0a1f3d}
+#app .ap2c{box-sizing:border-box;margin:0 0 16px;padding:20px;border-radius:20px;background:var(--card,#fff);color:var(--ink);box-shadow:var(--sh1,0 1px 3px rgba(10,31,61,.07))}
+html.pzo #app .ap2raised{box-shadow:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06)}
+@media (prefers-color-scheme:dark){html.clin:root:not([data-theme="light"]) #app .ap2raised{box-shadow:0 8px 24px rgba(0,0,0,.35)}}html.clin[data-theme="dark"] #app .ap2raised{box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#app .ap2c h2{margin:0;font-size:22px!important;line-height:1.3!important;font-weight:700!important;letter-spacing:-.01em}
+#app .ap2hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+#app .ap2lk{flex:none;min-height:44px;padding:0;border:0;background:none;color:var(--ap2b);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;text-align:left}
+#app .ap2bar{display:flex;gap:4px;margin:10px 0 0}#app .ap2bar>span{flex:1;height:6px;border-radius:3px;background:var(--ap2trk)}#app .ap2bar>span.on{background:var(--ap2bar)}
+#app .ap2wc{display:block;margin:8px 0 0;font-size:13px;line-height:1.4;color:var(--mute)}
+#app .ap2per{margin:2px 0 0;font-size:13px;color:var(--mute)}
+#app .ap2rows{margin:10px 0 0}
+#app .ap2rc{padding:0 16px}#app .ap2rc>.ap2rows{margin:0}
+#app .ap2row{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;font-family:inherit;cursor:pointer;box-sizing:border-box}
+#app .ap2rows>.ap2row:first-child{border-top:0}#app .ap2notes .ap2rows>.ap2row:first-child,#app .ap2port .ap2rows>.ap2row:first-child{border-top:1px solid var(--line)}
+#app .ap2still{cursor:default}
+#app .ap2rt{flex:1;min-width:0}#app .ap2rn{display:block;font-size:17px;line-height:1.35}#app :is(.ap2q,.ap2qb) .ap2rn{font-weight:600}
+#app .ap2rt small{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .ap2end{flex:none;display:inline-flex;align-items:center;gap:8px;color:var(--mute)}#app .ap2v{font-size:15px;color:var(--mute)}
+#app .ap2chv{display:inline-flex}#app .ap2chv.open svg{transform:rotate(90deg)}#app .ap2tk{display:inline-flex;color:var(--mute)}
+#app .ap2grp{padding:0 0 14px;display:flex;flex-direction:column;gap:8px}#app .ap2grp[hidden]{display:none}
+#app .ap2hint{margin:0;font-size:15px;line-height:1.45;color:var(--mute)}
+#app .ap2sm{margin:0 4px 16px;font-size:13px;line-height:1.45;color:var(--mute)}
+#app .ap2sec{margin:8px 0 8px}
+#app .ap2dx .ap2rn{color:var(--ap2bad);font-weight:600}#app .ap2dx.on .ap2rn{font-weight:700}
+#app .ap2dx small{white-space:normal!important}
+#app>.nvband>.nvst.ap2fig{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 0!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;min-height:0!important;position:relative;z-index:1}
+#app>.nvband>.nvst.ap2fig>*{display:block;padding:0!important;margin:0!important;background:none!important;border:0!important;text-align:left;color:#fff;min-width:0}
+#app>.nvband>.nvst.ap2fig b{display:block;font-size:22px!important;line-height:1.25!important;font-weight:700!important;color:#fff!important}
+#app>.nvband>.nvst.ap2fig span{display:block;margin-top:2px;font-size:13px!important;line-height:1.45!important;color:#b8c4d6!important;font-weight:400!important}
+@media (min-width:1024px){html.pzo body.pznv:not(#pz-no) #app.ap2pg>:is(.ap2dk,.nvband){max-width:none}
+ #app>.nvband>.nvst.ap2fig{display:flex!important;gap:36px;margin:0!important}#app>.nvband>.nvst.ap2fig b{font-size:24px!important}
+ #app .ap2dk{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:40px;align-items:start}
+ #app .ap2panel{box-sizing:border-box;padding:12px 12px 0;border-radius:20px;background:var(--card,#fff);box-shadow:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06);position:sticky;top:16px}
+ #app .ap2panel>.ap2notes{box-shadow:none!important;margin:0}#app .ap2panel>.ap2sm{margin:0 20px 12px}
+ #app .ap2panel>.apbar{position:static!important;margin:0 -12px!important;padding:16px 32px!important;border-top:1px solid var(--line);border-radius:0 0 20px 20px;background:var(--card,#fff)!important;box-shadow:none!important}
+ #app .ap2panel>#cpm,#app .ap2panel>#xprw{margin-left:20px;margin-right:20px}#app .ap2l .ap2off{display:none}}
+#app .ap2bar2{display:flex;gap:12px;align-items:stretch}
+#app button.ap2home{display:block;text-align:left;padding:18px 20px}#app .ap2home .ap2ht{display:block;font-size:22px;line-height:1.3;font-weight:700}#app .ap2home .ap2hs{display:block;margin-top:4px;font-size:15px;color:var(--mute)}#app .ap2home .apgo{margin-top:14px!important;text-align:center!important;display:flex!important;align-items:center;justify-content:center}
+#app .ap2su h2,#app .ap2su2 h2{margin:0 0 8px}
+#app .ap2radio{display:flex!important;flex-direction:column;gap:0!important;margin:0!important}
+#app .ap2radio>button.xpf{display:flex!important;align-items:center;gap:12px;min-height:64px;margin:0!important;padding:12px 0!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;background:none!important;box-shadow:none!important;text-align:left}
+#app .ap2radio>button.xpf:first-child{border-top:0!important}#app .ap2radio .xpt{flex:1}#app .ap2radio .xpt b{font-size:17px}#app .ap2radio .xpt small{font-size:15px;color:var(--mute)}
+#app .ap2rd{flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:1.75px solid var(--field,#8696ad);box-sizing:border-box;color:#fff}
+#app .ap2rd.on{background:var(--ap2b);border-color:var(--ap2b)}
+#app .ap2qs{padding:6px 16px 8px}
+#app .ap2qr{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line)}#app .ap2qs>.ap2qr:first-child{border-top:0}
+#app .ap2qr>.ap2qb{border-top:0!important;min-height:60px}#app .ap2qr.over{box-shadow:inset 0 2px 0 var(--ap2b)}#app .ap2qr.drag{opacity:.55}
+#app .ap2grip{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;min-height:44px;color:var(--field,#8696ad);cursor:grab;touch-action:none}
+#app .ap2qg{padding:0 0 14px 36px}#app .ap2qbt{display:flex;flex-wrap:wrap;gap:8px}#app .ap2qbt>button{width:auto!important;min-height:44px;margin:0!important;padding:0 16px!important;border-radius:999px!important}
+#app .ap2qbt>.ap2rm{border:0!important;background:none!important;box-shadow:none!important;color:var(--ap2bad)!important;font-weight:600}
+#app .ap2qadd{display:block;margin:4px 0 0}
+#app .ap2vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#app .ap2qmore .ap2grp{padding-bottom:14px}
+#app .ap2fin{display:flex;flex-direction:column;gap:8px}
+#app .ap2obl{border-top:1px solid var(--line);margin-top:4px}
+#app .ap2ob{display:flex;align-items:center;gap:10px;min-height:56px;border-bottom:1px solid var(--line)}
+#app .ap2obk{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-left:-10px;padding:0;border:0;background:none;cursor:pointer}
+#app .ap2box{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;border:1.5px solid var(--field,#8696ad);box-sizing:border-box;color:#fff}
+#app .ap2ob.on .ap2box{background:var(--ap2bar);border-color:var(--ap2bar);color:var(--ap2tick)}
+#app .ap2obt{flex:1;min-width:0;border:0!important;background:none!important;box-shadow:none!important;padding:8px 0!important;font-size:17px!important;font-weight:600;color:var(--ink)}
+#app .ap2ob:not(.on) .ap2obt{color:var(--mute);font-weight:500}
+#app .ap2obadd{margin-top:4px}
+@media (min-width:1024px){#app.ap2finpg>*:not(.nvband):not(.pzfoot){max-width:760px;box-sizing:border-box}#app.ap2finpg>.ap2fin{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important}}
+#apfiled{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;justify-content:space-between;padding:max(56px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));background:radial-gradient(120% 60% at 50% 22%,#1d6b4a 0%,#0e3a3a 38%,#0a1f3d 78%);color:#fff;text-align:center;overflow:auto;animation:apfin .3s ease both}
+#apfiled .apfin2{max-width:420px;margin:0 auto;padding-top:6vh}
+#apfiled .apfok{display:inline-grid;place-items:center;width:104px;height:104px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4cc27f,#1d8a4e);box-shadow:0 0 0 14px rgba(255,255,255,.08);animation:apfp .6s cubic-bezier(.3,1.4,.5,1) .1s both}
+#apfiled h2{margin:28px 0 0!important;font-size:30px!important;color:#fff!important;line-height:1.15;font-weight:800;letter-spacing:-.02em;outline:none}
+#apfiled p{margin:12px 0 0;font-size:17px;line-height:1.45;color:#cfe0d8}
+#apfiled .apfig3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:24px 0 8px}#apfiled .apfig3 b{display:block;font-size:22px;font-weight:700}#apfiled .apfig3 span{display:block;font-size:13px;color:#cfe0d8}
+#apfiled .apfbt{display:flex;flex-direction:column;gap:12px;max-width:420px;width:100%;margin:24px auto 0}
+#apfiled button{min-height:52px;border-radius:999px;font:600 17px/1 inherit;cursor:pointer}#apfiled .apfdn{border:0;background:#fff;color:#0a1f3d}#apfiled .apfsee{border:1px solid rgba(255,255,255,.5);background:none;color:#fff}
+#apfiled button:focus-visible{outline:2px solid #8fb4ff;outline-offset:3px}
+#apfiled.rm,#apfiled.rm *{animation:none!important}#apfiled.rm{animation:apfin .3s ease both!important}
+@keyframes apfp{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}@keyframes apfin{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#app .ap2chv svg{transition:none}}
+`;document.head.appendChild(st);
+}catch(e){console.error("pz ap2",e)}})();
+
+/* ---------- v622: a fuller Profile (design brief approved by the owner on 10 Dec 2026,
+   design/briefs/2026-12-10-profile/BRIEF.md; built overnight 11 Dec). Portfolio only, behind PZ_PROF2 (patch579a).
+   Nothing new is collected: the page shows what Your details, Career history and Your progress already hold.
+   - About you: six facts (Role, Band, Trust or employer, Current rotation, HCPC registration, HCPC renewal); a fact that
+     doesn't apply to the role is left out; an empty one is a link that opens Your details at that field.
+   - Career history: the latest three steps, newest first, the current one marked NOW.
+   - Your progress: the level and the week streak (the Your progress page's own WeekRow), under Achievements.
+   The old "Your details" and "Career history" rows stay in the page, hidden, so the layers that look for them still find
+   them. Coming back from Your details, Career history or Your progress returns to Profile where it was. ---------- */
+(function(){try{
+ if(window.PZ_ONLY!=="portfolio"||!window.PZ_PROF2)return;
+ const DK=()=>!!(window.matchMedia&&matchMedia("(min-width:1024px)").matches);
+ const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const long=d=>{try{return new Date(d+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}catch(e){return d}};
+ const ML=m=>{try{return crML(m)}catch(e){return m}};
+ const AL=a=>{try{return crAreaL(a.area,a.areaTx)}catch(e){return ""}};
+ /* ---------- what's shown ---------- */
+ function facts(){const r=S.role,a=S.about||{},H=S.hc||{},o=[];const qual=r==="sta"||r==="rot";
+  const nmOf=(L,k)=>(L.find(x=>x[0]===k)||[0,""])[1];
+  let rv=r==="oth"&&S.oth?nmOf(AB_OTHS,S.oth):nmOf(AB_ROLES,r);if(!rv&&r)try{rv=String(window.roleLbl?roleLbl(r):"").replace(/\s*·.*$/,"")}catch(e){}
+  o.push({k:"role",l:"Role",v:rv,add:r?"":"Add your role",f:null});
+  if(qual){let b="";try{b=nmOf(AB_BANDS,abBandK())}catch(e){}o.push({k:"band",l:"Band",v:b,add:"Add your band",f:"ab-bd"})}
+  if(r&&r!=="stu")o.push({k:"org",l:"Trust or employer",v:String(a.org||"").trim(),add:"Add your trust",f:"ab-org"});
+  const W=(()=>{try{return crWord()}catch(e){return "post"}})();
+  if(r&&W!=="post")o.push({k:"area",l:"Current "+W,v:a.area?AL(a):"",add:"Add your "+W,f:"ab-ar"});
+  else if(r==="sta")o.push({k:"area",l:"Speciality or area of work",v:a.area?AL(a):"",add:"Add your speciality or area of work",f:"ab-ar"});   /* Oliver, 11 Dec 2026 */
+  const hc=qual||(typeof showHc==="function"&&(()=>{try{return showHc()}catch(e){return false}})());
+  if(hc){o.push({k:"reg",l:"HCPC registration",v:String(H.regNo||"").trim(),add:"Add your registration number",f:"ab-rg"});
+   let rn="";try{const P=typeof window.pzAuPeriod==="function"?window.pzAuPeriod():null;if(P&&P.row&&P.wo&&P.dl){rn=P.t<P.wo?"Opens "+long(P.wo):P.t<=P.dl?"Open until "+long(P.dl):""}}catch(e){}
+   if(rn)o.push({k:"ren",l:"HCPC renewal",v:rn,add:"",f:null})}
+  return o.filter(x=>x.v||x.add)}
+ function since(){try{const c=(window.PZ&&PZ.user&&PZ.user.created_at)||"";const d=new Date(c);if(isNaN(d))return "";return d.toLocaleDateString("en-GB",{month:"long",year:"numeric"})}catch(e){return ""}}
+ function steps(){const a=S.about||{},out=[];let st="";try{st=crStLbl(abStage()).replace(/,\s*newly qualified$/i,"")}catch(e){}
+  const word=k=>k==="stu"?"placement":k==="app"?"rotation":k==="oth"?"post":S.role==="sta"?"post":"rotation";
+  if(a.area){const W=crWord();out.push({now:true,t:AL(a),s:[st&&W!=="post"?st+" "+W:st,a.since?"since "+ML(a.since):""].filter(Boolean).join(" · ")})}
+  let I=[];try{I=crItems()}catch(e){}
+  I.forEach(it=>{if(out.length>=3)return;if(it.k==="m"){let t="";try{t=crStPh(it.x.st)}catch(e){}out.push({t,s:ML(it.x.d)})}
+   else{const e=it.x,W=word(e.st);let lb="";try{lb=crStLbl(e.st).replace(/,\s*newly qualified$/i,"")}catch(x){}const f=ML(e.f),t=ML(e.t),fy=f.slice(-4),ty=t.slice(-4);
+    out.push({t:AL({area:e.a,areaTx:e.ax}),s:[lb?(/placement|rotation|post/i.test(lb)?lb:lb+" "+W):"",e.f===e.t?t:(fy===ty?f.slice(0,-5):f)+" to "+t].filter(Boolean).join(" · ")})}});
+  return out.slice(0,3)}
+ /* ---------- the cards ---------- */
+ const head=(id,t,link,go,al)=>`<div class="pf2h"><h2 id="${id}" tabindex="-1">${t}</h2>${link?`<button type="button" class="pf2lk" onclick="${go}"${al?` aria-label="${E(al)}"`:""}>${link}</button>`:""}</div>`;
+ function aboutCard(){const F=facts(),sn=since();
+  return `<section class="pf2c pf2about" aria-labelledby="pf2ah">${head("pf2ah","About you","Edit","pzPf2Go('details')","Edit your details")}<dl class="pf2f">`+
+   F.map(x=>`<div class="pf2fi" data-k="${x.k}"><dt>${E(x.l)}</dt><dd>${x.v?E(x.v):`<button type="button" class="pf2lk pf2add" onclick="pzPf2Go('details','${x.f||""}')">${E(x.add)}</button>`}</dd></div>`).join("")+`</dl>`+
+   (sn?`<p class="pf2since">With Phyzly since ${E(sn)}.</p>`:"")+`</section>`}
+ function careerCard(){const L=steps();
+  return `<section class="pf2c pf2career" aria-labelledby="pf2ch">${head("pf2ch","Career history","See all","pzPf2Go('career')","See all of your career history")}`+
+   (L.length?`<ol class="pf2tl">`+L.map(x=>`<li class="${x.now?"now":""}"><span class="pf2dot" aria-hidden="true"></span>${x.now?`<span class="pf2now">Now</span>`:""}<b>${E(x.t)}</b>${x.s?`<small>${E(x.s)}</small>`:""}</li>`).join("")+`</ol>`
+    :`<p class="pf2empty">Nothing here yet.</p><button type="button" class="pf2lk" onclick="pzPf2Go('career')">Add to your history</button>`)+`</section>`}
+ function progressCard(){let X=null,M=null,row="";try{X=pfXp()}catch(e){}try{M=window.pzLeave&&pzLeave.model();row=window.pzLeave&&pzLeave.row?pzLeave.row(12):""}catch(e){}
+  if(!X)return "";const bar=window.segBar?segBar(Array.from({length:10},(_,j)=>Math.max(0,Math.min(1,X.f*10-j)))):"";
+  const wk=n=>n+" "+(n===1?"week":"weeks");
+  return `<section class="pf2c pf2prog" aria-labelledby="pf2ph">${head("pf2ph","Your progress","See all","pzPf2Go('prog')","See all of your progress")}`+
+   `<p class="pf2sl">Level ${X.lv}</p><p class="pf2lvn">${E(X.name||"")}</p>${bar}<p class="pf2xp">${X.nx?`${X.tot.toLocaleString("en-GB")} XP · ${(X.nx-X.tot).toLocaleString("en-GB")} XP to level ${X.lv+1}`:`${X.tot.toLocaleString("en-GB")} XP · top level`}</p>`+
+   (M?`<div class="pf2hr"></div><p class="pf2sl">Week streak</p><p class="pf2wk"><b>${wk(M.streak)}</b> · longest ${wk(Math.max(M.best,M.streak))}</p>${row}`:"")+`</section>`}
+ /* ---------- going and coming back ---------- */
+ let back=null;
+ function focusWhenShown(sel,y){let n=0;const tick=()=>{const f=document.querySelector(sel);const vis=f&&f.getClientRects().length&&getComputedStyle(f).visibility!=="hidden"&&getComputedStyle(document.getElementById("app")).visibility!=="hidden";
+   if(vis){if(y!=null)window.scrollTo(0,y);try{f.focus({preventScroll:true})}catch(e){}return}if(n++<20)setTimeout(tick,50)};setTimeout(tick,80)}
+ window.pzPf2Go=function(k,field){back={y:window.scrollY,k};
+  if(k==="details"){abGo();if(field)setTimeout(()=>{const x=document.getElementById(field);if(x){try{x.scrollIntoView({block:"center"})}catch(e){}try{x.focus({preventScroll:true})}catch(e){}}},120);return}
+  if(k==="career"){crGo();return}
+  if(k==="prog"){tab="cpd";pf="xp";home();window.scrollTo(0,0)}};
+ window.pzPf2Back=function(){const b=back;try{navGo("me")}catch(e){tab="me";home()}if(b){setTimeout(()=>window.scrollTo(0,b.y),300);setTimeout(()=>window.scrollTo(0,b.y),80);focusWhenShown(b.k==="prog"?"#pf2ph":b.k==="career"?"#pf2ch":"#pf2ah",b.y)}back=null};
+ /* ---------- into the page ---------- */
+ function put(){const a=document.getElementById("app");if(!a)return;
+  /* Your progress opened from here: its way back says Profile */
+  if(back&&back.k==="prog"){if(typeof pf!=="undefined"&&pf==="xp"&&tab==="cpd"){a.querySelectorAll(".nvband button.lnk,.bkl").forEach(b=>{if(/Portfolio/.test(b.textContent||"")&&!b.dataset.pf2){b.dataset.pf2="1";b.textContent=b.textContent.replace("Portfolio","Profile");b.setAttribute("onclick","pzPf2Back()")}})}else if(tab!=="me")back=null}
+  else if(back&&tab!=="me")back=null;
+  const root=a.querySelector("#app>#pzpf.pzpfP");if(!root||tab!=="me"||window.pzSettings)return;
+  const cols=root.querySelectorAll(":scope>.pzpfcols>.pzpfcol");if(cols.length<2)return;
+  const grp=cols[0].querySelector(".mgrp.pzsg1");if(grp&&!grp.hidden){grp.hidden=true;grp.classList.add("pf2gone")}
+  const upd=(sel,html,where)=>{let c=root.querySelector(sel);if(!html){if(c)c.remove();return}const t=document.createElement("div");t.innerHTML=html;const n=t.firstElementChild;if(c){if(c.outerHTML!==n.outerHTML)c.replaceWith(n)}else where(n)};
+  upd(".pf2about",aboutCard(),n=>cols[0].prepend(n));
+  upd(".pf2career",careerCard(),n=>{const ab=root.querySelector(".pf2about");ab.after(n)});
+  upd(".pf2prog",progressCard(),n=>{const ach=cols[1].querySelector(".pzpfach");if(ach)ach.after(n);else cols[1].prepend(n)});
+  if(back&&back.k!=="prog"&&tab==="me"){const b=back;back=null;setTimeout(()=>window.scrollTo(0,b.y),300);setTimeout(()=>window.scrollTo(0,b.y),80);focusWhenShown(b.k==="career"?"#pf2ch":"#pf2ah",b.y)}}
+ {const h0=window.home;window.home=function(){const r=h0.apply(this,arguments);try{put()}catch(e){console.error("pf2",e)}return r};try{home=window.home}catch(e){}}
+ {let q=0;try{new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{put()}catch(e){}})}).observe(document.getElementById("app")||document.body,{childList:true,subtree:true})}catch(e){}}
+ {const ab=window.abBack;if(typeof ab==="function"){window.abBack=function(){const r=ab.apply(this,arguments);try{put()}catch(e){}return r};try{abBack=window.abBack}catch(e){}}}
+ window.pzPf2={facts,steps};   /* for tests */
+
+ const st=document.createElement("style");st.id="pzpf2css";st.textContent=`
+:root{--pf2b:#1a6bff}@media (prefers-color-scheme:dark){html.clin:root:not([data-theme="light"]){--pf2b:#5ca3ff}}html.clin[data-theme="dark"]{--pf2b:#5ca3ff}
+#pzpf .pf2c{box-sizing:border-box;margin:0 0 16px;padding:20px;border-radius:20px;background:var(--card,#fff);color:var(--ink);box-shadow:0 1px 3px rgba(10,31,61,.07)}
+#pzpf .pzpfcol:first-child>.pf2c:first-child{box-shadow:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06)}
+@media (prefers-color-scheme:dark){html.clin:root:not([data-theme="light"]) #pzpf .pzpfcol:first-child>.pf2c:first-child{box-shadow:0 8px 24px rgba(0,0,0,.35)}}html.clin[data-theme="dark"] #pzpf .pzpfcol:first-child>.pf2c:first-child{box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#pzpf .pf2h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+#pzpf .pf2h h2{margin:0;font-size:22px!important;line-height:1.3!important;font-weight:700!important;letter-spacing:-.01em;color:var(--ink)}
+#pzpf .pf2lk{flex:none;min-height:44px;padding:0;border:0;background:none;color:var(--pf2b);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;text-align:left}
+#pzpf .pf2f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;row-gap:16px;margin:0}
+#pzpf .pf2fi{min-width:0}#pzpf .pf2fi dt{font-size:13px;line-height:1.4;font-weight:600;color:var(--mute)}
+#pzpf .pf2fi dd{margin:2px 0 0;font-size:17px;line-height:1.35;font-weight:600;overflow-wrap:anywhere}
+#pzpf .pf2add{min-height:44px;font-size:15px}
+#pzpf .pf2since{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+#pzpf .pf2tl{list-style:none;margin:0;padding:0}
+#pzpf .pf2tl li{position:relative;padding:0 0 16px 32px}
+#pzpf .pf2tl li:last-child{padding-bottom:4px}
+#pzpf .pf2tl li::before{content:"";position:absolute;left:8px;top:10px;bottom:-10px;width:2px;background:var(--line)}
+#pzpf .pf2tl li:last-child::before{display:none}
+#pzpf .pf2dot{position:absolute;left:4px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--ink)}
+#pzpf .pf2tl li.now .pf2dot{left:0;top:2px;width:18px;height:18px;box-sizing:border-box;border:6px solid var(--ink);background:var(--card,#fff)}
+#pzpf .pf2now{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+#pzpf .pf2tl b{display:block;font-size:17px;line-height:1.35;font-weight:600}#pzpf .pf2tl small{display:block;margin-top:2px;font-size:13px;color:var(--mute)}
+#pzpf .pf2empty{margin:0;font-size:15px;color:var(--mute)}
+#pzpf .pf2sl{margin:0;font-size:15px;line-height:1.4;font-weight:600;color:var(--mute)}
+#pzpf .pf2lvn{margin:2px 0 10px;font-size:22px;line-height:1.3;font-weight:700;color:var(--ink)}
+#pzpf .pf2xp{margin:8px 0 0;font-size:15px;color:var(--mute)}
+#pzpf .pf2hr{height:1px;background:var(--line);margin:16px 0}
+#pzpf .pf2wk{margin:2px 0 10px;font-size:17px}#pzpf .pf2wk b{font-weight:700}
+#pzpf .mgrp.pf2gone{display:none!important}
+`;document.head.appendChild(st);
+}catch(e){console.error("pz prof2",e)}})();
 
 /* ===================== v596: one type scale for headings (owner 4 Dec 2026, 20:30) =====================
    The scale itself is window.PZ_SCALE (patches/patch553a.py, so the Claude version has it too). Loaded last, this
