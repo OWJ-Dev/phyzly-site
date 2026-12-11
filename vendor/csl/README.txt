@@ -4,6 +4,9 @@ citeproc-2.4.63.js
   citeproc-js by Frank Bennett, from the npm package "citeproc" 2.4.63 (CommonJS build), unmodified.
   Licensed under EITHER the Common Public Attribution License (CPAL) 1.0 OR the GNU AGPL 3; Phyzly uses it under the CPAL.
   The copyright and licence notice is at the top of the file and in citeproc-LICENSE.txt.
+  The full text of the CPAL 1.0 is in CPAL-1.0.txt (from the SPDX licence list; its Exhibits A and B are the licence's own
+  blank forms: the npm package carries no Exhibit B, checked 11 Dec 2026). The credit is on Credits and licences, in the
+  app (About Phyzly, and Settings) and at phyzly.app/credits.html.
   Source: https://github.com/juris-m/citeproc-js  (package: https://www.npmjs.com/package/citeproc)
 
 apa.csl                         APA Style 7th edition (updated 2026-02-07)

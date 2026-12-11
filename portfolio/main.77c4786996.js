@@ -8210,7 +8210,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v624";let rpCtx=null,rpCat=null;
+ const RP_VER="v632";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -13134,7 +13134,7 @@ async function grFbViewDel(){const f=grV().find(x=>x.id===gv.id);if(!f)return gr
 /* v599: PZL_AI_DATE is the trial "last updated" date and becomes the release date; the AI section applies from
    21 December 2026 (Legal chat, 7 Dec 2026, round 2: Oliver emailed the testers on 7 Dec) */
 const PZL_AI_DATE="7 December 2026",PZL_AI_FROM="21 December 2026";
-const PZL_DATE=PZL_AI_DATE,PZL_DATE_BEFORE=window.PZ_INBOX?"4 December 2026":window.PZ_LEAVE?"2 December 2026":window.PZ_CITE?"1 December 2026":window.PZ_PUSH?"30 November 2026":"24 November 2026",PZL_ADDR="13 Naseby House, Rothwell Road, Kettering, NN16 8WB",PZL_MAIL="hello@phyzly.app",PZL_VER="v485";
+const PZL_DATE=PZL_AI_DATE,PZL_DATE_BEFORE=window.PZ_INBOX?"4 December 2026":window.PZ_LEAVE?"2 December 2026":window.PZ_CITE?"1 December 2026":window.PZ_PUSH?"30 November 2026":"24 November 2026",PZL_ADDR="Wellington Cottage, Main Street, Bourton-on-Dunsmore, Rugby, Warwickshire, CV23 9QS",PZL_MAIL="hello@phyzly.app",PZL_VER="v485";
 const pzcNew=()=>({ab:"",tx:"",err:"",busy:false,sent:null,list:null,ref:"",who:"",foc:false,at:0,uid:null});
 let pzlPg=null,pzc=pzcNew();
 /* nothing typed or loaded for one account is ever shown to another */
@@ -13158,7 +13158,7 @@ function pzlPrivacy(inApp){const HE=window.PZ_ONLY==="portfolio",PU=!!window.PZ_
  pzlP(`Address: ${PZL_ADDR}. Email: ${pzlM}.`)+
  pzlH("The short version")+pzlU([PK&&RC?"Your portfolio is yours. Only you can see it, unless you choose to share your appraisal pack, or one reflection for comments, by link.":PK?"Your portfolio is yours. Only you can see it, unless you choose to share your appraisal pack by link.":"Your portfolio is yours. Only you can see it.","We keep what you add so you can use it on any device. We don't sell it, share it for advertising or use it to train AI.",...(AI?["If you use AI drafting, what you choose to send for a draft goes to an AI service that works for us, to write that draft. It isn't used to train AI."]:[]),...(PY?["If you pay for Phyzly Plus, Stripe takes the payment on its own page. We never see your full card number or security code."]:[]),"Phyzly has no advertising, no tracking and no analytics.",PY?"You can download a copy of everything, or delete it, at any time, whatever your plan.":"You can export or delete everything at any time.","Please don't put patient details in Phyzly."])+
  pzlH("What we collect")+
- pzlS("When you create an account")+pzlU(["Your email address and first name.","How you sign in: a code sent by email, or Sign in with Apple. If you use Apple, Apple gives us your name and an email address, which may be a private relay address.","Your role, for example student, apprentice or registered physiotherapist, your band or year of study, whether you're newly qualified, and whether you're in a static or rotational post.","The area you work in or your current rotation, and your career history (your rotations, placements and posts, and when you moved band or role, with their dates, where you worked or studied, and any notes you add on what you learnt), if you add them in Your details.","That you confirmed you're 18 or over, and whether you asked to receive news by email.","The invite code you used, while Phyzly is invitation only."].concat(HE?["How you heard about Phyzly, if you tell us when you set up. It isn\'t shown in Profile. Ask us and we\'ll remove it."]:[]))+
+ pzlS("When you create an account")+pzlU(["Your email address and first name.","How you sign in: a code sent by email, or Sign in with Apple. If you use Apple, Apple gives us your name and an email address, which may be a private relay address.",(window.PZ_JOB?"Your role, for example student, apprentice or registered physiotherapist, your band, your year of study, or both, whether you're newly qualified, and whether you're in a static or rotational post.":"Your role, for example student, apprentice or registered physiotherapist, your band or year of study, whether you're newly qualified, and whether you're in a static or rotational post."),(window.PZ_JOB?"Your job title, the area you work in or your current rotation, and your career history (":"The area you work in or your current rotation, and your career history (")+"your rotations, placements and posts, and when you moved band or role, with their dates, where you worked or studied, and any notes you add on what you learnt), if you add them in Your details.","That you confirmed you're 18 or over, and whether you asked to receive news by email.","The invite code you used, while Phyzly is invitation only."].concat(HE?["How you heard about Phyzly, if you tell us when you set up. It isn\'t shown in Profile. Ask us and we\'ll remove it."]:[]))+
  (window.PZ_LEAVE?pzlS("Your week streak and leave tokens")+pzlU(["The weeks you pause with a leave token, and when you used each one. We never ask why.","Whether you have seen or closed the notices about leave tokens.","If you are offered the chance to keep a streak after missed weeks: which weeks they were, the week the offer was first shown and how you answered."].concat(window.PZ_INBOX?["Your achievements: your level, the medals you've earned and when, which ones you've already been shown, and your Celebrations setting. They're worked out from your entries. Share cards are made on your device and show a medal, numbers or which of your last 12 weeks had an entry, never your name or anything you wrote. We don't keep or send them."]:[])):"")+(PU?pzlS("If you turn on reminders")+pzlU(["Your device's notification address: a web address from your browser's or phone's notification service, and two keys that let us send reminders to it.","Which reminders you chose, the day and time you chose and your time zone, and when each was last sent."].concat(window.PZ_INBOX?["How many things you've sent to your inbox this week, for the weekly wrap-up. If you turn on \"New in your inbox\": when new ones arrived, and when you turned it on. Reminders never include their titles, senders or contents."]:[]).concat(window.PZ_UPC?["The dates of CPD you've planned, with the reminders you chose for each, and the dates your certificates run out, with the notice you chose. We keep the run-out dates we've already reminded you about, so each reminder is sent once. These reminders never include a title or anything you wrote."]:[])):"")+pzlS("What you add to your portfolio")+pzlU([...(window.PZ_UPC?["CPD entries: dates, titles, types, time spent, reflections, tags and supervision details, and the date a certificate runs out, if you add one.","Planned CPD: the same details as an entry, for something you plan to do, with its reminder choices. It isn't counted as CPD until you log it."]:["CPD entries: dates, titles, types, time spent, reflections, tags and supervision details."]),"Photos and PDFs you attach as evidence.","Your HCPC audit pack: your summary of recent work and your personal statement. Your HCPC registration number, if you choose to add it in your Profile.","Preceptorship records: dates, goals, meetings, actions and your preceptor's name and role.","Placement records and apprenticeship records, if you use those tools.",...(SO?["Links you make to ask for a sign-off: your first name, the review or appraisal, the date it was held and your note, which the person you send the link to will see, and the name of the person you're asking, which only you see."]:[]),...(RC?["Links you make to ask for comments on a reflection: your first name, your note and a copy of that one reflection (its title, date, type, time and what you wrote, but not photos or files), which the person you send the link to will see. The copy is deleted when they comment, when you cancel the link or delete the entry, or within a day of the link ending. Your first name, note, the entry it was for and the dates stay with any comment. The name of the person you're asking stays on your device."]:[]),...(PK?["A link you make to share your appraisal pack: a copy of the pack as it stands, which anyone with the link can read, your first name, when the link ends, and how many times and when it was last opened."]:[]),"Development plan: feedback you type in, your SWOC, goals and snapshots"+(L?", and links you make to ask for feedback.":".")])+
  (AI?pzlS("If you use AI drafting")+pzlP("AI drafting is offered on some accounts. It writes a draft only when you ask for one.")+pzlU(["What that draft needs is sent to the AI service: your notes and your profession, for a summary of your work; the CPD entries you chose (their titles, dates, types, time spent and reflections), your profession and your summary of work, for a personal statement; up to three photos attached to an entry, for a draft of that entry; an entry's title, type and reflection, for questions to reflect on; or feedback you've typed in or colleagues sent you through a link (what was said and the role of the person who said it; a name is sent only if it's in the words) and your SWOC points, for SWOC suggestions. Nothing else in your portfolio is sent, and your name, email address and account details aren't sent unless they're in what you wrote.","We don't keep a separate copy of what is sent or of what comes back. A draft for your summary or statement is added to your audit pack straight away; a draft entry from photos is added only if you choose Use this draft.","We keep a count of the requests you've used each month, and the time and kind of each request for up to two days.","We keep the date you agreed to anything sensitive about yourself being sent for AI drafts, and the date you withdrew if you do."]):"")+
  (window.PZ_CITE?pzlS("If you use Find details on a reference")+pzlU(["When you paste a link or a DOI and choose Find details, it is sent to our server. For a DOI, or a journal article page that names one, our server looks up the details in Crossref, a public database of published works. For any other link, our server visits that page once and reads only its title, author, site name and dates. Nothing else on the page is kept.","Crossref and the website see a request from our server, not from you. They get the DOI or the link, and nothing else: not your name, your email address or your IP address.","We keep the references you add (type, authors, year, title, journal or website, publisher, link, DOI and the date you accessed it) and your named lists with your portfolio.","We count how often each account uses Find details, to stop it being overused, and keep the time of each request (not what was looked up) for up to two days."]):"")+
@@ -13232,7 +13232,7 @@ function pzlTerms(inApp){const L=pzlLinks(),SO=pzlSo(),PK=pzlPk(),AI=pzlAi(),PY=
  (L?H("Asking for feedback")+pzlP("You can make a link to ask someone for feedback on your practice.")+pzlU(["Send each link only to the one person you're asking, and only to people who know you through your work or study.","Don't send links to patients or their families.","What they write is their own view. We don't check it and aren't responsible for it.","You can't edit feedback that arrives this way. You can delete it.","If the person asks you to delete their feedback, please do. If they ask us, we may remove it and will tell you.","If feedback is abusive, or includes something it shouldn't, use Report this feedback. We'll look at it and may remove it."])+
  H("Illegal content and reports")+pzlU([(RC?"Feedback, sign-off answers, comments on reflections and the notes you send with a link":SO?"Feedback, sign-off answers and the notes you send with a link":"Feedback sent through a link")+" must not contain anything illegal, abusive or threatening, and must not contain web or email addresses.",PK?"An appraisal pack you share by link must not contain anything illegal, abusive or threatening. Anyone who reads it can report it to us. If it is reported, Oliver reads that shared copy only, usually within 48 hours; if it is illegal or breaks these terms, we stop the link and delete the copy, and tell you.":null,(RC?"We don't read feedback, sign-off answers or comments before they reach you, and we don't use automated tools to scan them.":SO?"We don't read feedback or sign-off answers before they reach you, and we don't use automated tools to scan them.":"We don't read feedback before it reaches you, and we don't use automated tools to scan it.")+(AI?" If you ask for SWOC suggestions, an AI service reads the feedback you choose, to write them. Nothing else reads it.":""),(RC?"If you report a piece of feedback, a sign-off answer or a comment, Oliver reads that piece only,":SO?"If you report a piece of feedback or a sign-off answer, Oliver reads that piece only,":"If you report a piece of feedback, Oliver reads that piece only,")+" usually within 48 hours. If it is illegal or breaks these terms, we delete it.","We email you the outcome, within 30 days at most.",`If we remove something you wrote, or restrict your account, and you think we got it wrong, email ${pzlM}. We'll decide within 14 days and put it right where we can.`,"We report child sexual abuse material to the National Crime Agency, as the law requires."]):"")+(SO?H("Asking for a sign-off")+pzlP("You can make a link to ask your preceptor or supervisor to confirm a review point, for example your 6-month review, or to ask your appraiser to confirm that your appraisal took place.")+pzlU(["Send each link only to the person who should confirm it.","Their answer is a record in your own portfolio. It doesn't replace your employer's paperwork, and Phyzly doesn't check who answers a link.","An appraiser's answer confirms only that your appraisal took place on the date shown. It isn't your employer's appraisal record, and it doesn't approve your pack, your objectives or pay progression. It counts only while the appraisal date in your pack is the date they confirmed.","Don't answer your own link, and don't ask anyone to answer as someone they aren't.","You can't edit an answer that arrives this way. You can delete it.","If the person asks you to delete their answer, please do. If they ask us, we may remove it and will tell you.","Don't present an answer as something it isn't, for example by changing an exported record.","If an answer is abusive, or includes something it shouldn't, use Report this answer. We deal with reports as set out under Illegal content and reports."]):"")+(RC?H("Asking for comments on a reflection")+pzlP("You can make a link to ask a mentor, supervisor or educator to comment on one reflection in your CPD log.")+pzlU(["Before you make the link, check the reflection has no patient details, and nothing about a colleague you shouldn't pass on. The person you send it to reads it as you wrote it. If you share patient details by mistake, cancel the link straight away (the copy is deleted at once) and tell your employer's information governance team.","Send each link only to the person you're asking. Anyone who has the link can read that reflection and comment once, until it ends after 14 days.","Their comment is a record in your own portfolio. It isn't an assessment or a sign-off, and Phyzly doesn't check who comments.","Don't comment on your own link, and don't ask anyone to comment as someone they aren't.","You can't edit a comment that arrives this way. You can delete it.","If the person asks you to delete their comment, please do. If they ask us, we may remove it and will tell you.","If a comment is abusive, or includes something it shouldn't, use Report. We deal with reports as set out under Illegal content and reports."]):"")+(PK?H("Sharing your appraisal pack by link")+pzlP("You can make a link to a read-only copy of your appraisal pack, for 1, 7 or 14 days.")+pzlU(["Anyone who has the link can read the pack until the link ends, without an account. Send it only to your appraiser, and ask them not to pass it on.","You're responsible for what the pack says. Before you share it, check there are no patient details in it, and nothing about a colleague that you shouldn't pass on. Feedback in the pack shows the names people gave.","The shared copy is your own record. It isn't your employer's appraisal form, and Phyzly doesn't check it.","While the link is live, the copy follows your pack: what you add or change later, including new feedback, shows there too. Making a new link ends the old one.","You can stop sharing at any time. The copy is deleted when you stop, or within a day of the link ending.","Whoever reads the pack can print or save it. We can't take that back when the link ends, and we aren't responsible for what a reader does with it.","Don't share anything your employer's policies say you mustn't, for example details of incidents, complaints or investigations.","If someone named in your pack asks us to remove what it says about them, we may stop the link, and we'll tell you.","We may stop a link without notice if we need to, for example to protect someone or to keep the service secure.","We count how many times the link is opened and when it was last opened, and show you both. We don't record who opened it."]):"")+
  (AI?H("AI drafting")+pzlP("If AI drafting is on for your account, you can ask Phyzly to draft text for you: a summary of your work and a personal statement for an HCPC audit, a CPD entry from photos of your notes or a certificate, questions to help you reflect, and SWOC points suggested from feedback you've typed in or been sent through a link. The drafts are written by an AI service run by Anthropic.")+pzlU(["<b>A draft is a starting point.</b> AI can get things wrong, leave things out or state something that isn't true. Check every draft against what you did, and put it into your own words before you use it.","<b>What you submit is yours.</b> You're responsible for anything you send to the HCPC, your employer or your university. It must be your own work and a true account of what you did. Check what they say about using AI.","<b>No patient details.</b> Don't send anything that could identify a patient, including in photos of notes.","<b>Say AI helped where you're asked.</b> If the HCPC, your employer or your university asks whether you used AI, or doesn't allow it, follow what they say. Don't hand in an AI draft as work you wrote without help where that isn't allowed.","<b>Limits.</b> There is a limit on the number of requests each month, shown in the app. A request that fails usually isn't counted. If several fail in one day after the AI service has done the work, later ones are. We may change the limit, or pause AI drafting, to keep it fair and its cost under control.","<b>Fair use.</b> Don't use AI drafting to produce anything unlawful, abusive or misleading, or try to make it do anything other than the drafts above."])+pzlP("Our Privacy policy explains what is sent and how long it is kept.")+pzlP("This section applies from "+PZL_AI_FROM+", or from when you first use AI drafting if that is sooner."):"")+
- (window.PZ_CITE?H("References")+pzlP("Phyzly can find a reference's details and format it in the style you choose. References are produced automatically as an aid and may contain errors. Check each one against its source and your course's or journal's guidance before you use it: you're responsible for the references you submit.")+pzlP("The formatting uses open Citation Style Language styles and citeproc-js; their authors and licences are listed in About Phyzly."):"")+
+ (window.PZ_CITE?H("References")+pzlP("Phyzly can find a reference's details and format it in the style you choose. References are produced automatically as an aid and may contain errors. Check each one against its source and your course's or journal's guidance before you use it: you're responsible for the references you submit.")+pzlP("The formatting uses open Citation Style Language styles and citeproc-js; their authors and licences are listed "+(window.PZ_CRED?"at <a class=\"aul\" href=\"https://phyzly.app/credits.html\">phyzly.app/credits.html</a>, and in the app under About Phyzly and Settings.":"in About Phyzly.")):"")+
  H("What Phyzly is not")+pzlU(["<b>Not clinical advice.</b> Phyzly helps you learn and keep records. It doesn't replace your training, your clinical judgement, supervision, local policies or national guidance.","<b>Not an official record.</b> Your employer's, university's and the HCPC's records are the official ones. Phyzly isn't endorsed by or connected to the HCPC, the NHS or the Chartered Society of Physiotherapy.","<b>No guarantee of an outcome.</b> We can't promise that using Phyzly will meet any audit, appraisal, course or job requirement. Check what your regulator, employer or university asks for."])+
  H("Our content")+pzlP("The Phyzly name, design, software and written content belong to us or to those who license them to us. You may use Phyzly for your own learning and professional development. You may not copy, sell or republish it.")+
  (PY?H("Phyzly Plus: price and payment")+
@@ -13294,14 +13294,14 @@ function pzcReport(id){let f=null;try{f=grV().find(x=>x.id===id)}catch(e){}if(!f
 function pzlGo(k){pzlPg=k;try{meSub=null}catch(e){}if(k==="complaint"){pzcMine();if(pzc.sent&&Date.now()-pzc.sent.at>6e5)pzc.sent=null;if(!pzc.list||Date.now()-pzc.at>60000)setTimeout(pzcLoad,0)}openMe();window.scrollTo(0,0)}
 function pzlBack(){pzlPg=null;if(pzc.sent)pzc.sent=null;meScreen();window.scrollTo(0,0)}
 function pzlAfter(){const A=document.getElementById("app");if(!A||tab!=="me")return;
- if(pzlPg){const title=pzlPg==="updates"?"Updates":pzlPg==="about"?"About Phyzly":pzlPg==="terms"?"Terms of use":pzlPg==="complaint"?(pzc.back?(pzc.back.rc?"Report a comment":pzc.back.so?"Report an answer":"Report feedback"):"Make a complaint"):"Privacy policy",body=pzlPg==="updates"?upHtml():pzlPg==="about"?pzAboutHtml():pzlPg==="complaint"?pzcHtml():pzlDoc(pzlPg,true),band=A.querySelector(".nvband");
+ if(pzlPg){const title=pzlPg==="updates"?"Updates":pzlPg==="credits"?"Credits and licences":pzlPg==="about"?"About Phyzly":pzlPg==="terms"?"Terms of use":pzlPg==="complaint"?(pzc.back?(pzc.back.rc?"Report a comment":pzc.back.so?"Report an answer":"Report feedback"):"Make a complaint"):"Privacy policy",body=pzlPg==="updates"?upHtml():pzlPg==="credits"?pzCreditsHtml():pzlPg==="about"?pzAboutHtml():pzlPg==="complaint"?pzcHtml():pzlDoc(pzlPg,true),band=A.querySelector(".nvband");
   if(band){[...A.children].forEach(e=>{if(e!==band)e.remove()});[...band.children].forEach(e=>{if(!e.matches(".top"))e.remove()});band.classList.remove("nvtab","nvme");band.classList.add("nvsubpg");
-   band.insertAdjacentHTML("beforeend",`<button class="lnk" onclick="pzlBack()">‹ ${pzlPg==="complaint"&&pzc.back?(pzc.back.rc?"Entry":pzc.back.ap?"Your appraisal":pzc.back.so?"Preceptorship":"Feedback"):"Profile"}</button><h1>${title}</h1>`);const c=document.createElement("div");c.className="mcard";c.innerHTML=body;band.after(c)}
-  else{const top=A.querySelector(".top");A.innerHTML=(top?top.outerHTML:"")+`<button class="lnk" onclick="pzlBack()">‹ Profile</button><h1 style="font-size:1.5rem;margin:6px 0 10px">${title}</h1>${body}`}
+   band.insertAdjacentHTML("beforeend",`<button class="lnk" onclick="pzlBack()">‹ ${pzlPg==="credits"&&window.pzCredFrom==="about"?"About Phyzly":pzlPg==="complaint"&&pzc.back?(pzc.back.rc?"Entry":pzc.back.ap?"Your appraisal":pzc.back.so?"Preceptorship":"Feedback"):"Profile"}</button><h1>${title}</h1>`);const c=document.createElement("div");c.className="mcard";c.innerHTML=body;band.after(c)}
+  else{const top=A.querySelector(".top");A.innerHTML=(top?top.outerHTML:"")+`<button class="lnk" onclick="pzlBack()">‹ ${pzlPg==="credits"&&window.pzCredFrom==="about"?"About Phyzly":"Profile"}</button><h1 style="font-size:1.5rem;margin:6px 0 10px">${title}</h1>${body}`}
   if(pzlPg==="complaint"&&pzc.foc){const t=document.getElementById("pzc-t");if(t){try{t.focus();t.setSelectionRange(t.value.length,t.value.length)}catch(e){}}}
   return}
  if(A.querySelector(".pzlg")||A.querySelector(".nvsubpg"))return;try{if(typeof meV!=="undefined"&&meV==="kit")return}catch(e){}
- const rows=[["privacy","Privacy policy","#2F4A8A",'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'],["terms","Terms of use","#6B7A90",'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>'],["complaint","Make a complaint","#0A1F3D",'<path d="M4 5h16v11H9l-5 4z"/><path d="M12 8v3.5M12 13.6v.1"/>']];
+ const rows=[["privacy","Privacy policy","#2F4A8A",'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'],["terms","Terms of use","#6B7A90",'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>'],...(window.PZ_CRED?[["credits","Credits and licences","#3D5A80",'<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>']]:[]),["complaint","Make a complaint","#0A1F3D",'<path d="M4 5h16v11H9l-5 4z"/><path d="M12 8v3.5M12 13.6v.1"/>']];
  if(A.querySelector(".mgrp")){const ch=(A.querySelector(".mrow .mchv")||{}).outerHTML||"";
   const g=`<div class="mgh pzlg">About</div><div class="mgrp"><button class="mrow" onclick="pzlGo('about')"><span class="msq" style="background:#FF6B57"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg></span><span class="mtx"><span class="mlb">About Phyzly</span></span>${ch}</button></div>`+`<div class="mgh pzlg">Privacy and terms</div><div class="mgrp">${rows.map(([k,l,c,p])=>`<button class="mrow" onclick="pzlGo('${k}')"><span class="msq" style="background:${c}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg></span><span class="mtx"><span class="mlb">${l}</span></span>${ch}</button>`).join("")}</div>`;
   const hh=[...A.querySelectorAll(".mgh")].find(e=>e.textContent.trim()==="Help"),hg=hh&&hh.nextElementSibling;
@@ -13702,7 +13702,11 @@ const crN=(f,t)=>(+t.slice(0,4)-+f.slice(0,4))*12+(+t.slice(5,7)-+f.slice(5,7))+
 const crId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function abStage(){const r=S.role;if(r==="stu"||r==="app"||r==="oth")return r;if(r==="sta"||r==="rot")return abBandK()||"q";return ""}
 const crStLbl=k=>(CR_STAGES.find(x=>x[0]===k)||[0,""])[1];
+/* v632: the job title, where the person's own Career history would say "Not on NHS bands" */
+const crJobT=()=>{try{return window.PZ_JOB&&typeof window.pzJobT==="function"?window.pzJobT():""}catch(e){return ""}};
+const crStLblJ=k=>(k==="nb"&&crJobT())||crStLbl(k);window.crStLblJ=crStLblJ;
 /* v507: a change in plain words: "Became a qualified physio", "Started at Band 6", "Started as a student" */
+const crStPhJ=k=>k==="nb"&&crJobT()?"Started as "+crJobT():crStPh(k);window.crStPhJ=crStPhJ;
 const crStPh=k=>k==="q"?"Became a qualified physio":k==="stu"?"Started as a student":k==="app"?"Started as an apprentice":k==="oth"?"Changed to another role":k==="nb"?"Started a post off NHS bands":k==="5n"?"Started as a newly qualified Band 5":/^(5|6|7|8|8a|8b|8c|8d|9)$/.test(String(k))?"Started as a "+crStLbl(k):"Started as "+crStLbl(k);
 function crWord(r){r=r||S.role;return r==="rot"||r==="app"?"rotation":r==="stu"?"placement":"post"}
 function crH(){const a=abA();if(!Array.isArray(a.hist))a.hist=[];return a.hist}
@@ -13736,14 +13740,14 @@ function crItems(){const a=S.about||{},E=(Array.isArray(a.hist)?a.hist:[]).map(e
 function crCount(){const a=S.about||{};return (Array.isArray(a.hist)?a.hist.length:0)+(Array.isArray(a.ms)?a.ms.length:0)}
 function crPage(){const a=S.about||{},now=abStage(),cur=a.area?crAreaL(a.area,a.areaTx):"",W=crWord();let h="";
  h+=`<p class="tag crin">Your ${W}s, and when you ${W==="placement"?"changed role":"moved band"}. Finish your current ${W} in Your details to add it here, or add past ones yourself.</p>`;
- h+=`<div class="crnow"><div class="crnl">Now</div><div class="crnb">${esc(crStLbl(now)||"Not set")}</div><div class="crna">${cur?esc(cur)+(a.since?" · since "+esc(crML(a.since)):""):`No current ${W} set. <button class="lnk aul" onclick="abGo()">Add it in Your details</button>`}</div>${orgW(orgCur())?`<div class="crna crwo">${esc(orgW(orgCur()))}</div>`:""}</div>`;
+ h+=`<div class="crnow"><div class="crnl">Now</div><div class="crnb">${esc(crStLblJ(now)||"Not set")}</div><div class="crna">${cur?esc(cur)+(a.since?" · since "+esc(crML(a.since)):""):`No current ${W} set. <button class="lnk aul" onclick="abGo()">Add it in Your details</button>`}</div>${orgW(orgCur())?`<div class="crna crwo">${esc(orgW(orgCur()))}</div>`:""}</div>`;
  if(crEd)h+=crEdHtml();
  else h+=`<div class="crbtns"><button class="opt" onclick="crEdNew('e')">Add a past ${W}</button><button class="opt" onclick="crEdNew('m')">Add a band or role change</button></div>`;
  const I=crItems();
  if(!I.length)return h+`<p class="tag crempty">Nothing here yet.</p>`;
  const G=[];I.forEach(it=>{const st=it.x.st;const g=G[G.length-1];if(g&&g.st===st)g.items.push(it);else G.push({st,items:[it]})});
- h+=G.map(g=>`<div class="crg"><div class="crgh">${esc(crStLbl(g.st))}</div><div class="mgrp crl">${g.items.map(it=>{
-  if(it.k==="m")return `<button class="mrow crm" onclick="crEdOpen('m','${it.x.id}')"><span class="crdot" aria-hidden="true"></span><span class="mtx"><span class="mlb">${esc(crStPh(it.x.st))}</span></span><span class="mval">${esc(crML(it.x.d))}</span></button>`;
+ h+=G.map(g=>`<div class="crg"><div class="crgh">${esc(crStLblJ(g.st))}</div><div class="mgrp crl">${g.items.map(it=>{
+  if(it.k==="m")return `<button class="mrow crm" onclick="crEdOpen('m','${it.x.id}')"><span class="crdot" aria-hidden="true"></span><span class="mtx"><span class="mlb">${esc(crStPhJ(it.x.st))}</span></span><span class="mval">${esc(crML(it.x.d))}</span></button>`;
   const e=it.x,n=crN(e.f,e.t);return `<button class="mrow" onclick="crEdOpen('e','${e.id}')"><span class="mtx"><span class="mlb">${esc(crAreaL(e.a,e.ax))}</span><span class="crd">${esc(crML(e.f))} to ${esc(crML(e.t))} · ${n} ${n===1?"month":"months"}</span>${orgW(e)?`<span class="crd crwo">${esc(orgW(e))}</span>`:""}</span><span class="mval">Edit</span></button>`}).join("")}</div></div>`).join("");
  return h}
 function crEdNew(k){crEd={k,id:null,d:k==="e"?{a:"",ax:"",f:"",t:"",st:abStage()||"5",o:"",u:""}:{st:"",d:""},err:""};abRe()}
@@ -13857,9 +13861,9 @@ function crRotPdfGo(){const R=crRotGet(crV&&crV.id);if(!R||(R.cur&&!R.f))return;
  xpRun("pdf",async()=>[{name:nm,blob:await crRotPdf(R)}],"cr")}
 async function crCareerPdf(){const a=S.about||{},now=abStage(),I=crItems();
  return xpPdf(async L=>{L.h1("Career history");crWho(L);L.text("Exported "+xpLong(isoD(new Date())),{sz:9,c:L.soft,gap:14});
-  const cur=crRotGet("cur");L.h2("Now");L.text(crStLbl(now)||"Not set",{sz:12,w:"bold",gap:2});if(cur){const D=crData(cur);L.text(crAreaL(cur.a,cur.ax)+(orgW(cur)?" · "+orgW(cur):"")+" · "+crDates(cur)+(cur.f?" · "+D.cpd.length+" CPD, "+D.fb.length+" feedback":""),{c:L.mute,gap:6})}
+  const cur=crRotGet("cur");L.h2("Now");L.text(crStLblJ(now)||"Not set",{sz:12,w:"bold",gap:2});if(cur){const D=crData(cur);L.text(crAreaL(cur.a,cur.ax)+(orgW(cur)?" · "+orgW(cur):"")+" · "+crDates(cur)+(cur.f?" · "+D.cpd.length+" CPD, "+D.fb.length+" feedback":""),{c:L.mute,gap:6})}
   const G=[];I.forEach(it=>{const g=G[G.length-1];if(g&&g.st===it.x.st)g.items.push(it);else G.push({st:it.x.st,items:[it]})});
-  G.forEach(g=>{L.h2(crStLbl(g.st));const rows=[];g.items.forEach(it=>{if(it.k==="m"){rows.push([crStPh(it.x.st),crML(it.x.d),"","",""]);return}
+  G.forEach(g=>{L.h2(crStLblJ(g.st));const rows=[];g.items.forEach(it=>{if(it.k==="m"){rows.push([crStPhJ(it.x.st),crML(it.x.d),"","",""]);return}
     const e=it.x,D=crData(Object.assign({cur:false},e));rows.push([crAreaL(e.a,e.ax)+(orgW(e)?"\n"+orgW(e):""),crML(e.f)+" to "+crML(e.t),String(crN(e.f,e.t)),String(D.cpd.length)+" ("+crHrs(D.min)+" h)",String(D.fb.length)])});
    L.table([{t:"Rotation, placement or post",w:.36},{t:"Dates",w:.27},{t:"Months",w:.11,a:"r"},{t:"CPD",w:.15,a:"r"},{t:"Feedback",w:.11,a:"r"}],rows,{firstBold:true})});
   if(!G.length)L.text("No past rotations, posts or placements added yet.",{c:L.mute});
@@ -16702,7 +16706,7 @@ function preHistH(){const L=prePast();if(!L.length)return "";
 function preNewH(){return `<div class="sec">Starting another preceptorship?</div><p class="tag" style="margin:0 0 8px">For example when you start a Band 6 post. This one is kept, as it is, under Earlier preceptorships.</p><button class="opt" style="text-align:center" onclick="pe={v:'new',lab:preStageLbl()};home();window.scrollTo(0,0)">Start a new preceptorship</button>`}
 function preNewScreen(){const f=pe;app.innerHTML=head()+tabs()+bk("pe=null;home()","Preceptorship")+`<h1 style="font-size:1.5rem;margin:6px 0 2px">Start a new preceptorship</h1><p class="tag" style="margin:0 0 10px">Your current preceptorship is kept as it is, with its meetings, review points and sign-offs, under Earlier preceptorships. Then you set up the new one.</p>`+
  (f.err?`<div class="fb bad"><b>${esc(f.err)}</b></div>`:"")+
- `<label class="cfl" for="pn-l">What should we call the one you're finishing?</label><input id="pn-l" class="cin" maxlength="60" value="${esc(f.lab||"")}" oninput="pe.lab=this.value"><p class="tag" style="margin:4px 0 0">For example "Band 5 preceptorship" or "Preceptorship at Kettering".</p>`+
+ `<label class="cfl" for="pn-l">What should we call the one you're finishing?</label><input id="pn-l" class="cin" maxlength="60" value="${esc(f.lab||"")}" oninput="pe.lab=this.value"><p class="tag" style="margin:4px 0 0">For example "Band 5 preceptorship" or "Preceptorship at Northampton".</p>`+
  `<button class="go" onclick="preNewGo()">Keep it and start a new one</button><button class="opt" style="text-align:center;margin-top:10px" onclick="pe=null;home()">Cancel</button>`}
 function preNewGo(){const el=document.getElementById("pn-l");if(el)pe.lab=el.value;const lab=String(pe.lab||"").replace(/\s+/g," ").trim().slice(0,60);if(!lab){pe.err="Give it a name.";return home()}
  const P=S.pre;if(!P||!P.start){pe=null;return home()}if(prePast().length>=10){pe.err="You can keep up to 10 earlier preceptorships.";return home()}
@@ -17050,7 +17054,7 @@ try{(function(){
   /* v523: About Phyzly at the foot of the computer sidebar */
   const nf=document.querySelector("#nav .nf");if(nf&&!nf.querySelector(".nfab")&&typeof pzlGo==="function"){const b=document.createElement("button");b.className="nfab";b.setAttribute("onclick","pzlGo('about')");b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg><span>About Phyzly</span>';nf.insertBefore(b,nf.firstChild)}
   /* v526: About Phyzly is a sidebar item like the others, and shows as selected while its page is open */
-  const ab=document.querySelector("#nav .nf .nfab");if(ab){let on=false;try{on=tab==="me"&&typeof pzlPg!=="undefined"&&pzlPg==="about"}catch(e){}ab.classList.toggle("on",on);if(on)ab.setAttribute("aria-current","page");else ab.removeAttribute("aria-current");
+  const ab=document.querySelector("#nav .nf .nfab");if(ab){let on=false;try{on=tab==="me"&&typeof pzlPg!=="undefined"&&(pzlPg==="about"||(pzlPg==="credits"&&window.pzCredFrom==="about"))}catch(e){}ab.classList.toggle("on",on);if(on)ab.setAttribute("aria-current","page");else ab.removeAttribute("aria-current");
    if(on)document.querySelectorAll('#nav .nb[data-k="me"].on').forEach(x=>x.classList.add("pzab0"));else document.querySelectorAll("#nav .nb.pzab0").forEach(x=>x.classList.remove("pzab0"))}}catch(e){}};
  /* after-save card: no XP in the Portfolio */
  const tidyXp=()=>{try{document.querySelectorAll(".cpc p").forEach(p=>{const t=p.textContent;if(/ for bonus XP\./.test(t))p.textContent=t.replace(" for bonus XP.",".");else if(/today's CPD XP already/.test(t))p.remove()})}catch(e){}};
@@ -19953,7 +19957,8 @@ html.pzhd.clin body #app .nvband.pzhb.pzhb>.pztb>button:focus-visible{outline:2p
   "Competencies":"What you can do, area by area, from first steps to independent.",
   "Interview prep":"Questions, tasks and mock interviews for physiotherapy posts.",
   "Finished plans":"What you planned and covered, for supervision and appraisal.",
-  "About Phyzly":"Made by physiotherapists, for physiotherapists."};
+  /* v631: About's line is the public page's lead sentence (PZ_CRED) */
+  "About Phyzly":window.PZ_CRED?"Created by physiotherapists, for physiotherapists, to make being a physiotherapist easier.":"Made by physiotherapists, for physiotherapists."};
  /* where things sit (px from the top of the page) */
  const TITLE=80,CARD=190;
  /* a light card (not a dark button or plain text): the melt can run behind it */
@@ -23854,7 +23859,8 @@ html.pzhm #app>.pfhero.pzem-h{row-gap:16px}
    on to career history"). Qualified people and apprentices can add the student placements they've been on, next to
    their rotations or posts: "Add a placement" on Career history, and "What was it?" (Rotation, Placement, Post) on the
    form for a past entry. A placement is kept as "placement" on the entry (S.about.hist[].w, which the account already
-   keeps), so its page, its PDF and the career history PDF call it a placement. Choosing Placement sets "You were" to
+   keeps), so its page and its PDF call it a placement. (Corrected 11 Dec 2026: until v630 the career history PDF
+   didn't say so; from v630, behind PZ_CRP, it lists placements in their own table under each stage.) Choosing Placement sets "You were" to
    Student (Apprentice for apprentices) unless a student or apprentice stage is already chosen. A row in the list says
    "Placement" (or Rotation, Post) when it isn't the kind your role normally has. Nothing new is stored or sent.
    Portfolio only. ---------- */
@@ -23880,11 +23886,52 @@ html.pzhm #app>.pfhero.pzem-h{row-gap:16px}
     `<div class="cfl" id="crkl">What was it?</div><div class="chipw crkind" id="crkind" role="group" aria-labelledby="crkl">${KINDS.map(([k,n])=>`<button type="button" class="chipb${w===k?" on":""}" aria-pressed="${w===k}" data-w="${k}" onclick="crKind('${k}')">${n}</button>`).join("")}</div>`)}catch(e){}return h};
  const s0=crEdSave;crEdSave=function(){const E=crEd;const before=new Set(crH().map(x=>x.id));const r=s0.apply(this,arguments);
   try{if(E&&E.k==="e"&&crEd===null){const x=E.id?crH().find(z=>z.id===E.id):crH().find(z=>!before.has(z.id));const w=E.d.w;if(x&&["rotation","placement","post"].includes(w)&&x.w!==w){x.w=w;abSave();abRe()}}}catch(e){}return r};
- const p0=crPage;crPage=function(){let h=p0.apply(this,arguments);try{const W=crWord();
+ /* ---------- v630 (owner, 11 Dec 2026; design/briefs/2026-12-11-career-placements/BRIEF.md), behind PZ_CRP: when one
+    stage holds placements and rotations or posts, its list becomes two cards under the stage's heading, Rotations (or
+    Posts, or Rotations and posts) then Placements, each newest first under a small heading. Band and role changes stay
+    with the rotations. Rows under Placements drop "Placement ·". A stage with one kind is unchanged. The career history
+    PDF does the same. What an entry is comes from crKindOf; nothing new is stored. ---------- */
+ const ONE={rotation:"Rotation",post:"Post",placement:"Placement"};
+ const otherHead=(ks,pl)=>ks.has("rotation")&&ks.has("post")?(pl?"Rotations and posts":"Rotation or post"):ks.has("post")?(pl?"Posts":"Post"):(pl?"Rotations":"Rotation");
+ /* split one stage's items: null when it shouldn't be split */
+ window.crSplit=function(items){const pl=[],ot=[],ks=new Set();items.forEach(it=>{if(it.k!=="m"){const k=kindOf(it.x);if(k==="placement"){pl.push(it);return}ks.add(k)}ot.push(it)});
+  return pl.length&&ks.size?{ot,pl,head:otherHead(ks,true),col:otherHead(ks,false)}:null};
+ function splitPage(h){const i=h.indexOf('<div class="crg">');if(i<0)return h;const head=h.slice(0,i),list=h.slice(i),H=crH();
+  const G=[...list.matchAll(/<div class="crg"><div class="crgh">([\s\S]*?)<\/div><div class="mgrp crl">([\s\S]*?)<\/div><\/div>(?=<div class="crg">|$)/g)];
+  if(!G.length||G.map(g=>g[0]).join("")!==list)return h;   /* not the list we know: leave it */
+  return head+G.map(g=>{const rows=g[2].split(/(?=<button class="mrow)/).filter(Boolean);
+   const items=rows.map(r=>{const m=/onclick="(?:crEdOpen\('(e|m)',|crRot\()'([^']+)'\)"/.exec(r);const k=m?(m[1]||"e"):"m",x=m&&k==="e"?H.find(z=>z.id===m[2]):null;return {k,x,r}});
+   const sp=crSplit(items.map(it=>it.k==="e"&&!it.x?Object.assign(it,{k:"m"}):it));
+   const gh=`<div class="crgh" role="heading" aria-level="2">${g[1]}</div>`;
+   if(!sp)return `<div class="crg">${gh}<div class="mgrp crl">${g[2]}</div></div>`;
+   /* under Placements the rows don't say "Placement ·" (data-crp keeps the label below from being added) */
+   const plRows=sp.pl.map(it=>it.r.replace(/(onclick="(?:crEdOpen\('e',|crRot\()'[^']+'\)")/,`$1 data-crp="1"`)).join("");
+   return `<div class="crg crsplit">${gh}<div class="crsh" role="heading" aria-level="3">${sp.head}</div><div class="mgrp crl">${sp.ot.map(it=>it.r).join("")}</div>`+
+    `<div class="crsh" role="heading" aria-level="3">Placements</div><div class="mgrp crl crpl">${plRows}</div></div>`}).join("")}
+ const p0=crPage;crPage=function(){let h=p0.apply(this,arguments);try{const W=crWord();if(window.PZ_CRP)h=splitPage(h);
    if(W!=="placement")h=h.replace(/(<button class="opt" onclick="crEdNew\('e'\)">[^<]*<\/button>)/,`$1<button class="opt" onclick="crEdNew('e','placement')">Add a placement</button>`);
    /* say what a row is when it isn't the kind your role normally has */
    const H=crH();h=h.replace(/(onclick="(?:crRot|crEdOpen)\((?:'e',)?'([a-z0-9]+)'\)"><span class="mtx"><span class="mlb">[^<]*<\/span><span class="crd">)/g,(m,a,id)=>{const e=H.find(x=>x.id===id),k=kindOf(e);return e&&k!==W?a+esc(kindLbl(k))+" · ":a})}catch(e){}return h};
- try{const s=document.createElement("style");s.id="pzcareer";s.textContent=`#app .crkind{margin-bottom:2px}`;document.head.appendChild(s)}catch(e){}
+ /* the career history PDF: the same split (v630). A copy of the core's crCareerPdf with the stage tables split and the
+    first column named for what it lists, kept with its sub-heading (no sub-heading alone at the foot of a page) */
+ if(typeof crCareerPdf==="function"){const pdf0=crCareerPdf;crCareerPdf=function(){if(!window.PZ_CRP)return pdf0.apply(this,arguments);
+  const a=S.about||{},now=abStage(),I=crItems();
+  return xpPdf(async L=>{L.h1("Career history");crWho(L);L.text("Exported "+xpLong(isoD(new Date())),{sz:9,c:L.soft,gap:14});
+   const cur=crRotGet("cur");L.h2("Now");L.text((window.crStLblJ||crStLbl)(now)||"Not set",{sz:12,w:"bold",gap:2});if(cur){const D=crData(cur);L.text(crAreaL(cur.a,cur.ax)+(orgW(cur)?" · "+orgW(cur):"")+" · "+crDates(cur)+(cur.f?" · "+D.cpd.length+" CPD, "+D.fb.length+" feedback":""),{c:L.mute,gap:6})}
+   const G=[];I.forEach(it=>{const g=G[G.length-1];if(g&&g.st===it.x.st)g.items.push(it);else G.push({st:it.x.st,items:[it]})});
+   const rowsOf=items=>items.map(it=>{if(it.k==="m")return [(window.crStPhJ||crStPh)(it.x.st),crML(it.x.d),"","",""];
+    const e=it.x,D=crData(Object.assign({cur:false},e));return [crAreaL(e.a,e.ax)+(orgW(e)?"\n"+orgW(e):""),crML(e.f)+" to "+crML(e.t),String(crN(e.f,e.t)),String(D.cpd.length)+" ("+crHrs(D.min)+" h)",String(D.fb.length)]});
+   const cols=first=>[{t:first,w:.36},{t:"Dates",w:.27},{t:"Months",w:.11,a:"r"},{t:"CPD",w:.15,a:"r"},{t:"Feedback",w:.11,a:"r"}];
+   /* the first column's name for a list that isn't split: what it lists */
+   const colOf=items=>{const ks=new Set(items.filter(it=>it.k!=="m").map(it=>kindOf(it.x)));if(!ks.size)ks.add(crWord());
+    if(ks.size===1)return ONE[[...ks][0]]||"Rotation";if(!ks.has("placement"))return "Rotation or post";return "Rotation, placement or post"};
+   G.forEach(g=>{L.h2((window.crStLblJ||crStLbl)(g.st));const sp=crSplit(g.items);
+    if(!sp){L.table(cols(colOf(g.items)),rowsOf(g.items),{firstBold:true});return}
+    [[sp.head,sp.col,sp.ot],["Placements","Placement",sp.pl]].forEach(([h,c,items])=>{L.need(80);L.y+=4;L.text(h,{sz:11,w:"bold",gap:4});L.table(cols(c),rowsOf(items),{firstBold:true})})});
+   if(!G.length)L.text("No past rotations, posts or placements added yet.",{c:L.mute});
+   L.y+=8;L.text("My own record of my career, not an official one.",{sz:9,c:L.soft})
+  },(xpWho().name?xpWho().name+" · ":"")+"Career history")}}
+ try{const s=document.createElement("style");s.id="pzcareer";s.textContent=`#app .crkind{margin-bottom:2px}#app .crsplit .crsh{margin:14px 0 8px;font-size:15px;font-weight:600;line-height:1.3;color:var(--ink)}#app .crsplit .crgh+.crsh{margin-top:14px}`;document.head.appendChild(s)}catch(e){}
 })();
 
 /* ---------- v606: a back button in the top row once you've scrolled (owner, 8 Dec 2026 00:32). On a phone, a page
@@ -24214,7 +24261,7 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
    if(/Surgery$/.test(m[0])){const w=m[0].split(/\s+/).slice(0,-1).filter(x=>!/^(?:On|In|At|To|From|The|A|An|My|Our|Into)$/.test(x));if(!w.length||w.every(x=>/^(?:General|Day|Plastic|Plastics|Minor|Major|Cardiac|Cardiothoracic|Vascular|Orthopaedic|Dental|Eye|Hand|Spinal|Neuro|Breast|Colorectal|Upper|Lower|GI|Elective|Emergency|Bariatric|Paediatric|Keyhole|Robotic|Thoracic|Hip|Knee|Spine|Foot|Ankle|Shoulder|Back)$/.test(x)))continue}
    add(m.index,m.index+m[0].length,"place","the hospital")}
   /* (v607, owner 8 Dec; review) places without "Hospital", when they read as a place: "at St Thomas'", "from the Royal
-     Free", "at Kettering General", "back at KGH", a few well-known names, and a named clinic, care home or unit ("the
+     Free", "at Northampton General", "back at NGH", a few well-known names, and a named clinic, care home or unit ("the
      Brampton Unit"; not the Stroke Unit or the Fracture Clinic: the kind of service doesn't identify anyone) */
   const PRE="(?:at|in|to|from|into|on|over\\s+to|back\\s+at)\\s+(?:the\\s+)?",preRep=x=>{const q=/^(at|in|to|from|into|on|over\s+to|back\s+at)\s/i.exec(x);return q?q[1]+" the hospital":"the hospital"};
   R=/\b(?:(?:at|in|to|from|into|on)\s+(?:the\s+)?)?St\.?\s+[A-Z][a-z]+(?:['’]s|s['’]|['’])?(?=[\s,.;!?]|$)(?!\s+(?:Hospital|Infirmary|Day|Ambulance|Respiratory|Questionnaire|John's|wort|Wort)\b)/g;while((m=R.exec(T))){if(/St\.?\s+John['’]?s?\s+[Ww]ort/.test(T.slice(m.index,m.index+m[0].length+6)))continue;add(m.index,m.index+m[0].length,"place",preRep(m[0]))}
@@ -26902,7 +26949,7 @@ html.pzdock #pzvc.pzvph .pzvsh{padding-bottom:calc(26px + var(--pzsab))!importan
   const h=g.h.replace(/<h2([^>]*)>[\s\S]*?<\/h2>/,"<h2$1>Why we ask this</h2>");
   if(!DK())return window.infoSheet(h,"Why we ask this");help(b,h,"Why we ask this")};
  let hp=null;
- function help(b,html,lab){const ab=b&&b.closest&&b.closest(".aph");
+ function help(b,html,lab){const ab=b&&b.closest&&b.closest(".aph,[data-pzhpa]");/* (v626) a row can anchor the popover too: data-pzhpa */
   if(hp&&hp.__op===ab&&ab){helpClose(true);return}helpClose(false);
   const d=document.createElement("div");d.innerHTML=html;const h2=d.querySelector("h2");const title=h2?h2.textContent:lab;if(h2)h2.remove();
   const p=document.createElement("div");p.className="pzhp";p.id="pzhp";p.setAttribute("role","dialog");p.setAttribute("aria-labelledby","pzhph");p.__op=ab;p.__pzop=ab;
@@ -27031,11 +27078,11 @@ html.pzo.clin.pzqrR:not(.s2dsk):not(.s2obk) body.pznv:not(#pz-no) #app .top:not(
  /* the rows, by what they do */
  const KEYS=[["details",/^abGo\(/],["career",/^crGo\(/],["hc",/S\.hcTools=/],["pre",/S\.preTools=/],["cap",/pzCapOpen/],["ach",/pzAchOpen/],["ref",/pzRefStyleSheet/],
   ["rem",/s2RemGo/],["sound",/^\s*mute\(/],["vib",/S\.hap=/],["celeb",/pzCelebT/],["acct",/meSub='Account'/],["upd",/upOpen/],["tour",/obTourAgain/],["msg",/rpOpen\('g'\)/],
-  ["about",/pzlGo\('about'\)/],["privacy",/pzlGo\('privacy'\)/],["terms",/pzlGo\('terms'\)/],["complaint",/pzlGo\('complaint'\)/],["agree",/pzVoiceUnagree|pzAiUnagree|pzAiWithdraw/]];
+  ["about",/pzlGo\('about'\)/],["privacy",/pzlGo\('privacy'\)/],["terms",/pzlGo\('terms'\)/],["credits",/pzlGo\('credits'\)/],["complaint",/pzlGo\('complaint'\)/],["agree",/pzVoiceUnagree|pzAiUnagree|pzAiWithdraw/]];
  const keyOf=b=>{const o=b.getAttribute("onclick")||"";const k=KEYS.find(x=>x[1].test(o));return k?k[0]:null};
  /* where each goes */
- const SET=[["Portfolio",["hc","pre","*note","cap","ref"]],["Reminders and feedback",["rem","sound","vib","celeb"]],["Account",["acct","*other"]],["Help",["tour","msg","upd","about"]],["Privacy and terms",["privacy","terms","complaint","agree"]]];
- const SUB={cap:"Forward certificates and course emails to your inbox",acct:"Email, back-up, signing out and deleting your account",upd:"Replies through your links, and changes to your plan",details:"Name, band, registration and where you work",career:"Your roles and rotations so far"};
+ const SET=[["Portfolio",["hc","pre","*note","cap","ref"]],["Reminders and feedback",["rem","sound","vib","celeb"]],["Account",["acct","*other"]],["Help",["tour","msg","upd","about"]],["Privacy and terms",["privacy","terms","credits","complaint","agree"]]];
+ const SUB={cap:"Forward certificates and course emails to your inbox",acct:"Email, back-up, signing out and deleting your account",upd:"Replies through your links, and changes to your plan",details:"Name, band, registration and where you work",career:"Your roles and rotations so far",credits:"The open work Phyzly is built with"};
 
  function isMain(a){return tab==="me"&&!window.meSub&&!!a.querySelector('button.mrow[onclick^="abGo"]')&&!!a.querySelector('button.mrow[onclick*="pzlGo(\'privacy\')"]')}
  function who(){let full="",first="";try{const H=hcS();full=String(H&&H.name||"").trim().replace(/\s+/g," ")}catch(e){}
@@ -27050,7 +27097,10 @@ html.pzo.clin.pzqrR:not(.s2dsk):not(.s2obk) body.pznv:not(#pz-no) #app .top:not(
  function lvl(){try{const X=pfXp();return {n:X.lv,to:X.nx?Math.max(0,X.nx-X.tot):0,next:X.nx?X.lv+1:null}}catch(e){return null}}
  /* band and role type, as the app words them ("Band 5, newly qualified · Rotational") */
  const ROLEN={stu:"Student",app:"Apprentice",exp:"Experienced physio",ng:"Newly qualified"};
- function roleLine(){try{let t=window.roleLbl&&S.role?String(roleLbl(S.role)):"";if(!t&&S.role)t=ROLEN[S.role]||"";if(/·/.test(t))t=t.replace(/,\s*newly qualified/i,"");return t.replace(/·\s*(\w)/,(m,c)=>"· "+c.toUpperCase())}catch(e){return ""}}
+ function roleLine0(){try{let t=window.roleLbl&&S.role?String(roleLbl(S.role)):"";if(!t&&S.role)t=ROLEN[S.role]||"";if(/·/.test(t))t=t.replace(/,\s*newly qualified/i,"");return t.replace(/·\s*(\w)/,(m,c)=>"· "+c.toUpperCase())}catch(e){return ""}}
+ /* v632 (PZ_JOB): with a job title, the title then the band, or the title then the role type when there's no band;
+    apprentices and support workers with a band: "Apprentice · Band 3" (pz_job.js) */
+ function roleLine(){const t=roleLine0();try{return window.PZ_JOB&&typeof window.pzJobLine==="function"?pzJobLine(t):t}catch(e){return t}}
 
  function header(a,mode,band){if(!band)return;const old=band.querySelector(":scope>.pzpfhd");const keep=roleLine();
   [...band.children].forEach(e=>{if(!e.matches(".top")&&e!==old)e.remove()});if(old)old.remove();
@@ -27143,7 +27193,7 @@ html.pzo.clin.pzqrR:not(.s2dsk):not(.s2obk) body.pznv:not(#pz-no) #app .top:not(
    if(r.selectorText&&/\.nf \.nfab/.test(r.selectorText)){const sel=r.selectorText.split(",").filter(x=>/\.nf \.nfab/.test(x)).map(x=>x.replace(/\.nf \.nfab/g,".nf .pzsetnf")).join(",");const t=sel+"{"+r.style.cssText+"}";out.push(wrap?wrap+"{"+t+"}":t)}}catch(e){}}};
   for(const sh of document.styleSheets){try{walk(sh.cssRules,"")}catch(e){}}
   const st=document.createElement("style");st.id="pzsetnfcss";st.textContent=out.join("\n")+"\nhtml.pzo #nav .nf .pzsetnf{border-top:0}";document.head.appendChild(st)}
- const aboutOn=()=>{try{return typeof pzlPg!=="undefined"&&!!pzlPg}catch(e){return false}};
+ const aboutOn=()=>{try{return typeof pzlPg!=="undefined"&&!!pzlPg&&!(pzlPg==="credits"&&window.pzCredFrom==="settings")}catch(e){return false}};  /* v631: Credits and licences opened from Settings keeps Settings highlighted */
  function sideNav(){const n=document.getElementById("nav");if(!n)return;const nf=n.querySelector(".nf");const on=tab==="me"&&!!window.pzSettings&&!aboutOn();
   if(nf){let b=nf.querySelector(".pzsetnf");if(!b){nfCopy();b=document.createElement("button");b.type="button";b.className="pzsetnf";b.setAttribute("onclick","pzSetOpen()");b.innerHTML=G+"<span>Settings</span>"}
    const ab=nf.querySelector(".nfab");if(ab&&ab.previousElementSibling!==b)ab.before(b);else if(!ab&&b.parentElement!==nf)nf.prepend(b);
@@ -27165,6 +27215,14 @@ html.pzo.clin.pzqrR:not(.s2dsk):not(.s2obk) body.pznv:not(#pz-no) #app .top:not(
  {const ns=window.navSync;if(typeof ns==="function")window.navSync=function(){const r=ns.apply(this,arguments);try{sideNav()}catch(e){}return r}}
  {const is1=window.infoSheet;if(typeof is1==="function")window.infoSheet=function(){const a=document.activeElement,fromRow=!!(a&&a.closest&&a.closest("#pzpf"));const r=is1.apply(this,arguments);
    if(fromRow&&DK()){const bg=[...document.querySelectorAll(".ifbg")].pop();if(bg)bg.classList.add("pzdlg")}return r}}
+ try{if(window.PZ_SFX)document.documentElement.classList.add("pzsfx")}catch(e){}  /* v628: the two spacing fixes */
+ /* (v627, owner 11 Dec 2026) every page, not only Settings: on a computer, a list of choices opened from a row (Export
+    everything's Period, Type of CPD and Tag, and what they lead to; an entry's Type; the audit pack's and appraisal's
+    pickers; the "more" menus) is the same 520px dialog 150px from the top, never a sheet rising from the bottom.
+    Help and reading sheets are left as they are (listed in the v627 report for the owner). */
+ {const is2=window.infoSheet;if(typeof is2==="function")window.infoSheet=function(){const a=document.activeElement;const r=is2.apply(this,arguments);
+   try{if(window.PZ_DLG&&DK()){const bg=[...document.querySelectorAll(".ifbg")].pop(),sh=bg&&bg.querySelector(".ifsh");
+    if(bg&&sh&&!bg.classList.contains("pzdlg")&&sh.querySelector(".opt,.cftyl,.cpms,.prsesl,[role=radiogroup]")&&!(a&&a.closest&&a.closest("#nav")))bg.classList.add("pzdlg")}}catch(e){console.error("dlg",e)}return r}}
  let ret=null;
  document.addEventListener("click",e=>{const b=e.target&&e.target.closest&&e.target.closest("#pzpf .mrow");if(!b)return;ret={k:keyOf(b)||b.id||"",id:b.id||"",y:window.scrollY,top:b.getBoundingClientRect().top,mode:window.pzSettings?"s":"p",at:Date.now()}},true);
  const rowOf=r=>{const root=document.querySelector("#app>#pzpf");if(!root||!r)return null;return (r.id&&root.querySelector("#"+CSS.escape(r.id)))||[...root.querySelectorAll(".mrow")].find(b=>keyOf(b)===r.k)||null};
@@ -27275,6 +27333,14 @@ html body #app>.nvband .pzpfhd h1.pzpfst,html.clin body #app>.nvband .pzpfhd h1.
 #app .crna .lnk.aul{min-height:44px;display:inline-flex;align-items:center;vertical-align:middle}
 #app .s2tg::before{content:"";position:absolute;inset:-7px -2px}
 /* computer: a sheet opened from a Profile or Settings row is a dialog, 520px, 150px from the top */
+/* (v628, fix 11 Dec 2026) Profile's Achievements card: 20px from the medals' dates to the line (it was 4px) */
+html.pzsfx #app .pzpfachrow{margin-top:16px!important}
+/* (v628, fix 11 Dec 2026) the wide sidebar: Settings and About Phyzly made like the tabs above them (10px above and below,
+   42.5px), so the label sits in the middle of the highlight; the divider is its own 1px line, 9px either side */
+@media (min-width:1280px){html.pzsfx #nav .nf>.pzsetnf,html.pzsfx #nav .nf>.nfab{padding-top:10px!important;padding-bottom:10px!important;min-height:42.5px;box-sizing:border-box}
+ html.pzsfx #nav .nf>.nfab{border-top:0!important;margin-top:19px!important}  /* ".nf>" so the copy of About's styles for Settings (nfCopy) leaves these out */
+ html.pzsfx #nav .nf>.pzsetnf{position:relative;overflow:visible;margin-bottom:0!important}
+ html.pzsfx #nav .nf>.pzsetnf::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:1px;background:rgba(255,255,255,.08);pointer-events:none}}
 @media (min-width:1024px){.ifbg.pzdlg{align-items:flex-start}.ifbg.pzdlg .ifsh{margin-top:150px;max-width:520px;max-height:calc(100vh - 200px);border-radius:20px!important;padding:20px 24px 24px!important;box-shadow:0 20px 60px rgba(10,31,61,.25)}.ifbg.pzdlg .ifgrab{display:none}}
 `;
  (document.head||R).appendChild(css);
@@ -28057,14 +28123,18 @@ html.clin[data-theme="dark"] #app :is(.grpl2 .grraised,.grget){box-shadow:0 8px 
     body:(hint?`<p class="ap2hint">${E(hint)}</p>`:"")+`<textarea id="ap-${k}" class="cin" rows="4" maxlength="2000" aria-label="${E(q)}" oninput="pzApNote(this,'${k}')">${E(A[k]||"")}</textarea>`})}).join("")+`</div></section>`+
    `<p class="ap2sm">Optional, and saved as you type. They go at the start of the pack.</p>`;
   /* From your portfolio */
-  let pp="None chosen yet";try{const P=ppStats(rows);if(P.any)pp=PPL().filter(p=>P[p[0]].n).map(p=>p[1].split(" ")[0]+" "+P[p[0]].n).join(" · ")}catch(e){}
+  let pp="None chosen yet",ppL=[];try{const P=ppStats(rows);if(P.any){ppL=PPL().filter(p=>P[p[0]].n).map(p=>p[1].split(" ")[0]+" "+P[p[0]].n);pp=ppL.join(" · ")}}catch(e){}
+  /* (v626, fix 11 Dec) the spread is wider than the card: it goes under the name, wrapping into even lines. Each pillar
+     keeps its number; its dot sits in front of it and is clipped where it would start a line (.ap2pp) */
+  const ppRow=window.PZ_PP2?row("p-pp","Four pillars",null,{go:"apPortGo('pp')",cls:"ap2pprow",end:chev,al:`Four pillars: ${ppL.length?ppL.join(", "):pp}`}).replace('id="ap2r-p-pp"','id="ap2r-p-pp" data-pzhpa aria-haspopup="dialog"').replace('<span class="ap2rn">Four pillars</span>','<span class="ap2rn">Four pillars</span><span class="ap2pp" aria-hidden="true"><span>'+(ppL.length?ppL.map(x=>`<span>${E(x)}</span>`).join(""):`<span class="ap2pp0">${E(pp)}</span>`)+'</span></span>')
+   :row("p-pp","Four pillars",null,{go:"apPortGo('pp')",end:`<span class="ap2v">${E(pp)}</span>${chev}`,al:`Four pillars: ${pp}`});
   const port=`<section class="ap2c ap2port" aria-labelledby="ap2ph"><div class="ap2hd"><h2 id="ap2ph">From your portfolio</h2><button type="button" class="ap2lk" onclick="pzApDates()">Change dates</button></div><p class="ap2per">${E(long(f).replace(/ \d{4}$/,f.slice(0,4)===to.slice(0,4)?"":" "+f.slice(0,4)))} to ${E(long(to))}</p><div class="ap2rows">`+
    row("p-cpd","CPD",null,{go:"apPortGo('cpd')",end:`<span class="ap2v">${X.n} ${X.n===1?"entry":"entries"} · ${hrs} hr</span>${chev}`,al:`CPD: ${X.n} entries, ${hrs} hours`})+
    row("p-rf","Reflections",null,{go:"apPortGo('rf')",end:`<span class="ap2v">${X.refl} of ${X.n}</span>${chev}`,al:`Reflections: ${X.refl} of ${X.n}`})+
    row("p-fb","Feedback",null,{go:"apPortGo('fb')",end:`<span class="ap2v">${fb} ${fb===1?"piece":"pieces"}</span>${chev}`,al:`Feedback: ${fb} ${fb===1?"piece":"pieces"}`})+
    row("p-sw","SWOC",null,{go:"apPortGo('sw')",end:`<span class="ap2v">${G.sw.length} ${G.sw.length===1?"point":"points"}</span>${chev}`,al:`SWOC: ${G.sw.length} points`})+
    row("p-gl","Goals",null,{go:"apPortGo('pl')",end:`<span class="ap2v">${(G.gl||[]).length}</span>${chev}`,al:`Goals: ${(G.gl||[]).length}`})+
-   row("p-pp","Four pillars",null,{go:"apPortGo('pp')",end:`<span class="ap2v">${E(pp)}</span>${chev}`,al:`Four pillars: ${pp}`})+`</div></section>`;
+   ppRow+`</div></section>`;
   /* Before you meet */
   const tk=A.k==="eng"||A.k==="wal"?["lt","tr"]:A.k==="sco"?["lt"]:[],ans=tk.filter(x=>A[x]).length;
   let pay="";const core=apCore();
@@ -28238,6 +28308,9 @@ html.pzo #app .ap2raised{box-shadow:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgb
 #app .ap2rows>.ap2row:first-child{border-top:0}#app .ap2notes .ap2rows>.ap2row:first-child,#app .ap2port .ap2rows>.ap2row:first-child{border-top:1px solid var(--line)}
 #app .ap2still{cursor:default}
 #app .ap2rt{flex:1;min-width:0}#app .ap2rn{display:block;font-size:17px;line-height:1.35}#app :is(.ap2q,.ap2qb) .ap2rn{font-weight:600}
+/* (v626) Details can carry a long appraiser's name: it wraps rather than being cut off */
+#app #ap2r-m-det small{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+#app .ap2pp{display:block;margin-top:2px;overflow:hidden;font-size:13px;line-height:1.4;color:var(--mute)}#app .ap2pp>span{display:block;margin-left:-14px;text-wrap:balance}#app .ap2pp>span>span{display:inline-block;white-space:nowrap}#app .ap2pp>span>span:before{content:"·";display:inline-block;width:14px;text-align:center}#app .ap2pp>span>.ap2pp0:before{content:none}#app .ap2pp>span>.ap2pp0{margin-left:14px;white-space:normal}
 #app .ap2rt small{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #app .ap2end{flex:none;display:inline-flex;align-items:center;gap:8px;color:var(--mute)}#app .ap2v{font-size:15px;color:var(--mute)}
 #app .ap2chv{display:inline-flex}#app .ap2chv.open svg{transform:rotate(90deg)}#app .ap2tk{display:inline-flex;color:var(--mute)}
@@ -28322,6 +28395,12 @@ html.pzo #app .ap2raised{box-shadow:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgb
   let rv=r==="oth"&&S.oth?nmOf(AB_OTHS,S.oth):nmOf(AB_ROLES,r);if(!rv&&r)try{rv=String(window.roleLbl?roleLbl(r):"").replace(/\s*·.*$/,"")}catch(e){}
   o.push({k:"role",l:"Role",v:rv,add:r?"":"Add your role",f:null});
   if(qual){let b="";try{b=nmOf(AB_BANDS,abBandK())}catch(e){}o.push({k:"band",l:"Band",v:b,add:"Add your band",f:"ab-bd"})}
+  /* v632 (PZ_JOB): Job title after Band, only when it's filled in; for someone not on NHS bands it takes the Band
+     fact's place. Apprentices and support workers show the band they chose (Band 2, 3 or 4, or Not on NHS bands). */
+  if(window.PZ_JOB){const jt=typeof window.pzJobT==="function"?pzJobT():"";
+   if(!qual&&(r==="app"||(r==="oth"&&S.oth==="sw"))&&S.band!=null&&S.band!==""){const b=S.band==="nb"?"Not on NHS bands":"Band "+S.band;o.push({k:"band",l:"Band",v:b,add:"",f:null})}
+   if(jt){const bi=o.findIndex(x=>x.k==="band");const f={k:"jt",l:"Job title",v:jt,add:"",f:null};
+    if(bi>=0&&S.band==="nb")o.splice(bi,1,f);else if(bi>=0)o.splice(bi+1,0,f);else o.splice(1,0,f)}}
   if(r&&r!=="stu")o.push({k:"org",l:"Trust or employer",v:String(a.org||"").trim(),add:"Add your trust",f:"ab-org"});
   const W=(()=>{try{return crWord()}catch(e){return "post"}})();
   if(r&&W!=="post")o.push({k:"area",l:"Current "+W,v:a.area?AL(a):"",add:"Add your "+W,f:"ab-ar"});
@@ -28332,12 +28411,12 @@ html.pzo #app .ap2raised{box-shadow:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgb
    if(rn)o.push({k:"ren",l:"HCPC renewal",v:rn,add:"",f:null})}
   return o.filter(x=>x.v||x.add)}
  function since(){try{const c=(window.PZ&&PZ.user&&PZ.user.created_at)||"";const d=new Date(c);if(isNaN(d))return "";return d.toLocaleDateString("en-GB",{month:"long",year:"numeric"})}catch(e){return ""}}
- function steps(){const a=S.about||{},out=[];let st="";try{st=crStLbl(abStage()).replace(/,\s*newly qualified$/i,"")}catch(e){}
+ function steps(){const a=S.about||{},out=[];const SL=k=>window.crStLblJ?crStLblJ(k):crStLbl(k),SP=k=>window.crStPhJ?crStPhJ(k):crStPh(k);let st="";try{st=SL(abStage()).replace(/,\s*newly qualified$/i,"")}catch(e){}
   const word=k=>k==="stu"?"placement":k==="app"?"rotation":k==="oth"?"post":S.role==="sta"?"post":"rotation";
   if(a.area){const W=crWord();out.push({now:true,t:AL(a),s:[st&&W!=="post"?st+" "+W:st,a.since?"since "+ML(a.since):""].filter(Boolean).join(" · ")})}
   let I=[];try{I=crItems()}catch(e){}
-  I.forEach(it=>{if(out.length>=3)return;if(it.k==="m"){let t="";try{t=crStPh(it.x.st)}catch(e){}out.push({t,s:ML(it.x.d)})}
-   else{const e=it.x,W=word(e.st);let lb="";try{lb=crStLbl(e.st).replace(/,\s*newly qualified$/i,"")}catch(x){}const f=ML(e.f),t=ML(e.t),fy=f.slice(-4),ty=t.slice(-4);
+  I.forEach(it=>{if(out.length>=3)return;if(it.k==="m"){let t="";try{t=SP(it.x.st)}catch(e){}out.push({t,s:ML(it.x.d)})}
+   else{const e=it.x,W=word(e.st);let lb="";try{lb=SL(e.st).replace(/,\s*newly qualified$/i,"")}catch(x){}const f=ML(e.f),t=ML(e.t),fy=f.slice(-4),ty=t.slice(-4);
     out.push({t:AL({area:e.a,areaTx:e.ax}),s:[lb?(/placement|rotation|post/i.test(lb)?lb:lb+" "+W):"",e.f===e.t?t:(fy===ty?f.slice(0,-5):f)+" to "+t].filter(Boolean).join(" · ")})}});
   return out.slice(0,3)}
  /* ---------- the cards ---------- */
@@ -28414,6 +28493,258 @@ html.pzo #app .ap2raised{box-shadow:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgb
 #pzpf .mgrp.pf2gone{display:none!important}
 `;document.head.appendChild(st);
 }catch(e){console.error("pz prof2",e)}})();
+
+/* ---------- v629: Phyzly's own month picker on a computer (owner, 11 Dec 2026; design brief
+   design/briefs/2026-12-11-month-picker/BRIEF.md; STYLE.md "MonthPicker"). Portfolio only, behind PZ_MP (patch586a).
+   Safari and Firefox on a computer have no month picker and show a bare text box, so on a computer (1024px and wider)
+   every <input type="month"> is shown as a field that opens this picker, in every browser. The input stays in the page
+   (hidden on a computer) and keeps its id, its value and its own handlers: choosing a month writes YYYY-MM into it and
+   fires its input and change events, so what is saved, and how, doesn't change. Phones, tablets and windows under
+   1024px keep the system's picker (the CSS shows the input and hides the field there).
+   Each field keeps its own rules: the input's min and max, plus: Registered since and Registration month can't be in
+   the future; Finished can't be before Started (Career history). Clear only where the field may be empty today. ---------- */
+(function(){try{
+ if(window.PZ_ONLY!=="portfolio"||!window.PZ_MP)return;
+ const DK=()=>!!(window.matchMedia&&matchMedia("(min-width:1024px)").matches);
+ const MS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+ const ML=["January","February","March","April","May","June","July","August","September","October","November","December"];
+ const OK=v=>/^\d{4}-(0[1-9]|1[0-2])$/.test(String(v||""));
+ const nowYM=()=>{try{const p=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",year:"numeric",month:"2-digit"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+"-"+p.month}catch(e){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}};
+ const ym=(y,m)=>y+"-"+String(m+1).padStart(2,"0");
+ const nice=v=>OK(v)?ML[+v.slice(5)-1]+" "+v.slice(0,4):"";
+ const CAL='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+ const ARR=d=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d<0?"M15 6l-6 6 6 6":"M9 6l6 6-6 6"}"/></svg>`;
+ let seq=0;
+ /* the rules a field has today, read when the picker opens */
+ const NOFUT=new Set(["hc-rf","ab-rf","qm"]);              /* Registered since (two places), Registration month */
+ const NOCLEAR=new Set(["qm","cr-jm"]);                    /* these can't be empty today (cr-jm puts the old month back) */
+ const PAIR={"cr-ft":"cr-ff","cr-et":"cr-ef"};             /* Finished can't be before Started */
+ function rules(inp){const id=inp.id||"";let mn=OK(inp.min)?inp.min:"",mx=OK(inp.max)?inp.max:"";
+  if(NOFUT.has(id)){const n=nowYM();if(!mx||mx>n)mx=n}
+  if(PAIR[id]){const s=document.getElementById(PAIR[id]);if(s&&OK(s.value)&&(!mn||s.value>mn))mn=s.value}
+  return {mn,mx,clear:!NOCLEAR.has(id)&&!inp.required}}
+ const allowed=(v,R)=>(!R.mn||v>=R.mn)&&(!R.mx||v<=R.mx);
+ const yearOut=(y,R)=>(R.mx&&ym(y,0)>R.mx)||(R.mn&&ym(y,11)<R.mn);
+ const labelOf=inp=>{let t="";try{if(inp.id){const l=document.querySelector(`label[for="${CSS.escape(inp.id)}"]`);if(l)t=l.textContent}if(!t)t=inp.getAttribute("aria-label")||""}catch(e){}return String(t).replace(/\s+/g," ").trim()};
+ /* ---------- the field ---------- */
+ function paint(inp){const b=inp.__pzmp;if(!b)return;const v=inp.value,L=labelOf(inp);
+  b.querySelector(".pzmpv").textContent=OK(v)?nice(v):"Choose a month";b.classList.toggle("pzmpe",!OK(v));
+  b.setAttribute("aria-label",(L?L+", ":"")+(OK(v)?nice(v):"Choose a month"))}
+ function enhance(inp){if(inp.__pzmp||inp.dataset.pzmp==="0")return;const b=document.createElement("button");b.type="button";b.className="cin pzmpf";
+  b.id="pzmpf"+(++seq);b.setAttribute("aria-haspopup","dialog");b.setAttribute("aria-expanded","false");
+  b.innerHTML=`<span class="pzmpv"></span><span class="pzmpi">${CAL}</span>`;
+  inp.__pzmp=b;b.__inp=inp;inp.classList.add("pzmpin");inp.dataset.pzmp="1";inp.insertAdjacentElement("afterend",b);
+  b.addEventListener("click",()=>open(inp));
+  /* the label names the field and opens it */
+  try{if(inp.id){const l=document.querySelector(`label[for="${CSS.escape(inp.id)}"]`);if(l&&!l.__pzmp){l.__pzmp=1;l.addEventListener("click",e=>{if(!DK()||!inp.__pzmp)return;e.preventDefault();inp.__pzmp.focus()})}}}catch(e){}
+  /* a value set by code (a re-render, an undo) shows straight away */
+  ["input","change"].forEach(t=>inp.addEventListener(t,()=>paint(inp)));
+  paint(inp)}
+ function scan(root){if(!DK())return;(root||document).querySelectorAll('input[type="month"]:not([data-pzmp])').forEach(enhance)}
+ /* ---------- the panel ---------- */
+ let P=null;  /* {el, inp, y, R, f} */
+ function close(back){if(!P)return;const {el,inp}=P;P=null;el.remove();document.removeEventListener("mousedown",outside,true);window.removeEventListener("resize",place);
+  const b=inp.__pzmp;if(b){b.setAttribute("aria-expanded","false");if(back)b.focus()}}
+ function outside(e){if(!P)return;if(P.el.contains(e.target)||(P.inp.__pzmp&&P.inp.__pzmp.contains(e.target)))return;close(false)}
+ function choose(v){if(!P)return;const inp=P.inp,id=inp.id,key=id||labelOf(inp);close(false);
+  inp.value=v;inp.dispatchEvent(new Event("input",{bubbles:true}));inp.dispatchEvent(new Event("change",{bubbles:true}));
+  /* the handler may draw the page again: focus goes back to the field, old or new */
+  setTimeout(()=>{let b=inp.isConnected&&inp.__pzmp;if(!b){scan();const n=id?document.getElementById(id):[...document.querySelectorAll('input[type="month"]')].find(x=>labelOf(x)===key);b=n&&n.__pzmp}
+   if(b){paint(b.__inp);b.focus()}},0)}
+ function draw(){if(!P)return;const {el,y,R,inp}=P,v=inp.value,n=nowYM(),f=P.f;
+  const prevOut=yearOut(y-1,R),nextOut=yearOut(y+1,R);
+  el.innerHTML=`<div class="pzmph"><button type="button" class="pzmpa" data-d="-1" aria-label="Previous year, ${y-1}"${prevOut?' aria-disabled="true"':""}>${ARR(-1)}</button><h2 class="pzmpy" id="pzmpy" aria-live="polite">${y}</h2><button type="button" class="pzmpa" data-d="1" aria-label="Next year, ${y+1}"${nextOut?' aria-disabled="true"':""}>${ARR(1)}</button></div>`+
+   `<div class="pzmpg" role="group" aria-labelledby="pzmpy">${MS.map((m,i)=>{const k=ym(y,i),on=k===v,ok=allowed(k,R);
+    return `<button type="button" class="pzmpm${on?" on":""}${k===n?" now":""}" data-m="${i}" tabindex="${i===f?0:-1}" aria-label="${ML[i]} ${y}"${on?' aria-pressed="true"':' aria-pressed="false"'}${ok?"":' aria-disabled="true"'}>${m}</button>`}).join("")}</div>`+
+   `<div class="pzmpb">${R.clear?`<button type="button" class="pzmpt" data-a="clear">Clear</button>`:"<span></span>"}<button type="button" class="pzmpt" data-a="now"${allowed(n,R)?"":' aria-disabled="true"'}>This month</button></div>`}
+ function focusM(i){if(!P)return;P.f=i;const b=P.el.querySelector(`.pzmpm[data-m="${i}"]`);P.el.querySelectorAll(".pzmpm").forEach(x=>x.tabIndex=x===b?0:-1);if(b)b.focus()}
+ function setYear(y,keepFocus){if(!P)return;if(y<1900||y>2200)return;P.y=y;draw();place();if(keepFocus)focusM(P.f)}
+ function place(){if(!P)return;const {el,inp}=P,b=inp.__pzmp;if(!b)return;const r=b.getBoundingClientRect(),app=(document.getElementById("app")||document.body).getBoundingClientRect();
+  const W=336,H=el.offsetHeight;let x=r.left;x=Math.min(x,Math.min(app.right,innerWidth)-W-8);x=Math.max(x,Math.max(app.left,0)+8);
+  const below=r.bottom+6+H<=innerHeight-8||r.top-6-H<8;const y=below?r.bottom+6:r.top-6-H;
+  el.classList.toggle("up",!below);el.style.left=Math.round(x+scrollX)+"px";el.style.top=Math.round(y+scrollY)+"px"}
+ function open(inp){if(P&&P.inp===inp){close(true);return}close(false);const R=rules(inp),v=inp.value,n=nowYM();
+  let y=+(OK(v)?v:(allowed(n,R)?n:(R.mx||R.mn||n))).slice(0,4);
+  const el=document.createElement("div");el.className="pzmpp";el.setAttribute("role","dialog");el.setAttribute("aria-label","Choose a month");
+  document.body.appendChild(el);
+  const startM=OK(v)&&+v.slice(0,4)===y?+v.slice(5)-1:(n.slice(0,4)===String(y)?+n.slice(5)-1:0);
+  let f0=startM;if(!allowed(ym(y,f0),R)){const k=[...Array(12).keys()].find(i=>allowed(ym(y,i),R));if(k!=null)f0=k}  /* focus starts on a month that can be chosen */
+  P={el,inp,y,R,f:f0};draw();place();inp.__pzmp.setAttribute("aria-expanded","true");
+  el.addEventListener("click",e=>{const t=e.target.closest("button");if(!t||!P)return;if(t.getAttribute("aria-disabled")==="true")return;
+   if(t.dataset.d){setYear(P.y+(+t.dataset.d),false);const a=P.el.querySelector(`.pzmpa[data-d="${t.dataset.d}"]`);if(a&&a.getAttribute("aria-disabled")!=="true")a.focus();else focusM(P.f);return}
+   if(t.dataset.m!=null){choose(ym(P.y,+t.dataset.m));return}
+   if(t.dataset.a==="clear"){choose("");return}
+   if(t.dataset.a==="now"){choose(nowYM());return}});
+  el.addEventListener("keydown",e=>{if(!P)return;const k=e.key;
+   if(k==="Escape"){e.preventDefault();e.stopPropagation();close(true);return}
+   if(k==="PageUp"||k==="PageDown"){e.preventDefault();setYear(P.y+(k==="PageUp"?-1:1),true);return}
+   const onM=e.target.classList&&e.target.classList.contains("pzmpm");if(!onM)return;
+   const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-4,ArrowDown:4}[k];
+   if(d!=null){e.preventDefault();let i=P.f+d;if(i<0){P.f=i+12;setYear(P.y-1,true);return}if(i>11){P.f=i-12;setYear(P.y+1,true);return}focusM(i);return}
+   if(k==="Home"||k==="End"){e.preventDefault();focusM(k==="Home"?0:11)}});
+  document.addEventListener("mousedown",outside,true);window.addEventListener("resize",place);
+  setTimeout(()=>focusM(P?P.f:0),0)}
+ /* ---------- watching the page: every month field drawn, now or later ---------- */
+ const st=document.createElement("style");st.id="pzmpcss";st.textContent=`
+@media (min-width:1024px){input[type="month"].pzmpin{display:none!important}}
+@media (max-width:1023.98px){.pzmpf{display:none!important}}
+.pzmpf{display:flex!important;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;cursor:pointer;font:inherit;color:var(--ink)}
+.pzmpf .pzmpv{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pzmpf.pzmpe .pzmpv{color:var(--mute)}  /* "Choose a month": mute, not field (field is 3.6:1, too faint for text; axe, v629) */
+.pzmpf .pzmpi{flex:none;display:inline-flex;color:var(--mute)}
+.pzmpp{position:absolute;z-index:4000;width:336px;box-sizing:border-box;padding:16px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06)}
+[data-theme=dark] .pzmpp{box-shadow:0 8px 24px rgba(0,0,0,.35)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pzmpp{box-shadow:0 8px 24px rgba(0,0,0,.35)}:root:not([data-theme="light"]) .pzmpa[aria-disabled="true"],:root:not([data-theme="light"]) .pzmpm[aria-disabled="true"],:root:not([data-theme="light"]) .pzmpt[aria-disabled="true"]{color:#09172c}}
+.pzmph{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
+.pzmpy{margin:0;font-size:17px;font-weight:600;line-height:1.3}
+.pzmpa{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;border-radius:999px;color:var(--ink);cursor:pointer;padding:0}
+.pzmpa:hover{background:var(--soft,#f4f7fb)}.pzmpa[aria-disabled="true"]{color:#c3d2e6;cursor:default;background:none}
+[data-theme=dark] .pzmpa[aria-disabled="true"]{color:#09172c}
+.pzmpg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pzmpm{position:relative;height:44px;border:0;border-radius:999px;background:none;color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer;padding:0}
+.pzmpm:hover{background:var(--soft,#f4f7fb)}
+.pzmpm.on{background:var(--cta,#0a1f3d);color:var(--cta-ink,#fff)}
+.pzmpm.now::after{content:"";position:absolute;left:50%;bottom:5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#ff6b57}
+.pzmpm[aria-disabled="true"]{color:#c3d2e6;cursor:default;background:none}
+[data-theme=dark] .pzmpm[aria-disabled="true"],[data-theme=dark] .pzmpt[aria-disabled="true"]{color:#09172c}
+.pzmpm:focus-visible,.pzmpa:focus-visible,.pzmpt:focus-visible{outline:3px solid #8FB4FF;outline-offset:1px}
+.pzmpb{display:flex;align-items:center;justify-content:space-between;margin:12px 0 0;padding:10px 0 0;border-top:1px solid var(--line)}
+.pzmpt{min-height:44px;padding:0 8px;border:0;background:none;color:var(--blue,#1a6bff);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.pzmpt[aria-disabled="true"]{color:#c3d2e6;cursor:default}
+`;document.head.appendChild(st);
+ scan();
+ const mo=new MutationObserver(ms=>{if(!DK())return;for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;
+  if(n.matches&&n.matches('input[type="month"]'))enhance(n);else if(n.querySelector&&n.querySelector('input[type="month"]'))scan(n)}
+  /* a field whose page was drawn again takes its open picker with it */
+  if(P&&!P.inp.isConnected)close(false)});
+ mo.observe(document.body,{childList:true,subtree:true});
+ try{matchMedia("(min-width:1024px)").addEventListener("change",()=>{close(false);scan()})}catch(e){}
+ window.pzMonthScan=scan;
+}catch(e){console.error("v629 month picker",e)}})();
+
+/* ---------- v631: one About text, and a Credits and licences page (owner and the Phyzly Legal chat, 11 Dec 2026;
+   design/briefs/2026-12-11-about-and-credits/BRIEF.md; STYLE.md "About Phyzly and Credits and licences"). Portfolio
+   only, behind PZ_CRED (patch588a).
+   - About Phyzly carries the public About page's words (phyzly-site about.html is the source): the lead sentence (the
+     line under the title on a computer, the first paragraph on a phone), the paragraph under it, What you can do with
+     it, Your record stays yours, What's next, Early access, Tell us what you need. Left out: the site's Sign in links,
+     header and footer. "Tell us what you need" says "Use Message Phyzly, or email hello@phyzly.app." The two change
+     together: a release that changes one changes the other (README; app/tests/z99yr_credits.py compares them).
+   - It ends with the line the Legal chat cleared on 11 December 2026 at 16:00 (D), then a row "Credits and licences".
+   - Credits and licences: Reference styles (moved from About word for word: the same block pz_cite.js made), Text
+     editor (Tiptap and ProseMirror, MIT licence) and Font (Inter, SIL Open Font Licence 1.1), each with its licence.
+     The same words are published at phyzly.app/credits.html (app/tests/credits_page.py makes it from this page).
+   - Opened from About, its back link is "‹ About Phyzly" and the sidebar keeps About Phyzly highlighted; opened from
+     Settings (Privacy and terms), "‹ Settings" and Settings. Back puts the row where it was, with focus on it.
+   ---------- */
+(function(){try{
+ if(window.PZ_ONLY!=="portfolio"||!window.PZ_CRED)return;
+ const DK=()=>!!(window.matchMedia&&matchMedia("(min-width:1024px)").matches);
+ const A=(u,t)=>`<a class="aul" href="${u}" target="_blank" rel="noopener">${t}</a>`;
+ const H=t=>`<div class="pzlh" role="heading" aria-level="2">${t}</div>`;
+ const CHV='<span class="mchv"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>';
+ /* ---------- the words: the public About page's, section for section (about.html, 11 Dec 2026) ---------- */
+ const LEAD="Created by physiotherapists, for physiotherapists, to make being a physiotherapist easier.";
+ const AB={
+  intro:"Phyzly Portfolio makes logging CPD simple and cuts portfolio admin, so you can spend your time on your patients.",
+  doH:"What you can do with it",
+  doL:["Log CPD as you go, with certificate photos and notes as evidence.","Reflect using three simple questions, Gibbs, Kolb, or What? So what? Now what?","Keep colleague feedback, a SWOC and a development plan together.","Build an appraisal pack and an HCPC audit profile.","Keep preceptorship and career history in one place."],
+  ownH:"Your record stays yours",
+  ownL:["Only you can see your portfolio unless you share part of it.","No advertising or tracking, and your data is never sold.","Export everything or delete your account at any time.","Phyzly isn’t connected to the HCPC, NHS or CSP, and your employer’s records are the official ones."],
+  nextH:"What’s next",next:"Phyzly is early-stage. More is planned, and updates will be shared as they’re ready.",
+  earlyH:"Early access",early:"Phyzly is in early access, by invitation.",
+  tellH:"Tell us what you need"};
+ window.PZ_ABOUT_WORDS={lead:LEAD,...AB};
+ /* the last line: CLEARED by the Legal chat on 11 December 2026 at 16:00 (D), exactly as given */
+ const RUN=`Phyzly is run by Oliver Jones, trading as Phyzly, at Wellington Cottage, Main Street, Bourton-on-Dunsmore, Rugby, Warwickshire, CV23 9QS. You can reach us at <a class="aul" href="mailto:hello@phyzly.app">hello@phyzly.app</a>. ICO registration number: ZC298395.`;
+ /* ---------- About Phyzly ---------- */
+ const ab0=window.pzAboutHtml;let refBlock="";
+ /* the Reference styles credit, exactly as About carried it (pz_cite.js puts it in front of the "Phyzly is run by" line) */
+ function refs(){if(refBlock)return refBlock;try{const h=ab0();const i=h.indexOf('<div class="pzlh" role="heading" aria-level="2">Reference styles</div>'),j=h.lastIndexOf('<p class="tag" style="margin:18px 0 0">Phyzly is run by');
+   if(i>=0&&j>i)refBlock=h.slice(i,j)}catch(e){console.error("credits",e)}return refBlock}
+ window.pzCreditsRefs=refs;
+ window.pzAboutHtml=function(){
+  let share="";try{if(pzAbShareOn()){const B=(f,l,go)=>`<button class="${go?"go":"opt"}" style="text-align:center;margin-top:10px" onclick="${f}()">${l}</button>`;
+   share=`${H("Spread the word")}<p>${esc(PZ_ABOUT_ASK)}</p>`+(navigator.share?B("pzAbShare","Share Phyzly",1)+B("pzAbCopy","Copy a message"):B("pzAbCopy","Copy a message",1))+B("pzAbMail","Email a colleague")+`<p id="pzabm" class="tag" role="status" style="margin:8px 0 0"></p>`}}catch(e){}
+  return `<div class="pzl pzab">`+(DK()?"":`<p class="pzablead">${esc(LEAD)}</p>`)+`<p>${esc(AB.intro)}</p>`+
+   H(esc(AB.doH))+`<ul>${AB.doL.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`+
+   H(esc(AB.ownH))+`<ul>${AB.ownL.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`+
+   H(esc(AB.nextH))+`<p>${esc(AB.next)}</p>`+
+   H(esc(AB.earlyH))+`<p>${esc(AB.early)}</p>`+
+   H(esc(AB.tellH))+`<p>Use <button type="button" class="lnk aul pzabmsg" onclick="rpOpen('g')">Message Phyzly</button>, or email <a class="aul" href="mailto:hello@phyzly.app">hello@phyzly.app</a>.</p>`+
+   share+
+   `<p class="tag pzabrun" style="margin:18px 0 0">${RUN}</p>`+
+   `<div class="mgrp pzabcr"><button class="mrow" id="pzcredrow" onclick="pzCredGo('about')"><span class="mtx"><span class="mlb">Credits and licences</span></span>${CHV}</button></div></div>`};
+ /* ---------- Credits and licences ---------- */
+ window.pzCreditsHtml=function(){return `<div class="pzl pzab pzcred">${refs()}`+
+  H("Text editor")+`<p>${A("https://tiptap.dev","Tiptap")} and ${A("https://prosemirror.net","ProseMirror")}, used under the ${A("https://phyzly.app/vendor/tiptap-prosemirror-LICENSE.txt","MIT licence")}.</p>`+
+  H("Font")+`<p>${A("https://rsms.me/inter/","Inter")}, used under the ${A("https://phyzly.app/vendor/Inter-OFL.txt","SIL Open Font Licence 1.1")}.</p></div>`};
+ window.pzCredFrom=null;
+ window.pzCredGo=function(from){window.pzCredFrom=from==="about"?"about":"settings";pzlGo("credits");
+  setTimeout(()=>{const h=document.querySelector("#app h1");if(h){h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}},60)};
+ /* the Settings row (core rows, patch588a) opens it from Settings */
+ document.addEventListener("click",e=>{const b=e.target&&e.target.closest&&e.target.closest("button[onclick*=\"pzlGo('credits')\"]");if(b)window.pzCredFrom="settings"},true);
+ /* back: to About with the row where it was, or to Settings (pz_prof.js puts its row back) */
+ const bk0=window.pzlBack;window.pzlBack=function(){if(typeof pzlPg!=="undefined"&&pzlPg==="credits"&&window.pzCredFrom==="about"){window.pzCredFrom=null;pzlGo("about");
+   setTimeout(()=>{const r=document.getElementById("pzcredrow");if(r){try{r.scrollIntoView({block:"center"})}catch(e){}try{r.focus({preventScroll:true})}catch(e){}}},60);return}
+  if(typeof pzlPg!=="undefined"&&pzlPg==="credits")window.pzCredFrom=null;return bk0.apply(this,arguments)};
+ const st=document.createElement("style");st.id="pzcredcss";st.textContent=`
+#app .pzab .pzablead{font-size:17px}
+/* on a computer the lead sentence is About's header line: it may be as wide as the card, so it stays one line at 1440px */
+html.pzhd.clin body #app .nvband.pzhb.pzhb:has(+ .mcard .pzab:not(.pzcred))>.pzln{max-width:760px!important}
+#app .pzab .pzabmsg{display:inline;min-height:0;padding:0;border:0;background:none;font:inherit;color:var(--blue,#1a6bff);text-decoration:underline;cursor:pointer}
+#app .pzab .pzabcr{margin:18px 0 0;padding:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;background:none}
+#app .pzab .pzabcr .mrow{min-height:56px;padding-left:0;padding-right:0;background:none}
+#app .pzab .pzabcr .mlb{font-size:17px;font-weight:400}
+`;document.head.appendChild(st);
+}catch(e){console.error("v631 credits",e)}})();
+
+/* ---------- v632: a job title, and bands for apprentices and support workers (owner's brief, 11 Dec 2026;
+   design/briefs/2026-12-11-job-title-and-bands/BRIEF.md; STYLE.md "Job title and bands"). CLEARED by the Phyzly Legal
+   chat on 11 December 2026 at 16:00. Portfolio only, behind PZ_JOB (patch589a), kept apart so v625 to v631 can be
+   released without it.
+   - Your details: an optional "Job title" for every role but Student (S.about.jt, 60 characters at most, kept with the
+     other Your details answers in the saved settings, user_state "tools"), under Band where there is one, otherwise under
+     the role's own questions, above Trust or employer. Apprentices, and "Physio assistant or support worker", get an
+     optional Band: Band 2, Band 3, Band 4, Not on NHS bands (S.band, as qualified physios' band; the profiles table
+     needs backend/042_bands.sql for 2 to 4). Changing role still removes the band between kinds of role.
+   - Where it shows: Profile's line under the name (pz_prof.js roleLine), About you (pz_prof2.js), and the person's own
+     Career history page, its PDF and Profile's Career history card wherever they'd say "Not on NHS bands" (crStLblJ,
+     crStPhJ in patch589a). Not in the appraisal pack, Export everything or anything shared by link.
+   - Changing the title doesn't add a Career history step by itself. Sign-up is unchanged.
+   ---------- */
+(function(){try{
+ if(window.PZ_ONLY!=="portfolio"||!window.PZ_JOB)return;
+ const B2=[["2","Band 2"],["3","Band 3"],["4","Band 4"],["nb","Not on NHS bands"]];
+ const bandAsk=()=>S.role==="app"||(S.role==="oth"&&S.oth==="sw");
+ window.pzJobT=function(){try{if(!S.role||S.role==="stu")return "";return String((S.about&&S.about.jt)||"").replace(/\s+/g," ").trim().slice(0,60)}catch(e){return ""}};
+ /* the line under the name on Profile */
+ /* "Band 6" never splits across two lines */
+ const nb=x=>String(x).replace(/Band (\S+)/g,"Band\u00a0$1");
+ window.pzJobLine=function(base){return nb(jobLine(base))};
+ function jobLine(base){const t=pzJobT(),r=S.role;const b2=bandAsk()&&S.band!=null&&S.band!==""?(S.band==="nb"?"":"Band "+S.band):"";
+  if(!t)return b2?(base||"")+" · "+b2:base;
+  if(r==="sta"||r==="rot"){const num=S.band!=null&&S.band!==""&&S.band!=="nb";const bandTxt=num?String(base||"").split(" · ")[0].replace(/,\s*newly qualified$/i,""):"";
+   return t+" · "+(num&&/^Band/.test(bandTxt)?bandTxt:(r==="rot"?"Rotational":"Static"))}
+  if(b2)return t+" · "+b2;
+  return t+" · "+(r==="app"?"Apprentice":String(base||"").split(" · ")[0]||"Another role")}
+ /* ---------- Your details ---------- */
+ window.pzJobSet=function(v){const a=abA();const t=String(v||"").slice(0,60);if(t.trim())a.jt=t;else delete a.jt;abSave()};
+ window.pzBand2=function(k){if(!B2.some(z=>z[0]===k)||!bandAsk())return;S.nq=false;S.band=k==="nb"?"nb":+k;abSave();abRe()};
+ const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ function bandHtml(){const k=S.band==="nb"?"nb":S.band!=null&&S.band!==""?String(S.band):"";
+  return `<label class="abh" for="ab-bd2" style="display:block">Band</label><div class="absel"><select id="ab-bd2" class="cin" onchange="if(this.value)pzBand2(this.value)">${k&&B2.some(z=>z[0]===k)?"":`<option value="" selected>Choose…</option>`}${B2.map(([v,n])=>`<option value="${v}"${k===v?" selected":""}>${n}</option>`).join("")}</select></div>`}
+ function titleHtml(){const v=(S.about&&S.about.jt)||"";
+  return `<label class="abh" for="ab-jt" style="display:block">Job title</label><p class="tag abp" id="ab-jth">Optional. For example Specialist physiotherapist or Team lead. Shown on your Profile and in your career history.</p>`+
+   `<input id="ab-jt" class="cin" maxlength="60" autocomplete="organization-title" aria-describedby="ab-jth" value="${E(v)}" oninput="pzJobSet(this.value)" onchange="pzJobSet(this.value)">`}
+ const ah0=abHtml;abHtml=function(){let h=ah0.apply(this,arguments);try{const r=S.role;if(!r||r==="stu")return h;
+   /* the Band question for an apprentice (under the year) or a support worker (under "Which best describes you?") */
+   if(bandAsk()){const re=r==="app"?/(<div class="abl four" role="radiogroup" aria-label="Year">[\s\S]*?<\/div>)/:/(<div class="abl" role="radiogroup" aria-label="Which best describes you">[\s\S]*?<\/button><\/div>)/;
+    const m=re.exec(h);if(m)h=h.slice(0,m.index+m[1].length)+bandHtml()+h.slice(m.index+m[1].length)}
+   /* the job title, right above Trust or employer */
+   let o="";try{o=orgHtml()}catch(e){}const i=o?h.indexOf(o):-1;if(i>=0)h=h.slice(0,i)+titleHtml()+h.slice(i);else h+=titleHtml()}catch(e){console.error("v632 job",e)}return h};
+ /* leaving "Physio assistant or support worker" for another kind of role takes its band away, as changing role does */
+ const ao0=abOth;abOth=function(k){if(S.role==="oth"&&S.oth==="sw"&&k!=="sw"){delete S.band;delete S.nq}return ao0.apply(this,arguments)};
+}catch(e){console.error("v632 job and bands",e)}})();
 
 /* ===================== v596: one type scale for headings (owner 4 Dec 2026, 20:30) =====================
    The scale itself is window.PZ_SCALE (patches/patch553a.py, so the Claude version has it too). Loaded last, this
