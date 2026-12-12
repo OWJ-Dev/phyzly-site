@@ -2469,7 +2469,7 @@ const LVN=["Not started","Observed","Supervised","Independent"];
 const compAll=()=>CMPD.concat((S.cm&&S.cm.x)||[]);
 const cmV=()=>(S.cm&&S.cm.v)||{};
 const showApp=()=>S.appTools!=null?!!S.appTools:S.role==="app";
-const showPre=()=>S.preTools!=null?!!S.preTools:(["ng","rot"].includes(S.role)||!!S.nq);
+const showPre=()=>window.PZ_OB4?true:(S.preTools!=null?!!S.preTools:(["ng","rot"].includes(S.role)||!!S.nq));
 function portScreen(){if(pf==="iv")return ivHome();if(pf==="hc"&&showHc())return hcScreen();if(pf==="plc"&&(showPlc()||S.qualAt))return plcScreen();if(pf==="otj"&&!showApp()&&!S.qualAt)pf="home";if(pf==="pre"&&!showPre()&&!(typeof pe!=="undefined"&&pe&&pe.v==="mt"))pf="home";return pf==="otj"?otjScreen():pf==="cpd"?cpdScreen():pf==="pre"?preScreen():pf==="comp"?compScreen():portHome()}
 function portHome(){
  const P=S.pre,n=(S.cpd||[]).length,cs=compAll(),V=cmV(),ind=cs.filter(c=>V[c.id]&&V[c.id].l===3).length;
@@ -2477,7 +2477,7 @@ function portHome(){
  const card=(ic,t,s,go)=>`<button class="opt" onclick="${go}"><div class="row"><b>${ic} ${t}</b><span>${s}</span></div></button>`;
  app.innerHTML=head()+tabs()+`<h1 style="font-size:1.6rem;margin:6px 0 2px">Portfolio</h1><p class="tag" style="margin:0 0 10px">Your learning, competencies and career in one place.</p>`+
  card("📒","CPD log",n+(n===1?" entry":" entries"),"pf='cpd';cp.v='list';home()")+(showPlc()?card("🏥","Placements",esc((()=>{const L=plcL(),n=L.find(x=>plcStat(x)==="now"),u=L.filter(x=>plcStat(x)==="up").sort((a,b)=>a.st.localeCompare(b.st))[0];return n?"Day "+(1-daysTo(n.st)):u?"Starts in "+daysTo(u.st)+" days":fmtHr(plcTot())+"h logged"})()),"pl.stg=null;openPlc('list')"):"")+(showPre()?card("🧭","Preceptorship",esc(window.preTileS?preTileS(ps):ps),"pf='pre';pe=null;home();window.scrollTo(0,0)"):"")+(S.qualAt&&!showPlc()&&(plcL().length||(S.otj||[]).length||Object.keys(S.ksb||{}).length)?`<div class="sec">Pre-registration record</div>`+(plcL().length?card("🏥","Placements",fmtHr(plcTot())+"h logged","pl.stg=null;openPlc('list')"):"")+(!showApp()&&((S.otj||[]).length||Object.keys(S.ksb||{}).length)?card("🧾","Off-the-job log and KSBs","kept","pf='otj';kz=null;home()"):""):"")+card("✅","Competencies",ind+" of "+cs.length,"pf='comp';cmf=null;home()")+(showApp()?card("🧾","Off-the-job log and KSBs",esc(fmtH(otjEnt(isoD(new Date()).slice(0,7)).reduce((a,e)=>a+(e.m||0),0)))+" this month","pf='otj';kz=null;home()"):"")+
- (showHc()?`<div class="sec">Registration</div>`+card("🛡️","HCPC audit pack",(()=>{const H=S.hc;const go=!!H&&!!(H.setUp||String(H.name||"").trim()||String(H.hist||"").trim()||String(H.stmt||"").trim()||(H.pick||[]).length||Object.keys(H.ev||{}).length||H.reg||String(H.no||"").trim());if(!go)return "Start";const C=hcChecks();return C.every(c=>c[0])?"Ready":"In progress"})(),"hcLand()"):"")+(showIv()?`<div class="sec">Career</div>`+card("💼","Interview prep",esc(ivPortSt()),"openIv()"):"")+`${card("📄","Appraisals",esc(apPortAl()||apPortN()),"apHome()","Prepare for each appraisal or PADR, and keep a record of them")}<button class="opt" style="text-align:center;margin-top:14px" ${n||P||Object.keys(V).length?"":"disabled"} onclick="cp.x='all';cp.v='export';pf='cpd';home()">Export everything</button><div class="note">Your own tracker. Your trust's records are the official ones, and sign-off has to come from a supervisor.</div><p class="tag">${showApp()&&showPre()&&showIv()?"":"Looking for "+[showApp()?"":"the off-the-job log",showPre()?"":"preceptorship",showIv()?"":"interview prep"].filter(Boolean).join(" or ")+"? Turn it on in Settings, under Portfolio."}</p><p class="tag">Saved on this device only. Export a copy now and then.</p>`;
+ (showHc()?`<div class="sec">Registration</div>`+card("🛡️","HCPC audit pack",(()=>{const H=S.hc;const go=!!H&&!!(H.setUp||String(H.name||"").trim()||String(H.hist||"").trim()||String(H.stmt||"").trim()||(H.pick||[]).length||Object.keys(H.ev||{}).length||H.reg||String(H.no||"").trim());if(!go)return "Start";const C=hcChecks();return C.every(c=>c[0])?"Ready":"In progress"})(),"hcLand()"):"")+(showIv()?`<div class="sec">Career</div>`+card("💼","Interview prep",esc(ivPortSt()),"openIv()"):"")+`${card("📄","Appraisals",esc(apPortAl()||apPortN()),"apHome()","Prepare for each appraisal or PADR, and keep a record of them")}<button class="opt" style="text-align:center;margin-top:14px" ${n||P||Object.keys(V).length?"":"disabled"} onclick="cp.x='all';cp.v='export';pf='cpd';home()">Export everything</button><div class="note">Your own tracker. Your trust's records are the official ones, and sign-off has to come from a supervisor.</div>${window.PZ_OB4?"":`<p class="tag">${showApp()&&showPre()&&showIv()?"":"Looking for "+[showApp()?"":"the off-the-job log",showPre()?"":"preceptorship",showIv()?"":"interview prep"].filter(Boolean).join(" or ")+"? Turn it on in Settings, under Portfolio."}</p>`}<p class="tag">Saved on this device only. Export a copy now and then.</p>`;
 }
 /* preceptorship */
 const preReviewPts=L=>{const a=[["w1","Initial meeting (first week)",0],["m1","4-week review",1],["m3","3-month review",3],["m6","6-month review",6],["m9","9-month review",9]].filter(x=>x[2]<L);a.push(["fin","Final review",L]);return a};
@@ -6959,7 +6959,8 @@ function fbNudge(){if(S.fbDone||S.fbNo||(S.xpT||0)<150)return "";
 /* ---------- HCPC audit pack ---------- */
 const HCS=[[1,"Keep a continuous, up-to-date and accurate record of your CPD"],[2,"Show a mixture of learning activities relevant to current or future practice"],[3,"Your CPD has contributed to the quality of your practice and service delivery"],[4,"Your CPD benefits the service user"],[5,"Present a written profile with evidence when asked"]];
 const hcNew=()=>{hcS();const r=hcRegD();if(!r)return false;const t=new Date();return r>isoD(new Date(t.getFullYear()-2,t.getMonth(),t.getDate()))};
-const showHc=()=>S.hcTools!=null?!!S.hcTools:["ng","rot","exp","sta"].includes(S.role);
+const showHc0=()=>S.hcTools!=null?!!S.hcTools:["ng","rot","exp","sta"].includes(S.role);window.showHc0=showHc0;
+const showHc=()=>window.PZ_OB4?true:showHc0();
 const hc={v:"home",busy:false,err:"",msg:""};
 const hcS=()=>{if(!S.hc){const t=new Date();S.hc={prof:S.role==="oth"?"":"Physiotherapist",no:"",from:isoD(new Date(t.getFullYear()-2,t.getMonth(),t.getDate())),to:isoD(t),hist:"",stmt:"",pick:[],ev:{},gap:{}}}const H=S.hc;if(H.ls==null){const f=(S.cpd||[]).reduce((a,e)=>e.d<a?e.d:a,isoD(new Date()));H.ls=f;H.lsk="first";H.prior=false;H.reg=H.reg||""}if(!H.regFrom&&H.reg&&/^\d{4}-\d{2}/.test(H.reg))H.regFrom=H.reg.slice(0,7);return H};
 /* v504: the one registration date: "Registered since" (a month), shared with Profile > Your details */
@@ -7268,7 +7269,7 @@ async function hcPdfs(){const say=m=>{hc.msg=m;const e=document.getElementById("
  try{const dl=await claude.use("downloads");if(!dl)return say("Saving a file is not available here.");let n=0;for(const x of P){const b=await phGet(x.f).catch(()=>null);if(!b)continue;await dl.save({filename:"evidence-"+x.n+"-"+String(b.name||"document.pdf").replace(/[^\w.\-]+/g,"-"),data:b});n++}say(n?"Saved "+n+" "+(n===1?"file":"files")+".":"Files not found on this device.")}catch(e){say(e&&e.code==="declined"?"Not saved.":"Saving a file is not available here.")}}
 
 /* ---------- CPD variety and gap nudge ---------- */
-function cpdNudgeInfo(){if(!showHc())return null;const E=cpdAll();if(!E.length)return null;const t=isoD(new Date());if(S.cpdNz&&S.cpdNz>t)return null;
+function cpdNudgeInfo(){if(!showHc0())return null;const E=cpdAll();if(!E.length)return null;const t=isoD(new Date());if(S.cpdNz&&S.cpdNz>t)return null;
  const first=E.reduce((a,e)=>e.d<a?e.d:a,t);if(-daysTo(first)<70)return null;
  const own=E.filter(e=>!e.auto&&e.d<=t).reduce((a,e)=>e.d>a?e.d:a,""),any=E.filter(e=>e.d<=t).reduce((a,e)=>e.d>a?e.d:a,"");
  const dAny=any?-daysTo(any):999,dOwn=own?-daysTo(own):-daysTo(first);
@@ -7516,7 +7517,7 @@ const recStart=()=>{if((S.role==="stu"||S.role==="app")&&S.cov&&S.yr&&!crsFirst(
 const EXPSTARTS=[{id:"cpd",ic:"📒",n:"Just my CPD log",d:"Log courses, reading and teaching, snap certificates, and have it all in one place if you're picked for audit."},{id:"anat",ic:"🔁",n:"Refresh a topic",d:"Anatomy, blood results, blood gases and clinical packs, whenever you need them."},{id:"pack",ic:"🔄",n:"My next rotation or speciality",d:"A quick refresher before you change area."}];
 const startsFor=()=>S.role==="exp"?EXPSTARTS:STARTS;
 /* ---------- Sign up / sign in (prototype: simulated, nothing leaves the device) ---------- */
-const au={v:"land",mode:"up",name:"",email:"",inv:"",agree:false,news:false,code:"",err:"",t:0,busy:false};
+const au={v:"land",mode:"up",name:"",last:"",email:"",inv:"",agree:false,news:false,code:"",err:"",t:0,busy:false};
 const auEmailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e||"").trim());
 function auGo(v,mode){au.v=v;if(mode)au.mode=mode;au.err="";welcome();window.scrollTo(0,0)}
 function auScreen(){
@@ -8210,7 +8211,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v632";let rpCtx=null,rpCat=null;
+ const RP_VER="v633";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -10114,7 +10115,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    group(A,"Learning",[planB&&asRow(planB,"plan",C.navy,"My plan",{val:S.plan&&S.plan.name?S.plan.name:"Choose"}),goalEl&&subRow("Daily goal","goal",C.blue,"Daily goal",goalV),focusB&&asRow(focusB,"focus",C.pink,"Focus",{val:S.role&&ROLE[S.role]||""}),ch["How Phyzly looks"]&&subRow("How Phyzly looks","look",C.grey,"How Phyzly looks",lookV)]);
    const st=ch["Settings"]||[],pick=re=>st.find(e=>re.test(e.textContent));
    const tools=[["Apprenticeship tools","cap",C.green],["HCPC audit pack","shield",C.blue],["Interview prep","tool",C.navy],["Placements","plan",C.teal],["Preceptorship","user",C.purple]].map(([n,i,c])=>{const e=pick(new RegExp("^\\s*"+n));return e?asRow(e,i,c,n,{desc:false}):null});
-   group(A,"Portfolio tools",tools,"Choose which tools show in Portfolio. Your entries are kept when a tool is off.");
+   group(A,"Portfolio tools",tools,(window.PZ_OB4?"":"Choose which tools show in Portfolio. Your entries are kept when a tool is off."));
    group(A,"Sound and haptics",[asRow(pick(/^\s*Sound/),"sound",C.purple,"Sound",{desc:false}),asRow(pick(/^\s*Vibration/),"buzz",C.grey,"Vibration",{desc:false})]);
    const used=new Set([...tools.filter(Boolean)]);
    const acct=ch["Account"],signed=acct&&!acct.some(e=>/without an account/.test(e.textContent));
@@ -10687,9 +10688,9 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
   const clickTxt=(sel,re)=>{const b=[...document.querySelectorAll(sel)].find(x=>re.test(x.textContent));if(b)b.click()};
   const ONCRESET=()=>{try{oc.sc=null;oc.p=0;oc.ck={}}catch(e){}};
   const CPDRESET=()=>{try{if(window._obCf){cf=null;cp.v="list";window._obCf=0}}catch(e){}};
-  const pfD=()=>{if(window.PZ_ONLY==="portfolio")return S.role==="stu"||S.role==="app"?"Your CPD log, with your development plan and appraisals.":"Your CPD log, and tools like Preceptorship and the HCPC audit pack. Choose which tools to show in Settings, under Portfolio.";const r=S.role,x=showApp()?", apprenticeship tools":"",y=showPre()?", preceptorship":"",z=showPlc()?", placements":"";
+  const pfD=()=>{if(window.PZ_ONLY==="portfolio")return window.PZ_OB4?"Your CPD log, and tools like Preceptorship and the HCPC audit pack.":S.role==="stu"||S.role==="app"?"Your CPD log, with your development plan and appraisals.":"Your CPD log, and tools like Preceptorship and the HCPC audit pack. Choose which tools to show in Settings, under Portfolio.";const r=S.role,x=showApp()?", apprenticeship tools":"",y=showPre()?", preceptorship":"",z=showPlc()?", placements":"";
    const L=[showPre()?"preceptorship":"","competencies",showIv()?"interview prep":"",showApp()?"apprenticeship tools":"",showPlc()?"placements":""].filter(Boolean),ls=L.length>1?L.slice(0,-1).join(", ")+" and "+L[L.length-1]:L[0];
-    return "Your CPD log, with "+ls+(r==="stu"||r==="app"?", ready for your sign-offs and reviews":", and packs for your appraisal"+(showHc()?" and for HCPC audit":""))+". Choose which tools show in Settings, under Portfolio."};
+    return "Your CPD log, with "+ls+(r==="stu"||r==="app"?", ready for your sign-offs and reviews":", and packs for your appraisal"+(showHc()?" and for HCPC audit":""))+(window.PZ_OB4?".":". Choose which tools show in Settings, under Portfolio.")};
   const learnAt=v=>{if(tab!==v&&lv==="map"&&!curPack&&!window.spV&&(tab==="found"||tab==="packs")){const y=window.scrollY;lnGo(v);window.scrollTo({top:y,behavior:"auto"});requestAnimationFrame(()=>window.scrollTo({top:y,behavior:"auto"}));setTimeout(()=>window.scrollTo({top:y,behavior:"auto"}),60)}else if(tab!==v){S.lnView=v;tab=v;curPack=null;lv="map";window.spV=null;home()}else if(lv!=="map"||curPack||window.spV){curPack=null;lv="map";window.spV=null;home()}};
   const TOUR=[
    {ch:"Learn",g:"learn",pre:()=>learnAt("found"),s:".plnw,.nx.plnc",t:"Your plan",d:()=>S.plan?"Built from your answers. Next up is always here: tap it to start your next lesson. Change the plan any time.":"Your plan lives here. Pick one whenever you're ready: a pathway, a placement or a speciality."},
@@ -10718,7 +10719,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
     fr:[{w:1200,act:tk=>typeIn("#cf-l","How to spot early signs of sepsis and when to escalate.",tk)}]},
    {ch:"Portfolio",g:"cpd",pre:()=>{if(!window._obCf){cpdNew();window._obCf=1}},s:()=>{const r=document.getElementById("cfr-ph");if(r)return [r];const h=[...document.querySelectorAll("#app .cfl")].find(x=>/Photos/.test(x.textContent));if(!h)return[];const o=[h];let n=h.nextElementSibling;for(let i=0;i<2&&n;i++){o.push(n);n=n.nextElementSibling}return o},t:"Add a photo",d:()=>"Open Photos and evidence to take a photo of a certificate, agenda or slides, or choose files. It stays on this device."},
    {ch:"Portfolio",g:"cpd",pre:()=>{if(!window._obCf){cpdNew();window._obCf=1}},s:()=>{const b=[...document.querySelectorAll("#app .go")].pop();return b},t:"Save",d:()=>"Save the entry. It goes into your log, counts towards your audit pack and can be exported. This example won't be saved."},
-   {ch:"Portfolio",g:"cpd",rr:1,pre:()=>{CPDRESET();pf="home";cp.v="list";home();window.scrollTo(0,0)},s:()=>{const h=[...document.querySelectorAll("#app .sec")].find(x=>/^Your tools/.test(x.textContent.trim()));if(!h)return[];const o=[h];let n=h.nextElementSibling;while(n&&!n.matches(".sec")&&o.length<4){o.push(n);n=n.nextElementSibling}return o},pos:"top",t:"Your tools",d:()=>"The tools you've chosen sit together on Portfolio. Choose which ones show in Settings, under Portfolio."},
+   {ch:"Portfolio",g:"cpd",rr:1,pre:()=>{CPDRESET();pf="home";cp.v="list";home();window.scrollTo(0,0)},s:()=>{const h=[...document.querySelectorAll("#app .sec")].find(x=>/^Your tools/.test(x.textContent.trim()));if(!h)return[];const o=[h];let n=h.nextElementSibling;while(n&&!n.matches(".sec")&&o.length<4){o.push(n);n=n.nextElementSibling}return o},pos:"top",t:"Your tools",d:()=>window.PZ_OB4?"Your tools sit together on Portfolio: the HCPC audit pack, Preceptorship, Appraisals and your Development plan.":"The tools you've chosen sit together on Portfolio. Choose which ones show in Settings, under Portfolio."},
    {ch:"Portfolio",g:"cpd",rr:1,pre:()=>{CPDRESET();openGr("pl")},s:()=>{const t=document.querySelector("#app .seg[role=tablist]");if(!t)return[];const o=[t];let n=t.nextElementSibling;while(n&&o.length<3){o.push(n);n=n.nextElementSibling}return o},pos:"top",t:"Development plan",d:()=>"Your goals, each with its steps, and the next step first.",
     fr:[{w:2200,act:()=>grTab("sw"),c:"SWOC: where you're strong, where you're growing, and what could help or get in the way."},{w:2600,act:()=>grTab("fb"),c:"Feedback: keep feedback from colleagues, or send them a link so they can write it themselves."},{w:2400,act:()=>grTab("pl"),c:"Together they're your development plan, and what an appraisal asks for."}]},
    {ch:"Portfolio",g:"cpd",rr:1,pre:()=>{CPDRESET();apHome()},s:()=>{const b=document.getElementById("apstart")||document.getElementById("apcont");if(!b)return[];const o=[b],n=b.nextElementSibling;if(n&&n.matches("p.tag"))o.push(n);return o},pos:"top",t:"Appraisals",d:()=>"Set up each appraisal, write your notes on the year, and keep a record of every one you finish."},
@@ -10935,7 +10936,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    competencies:()=>({cm:S.cm||null}),
    interview:()=>({iv:S.iv||null}),
    appraisals:()=>({apPast:S.apPast||[],apTpl:S.apTpl||[]}),
-   tools:()=>({gr:S.gr||null,ap:S.ap||null,about:S.about||null,role:S.role||null,band:S.band==null?null:S.band,nq:!!S.nq,oth:S.oth||null,yr:S.yr==null?null:S.yr,crs:S.crs||null,heard:S.heard||null,rdOwn:Array.isArray(S.rdOwn)&&S.rdOwn.length?S.rdOwn:null,insHide:S.insHide&&typeof S.insHide==="object"&&!Array.isArray(S.insHide)?S.insHide:null,pzLogged:S.pzLogged===1?1:null}),
+   tools:()=>({gr:S.gr||null,ap:S.ap||null,about:S.about||null,role:S.role||null,band:S.band==null?null:S.band,nq:!!S.nq,oth:S.oth||null,yr:S.yr==null?null:S.yr,crs:S.crs||null,heard:S.heard||null,want:Array.isArray(S.want)&&S.want.length?S.want:null,rdOwn:Array.isArray(S.rdOwn)&&S.rdOwn.length?S.rdOwn:null,insHide:S.insHide&&typeof S.insHide==="object"&&!Array.isArray(S.insHide)?S.insHide:null,pzLogged:S.pzLogged===1?1:null}),
    references:()=>({refs:S.refs&&typeof S.refs==="object"&&((S.refs.it||[]).length||(S.refs.ls||[]).length)?S.refs:null}),
    /* v585: rewards (the moving-over bonus, medals, Celebrations) */
    rewards:()=>({xp2:typeof S.xp2==="number"?S.xp2:null,ach:S.ach&&typeof S.ach==="object"&&Object.keys(S.ach).length?S.ach:null,achInit:S.achInit||null,celeb:S.celeb||null,yw4Init:S.yw4Init||null}),
@@ -10973,7 +10974,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
   /* v452: what belongs to an account on this device. Removed when you sign out, and before a different
      account is used here, so one person's Portfolio can never be read by, or copied into, another's
      (security pass 10 Nov 2026, findings 1 and 3). v454: rotation, qualification and export dates added (R9). */
-  const ACCT_K=["shT","soV","soT","ap","apPast","apTpl","cpd","plc","hc","otj","otjT","ksb","pre","cm","iv","gr","grV","rqT","pfp","role","band","nq","oth","crs","yr","pzAsk","pzAskIds","qualAt","prevRole","rot","rotDate","cpdX","about","cfDraft","tlOrd","heard","rdOwn","refs","refStyle","drafts","drSy","xp2","ach","achInit","achHello","achQ","celeb","insHide","pzLogged","plans","yw4Init"];
+  const ACCT_K=["shT","soV","soT","ap","apPast","apTpl","cpd","plc","hc","otj","otjT","ksb","pre","cm","iv","gr","grV","rqT","pfp","role","band","nq","oth","crs","yr","pzAsk","pzAskIds","qualAt","prevRole","rot","rotDate","cpdX","about","cfDraft","tlOrd","heard","want","rdOwn","refs","refStyle","drafts","drSy","xp2","ach","achInit","achHello","achQ","celeb","insHide","pzLogged","plans","yw4Init"];
   const dropAcct=()=>{ACCT_K.forEach(k=>delete S[k]);delete S.sy;try{pzDevReset()}catch(e){}};
   const photosIn=o=>{const out=new Set();(JSON.stringify(o||null).match(/"(?:ph|pd)[a-z0-9]{8,}"/g)||[]).forEach(x=>out.add(x.slice(1,-1)));return out};
   const wipePhotos=async()=>{try{const ks=await phKeys();for(const k of ks)await phDel(k)}catch(e){}};
@@ -11067,7 +11068,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    try{const d=await PZ.sb.storage.from("evidence").download(phPath(id));if(!same()||d.error||!d.data)return null;await phPut(id,d.data);if(!same()){try{await phDel(id)}catch(e){}return null}SY().ph[id]=1;return await phUrl0(id)}catch(e){return null}};
 
   /* ---------- sign in ---------- */
-  PZ.sendCode=async function(email,name,inv,up){unfence();const {error}=await PZ.sb.auth.signInWithOtp({email,options:{shouldCreateUser:!!up,data:Object.assign({first_name:(name||"").slice(0,40)},inv?{invite_code:inv}:{},up?{age_18_confirmed:true}:{})}});if(error)throw error};
+  PZ.sendCode=async function(email,name,inv,up,last){unfence();const {error}=await PZ.sb.auth.signInWithOtp({email,options:{shouldCreateUser:!!up,data:Object.assign({first_name:(name||"").slice(0,40)},last?{last_name:String(last).slice(0,40)}:{},inv?{invite_code:inv}:{},up?{age_18_confirmed:true}:{})}});if(error)throw error};
    /* true = good, false = not valid or used up, null = could not check */
    PZ.invCheck=async function(code){try{const r=await PZ.sb.rpc("invite_check",{p_code:code});if(!r||r.error)return null;return r.data===true}catch(e){return null}};
   PZ.verify=async function(email,code){unfence();const {data,error}=await PZ.sb.auth.verifyOtp({email,token:code,type:"email"});if(error)throw error;return data.user};
@@ -11093,7 +11094,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    if(owner&&owner!==u.id){dropAcct();await wipePhotos()}
    try{window.meSub=null}catch(e){}  /* v453: Profile opens at its top page for whoever signs in */
    PZ.user=u;const prev=(S.acct&&(S.acct.uid===u.id||S.acct.guest))?S.acct:{},sy=SY();
-   S.acct=Object.assign({},prev.uid===u.id?prev:{},{uid:u.id,method:method(u),email:u.email||"",name:(extra&&extra.name)||prev.name||((u.user_metadata||{}).first_name)||((u.user_metadata||{}).given_name)||((u.user_metadata||{}).full_name||"").split(" ")[0]||"",at:prev.at||Date.now()},extra&&extra.news!=null?{news:!!extra.news,newsAt:extra.news?new Date().toISOString():null,newsCh:1}:{});
+   S.acct=Object.assign({},prev.uid===u.id?prev:{},{uid:u.id,method:method(u),email:u.email||"",name:(extra&&extra.name)||prev.name||((u.user_metadata||{}).first_name)||((u.user_metadata||{}).given_name)||((u.user_metadata||{}).full_name||"").split(" ")[0]||"",last:(extra&&extra.last)||prev.last||((u.user_metadata||{}).last_name)||"",at:prev.at||Date.now()},extra&&extra.news!=null?{news:!!extra.news,newsAt:extra.news?new Date().toISOString():null,newsCh:1}:{});
    delete S.signedOut;delete S.acct.guest;
    if(sy.uid&&sy.uid!==u.id){sy.base={};sy.sat={};sy.ent={};sy.st={};sy.ph={};sy.pull=null;sy.pullS=null;sy.prof=null;sy.lo=[]}
    const localOnly=(S.cpd||[]).filter(e=>e&&!sy.ent[e.id]&&!(sy.lo||[]).includes(e.id));if(!sy.uid&&localOnly.length&&!S.pzAsk){S.pzAsk=localOnly.length;S.pzAskIds=localOnly.map(e=>e.id)}
@@ -11169,15 +11170,15 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    if(!S.acct&&(S.signedOut||(S.sy&&S.sy.uid))){const had=ACCT_K.some(k=>S[k]!==undefined)||!!S.sy;if(had){dropAcct();try{save()}catch(e){}wipePhotos()}}
    /* v525: no accountless Portfolio. A session left on this device from before invitations is deleted, with its photos */
    if(window.PZ_ONLY==="portfolio"&&S.acct&&S.acct.guest){dropAcct();delete S.acct;delete S.acctLater;delete S.signedOut;try{save()}catch(e){}wipePhotos();window.pzGuestGone=1}
-   auSend=async function(){au.err="";if(au.mode==="up"&&pzInv()&&!pzInvN(au.inv))au.err="Enter your invite code.";else if(au.mode==="up"&&!au.name.trim())au.err="Enter your first name.";else if(!auEmailOk(au.email))au.err="Enter a valid email address.";else if(au.mode==="up"&&!au.agree)au.err="Please confirm you're 18 or over and agree to the Terms.";
+   auSend=async function(){au.err="";if(au.mode==="up"&&pzInv()&&!pzInvN(au.inv))au.err="Enter your invite code.";else if(au.mode==="up"&&!au.name.trim())au.err="Enter your first name.";else if(au.mode==="up"&&window.PZ_OB4&&!String(au.last||"").trim())au.err="Enter your last name.";else if(!auEmailOk(au.email))au.err="Enter a valid email address.";else if(au.mode==="up"&&!au.agree)au.err="Please confirm you're 18 or over and agree to the Terms.";
     if(au.err){welcome();return}au.busy=true;welcome();
     const inv=au.mode==="up"&&pzInv()?pzInvN(au.inv):"";
      if(inv){const ck=await PZ.invCheck(inv);if(ck!==true){au.busy=false;au.err=ck===false?"That invite code isn't valid or has been used up. Check it, or ask for a new one.":"We couldn't check your invite code. Check your connection and try again.";welcome();return}}
-     try{await PZ.sendCode(au.email.trim().toLowerCase(),au.mode==="up"?au.name.trim():"",inv,au.mode==="up")}catch(e){au.busy=false;const m=String((e&&e.message)||"");au.err=au.mode!=="up"&&/signups? not allowed|otp_disabled|user not found/i.test(m+" "+((e&&e.code)||""))?(pzInv()?"We couldn't find an account with that email. Phyzly is invitation only at the moment, so a new account needs an invite code.":"We couldn't find an account with that email. Check it, or create an account."):/invitation only/i.test(m)&&au.mode!=="up"?"We couldn't find an account with that email. Phyzly is invitation only at the moment, so a new account needs an invite code.":/invite code/i.test(m)?m:nice(e);welcome();return}
+     try{await PZ.sendCode(au.email.trim().toLowerCase(),au.mode==="up"?au.name.trim():"",inv,au.mode==="up",au.mode==="up"&&window.PZ_OB4?String(au.last||"").trim():"")}catch(e){au.busy=false;const m=String((e&&e.message)||"");au.err=au.mode!=="up"&&/signups? not allowed|otp_disabled|user not found/i.test(m+" "+((e&&e.code)||""))?(pzInv()?"We couldn't find an account with that email. Phyzly is invitation only at the moment, so a new account needs an invite code.":"We couldn't find an account with that email. Check it, or create an account."):/invitation only/i.test(m)&&au.mode!=="up"?"We couldn't find an account with that email. Phyzly is invitation only at the moment, so a new account needs an invite code.":/invite code/i.test(m)?m:nice(e);welcome();return}
     au.busy=false;au.code="";au.t=Date.now();au.v="code";welcome();window.scrollTo(0,0);setTimeout(()=>{const i=document.getElementById("au-c");if(i)i.focus()},100);
     clearInterval(au.iv);au.iv=setInterval(()=>{const r=document.getElementById("au-rs");if(!r||au.v!=="code"){clearInterval(au.iv);return}const left=Math.max(0,30-Math.floor((Date.now()-au.t)/1000));if(left)r.textContent="Resend code in "+left+"s";else{clearInterval(au.iv);welcome()}},1000)};
    auVerify=async function(){if(au.v!=="code"||au.code.length!==6||au.busy)return;au.busy=true;const b=document.querySelector(".auf .go");if(b){b.disabled=true;b.textContent="Checking…"}
-    try{const u=await PZ.verify(au.email.trim().toLowerCase(),au.code);const wasUp=au.mode==="up";await PZ.adopt(u,{name:wasUp?au.name.trim():"",news:wasUp?!!au.news:null});au.busy=false;au.v="land";au.code="";
+    try{const u=await PZ.verify(au.email.trim().toLowerCase(),au.code);const wasUp=au.mode==="up";await PZ.adopt(u,{name:wasUp?au.name.trim():"",last:wasUp&&window.PZ_OB4?String(au.last||"").trim():"",news:wasUp?!!au.news:null});au.busy=false;au.v="land";au.code="";
      if(S.role){toast(wasUp?"Account created":"Welcome back"+(S.acct.name?", "+S.acct.name:""));home()}else welcome();window.scrollTo(0,0)}
     catch(e){au.busy=false;au.err=nice(e);au.code="";welcome();setTimeout(()=>{const i=document.getElementById("au-c");if(i)i.focus()},60)}};
    auSso=async function(m){if(window.__pzSso)return;if(au.v==="form"&&au.mode==="up"&&!au.agree){au.err="Please confirm you're 18 or over and agree to the Terms first.";welcome();return}unfence();const P=(CFG.providers||{});if(!P[m]){au.err=(m==="apple"?"Sign in with Apple":"Google sign-in")+" is coming soon. Use your email for now.";welcome();return}
@@ -11876,7 +11877,7 @@ function meScreen(){
  }
  o+=`<div class="sec">Subscription</div><button class="opt" onclick="openSub()"><div class="row"><b>${isPlus()?"⭐ ":""}${esc(subLine())}</b><span>${isPlus()?"Manage":"See Plus"} ›</span></div></button>`;
  o+=`<div class="sec">About</div><button class="opt" onclick="creditsPg()"><div class="row"><b>Image credits</b><span>›</span></div></button>`;
- o+=`<div class="sec">Settings</div><button class="opt" onclick="mute();meScreen()"><div class="row"><b>Sound</b><span>${snd()?"On":"Off"}</span></div></button><button class="opt" onclick="S.hap=hapOn()?0:1;save();hap('on');meScreen()"><div class="row"><b>Vibration</b><span>${hapOn()?"On":"Off"}</span></div><small style="color:var(--mute)">Buzz on right and wrong answers, streaks and finishing a lesson. Works on phones that support it.</small></button><div class="opt" style="cursor:default"><div class="row"><b>Daily goal</b><span>${(GOALS.find(g=>g[0]===goalN())||GOALS[1])[1]}</span></div><div class="seg2" style="margin-top:8px">${GOALS.map(([n,l])=>`<button class="opt ${goalN()===n?"ok":""}" onclick="S.goal=${n};save();meScreen()">${l.replace(" or more","+")}</button>`).join("")}</div></div>${qualMe()}<button class="opt" onclick="S.appTools=!showApp();save();meScreen()"><div class="row"><b>Apprenticeship tools</b><span>${showApp()?"On":"Off"}</span></div><small style="color:var(--mute)">Off-the-job log and KSB log in Portfolio. Your entries are kept when this is off.</small></button><button class="opt" onclick="S.hcTools=!showHc();save();meScreen()"><div class="row"><b>HCPC audit pack</b><span>${showHc()?"On":"Off"}</span></div><small style="color:var(--mute)">Build your CPD profile for an HCPC audit in Portfolio.</small></button><button class="opt" onclick="S.ivTools=!showIv();save();meScreen()"><div class="row"><b>Interview prep</b><span>${showIv()?"On":"Off"}</span></div><small style="color:var(--mute)">Band 5 and band 6 interviews: questions, prioritisation, presentations and mock interviews.</small></button><button class="opt" onclick="S.plcTools=!showPlc();save();meScreen()"><div class="row"><b>Placements</b><span>${showPlc()?"On":"Off"}</span></div><small style="color:var(--mute)">Placement checklists, hours and self-assessment in Portfolio.</small></button><button class="opt" onclick="S.preTools=!showPre();save();meScreen()"><div class="row"><b>Preceptorship</b><span>${showPre()?"On":"Off"}</span></div><small style="color:var(--mute)">Review points, meetings and goals in Portfolio.</small></button><div class="sec">Feedback</div><button class="opt" onclick="openFb()"><div class="row"><b>💬 Tell us what you think</b><span>›</span></div><small style="color:var(--mute)">What you like and what could be better.</small></button>${fb.own?`<button class="opt" onclick="openFb('inbox')"><div class="row"><b>📥 Feedback inbox</b><span>Team only ›</span></div></button>`:""}<div class="sec">For the team</div><button class="opt" onclick="openRev()"><div class="row"><b>Content review</b><span>Status and sources</span></div></button><div class="sec">Your data</div><p class="tag">${pzDataNote()}</p>`+foot();
+ o+=`<div class="sec">Settings</div><button class="opt" onclick="mute();meScreen()"><div class="row"><b>Sound</b><span>${snd()?"On":"Off"}</span></div></button><button class="opt" onclick="S.hap=hapOn()?0:1;save();hap('on');meScreen()"><div class="row"><b>Vibration</b><span>${hapOn()?"On":"Off"}</span></div><small style="color:var(--mute)">Buzz on right and wrong answers, streaks and finishing a lesson. Works on phones that support it.</small></button><div class="opt" style="cursor:default"><div class="row"><b>Daily goal</b><span>${(GOALS.find(g=>g[0]===goalN())||GOALS[1])[1]}</span></div><div class="seg2" style="margin-top:8px">${GOALS.map(([n,l])=>`<button class="opt ${goalN()===n?"ok":""}" onclick="S.goal=${n};save();meScreen()">${l.replace(" or more","+")}</button>`).join("")}</div></div>${qualMe()}<button class="opt" onclick="S.appTools=!showApp();save();meScreen()"><div class="row"><b>Apprenticeship tools</b><span>${showApp()?"On":"Off"}</span></div><small style="color:var(--mute)">Off-the-job log and KSB log in Portfolio. Your entries are kept when this is off.</small></button>${window.PZ_OB4?"":`<button class="opt" onclick="S.hcTools=!showHc();save();meScreen()"><div class="row"><b>HCPC audit pack</b><span>${showHc()?"On":"Off"}</span></div><small style="color:var(--mute)">Build your CPD profile for an HCPC audit in Portfolio.</small></button>`}<button class="opt" onclick="S.ivTools=!showIv();save();meScreen()"><div class="row"><b>Interview prep</b><span>${showIv()?"On":"Off"}</span></div><small style="color:var(--mute)">Band 5 and band 6 interviews: questions, prioritisation, presentations and mock interviews.</small></button><button class="opt" onclick="S.plcTools=!showPlc();save();meScreen()"><div class="row"><b>Placements</b><span>${showPlc()?"On":"Off"}</span></div><small style="color:var(--mute)">Placement checklists, hours and self-assessment in Portfolio.</small></button>${window.PZ_OB4?"":`<button class="opt" onclick="S.preTools=!showPre();save();meScreen()"><div class="row"><b>Preceptorship</b><span>${showPre()?"On":"Off"}</span></div><small style="color:var(--mute)">Review points, meetings and goals in Portfolio.</small></button>`}<div class="sec">Feedback</div><button class="opt" onclick="openFb()"><div class="row"><b>💬 Tell us what you think</b><span>›</span></div><small style="color:var(--mute)">What you like and what could be better.</small></button>${fb.own?`<button class="opt" onclick="openFb('inbox')"><div class="row"><b>📥 Feedback inbox</b><span>Team only ›</span></div></button>`:""}<div class="sec">For the team</div><button class="opt" onclick="openRev()"><div class="row"><b>Content review</b><span>Status and sources</span></div></button><div class="sec">Your data</div><p class="tag">${pzDataNote()}</p>`+foot();
  app.innerHTML=o;
 }
 function meAv(i){const n=document.getElementById("mn");if(n)fnick=n.value;fav=i;meScreen();const m=document.getElementById("mn");if(m&&fnick)m.value=fnick}
@@ -11955,7 +11956,7 @@ const xpMoEnd=m=>{const d=new Date(+m.slice(0,4),+m.slice(5,7),0,12);return isoD
 function xpTo(){const P=xpSel();if(P.per==="mo")return xpMoEnd(xpMo());return P.per==="custom"&&xpDay(P.dt)||null}
 function xpFrom(){const P=xpSel();if(P.per==="mo")return xpMo()+"-01";if(P.per==="3m"){const d=new Date();d.setMonth(d.getMonth()-3);return isoD(d)}if(P.per==="12m")return isoD(new Date(Date.now()-365*864e5));if(P.per==="2y"){const d=new Date();d.setFullYear(d.getFullYear()-2);return isoD(d)}if(P.per==="custom")return xpDay(P.df)||null;return null}
 function xpRows(){const P=xpSel(),from=xpFrom(),to=xpTo();return cpdAll().filter(e=>e&&(!from||e.d>=from)&&(!to||e.d<=to)&&(!P.tg||(e.tg||[]).includes(P.tg))&&(!P.ty||cptn(e.ty)===P.ty)).sort((a,b)=>a.d.localeCompare(b.d)||String(a.tm||"").localeCompare(String(b.tm||"")))}
-function xpWho(){const H=S.hc||{},a=S.acct||{};return {name:String(H.name||a.name||"").trim(),prof:String(H.prof||"").trim(),reg:String(H.regNo||"").trim()}}
+function xpWho(sh){const H=S.hc||{},a=S.acct||{};return {name:String(H.name||(!sh&&a.name&&a.last?a.name+" "+a.last:a.name)||"").trim(),prof:String(H.prof||"").trim(),reg:String(H.regNo||"").trim()}}
 function xpPeriod(rows){const P=xpSel(),from=xpFrom(),to=xpTo(),t=isoD(new Date());if(P.per==="mo")return hcMoLong(xpMo());if(P.per==="custom"&&(from||to))return from&&to?xpNice(from)+" to "+xpNice(to):from?"From "+xpNice(from):"Up to "+xpNice(to);if(from)return xpNice(from)+" to "+xpNice(t);if(!rows.length)return "No entries";return xpNice(rows[0].d)+" to "+xpNice(rows[rows.length-1].d)}
 function xpStats(rows){const ty={},tg={},mo={};let min=0,refl=0,ph=0,pd=0;rows.forEach(e=>{const m=e.m||0;min+=m;if(cpHas(e))refl++;(e.ph||[]).forEach(f=>isPdf(f)?pd++:ph++);
  const k=cptn(e.ty);(ty[k]=ty[k]||{n:0,m:0}).n++;ty[k].m+=m;(e.tg||[]).forEach(t=>{(tg[t]=tg[t]||{n:0,m:0}).n++;tg[t].m+=m});const mk=e.d.slice(0,7);(mo[mk]=mo[mk]||{n:0,m:0}).n++;mo[mk].m+=m});
@@ -12802,7 +12803,7 @@ function portHome(){
   (S.qualAt&&!showPlc()&&(plcL().length||(S.otj||[]).length||Object.keys(S.ksb||{}).length)?(plcL().length?card("🏥","Placements",fmtHr(plcTot())+"h logged","pl.stg=null;openPlc('list')","Kept from your training"):"")+(!showApp()&&((S.otj||[]).length||Object.keys(S.ksb||{}).length)?card("🧾","Off-the-job log and KSBs","kept","pf='otj';kz=null;home()","Kept from your apprenticeship"):""):"");
  app.innerHTML=head()+tabs()+`<h1 style="font-size:1.6rem;margin:6px 0 2px">Portfolio</h1><p class="tag" style="margin:0 0 10px">Your learning, competencies and career in one place.</p>`+pfStrip()+pfHero()+
  (tools?`<div class="sec">Your tools</div>`+tools:"")+
- `<button class="opt" style="text-align:center;margin-top:14px" ${n||P||Object.keys(V).length?"":"disabled"} onclick="cp.x='all';cp.v='export';pf='cpd';home()">Export everything</button><div class="note">Your own tracker. Your trust's records are the official ones, and sign-off has to come from a supervisor.</div><p class="tag">${showApp()&&showPre()&&showIv()?"":"Looking for "+[showApp()?"":"the off-the-job log",showPre()?"":"preceptorship",showIv()?"":"interview prep"].filter(Boolean).join(" or ")+"? Turn it on in Settings, under Portfolio."}</p><p class="tag">Saved on this device only. Export a copy now and then.</p>`;
+ `<button class="opt" style="text-align:center;margin-top:14px" ${n||P||Object.keys(V).length?"":"disabled"} onclick="cp.x='all';cp.v='export';pf='cpd';home()">Export everything</button><div class="note">Your own tracker. Your trust's records are the official ones, and sign-off has to come from a supervisor.</div>${window.PZ_OB4?"":`<p class="tag">${showApp()&&showPre()&&showIv()?"":"Looking for "+[showApp()?"":"the off-the-job log",showPre()?"":"preceptorship",showIv()?"":"interview prep"].filter(Boolean).join(" or ")+"? Turn it on in Settings, under Portfolio."}</p>`}<p class="tag">Saved on this device only. Export a copy now and then.</p>`;
 }
 /* how XP works (web Portfolio) */
 function pfXpScreen(){const X=pfXp(),bar=window.segBar?segBar(Array.from({length:10},(_,j)=>Math.max(0,Math.min(1,X.f*10-j)))):"";
@@ -13158,8 +13159,8 @@ function pzlPrivacy(inApp){const HE=window.PZ_ONLY==="portfolio",PU=!!window.PZ_
  pzlP(`Address: ${PZL_ADDR}. Email: ${pzlM}.`)+
  pzlH("The short version")+pzlU([PK&&RC?"Your portfolio is yours. Only you can see it, unless you choose to share your appraisal pack, or one reflection for comments, by link.":PK?"Your portfolio is yours. Only you can see it, unless you choose to share your appraisal pack by link.":"Your portfolio is yours. Only you can see it.","We keep what you add so you can use it on any device. We don't sell it, share it for advertising or use it to train AI.",...(AI?["If you use AI drafting, what you choose to send for a draft goes to an AI service that works for us, to write that draft. It isn't used to train AI."]:[]),...(PY?["If you pay for Phyzly Plus, Stripe takes the payment on its own page. We never see your full card number or security code."]:[]),"Phyzly has no advertising, no tracking and no analytics.",PY?"You can download a copy of everything, or delete it, at any time, whatever your plan.":"You can export or delete everything at any time.","Please don't put patient details in Phyzly."])+
  pzlH("What we collect")+
- pzlS("When you create an account")+pzlU(["Your email address and first name.","How you sign in: a code sent by email, or Sign in with Apple. If you use Apple, Apple gives us your name and an email address, which may be a private relay address.",(window.PZ_JOB?"Your role, for example student, apprentice or registered physiotherapist, your band, your year of study, or both, whether you're newly qualified, and whether you're in a static or rotational post.":"Your role, for example student, apprentice or registered physiotherapist, your band or year of study, whether you're newly qualified, and whether you're in a static or rotational post."),(window.PZ_JOB?"Your job title, the area you work in or your current rotation, and your career history (":"The area you work in or your current rotation, and your career history (")+"your rotations, placements and posts, and when you moved band or role, with their dates, where you worked or studied, and any notes you add on what you learnt), if you add them in Your details.","That you confirmed you're 18 or over, and whether you asked to receive news by email.","The invite code you used, while Phyzly is invitation only."].concat(HE?["How you heard about Phyzly, if you tell us when you set up. It isn\'t shown in Profile. Ask us and we\'ll remove it."]:[]))+
- (window.PZ_LEAVE?pzlS("Your week streak and leave tokens")+pzlU(["The weeks you pause with a leave token, and when you used each one. We never ask why.","Whether you have seen or closed the notices about leave tokens.","If you are offered the chance to keep a streak after missed weeks: which weeks they were, the week the offer was first shown and how you answered."].concat(window.PZ_INBOX?["Your achievements: your level, the medals you've earned and when, which ones you've already been shown, and your Celebrations setting. They're worked out from your entries. Share cards are made on your device and show a medal, numbers or which of your last 12 weeks had an entry, never your name or anything you wrote. We don't keep or send them."]:[])):"")+(PU?pzlS("If you turn on reminders")+pzlU(["Your device's notification address: a web address from your browser's or phone's notification service, and two keys that let us send reminders to it.","Which reminders you chose, the day and time you chose and your time zone, and when each was last sent."].concat(window.PZ_INBOX?["How many things you've sent to your inbox this week, for the weekly wrap-up. If you turn on \"New in your inbox\": when new ones arrived, and when you turned it on. Reminders never include their titles, senders or contents."]:[]).concat(window.PZ_UPC?["The dates of CPD you've planned, with the reminders you chose for each, and the dates your certificates run out, with the notice you chose. We keep the run-out dates we've already reminded you about, so each reminder is sent once. These reminders never include a title or anything you wrote."]:[])):"")+pzlS("What you add to your portfolio")+pzlU([...(window.PZ_UPC?["CPD entries: dates, titles, types, time spent, reflections, tags and supervision details, and the date a certificate runs out, if you add one.","Planned CPD: the same details as an entry, for something you plan to do, with its reminder choices. It isn't counted as CPD until you log it."]:["CPD entries: dates, titles, types, time spent, reflections, tags and supervision details."]),"Photos and PDFs you attach as evidence.","Your HCPC audit pack: your summary of recent work and your personal statement. Your HCPC registration number, if you choose to add it in your Profile.","Preceptorship records: dates, goals, meetings, actions and your preceptor's name and role.","Placement records and apprenticeship records, if you use those tools.",...(SO?["Links you make to ask for a sign-off: your first name, the review or appraisal, the date it was held and your note, which the person you send the link to will see, and the name of the person you're asking, which only you see."]:[]),...(RC?["Links you make to ask for comments on a reflection: your first name, your note and a copy of that one reflection (its title, date, type, time and what you wrote, but not photos or files), which the person you send the link to will see. The copy is deleted when they comment, when you cancel the link or delete the entry, or within a day of the link ending. Your first name, note, the entry it was for and the dates stay with any comment. The name of the person you're asking stays on your device."]:[]),...(PK?["A link you make to share your appraisal pack: a copy of the pack as it stands, which anyone with the link can read, your first name, when the link ends, and how many times and when it was last opened."]:[]),"Development plan: feedback you type in, your SWOC, goals and snapshots"+(L?", and links you make to ask for feedback.":".")])+
+ pzlS("When you create an account")+pzlU([window.PZ_OB4?"Your email address, first name and last name.":"Your email address and first name.","How you sign in: a code sent by email, or Sign in with Apple. If you use Apple, Apple gives us your name and an email address, which may be a private relay address.",(window.PZ_JOB?"Your role, for example student, apprentice or registered physiotherapist, your band, your year of study, or both, whether you're newly qualified, and whether you're in a static or rotational post.":"Your role, for example student, apprentice or registered physiotherapist, your band or year of study, whether you're newly qualified, and whether you're in a static or rotational post."),(window.PZ_JOB?"Your job title, the area you work in or your current rotation, and your career history (":"The area you work in or your current rotation, and your career history (")+"your rotations, placements and posts, and when you moved band or role, with their dates, where you worked or studied, and any notes you add on what you learnt), if you add them in Your details.","That you confirmed you're 18 or over, and whether you asked to receive news by email.","The invite code you used, while Phyzly is invitation only."].concat(HE?["How you heard about Phyzly, if you tell us when you set up. It isn\'t shown in Profile. Ask us and we\'ll remove it."]:[]).concat(window.PZ_OB4?["What you want Phyzly for, if you tell us when you set up. It doesn't change what you see, and it isn't shown in Profile. Ask us and we'll remove it."]:[]))+
+ (window.PZ_LEAVE?pzlS("Your week streak and leave tokens")+pzlU(["The weeks you pause with a leave token, and when you used each one. We never ask why.","Whether you have seen or closed the notices about leave tokens.","If you are offered the chance to keep a streak after missed weeks: which weeks they were, the week the offer was first shown and how you answered."].concat(window.PZ_INBOX?["Your achievements: your level, the medals you've earned and when, which ones you've already been shown, and your Celebrations setting. They're worked out from your entries. Share cards are made on your device and show a medal, numbers or which of your last 12 weeks had an entry, never your name or anything you wrote. We don't keep or send them."]:[])):"")+(PU?pzlS("If you turn on reminders")+pzlU(["Your device's notification address: a web address from your browser's or phone's notification service, and two keys that let us send reminders to it.","Which reminders you chose, the day and time you chose and your time zone, and when each was last sent."].concat(window.PZ_INBOX?["How many things you've sent to your inbox this week, for the weekly wrap-up. If you turn on \"New in your inbox\": when new ones arrived, and when you turned it on. Reminders never include their titles, senders or contents."]:[]).concat(window.PZ_UPC?["The dates of CPD you've planned, with the reminders you chose for each, and the dates your certificates run out, with the notice you chose. We keep the run-out dates we've already reminded you about, so each reminder is sent once. These reminders never include a title or anything you wrote."]:[])):"")+pzlS("What you add to your portfolio")+pzlU([...(window.PZ_UPC?["CPD entries: dates, titles, types, time spent, reflections, tags and supervision details, and the date a certificate runs out, if you add one.","Planned CPD: the same details as an entry, for something you plan to do, with its reminder choices. It isn't counted as CPD until you log it."]:["CPD entries: dates, titles, types, time spent, reflections, tags and supervision details."]),"Photos and PDFs you attach as evidence.","Your HCPC audit pack: your summary of recent work and your personal statement. Your HCPC registration number, if you choose to add it in your Profile.","Preceptorship records: dates, goals, meetings, actions and your preceptor's name and role.","Placement records and apprenticeship records, if you use those tools.",...(SO?["Links you make to ask for a sign-off: your first name, the review or appraisal, the date it was held and your note, which the person you send the link to will see, and the name of the person you're asking, which only you see."]:[]),...(RC?["Links you make to ask for comments on a reflection: your first name, your note and a copy of that one reflection (its title, date, type, time and what you wrote, but not photos or files), which the person you send the link to will see. The copy is deleted when they comment, when you cancel the link or delete the entry, or within a day of the link ending. Your first name, note, the entry it was for and the dates stay with any comment. The name of the person you're asking stays on your device."]:[]),...(PK?[(window.PZ_OB4?"A link you make to share your appraisal pack: a copy of the pack as it stands, which anyone with the link can read, the first name you give for the link, when the link ends, and how many times and when it was last opened. The copy shows the full name and profession in Your details, if you've added them.":"A link you make to share your appraisal pack: a copy of the pack as it stands, which anyone with the link can read, your first name, when the link ends, and how many times and when it was last opened.")]:[]),"Development plan: feedback you type in, your SWOC, goals and snapshots"+(L?", and links you make to ask for feedback.":".")])+
  (AI?pzlS("If you use AI drafting")+pzlP("AI drafting is offered on some accounts. It writes a draft only when you ask for one.")+pzlU(["What that draft needs is sent to the AI service: your notes and your profession, for a summary of your work; the CPD entries you chose (their titles, dates, types, time spent and reflections), your profession and your summary of work, for a personal statement; up to three photos attached to an entry, for a draft of that entry; an entry's title, type and reflection, for questions to reflect on; or feedback you've typed in or colleagues sent you through a link (what was said and the role of the person who said it; a name is sent only if it's in the words) and your SWOC points, for SWOC suggestions. Nothing else in your portfolio is sent, and your name, email address and account details aren't sent unless they're in what you wrote.","We don't keep a separate copy of what is sent or of what comes back. A draft for your summary or statement is added to your audit pack straight away; a draft entry from photos is added only if you choose Use this draft.","We keep a count of the requests you've used each month, and the time and kind of each request for up to two days.","We keep the date you agreed to anything sensitive about yourself being sent for AI drafts, and the date you withdrew if you do."]):"")+
  (window.PZ_CITE?pzlS("If you use Find details on a reference")+pzlU(["When you paste a link or a DOI and choose Find details, it is sent to our server. For a DOI, or a journal article page that names one, our server looks up the details in Crossref, a public database of published works. For any other link, our server visits that page once and reads only its title, author, site name and dates. Nothing else on the page is kept.","Crossref and the website see a request from our server, not from you. They get the DOI or the link, and nothing else: not your name, your email address or your IP address.","We keep the references you add (type, authors, year, title, journal or website, publisher, link, DOI and the date you accessed it) and your named lists with your portfolio.","We count how often each account uses Find details, to stop it being overused, and keep the time of each request (not what was looked up) for up to two days."]):"")+
  (window.PZ_INBOX?pzlS("Your inbox")+pzlP("Entries you choose to finish later, and things you send in by email, wait in your inbox until you save them as entries or delete them. They're kept in your account, with a copy on your device so the app works offline.")+pzlS("If you send things to your inbox by email")+pzlU(["Your Phyzly email address, which we make for you, and the extra email addresses you add to send from. We check each extra address by emailing it a code.","Emails you send or forward to your Phyzly address from your sign-in email or an address you've added: who sent it (and, for a forwarded email, who sent the original), when it arrived, its subject, its text, its attachments (PDFs and photos), and the names of its files, including any we couldn't keep. Each email is kept in your inbox until you save it as an entry, delete it, or leave it unopened for 90 days.","When you save an email as an entry, the attachments you keep become the entry's evidence. The email's text, and any attachments you didn't keep, are deleted.","An email that didn't come from one of your addresses, or that we can't confirm came from that address, isn't added. We keep only the sender's email address and the time for 7 days, so we can tell you about it. We never reply to the sender.","A fingerprint of each email and attachment: a code worked out from it that can't be turned back into the content. We use it to tell you if you send the same thing twice."]):"")+
@@ -13176,7 +13177,7 @@ function pzlPrivacy(inApp){const HE=window.PZ_ONLY==="portfolio",PU=!!window.PZ_
   L?["Showing you feedback a colleague sent through your link","The colleague's role, optional name and words","Legitimate interests: yours in getting feedback for your development, and ours in providing the tool"]:null,
   SO?["Showing you a sign-off your preceptor, supervisor or appraiser gave through your link","Their name, role, answer and comment","Legitimate interests: yours in keeping a record of your preceptorship or appraisal, and ours in providing the tool"]:null,
   RC?["Showing the person you ask one reflection, and showing you their comment on it","Your first name and note, a copy of that reflection, and their name, role and comment","Legitimate interests: yours in learning from their comments and keeping them with your CPD record, and ours in providing the tool"]:null,
-  PK?["Showing your appraisal pack to whoever has the link you make","The copy of your pack and your first name","Contract: sharing it is part of the service, and happens only when you ask"]:null,
+  PK?["Showing your appraisal pack to whoever has the link you make",window.PZ_OB4?"The copy of your pack, the first name you give for the link, and the full name and profession in Your details, if you've added them":"The copy of your pack and your first name","Contract: sharing it is part of the service, and happens only when you ask"]:null,
   PK?["Showing what your pack says about other people, such as feedback colleagues gave you and a confirmation from your appraiser or preceptor","Their name, role and words, as they appear in your pack","Legitimate interests: yours in showing your appraiser evidence of your development, and ours in providing the tool"]:null,
   PK?["Counting how many times a shared link is opened, and when it was last opened","A count and a time. Nothing that says who opened it","Legitimate interests: yours in keeping control of what you've shared, and ours in providing the tool"]:null,
   window.PZ_INBOX?["Receiving emails you send to your Phyzly address, keeping them in your inbox, and turning away emails that didn't come from you","Your Phyzly address, the addresses you send from, the emails and their attachments, their fingerprints, and the sender's address and time for emails we turn away","Contract: it is part of the service, and only happens when you send something"]:null,
@@ -13191,6 +13192,7 @@ function pzlPrivacy(inApp){const HE=window.PZ_ONLY==="portfolio",PU=!!window.PZ_
   ["Fixing problems and improving Phyzly","Messages you send us; counts of accounts and entries, never their content","Legitimate interests: running a working service"],
   ["Dealing with complaints","What you tell us in the complaint, and your email address so we can reply","Legal obligation"],
   HE?["Knowing how people find Phyzly","How you heard about Phyzly, if you told us. We look at it only as counts","Legitimate interests: knowing which ways of finding Phyzly work, so we can reach other physiotherapists. The question is optional"]:null,
+  window.PZ_OB4?["Knowing what people want from Phyzly","What you want Phyzly for, if you told us. We look at it only as counts","Legitimate interests: deciding what to build next. The question is optional, and your answer doesn't change what you see"]:null,
   ["Emailing you Phyzly news","Email address and first name","Consent. Only if you ticked the box. You can change your mind at any time."],
   ["Meeting legal duties","Whatever the law requires","Legal obligation"]])+
  pzlP("We don't make decisions about you by automated means, and we don't build profiles."+(AI?" AI drafting writes text for you to check and change. It doesn't assess you or decide anything about you.":""))+
@@ -13656,7 +13658,7 @@ function abHtml(){const r=S.role,a=S.about||{},H=S.hc||{};let h="";
    (a.area==="other"?`<label class="cfl" for="ab-ox">Where?</label><input id="ab-ox" class="cin" maxlength="60" value="${esc(a.areaTx||"")}" oninput="abA().areaTx=this.value;abSave()">`:"")+
    (a.area?`<label class="cfl" for="ab-sn">${W==="post"?"Started in this post":"Started this "+W}</label><input id="ab-sn" class="cin" type="month" value="${esc(a.since||"")}" onchange="abA().since=this.value||undefined;crFin=null;abSave();abRe()">`+crFinHtml(W):"")+
    (crMsg?`<div class="note crok" role="status">${crMsg}</div>`:"")}
- if(abQual()||(typeof showHc==="function"&&showHc())){
+ if(abQual()||(typeof showHc0==="function"&&showHc0())){
   h+=`<div class="abh">HCPC registration</div><p class="tag abp">Your name and registration number are for your reference and your own summaries. They're not put on your HCPC profile.</p>`+
    `<label class="cfl" for="ab-nm">Full name, as it appears on the HCPC Register</label><input id="ab-nm" class="cin" autocomplete="name" maxlength="80" value="${esc(H.name||"")}" oninput="hcS().name=this.value;abSave()">`+
    `<label class="cfl" for="ab-rg">HCPC registration number</label><input id="ab-rg" class="cin" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="12" value="${esc(H.regNo||"")}" placeholder="e.g. PH123456" oninput="hcS().regNo=this.value.toUpperCase().replace(/\\s+/g,'');abSave()" onblur="this.value=(S.hc&&S.hc.regNo)||''" style="text-transform:uppercase">`+
@@ -16314,7 +16316,7 @@ const apShLive=h=>!!h&&new Date(h.x)>new Date();
 const apShMine=h=>!!(h&&S.shT&&typeof S.shT==="object"&&/^[0-9a-f]{64}$/.test(String(S.shT[h.id]||"")));
 const apShWhen=t=>{try{const d=new Date(t);return d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})+" at "+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}catch(e){return ""}};
 /* what's shared: the same as the PDF, as plain text blocks */
-function apShData(){const D=apData(),A=D.A,W=xpWho(),X=[],sec=(h,b)=>{b=b.filter(Boolean);if(b.length)X.push({h,b})};
+function apShData(){const D=apData(),A=D.A,W=xpWho(1),X=[],sec=(h,b)=>{b=b.filter(Boolean);if(b.length)X.push({h,b})};
  const notes=apQs().filter(q=>String(A[q[0]]||"").trim());sec("My notes",notes.map(q=>({t:"qa",q:q[1],a:String(A[q[0]]).trim()})));try{const lo=apLob();if(lo)sec("Objectives from my last "+apNm(lo.r.k),lo.g.map(g=>({t:"kv",r:[[g.t,apGlSt(g)]]})))}catch(e){}
  if(A.k==="eng"||A.k==="wal")sec("Pay progression (my notes)",[{t:"kv",r:[["Statutory and mandatory training done",apTri(A.lt)],[(A.k==="wal"?"PADR":"Appraisal")+" in the last 12 months",apTri(A.tr)]]},{t:"p",m:1,x:"My manager confirms these at a pay step."}]);
  if(A.k==="sco")sec("Pay progression (my notes)",[{t:"kv",r:[["Statutory and mandatory training done",apTri(A.lt)]]},{t:"p",m:1,x:"In NHS Scotland my increment is normally automatic. My employer decides if it's paused."}]);
@@ -16892,8 +16894,8 @@ async function pzPayRefund(){if(pzPayBusy||!pzPayOn()||!pzPaySt.refund||pzPaySt.
 /* the copy of your data: free, whatever your plan */
 async function pzPayCopy(){if(XP.busy)return;
  const make=async()=>{const a=S.acct||{},data={about:"A copy of everything in your Phyzly Portfolio. Photos and PDFs are in the files folder, named by the reference used for them here.",
-   exported:new Date().toISOString(),app:"Phyzly Portfolio",account:{first_name:a.name||"",email:a.email||""},
-   profile:{role:S.role||null,band:S.band==null?null:S.band,newly_qualified:!!S.nq,other_role:S.oth||null,course:S.crs||null,course_year:S.yr==null?null:S.yr},
+   exported:new Date().toISOString(),app:"Phyzly Portfolio",account:Object.assign({first_name:a.name||""},a.last?{last_name:a.last}:{},{email:a.email||""}),
+   profile:{role:S.role||null,what_you_want_phyzly_for:Array.isArray(S.want)&&S.want.length&&typeof window.pzWantL==="function"?window.pzWantL():null,band:S.band==null?null:S.band,newly_qualified:!!S.nq,other_role:S.oth||null,course:S.crs||null,course_year:S.yr==null?null:S.yr},
    cpd_entries:S.cpd||[],planned_cpd:S.plans||[],hcpc_audit_pack:S.hc||null,preceptorship:S.pre||null,feedback_swoc_and_plan:S.gr||null,feedback_by_link:S.grV||null,sign_offs:S.soV||null,comments_on_reflections:(()=>{try{return rcV().l.map(a=>{const q=rcV().rq.find(r=>r.id===a.rq);return {entry:q?q.e:null,name:a.nm,role:a.ro,comment:a.c,date:a.d,note:"Comment received by link. Phyzly doesn't check who comments."}})}catch(e){return null}})(),
    appraisal:S.ap||null,finished_appraisals:S.apPast||[],appraisal_templates:S.apTpl||[],career_history:S.about||null,placements:S.plc||[],competencies:S.cm||null,interview_prep:S.iv||null,apprenticeship:{otj:S.otj||[],otj_targets:S.otjT||{},ksb:S.ksb||{}},reading_list_added_on_the_page:S.rdOwn||[],leave_tokens:(()=>{try{const v=window.pzLeave&&pzLeave.state;return v?{allowance_this_leave_year:v.allowance,left:v.left,paused_weeks:(v.weeks||[]).map(x=>({week_starting:x.w,token_used_on:x.at}))}:null}catch(e){return null}})(),inbox:(Array.isArray(S.drafts)?S.drafts:[]).filter(d=>d&&typeof d==="object"&&d.id).map(d=>({note:"An item still in your inbox. One you haven't opened for 90 days is deleted.",id:d.id,title:d.t||"",came_from:d.src==="email"?"email":d.src==="entry"?"saved for later in the app":String(d.src||""),added:d.cap||null,last_opened:d.op||null,unfinished_entry:(d.b&&d.b.cf)||null,email:(d.b&&d.b.em)||null})),reference_list:{note:"References added on the Reference list page (references added on an entry are with the entry, in rf, or in ref when typed), and your named lists. A list holds keys that match its references.",usual_style:S.refStyle||"apa",added_on_the_page:(S.refs&&S.refs.it)||[],lists:(S.refs&&S.refs.ls)||[]}};
   const ids=[...new Set((JSON.stringify(data).match(/"(?:ph|pd)[a-z0-9]{8,40}"/g)||[]).map(x=>x.slice(1,-1)))].filter(id=>/^(ph|pd)[a-z0-9]{8,40}$/.test(id));
@@ -17597,6 +17599,8 @@ try{(function(){
 (function(){try{
  if(window.PZ_ONLY!=="portfolio")return;
  const A=()=>document.getElementById("app"),R=document.documentElement;
+ /* v633 (owner's brief, 11 Dec 2026): setting up in four steps, behind PZ_OB4 (set in the core before this runs) */
+ const OB4=!!window.PZ_OB4;
  const CLon=()=>{try{return !!(window.CL&&CL())}catch(e){return false}};
  const E2=s=>esc(String(s==null?"":s));
  const ICO={
@@ -17618,7 +17622,7 @@ try{(function(){
  const apple=()=>{try{return !!((window.PZ_CFG||{}).providers||{}).apple}catch(e){return false}};
  const err=()=>au.err?`<div class="s2err" id="s2ferr" role="alert">${ICO.alert}<p>${E2(au.err)}</p></div>`:"";
  /* which field an error belongs to */
- const errFor=()=>{const m=String(au.err||"");if(!m)return "";if(/invite/i.test(m))return "au-i";if(/first name/i.test(m))return "au-n";if(/18 or over|Terms/i.test(m))return "s2agree";if(/email|account/i.test(m))return "au-e";return ""};
+ const errFor=()=>{const m=String(au.err||"");if(!m)return "";if(/invite/i.test(m))return "au-i";if(/first name/i.test(m))return "au-n";if(/last name/i.test(m))return "au-ln";if(/18 or over|Terms/i.test(m))return "s2agree";if(/email|account/i.test(m))return "au-e";return ""};
  const inv1=id=>errFor()===id?' aria-invalid="true" aria-describedby="'+(au.v==="form"&&au.mode!=="up"?"s2lerr":"s2ferr")+'"':"";
 
  /* ---------- the sign-in screens ---------- */
@@ -17725,6 +17729,7 @@ try{(function(){
    (!I&&apple()&&!dk?`<button class="s2btn s2dk s2ap" onclick="auSso('apple')">${ICO.apple}Continue with Apple</button><div class="s2or s2orl"><span>or use your email</span></div>`:"")+
    (I?`<label class="s2lb" for="au-i">Invite code</label><input id="au-i"${inv1("au-i")} class="s2in" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="24" value="${E2(au.inv)}" oninput="au.inv=this.value;auClr()" enterkeyhint="next" onkeydown="if(event.key==='Enter'){event.preventDefault();s2Nx(this)}">`:"")+
    `<label class="s2lb" for="au-n">First name</label><input id="au-n"${inv1("au-n")} class="s2in" autocomplete="given-name" maxlength="40" value="${E2(au.name)}" oninput="au.name=this.value;auClr()" enterkeyhint="next" onkeydown="if(event.key==='Enter'){event.preventDefault();s2Nx(this)}">`+
+   (OB4?`<label class="s2lb" for="au-ln">Last name</label><input id="au-ln"${inv1("au-ln")} class="s2in" autocomplete="family-name" maxlength="40" value="${E2(au.last||"")}" oninput="au.last=this.value;auClr()" enterkeyhint="next" onkeydown="if(event.key==='Enter'){event.preventDefault();s2Nx(this)}">`:"")+
    `<label class="s2lb" for="au-e">Email</label><input id="au-e"${inv1("au-e")} class="s2in" type="email" inputmode="email" autocomplete="email" autocapitalize="off" maxlength="120" value="${E2(au.email)}" oninput="au.email=this.value;auClr()" ${errFor()==="au-e"?"":'aria-describedby="s2eh"'} enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}">`+
    `<p class="s2hint" id="s2eh">Use a personal email if you can, so your portfolio moves with you between trusts.</p>`+
    box(!!au.agree,`I'm 18 or over and I agree to the <span class="s2u">Terms</span>`,"","au.agree=!au.agree;auClr();s2Keep()","s2agree").replace('id="s2agree"','id="s2agree"'+inv1("s2agree"))+
@@ -17755,7 +17760,7 @@ try{(function(){
     `<button class="s2rw" id="s2rs" onclick="s2Resend()" ${left?'aria-disabled="true"':""}><span>Send a new code</span><span class="s2rv">${left?`in 0:${String(left).padStart(2,"0")}`:""}</span>${left?"":ICO.chev}</button>`)+
    `<button class="s2rw" onclick="auGo('form')"><span>Use a different email</span>${ICO.chev}</button></div>`+
    `<p class="s2fine2">${bad?`Still stuck? Email <a href="mailto:hello@phyzly.app">hello@phyzly.app</a> and we'll get you back in.`:"Can't find it? Check your junk folder. Work email can take a minute."}</p>`}
- function loading(){return `<div class="s2nv s2ld" role="status"><div class="s2glow" aria-hidden="true"></div><h1 class="s2big">Phy<span class="z">z</span>ly</h1><div class="s2seg s2segld" aria-hidden="true"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div><p>Opening your portfolio</p></div>`}
+ function loading(){return `<div class="s2nv s2ld" role="status"><div class="s2glow" aria-hidden="true"></div><h1 class="s2big">Phy<span class="z">z</span>ly</h1><div class="s2seg s2segld${OB4?" s2s4":""}" aria-hidden="true">${"<span><i></i></span>".repeat(OB4?4:5)}</div><p>Opening your portfolio</p></div>`}
 
  const ac9=auClr;auClr=function(){if(!CLon())return ac9.apply(this,arguments);if(au.err){au.err="";document.querySelectorAll("#app #s2ferr,#app #s2lerr").forEach(e=>e.remove());document.querySelectorAll('#app [aria-invalid="true"]').forEach(e=>{if(e.id!=="au-c"){e.removeAttribute("aria-invalid");e.removeAttribute("aria-describedby")}})}};
  /* after a sign-up or log-in error, focus goes to the field it is about */
@@ -17794,12 +17799,13 @@ try{(function(){
  const ss9=auSso;auSso=function(m){if(m==="google")return;return ss9.apply(this,arguments)};
 
  /* ---------- onboarding ---------- */
- const STEPS=["s2c","s2f","s2e","s2r","s2d"];
+ const STEPS=OB4?["s2c","s2e","s2r","s2d"]:["s2c","s2f","s2e","s2r","s2d"];
+ const SN=st=>STEPS.indexOf(st)+1,PREV=st=>STEPS[Math.max(0,STEPS.indexOf(st)-1)];
  const TL=[["cpd","Keeping a CPD log","Log learning in under a minute","log"],["hc","An HCPC audit pack","Built up as you go","hc"],["pre","Preceptorship","Meetings, goals, review points","pre"],["ap","Appraisal","Your year, pulled together","ap"],["gr","Development plan","Feedback, SWOC and your goals","gr"]];
  const focusDef=()=>({cpd:1,hc:showHc()?1:0,pre:showPre()?1:0,ap:0,gr:0});
- const segs=n=>`<div class="s2steps" role="img" aria-label="Step ${n} of 5">${[1,2,3,4,5].map(i=>`<span class="${i<=n?"on":""}"></span>`).join("")}</div>`;
+ const segs=n=>`<div class="s2steps${OB4?" s2s4":""}" role="img" aria-label="Step ${n} of ${STEPS.length}">${STEPS.map((x,i)=>`<span class="${i+1<=n?"on":""}"></span>`).join("")}</div>`;
  const ohead=(n,back,skip,t,p,extra)=>`<div class="nvband nvtab s2hd s2ob"><div class="s2row">${back?`<button class="s2ib" aria-label="Back" onclick="${back}">${ICO.back}</button>`:WM}${skip?`<button class="lnk s2skip" onclick="${skip}">Skip</button>`:""}</div>${segs(n)}<h1 id="s2h">${t}</h1>${p?`<p class="tag">${p}</p>`:""}${extra||""}</div>`;
- function go(st){S.obFlow=1;S.s2At=st;save();welcome(st);window.scrollTo(0,0)}
+ function go(st){if(OB4&&st==="s2f")st="s2e";S.obFlow=1;S.s2At=st;save();welcome(st);window.scrollTo(0,0)}
  window.s2Go=go;
  /* ---------- step 1, About you (design canvas, 30 Nov 2026 19:59): four questions, one open at a time. The first three
     write to the fields Profile already holds under Your details (role or band, static or rotational, area of work),
@@ -17809,22 +17815,30 @@ try{(function(){
  const qBands=()=>typeof AB_BANDS!=="undefined"?AB_BANDS:[["5n","Band 5, newly qualified"],["5","Band 5"],["6","Band 6"],["7","Band 7"],["8","Band 8a or above"],["nb","Not on NHS bands"]];
  const qAreas=()=>(typeof AB_AREAS!=="undefined"?AB_AREAS:[]).filter(a=>a[0]!=="other");
  const qOth=()=>{const r=(typeof AB_ROLES!=="undefined"?AB_ROLES:[]).find(x=>x[0]==="oth");return r?r[1]:"Another role"};
- const QK=["band","rot","area","heard"];
- const qOpts={band:()=>[["stu","Student"],["app","Apprentice"]].concat(qBands().map(b=>["b"+b[0],b[1]]),[["oth",qOth()]]),rot:()=>[["rot","Rotational"],["sta","Static"]],area:()=>qAreas(),heard:()=>HEARD};
- const qUse={band:()=>1,rot:()=>!["stu","app","oth"].includes(S.role),area:()=>1,heard:()=>1};
+ /* v633: "What do you want Phyzly for?", optional, any number of picks. It changes nothing in the app: it is kept with
+    the account (S.want, backed up with "How did you hear"), not shown in Profile, and in Export everything */
+ const WANT=[["cpd","Logging my CPD"],["hcpc","Being HCPC audit ready"],["pre","My preceptorship"],["ap","Preparing for appraisals"],["dev","Planning my development"],["refl","Reflecting more easily"],["else","Something else"]];
+ const wantHas=v=>Array.isArray(S.want)&&S.want.includes(v);
+ window.pzWantL=()=>WANT.filter(x=>wantHas(x[0])).map(x=>x[1]);
+ const QK=OB4?["band","rot","area","heard","want"]:["band","rot","area","heard"];
+ const qOpts={band:()=>[["stu","Student"],["app","Apprentice"]].concat(qBands().map(b=>["b"+b[0],b[1]]),[["oth",qOth()]]),rot:()=>[["rot","Rotational"],["sta","Static"]],area:()=>qAreas(),heard:()=>HEARD,want:()=>WANT};
+ const qUse={band:()=>1,rot:()=>!["stu","app","oth"].includes(S.role),area:()=>1,heard:()=>1,want:()=>OB4};
  const qAns={
   band:()=>{const r=S.role;if(r==="stu")return["stu","Student"];if(r==="app")return["app","Apprentice"];if(r==="oth")return["oth",qOth()];
    if((r==="sta"||r==="rot")&&S.band!=null&&S.band!==""){const k=S.nq&&S.band===5?"5n":String(S.band),b=qBands().find(x=>x[0]===k);return b?["b"+k,b[1]]:null}return null},
   rot:()=>S.role==="rot"?["rot","Rotational"]:S.role==="sta"&&!(S.about&&S.about.rsq)?["sta","Static"]:null,
   area:()=>{const a=S.about||{};if(a.area==="other"&&a.areaTx)return["other",a.areaTx];const x=qAreas().find(z=>z[0]===a.area);return x||null},
-  heard:()=>HEARD.find(x=>x[0]===S.heard)||null};
- const qTitle=k=>k==="band"?"What’s your role or band?":k==="rot"?"Are you rotational or static?":k==="heard"?"How did you hear about Phyzly?":
+  heard:()=>HEARD.find(x=>x[0]===S.heard)||null,
+  want:()=>{const L=window.pzWantL();return L.length?["*",L.join(", ")]:null}};
+ const qTitle=k=>k==="band"?"What’s your role or band?":k==="rot"?"Are you rotational or static?":k==="heard"?"How did you hear about Phyzly?":k==="want"?"What do you want Phyzly for?":
   S.role==="rot"?"Which rotation are you on now?":S.role==="sta"&&!(S.about&&S.about.rsq)?"Where do you work?":S.role==="stu"||S.role==="app"?"Where is your current placement?":"Where are you working now?";
  let qOpen;const qNext=k=>{for(let j=QK.indexOf(k)+1;j<QK.length;j++){const n=QK[j];if(qUse[n]()&&!qAns[n]())return n}return ""};
  const qFirst=()=>{for(const k of QK)if(qUse[k]()&&!qAns[k]())return k;return ""};
  function qHead(k,i){const a=qAns[k](),open=qOpen===k,done=!!a&&!open;
-  return `<span class="qn" aria-hidden="true">${done?ICO.tick16:i+1}</span><span class="qtx"><span class="qt">${qTitle(k)}${k==="heard"&&!done?" (optional)":""}</span>${done?`<span class="qa">${E2(a[1])}</span>`:""}</span>${done?`<span class="qc" aria-hidden="true">Change</span>`:""}`}
+  return `<span class="qn" aria-hidden="true">${done?ICO.tick16:i+1}</span><span class="qtx"><span class="qt">${qTitle(k)}${(k==="heard"||k==="want")&&!done?" (optional)":""}</span>${done?`<span class="qa">${E2(a[1])}</span>`:""}</span>${done?`<span class="qc" aria-hidden="true">Change</span>`:""}`}
  function qBody(k){const a=qAns[k]();
+  if(k==="want")return `<div class="chips" role="group" aria-label="${E2(qTitle(k))}">${WANT.map(([v,n])=>`<button type="button" class="ch${wantHas(v)?" on":""}" aria-pressed="${wantHas(v)}" data-v="${v}" onclick="s2QW('${v}')">${E2(n)}</button>`).join("")}</div>`+
+   `<p class="qnote">Pick any. It helps us decide what to build next. It doesn’t change what you see.</p><button type="button" class="qskip" onclick="s2QWS()">Skip this question</button>`;
   return `<div class="chips" role="group" aria-label="${E2(qTitle(k))}">${qOpts[k]().map(([v,n])=>`<button type="button" class="ch${a&&a[0]===v?" on":""}" aria-pressed="${!!(a&&a[0]===v)}" data-v="${v}" onclick="s2Q('${k}','${v}')">${E2(n)}</button>`).join("")}</div>`+
    (k==="area"?`<div class="oth"><input id="s2qo" type="text" maxlength="60" aria-label="Somewhere else: type where you work" placeholder="Somewhere else? Type it here" value="${a&&a[0]==="other"?E2(a[1]):""}" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();s2QO()}"><button type="button" onclick="s2QO()">Add</button></div>`:"")+
    (k==="heard"?`<button type="button" class="qskip" onclick="s2QS()">Skip this question</button>`:"")}
@@ -17836,7 +17850,7 @@ try{(function(){
   QK.forEach((k,i)=>{const el=acc.querySelector(`[data-q="${k}"]`);if(!el)return;const a=qAns[k](),open=qOpen===k,use=qUse[k]();
    el.hidden=!use;if(use)n++;el.className="qi "+(open?"open":a?"done":"todo");const h=el.querySelector(".qh");h.setAttribute("aria-expanded",open);h.innerHTML=qHead(k,n-1);
    const b=el.querySelector(".qbody");if(open)b.removeAttribute("inert");else b.setAttribute("inert","");
-   el.querySelectorAll(".ch").forEach(c=>{const on=!!(a&&a[0]===c.dataset.v);c.classList.toggle("on",on);c.setAttribute("aria-pressed",on)})});
+   el.querySelectorAll(".ch").forEach(c=>{const on=k==="want"?wantHas(c.dataset.v):!!(a&&a[0]===c.dataset.v);c.classList.toggle("on",on);c.setAttribute("aria-pressed",on)})});
   if(focusK){const h=document.getElementById("s2qh-"+focusK);if(h)h.focus({preventScroll:false})}}
  let qT=0;
  function qSet(k,v){S.about=S.about||{};const was=S.role;
@@ -17845,29 +17859,32 @@ try{(function(){
   if(k==="rot"){S.role=v;delete S.about.rsq}
   if(k==="area"){if(v==="other")return;S.about.area=v;delete S.about.areaTx}
   if(k==="heard"){if(S.heard===v)delete S.heard;else S.heard=v}
-  if(was!==S.role){delete S.oth;delete S.crs;delete S.yr;delete S.cov;S.s2f=focusDef()}
+  if(was!==S.role){delete S.oth;delete S.crs;delete S.yr;delete S.cov;if(!OB4)S.s2f=focusDef()}
   if(!S.style)S.style="clinical";save()}
  window.s2Q=function(k,v){qSet(k,v);qUpd();clearTimeout(qT);qT=setTimeout(()=>{qOpen=qNext(k);qUpd(qOpen||k)},420)};
  window.s2QO=function(){const i=document.getElementById("s2qo"),t=String(i&&i.value||"").trim().slice(0,60);if(!t)return;S.about=S.about||{};S.about.area="other";S.about.areaTx=t;save();qUpd();
   clearTimeout(qT);qT=setTimeout(()=>{qOpen=qNext("area");qUpd(qOpen||"area")},420)};
+ /* several can be picked, so it stays open: it folds on Continue, Skip this question, or opening another question */
+ window.s2QW=function(v){const w=Array.isArray(S.want)?S.want.slice():[],i=w.indexOf(v);if(i>=0)w.splice(i,1);else w.push(v);S.want=WANT.map(x=>x[0]).filter(x=>w.includes(x));if(!S.want.length)delete S.want;save();qUpd()};
+ window.s2QWS=function(){clearTimeout(qT);if(S.want){delete S.want;save()}qOpen=qNext("want");qUpd(qOpen||"want")};
  window.s2QS=function(){clearTimeout(qT);if(S.heard){delete S.heard;save()}qOpen=qNext("heard");qUpd(qOpen||"heard")};
  /* Export everything includes how you heard about Phyzly, if you told us */
- try{const ct9=cpdText;cpdText=function(){let t=ct9.apply(this,arguments);try{if(cp.x==="all"&&S.heard){const h=HEARD.find(x=>x[0]===S.heard);if(h)t+="\n\nHOW YOU HEARD ABOUT PHYZLY\n"+h[1]+"\n"}}catch(e){}return t}}catch(e){}
+ try{const ct9=cpdText;cpdText=function(){let t=ct9.apply(this,arguments);try{if(cp.x==="all"&&S.heard){const h=HEARD.find(x=>x[0]===S.heard);if(h)t+="\n\nHOW YOU HEARD ABOUT PHYZLY\n"+h[1]+"\n"}if(cp.x==="all"&&OB4&&window.pzWantL().length)t+="\n\nWHAT YOU WANT PHYZLY FOR\n"+window.pzWantL().join("\n")+"\n"}catch(e){}return t}}catch(e){}
  window.s2QT=function(k){clearTimeout(qT);qOpen=qOpen===k?"":k;qUpd(qOpen?k:"")};
  function career(){qOpen=qOpen===undefined||!document.querySelector("#app .s2acc")?qFirst():qOpen;
-  return ohead(1,"",`s2Car(1)`,"About you",DK()?"Four quick questions. Your answers fill in your profile, and you can change them any time.":"Four quick questions for your profile.")+
+  return ohead(1,"",`s2Car(1)`,"About you",OB4?(DK()?"A few quick questions. Your answers fill in your profile, and you can change them any time.":"A few quick questions for your profile."):DK()?"Four quick questions. Your answers fill in your profile, and you can change them any time.":"Four quick questions for your profile.")+
    qAcc()+`<div class="s2bar"><button class="s2btn s2dk" onclick="s2Car(1)">Continue</button></div>`}
  /* Continue and Skip both move on: answers are saved as they're picked. s2Car(stage) is the older one-step choice, kept for tests and links */
  window.s2Car=function(k){const o=document.getElementById("s2qo"),ot=String(o&&o.value||"").trim().slice(0,60);if(ot&&!(S.about&&S.about.area==="other"&&S.about.areaTx===ot)){S.about=S.about||{};S.about.area="other";S.about.areaTx=ot;save()}
   if(k&&k!==1){const m={stu:"stu",app:"app",nq:"b5n",b5:"b5",b6:"b6",oth:"oth"}[k];if(m)qSet("band",m)}
-  if(!S.s2f)S.s2f=focusDef();if(!S.style)S.style="clinical";qOpen=undefined;go("s2f")};
+  if(!OB4&&!S.s2f)S.s2f=focusDef();if(!S.style)S.style="clinical";qOpen=undefined;go(OB4?"s2e":"s2f")};
  function focus(){const f=S.s2f=S.s2f||focusDef();
   return ohead(2,"s2Go('s2c')","s2Foc(1)","What do you want help with first?","Pick any. Nothing gets switched off.")+
    `<div class="s2card s2list" role="group" aria-labelledby="s2h">${TL.map(([k,n,d,ic])=>`<button class="s2opt s2opti" id="s2tl-${k}" role="checkbox" aria-checked="${!!f[k]}" onclick="S.s2f.${k}=S.s2f.${k}?0:1;save();s2Keep()">${tileIc(ic)}<span class="s2ot"><b>${n}</b><small>${d}</small></span><span class="s2bx${f[k]?" on":""}" aria-hidden="true">${f[k]?ICO.tick16:""}</span></button>`).join("")}</div>`+
    `<div class="s2bar"><button class="s2btn s2dk" onclick="s2Foc()">Continue</button></div>`}
  window.s2Foc=function(skip){const f=S.s2f||focusDef();if(!skip){if(f.hc)S.hcTools=true;if(f.pre)S.preTools=true;S.tlOrd=["hc","pre","ap","gr"].filter(k=>f[k])}go("s2e")};
  const MINS=[[15,"15 minutes"],[30,"30 minutes"],[45,"45 minutes"],[60,"1 hour"],[90,"1½ hours"],[120,"2 hours"],[180,"3 hours"],[240,"4 hours"],[360,"6 hours"],[450,"7½ hours"]];
- function entry(){const d=S.s2e=S.s2e||{t:"",ty:"inserv",d:isoD(new Date()),m:60,r:""};
+ function entry(){if(OB4)return entry4();const d=S.s2e=S.s2e||{t:"",ty:"inserv",d:isoD(new Date()),m:60,r:""};
   return ohead(3,"s2Go('s2f')","s2Go('s2r')","Your first entry","One thing you learned this week is enough.")+
    `<div class="s2card s2form"><label class="s2lb" for="s2t">What was it?</label><input id="s2t" class="s2in"${S.s2eErr?' aria-invalid="true" aria-describedby="s2eerr"':""} maxlength="120" value="${E2(d.t)}" oninput="S.s2e.t=this.value;s2ErrClr()" placeholder="For example, an in-service on airway clearance" enterkeyhint="done">${S.s2eErr?`<div class="s2err" id="s2eerr" role="alert">${ICO.alert}<p>${E2(S.s2eErr)}</p></div>`:""}</div>`+
    `<div class="s2card s2list">`+
@@ -17877,9 +17894,51 @@ try{(function(){
    `<div class="s2plain"><label class="s2lb" for="s2rf">Reflection <span class="s2opt2">· add now or later</span></label><textarea id="s2rf" class="s2ta" maxlength="6000" placeholder="What did you learn, and how will it change your practice?" oninput="S.s2e.r=this.value">${E2(d.r)}</textarea>`+
    `<label class="s2ph">${ICO.cam}Start from a photo instead<input type="file" accept="image/*" capture="environment" onchange="s2Photo(this.files)"></label></div>`+
    `<div class="s2bar"><button class="s2btn s2dk" onclick="s2Save()">Save entry</button></div>`}
- window.s2ErrClr=function(){if(S.s2eErr){delete S.s2eErr;const e=document.querySelector("#app .s2form .s2err");if(e)e.remove();const i=document.getElementById("s2t");if(i){i.removeAttribute("aria-invalid");i.removeAttribute("aria-describedby")}}};
- window.s2Save=function(){const d=S.s2e||{};if(!String(d.t||"").trim()){S.s2eErr="Add what it was, or skip this step.";save();s2Keep();const i=document.getElementById("s2t");if(i)i.focus();return}
-  delete S.s2eErr;const td=isoD(new Date());if(!d.d||d.d>td)d.d=td;cf={id:null,d:d.d,t:String(d.t).trim(),ty:d.ty||"inserv",m:+d.m||60,tm:"",otj:false,ks:[],r:{l:String(d.r||"").trim(),c:"",b:""},from:"ob"};
+ /* v633: one line and a kind of learning, saved as today and 1 hour (owner, 11 Dec 2026 22:14). The five commonest
+    kinds as chips, with More types for the whole list; Change opens the date and time; Add a photo and Talk it
+    through start it another way. No reflection box: one can be added later. */
+ const K5=[["course","Course or study day"],["inserv","In-service"],["clin","Clinical learning"],["read","Reading or journal club"],["elearn","E-learning"]];
+ const kShort=k=>(K5.find(x=>x[0]===k)||[0,""])[1]||cptn(k);
+ const kShown=d=>K5.map(x=>x[0]).concat(d.ty&&!K5.some(x=>x[0]===d.ty)?[d.ty]:[]);
+ const svD=d=>d.d===isoD(new Date())?"today":E2(new Date(d.d+"T12:00").toLocaleDateString("en-GB",Object.assign({day:"numeric",month:"short"},d.d.slice(0,4)===isoD(new Date()).slice(0,4)?{}:{year:"numeric"})));
+ const svM=d=>E2((MINS.find(x=>x[0]===+d.m)||[0,fmtH(+d.m||0)])[1]);
+ const S2CLK='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+ /* Talk it through as it is in the log (the ring and sparkle, free goes, the agreement, the locked state); pz_voice.js
+    adds it when it becomes available after this step was drawn */
+ const s2VB=()=>{try{if(typeof window.pzVoiceBtn!=="function")return "";const b=window.pzVoiceBtn("ob");return b?b.replace("pzVoiceOpen('ob')","s2Voice()").replace('class="opt pzc','class="opt s2pill s2vpill pzc'):""}catch(e){return ""}};
+ window.pzS2VB=s2VB;
+ function entry4(){const d=S.s2e=S.s2e||{t:"",ty:"",d:isoD(new Date()),m:60};if(d.ty==null)d.ty="";
+  const ks=kShown(d),cur=ks.includes(d.ty)?d.ty:"",te=S.s2eErr,ke=S.s2kErr;
+  try{if(window.pzVoiceCheck)pzVoiceCheck(false)}catch(e){}
+  return ohead(SN("s2e"),"s2Go('s2c')","s2Go('s2r')","Your first entry","One line is enough. You can add more later.")+
+   `<div class="s2card s2form s2e4"><label class="s2lb" for="s2t">What’s one thing you’ve learnt recently?</label><input id="s2t" class="s2in"${te?' aria-invalid="true" aria-describedby="s2eerr"':""} maxlength="120" value="${E2(d.t)}" oninput="S.s2e.t=this.value;s2ErrClr()" placeholder="A course, an in-service, an article" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}">${te?`<div class="s2err" id="s2eerr" role="alert">${ICO.alert}<p>${E2(te)}</p></div>`:""}`+
+   `<p class="s2lb" id="s2kl">What kind of learning?</p><div class="s2kw"><div class="s2kg" role="radiogroup" aria-labelledby="s2kl"${ke?' aria-invalid="true" aria-describedby="s2kerr"':""} onkeydown="s2TyKey(event)">${ks.map((k,i)=>{const on=k===d.ty;return `<button type="button" class="ch s2kc${on?" on":""}" role="radio" aria-checked="${on}" id="s2k-${k}" data-v="${k}" tabindex="${on||(!cur&&i===0)?0:-1}" onclick="s2Ty('${k}')">${on?ICO.tick16:""}${E2(kShort(k))}</button>`}).join("")}</div><button type="button" class="ch s2more" id="s2kmore" aria-haspopup="dialog" onclick="s2TyMore()">More types</button></div>`+
+   (ke?`<div class="s2err" id="s2kerr" role="alert">${ICO.alert}<p>${E2(ke)}</p></div>`:"")+
+   `<div class="s2sv"><span id="s2svl">Saved as ${svD(d)}, ${svM(d)}</span><button type="button" class="s2chg" aria-expanded="${!!d.ch}" aria-controls="s2svr" onclick="s2Chg()">Change</button></div>`+
+   `<div class="s2svr" id="s2svr"${d.ch?"":" hidden"}>`+
+   `<label class="s2rw s2sel" for="s2dt"><span>Date</span><span class="s2rv">${d.d===isoD(new Date())?"Today":E2(new Date(d.d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}))}</span>${ICO.chev}<input id="s2dt" type="date" value="${E2(d.d)}" max="${isoD(new Date())}" onchange="if(this.value){S.s2e.d=this.value>isoD(new Date())?isoD(new Date()):this.value;save();s2Keep()}"></label>`+
+   `<label class="s2rw s2sel" for="s2m"><span>Time</span><span class="s2rv">${svM(d)}</span>${ICO.chev}<select id="s2m" onchange="S.s2e.m=+this.value;save();s2Keep()">${MINS.map(x=>`<option value="${x[0]}"${x[0]===+d.m?" selected":""}>${x[1]}</option>`).join("")}</select></label></div></div>`+
+   `<p class="s2alth">Or start another way</p><div class="s2alt"><label class="s2pill s2ph2">${ICO.cam}Add a photo<input type="file" accept="image/*" capture="environment" onchange="s2Photo(this.files)"></label>${s2VB()}</div>`+
+   `<div class="s2bar"><button class="s2btn s2dk" onclick="s2Save()">Save entry</button></div>`}
+ const s2KFocus=k=>setTimeout(()=>{const b=document.getElementById("s2k-"+k);if(b)b.focus({preventScroll:true})},0);
+ window.s2Ty=function(k){const d=S.s2e=S.s2e||{t:"",ty:"",d:isoD(new Date()),m:60};d.ty=k;delete S.s2kErr;save();s2Keep();s2KFocus(k)};
+ window.s2TyKey=function(e){const d=S.s2e||{},ks=kShown(d),m={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!m&&e.key!=="Home"&&e.key!=="End")return;e.preventDefault();
+  const i=ks.indexOf(d.ty),n=e.key==="Home"?0:e.key==="End"?ks.length-1:i<0?(m>0?0:ks.length-1):(i+m+ks.length)%ks.length;s2Ty(ks[n])};
+ /* the whole list as a short-choice sheet (a dialog on a computer) */
+ window.s2TyMore=function(){const d=S.s2e||{};xpPickSh("What kind of learning?","",CPT.filter(x=>x[0]!=="app").map(x=>({l:x[1],v:x[0],on:d.ty===x[0],go:"s2TyPick(this.dataset.v)"})),"s2kmore")};
+ window.s2TyPick=function(k){if(!CPT.some(x=>x[0]===k))return;window.s2Ty(k);setTimeout(()=>s2KFocus(k),280)};
+ window.s2Chg=function(){const d=S.s2e=S.s2e||{t:"",ty:"",d:isoD(new Date()),m:60};d.ch=d.ch?0:1;save();s2Keep();setTimeout(()=>{const b=document.querySelector("#app .s2chg");if(b)b.focus({preventScroll:true})},0)};
+ /* Talk it through from setup: saving the entry it makes comes back to step 3, as the photo route does */
+ window.s2Voice=function(){S.s2V=1;save();
+  if(typeof window.pzVoiceFinish==="function"&&!window.pzVoiceFinish._s2){const f0=window.pzVoiceFinish;window.pzVoiceFinish=function(){const was=!!S.s2V,r=f0.apply(this,arguments);
+    if(was&&typeof cf!=="undefined"&&cf&&cp.v==="form"){S.s2At="s2r";S.s2Ph=1;delete S.obFlow;delete S.s2V;save()}return r};window.pzVoiceFinish._s2=1}
+  try{pzVoiceOpen("ob")}catch(e){}};
+ window.s2ErrClr=function(){if(S.s2eErr){delete S.s2eErr;const e=document.getElementById("s2eerr");if(e)e.remove();const i=document.getElementById("s2t");if(i){i.removeAttribute("aria-invalid");i.removeAttribute("aria-describedby")}}};
+ window.s2Save=function(){const d=S.s2e||{};
+  if(OB4){const nt=!String(d.t||"").trim(),nk=!d.ty||!CPT.some(x=>x[0]===d.ty);if(nt)S.s2eErr="Add what it was, or skip this step.";else delete S.s2eErr;if(nk)S.s2kErr="Choose what kind of learning it was.";else delete S.s2kErr;
+   if(nt||nk){save();s2Keep();setTimeout(()=>{const i=nt?document.getElementById("s2t"):document.querySelector('#app .s2kg [tabindex="0"]');if(i)i.focus()},0);return}}
+  else if(!String(d.t||"").trim()){S.s2eErr="Add what it was, or skip this step.";save();s2Keep();const i=document.getElementById("s2t");if(i)i.focus();return}
+  delete S.s2eErr;delete S.s2kErr;const td=isoD(new Date());if(!d.d||d.d>td)d.d=td;cf={id:null,d:d.d,t:String(d.t).trim(),ty:d.ty||"inserv",m:+d.m||60,tm:"",otj:false,ks:[],r:{l:String(d.r||"").trim(),c:"",b:""},from:"ob"};
   S.s2At="s2r";save();cpdSave();delete S.s2e;S.s2added=1;go("s2r")};
  /* no celebration over the setup steps: the last step shows the figures */
  const cc9=cpdCelebrate;cpdCelebrate=function(){if((S.obFlow||S.s2Ph)&&VIEWS[S.s2At])return;return cc9.apply(this,arguments)};
@@ -17901,7 +17960,32 @@ try{(function(){
   if(window.meSub==="Reminders")meScreen();else s2Keep();window.scrollTo(0,y);const b=document.querySelector("#app .s2dy.on");if(b)b.focus({preventScroll:true})};
  window.s2DayKey=function(e){const m={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!m&&e.key!=="Home"&&e.key!=="End")return;e.preventDefault();
   const r=rem(),i=WK.indexOf(r.day==null?5:+r.day),n=e.key==="Home"?0:e.key==="End"?6:(i+m+7)%7;s2Day(WK[n])};
- const remRows=(r,cl)=>sw("s2r1",`${dN(r)} wrap-up`,`${dN(r)}s at ${tLbl(r.time)}`,r.fri,cl+"('fri')")+sw("s2r2","Month-end review",`Last ${dN(r)} of each month`,r.month,cl+"('month')")+sw("s2r3","Reflection reminders","When an entry is waiting for one",r.refl,cl+"('refl')")+(cl==="s2RemP"&&typeof window.pzCap2Extra==="function"?sw("s2r4","New in your inbox","When something you sent to Phyzly arrives, 7am to 10pm",r.inbox,cl+"('inbox')"):"");
+ /* v633: "Weekly wrap-up" everywhere it is named, never "Friday wrap-up"; the month-end review says its time */
+ const subW=r=>`${dN(r)}s at ${tLbl(r.time)}`,subM=r=>`Last ${dN(r)} of each month`+(OB4?` at ${tLbl(r.time)}`:"");
+ const remRows=(r,cl)=>sw("s2r1",OB4?"Weekly wrap-up":`${dN(r)} wrap-up`,subW(r),r.fri,cl+"('fri')")+sw("s2r2","Month-end review",subM(r),r.month,cl+"('month')")+sw("s2r3","Reflection reminders","When an entry is waiting for one",r.refl,cl+"('refl')")+(cl==="s2RemP"&&typeof window.pzCap2Extra==="function"?sw("s2r4","New in your inbox","When something you sent to Phyzly arrives, 7am to 10pm",r.inbox,cl+"('inbox')"):"");
+ /* ---------- v633: the TimeLine, under the day picker in setup and in Reminders (in place of the Time row): 6am to
+    10pm in steps of 15 minutes, by dragging, tapping the track or the arrow keys (owner, 11 Dec 2026) ---------- */
+ const TL0=360,TL1=1320;
+ const tMin=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(t||""));return m?+m[1]*60+ +m[2]:930};
+ const tStr=v=>String(Math.floor(v/60)).padStart(2,"0")+":"+String(v%60).padStart(2,"0");
+ const tClamp=v=>Math.min(TL1,Math.max(TL0,Math.round(v/15)*15));
+ const timeLine=r=>{const v=tClamp(tMin(r.time));
+  return `<div class="s2tl"><div class="s2tll" aria-hidden="true">${["6am","10am","2pm","6pm","10pm"].map((l,i)=>`<span style="left:${i*25}%">${l}</span>`).join("")}</div>`+
+   `<div class="s2tlt" onpointerdown="s2TlDown(event)"><span class="s2tlr" aria-hidden="true"></span><span class="s2tlk" id="s2tl" role="slider" tabindex="0" aria-label="Time of day" aria-valuemin="${TL0}" aria-valuemax="${TL1}" aria-valuenow="${v}" aria-valuetext="${tLbl(tStr(v))}" style="--p:${((v-TL0)/(TL1-TL0)).toFixed(4)}" onkeydown="s2TlKey(event)">${S2CLK}</span></div></div>`};
+ let tlPushT=0;
+ /* the time changes in place (the knob, the time under the day, the rows' lines), then is saved */
+ function tlSet(v){v=tClamp(v);const r=rem();if(r.time===tStr(v))return;r.time=tStr(v);S.rem=r;save();
+  const a=A();if(!a)return;const k=a.querySelector("#s2tl");if(k){k.style.setProperty("--p",((v-TL0)/(TL1-TL0)).toFixed(4));k.setAttribute("aria-valuenow",v);k.setAttribute("aria-valuetext",tLbl(r.time))}
+  const wk=a.querySelector(".s2wk");if(wk){const t=document.createElement("template");t.innerHTML=weekStrip(r);wk.replaceWith(t.content.firstChild)}
+  const w1=a.querySelector("#s2r1+small"),w2=a.querySelector("#s2r2+small");if(w1)w1.textContent=subW(r);if(w2)w2.textContent=subM(r);
+  clearTimeout(tlPushT);tlPushT=setTimeout(()=>{const x=rem();if(x.on)s2PushPrefs(x)},700)}
+ const tlAt=(e,tr)=>{const b=tr.querySelector(".s2tlr").getBoundingClientRect();return TL0+Math.min(1,Math.max(0,(e.clientX-b.left)/b.width))*(TL1-TL0)};
+ window.s2TlDown=function(e){const tr=e.currentTarget,k=tr.querySelector("#s2tl");if(e.button>0)return;e.preventDefault();if(k)k.focus({preventScroll:true});tlSet(tlAt(e,tr));
+  try{tr.setPointerCapture(e.pointerId)}catch(x){}tr.classList.add("drag");
+  const mv=ev=>tlSet(tlAt(ev,tr)),up=()=>{tr.classList.remove("drag");tr.removeEventListener("pointermove",mv);tr.removeEventListener("pointerup",up);tr.removeEventListener("pointercancel",up)};
+  tr.addEventListener("pointermove",mv);tr.addEventListener("pointerup",up);tr.addEventListener("pointercancel",up)};
+ window.s2TlKey=function(e){const v=tClamp(tMin(rem().time)),m={ArrowRight:15,ArrowUp:15,ArrowLeft:-15,ArrowDown:-15,PageUp:60,PageDown:-60}[e.key];
+  if(m==null&&e.key!=="Home"&&e.key!=="End")return;e.preventDefault();tlSet(e.key==="Home"?TL0:e.key==="End"?TL1:v+m)};
  /* v569 (owner, 2 Dec 2026): say what else comes with the wrap-up, where reminders are chosen */
  const SUNLINE="With the wrap-up on, you'll also get a nudge at 6pm on Sunday if nothing's logged that week and you have a streak going.";
  window.s2RemTg=function(k){const r=rem();r[k]=r[k]?0:1;S.rem=r;save();s2Keep()};
@@ -17909,8 +17993,8 @@ try{(function(){
   delete S.obPhoto;
   const note=S.s2rn?`<div class="s2note" role="status"><p>${E2(S.s2rn)}</p></div>`:ok?`<p class="s2fine2 s2l">Your phone asks for permission next. Change these any time in Settings, under Reminders and feedback.</p>`:
    `<div class="s2note"><p>${ios?"To get reminders on an iPhone, add Phyzly to your Home Screen first: tap Share, then Add to Home Screen. Then turn them on in Settings, under Reminders and feedback.":"This browser can't show reminders. Your choices are saved, and you can turn reminders on in Settings on another device."}</p></div>`;
-  return ohead(4,"s2Go('s2e')","","Set your rhythm","CPD sticks when it has a slot.")+
-   `<div class="s2card">${weekStrip(r)}</div><div class="s2card s2list">${remRows(r,"s2RemTg")}</div><p class="s2fine2 s2l s2sun">${SUNLINE}</p>${note}`+
+  return ohead(SN("s2r"),"s2Go('s2e')","","Set your rhythm","CPD sticks when it has a slot.")+
+   `<div class="s2card">${weekStrip(r)}${OB4?timeLine(r):""}</div><div class="s2card s2list">${remRows(r,"s2RemTg")}</div><p class="s2fine2 s2l s2sun">${SUNLINE}</p>${note}`+
    `<div class="s2bar">${S.s2rn||!ok?`<button class="s2btn s2dk" onclick="s2RemDone(0)">Continue</button>`:`<button class="s2btn s2dk" onclick="s2RemOn()">Turn on reminders</button><button class="s2btn s2tx" onclick="s2RemDone(0)">Not now</button>`}</div>`}
  window.s2RemDone=function(on){delete S.s2rn;const r=rem();r.on=on?1:0;S.rem=r;save();go("s2d")};
  window.s2RemOn=async function(){const b=document.querySelector("#app .s2bar .s2dk");if(b){b.disabled=true;b.textContent="Turning on…"}
@@ -17929,16 +18013,21 @@ try{(function(){
    const {error}=await PZ.sb.from("push_subs").upsert(subRow(s,r),{onConflict:"endpoint"});if(error)return "error";return "ok"}catch(e){console.error("push",e);return "error"}};
  window.s2PushPrefs=async function(r){try{if(!pushOk())return;const reg=await navigator.serviceWorker.ready,s=await reg.pushManager.getSubscription();if(!s)return;await PZ.sb.from("push_subs").upsert(subRow(s,r),{onConflict:"endpoint"})}catch(e){}};
  window.s2PushOff=async function(){try{const reg=await navigator.serviceWorker.ready,s=await reg.pushManager.getSubscription();if(s){const ep=s.endpoint;await s.unsubscribe();await PZ.sb.from("push_subs").delete().eq("endpoint",ep)}}catch(e){}};
+ /* v633: where each tool stands, as the Portfolio says it ("Not started", "Not set up"); not rows to press */
+ const toolSt=k=>{try{if(k==="hc"){const H=S.hc,on=!!H&&((typeof hcGoOn==="function"&&hcGoOn())||!!H.started);return on?(hcPortN()||"Started"):"Not started"}
+   if(k==="pre"){const P=S.pre;if(!(P&&P.start))return "Not set up";const dd=daysTo(P.start),ps=dd>0?"Starts "+dFmt(P.start,{day:"numeric",month:"short"}):"Month "+Math.min(P.len,Math.floor(-dd/30.44)+1)+" of "+P.len;return window.preTileS?preTileS(ps):ps}
+   if(k==="ap")return apPortAl()||apPortN()||"Not started";if(k==="gr")return grPortAl()||grPortN()||"Not started"}catch(e){}return k==="pre"?"Not set up":"Not started"};
  function ready(){const X=(()=>{try{return pfXp()}catch(e){return {streak:0,week:0,lv:1}}})(),E=(S.cpd||[]).filter(e=>e&&e.id),e=E[0],r=rem();
-  const tools=[];if(showHc())tools.push(["HCPC audit pack","On"]);if(showPre())tools.push(["Preceptorship","On"]);tools.push([`${dN(r)} wrap-up`,r.on&&r.fri?`${dN(r).slice(0,3)}, ${tLbl(r.time)}`:"Off"]);
-  return ohead(5,"","","You're set up",e?"Your portfolio has its first entry.":"Your portfolio is ready for your first entry.",
+  const tools=[];if(OB4)[["hc","HCPC audit pack"],["pre","Preceptorship"],["ap","Appraisals"],["gr","Development plan"]].forEach(([k,n])=>tools.push([n,toolSt(k)]));
+  else{if(showHc())tools.push(["HCPC audit pack","On"]);if(showPre())tools.push(["Preceptorship","On"]);tools.push([`${dN(r)} wrap-up`,r.on&&r.fri?`${dN(r).slice(0,3)}, ${tLbl(r.time)}`:"Off"])}
+  return ohead(SN("s2d"),"","","You're set up",e?"Your portfolio has its first entry.":"Your portfolio is ready for your first entry.",
     `<div class="s2stat" role="group" aria-label="${X.streak} week streak, ${X.week} XP this week, level ${X.lv}"><div><b>${PFFLAME}${X.streak}</b><small>Week streak</small></div><div><b>${X.week}</b><small>XP this week</small></div><div><b>${X.lv}</b><small>Level</small></div></div>`)+
    `<div class="s2card"><div class="s2ch"><h2>CPD log</h2><span>${E.length===1?"1 entry":E.length+" entries"}</span></div>${e?`<div class="s2ent">${(()=>{try{return nvTile(e)}catch(x){return ""}})()}<span class="s2ot"><b>${E2(e.t)}</b><small>${E2(fmtH(+e.m||0))} · ${E2(cptn(e.ty))} · ${e.d===isoD(new Date())?"Today":E2(pfShortD(e.d))}</small></span></div>`:`<p class="s2hint">Nothing logged yet. Add your first entry from the Portfolio.</p>`}</div>`+
-   `<h2 class="s2h2">Your tools</h2><div class="s2card s2list">${tools.map(t=>`<div class="s2rw s2ro"><span>${t[0]}</span><span class="s2rv">${t[1]}</span></div>`).join("")}</div>`+
-   `<p class="s2fine2 s2l">Phyzly is your personal record. Your trust and the HCPC keep the official ones.</p><div class="s2bar"><button class="s2btn s2dk" onclick="s2Done()">Open my portfolio</button></div>`}
+   `<h2 class="s2h2">${OB4?"Everything in your portfolio":"Your tools"}</h2><div class="s2card s2list">${tools.map(t=>`<div class="s2rw s2ro"><span>${t[0]}</span><span class="s2rv">${E2(t[1])}</span></div>`).join("")}</div>`+
+   `<p class="s2fine2 s2l">${OB4&&r.on&&r.fri?`Weekly wrap-up: ${E2(subW(r))}. `:""}Phyzly is your personal record. Your trust and the HCPC keep the official ones.</p><div class="s2bar"><button class="s2btn s2dk" onclick="s2Done()">Open my portfolio</button></div>`}
  window.s2Done=function(){const dk=DK()&&!!document.getElementById("s2pnl")&&!RM();
   /* the app needs a role: if role or band was skipped, it's "Another role" (as Skip did before), changeable in Your details */
-  if(!S.role){S.role="oth";if(!S.style)S.style="clinical"}delete S.obFlow;delete S.obAt;delete S.s2At;delete S.obW;delete S.obT0;delete S.s2car;delete S.s2f;delete S.s2added;delete S.obPhoto;delete S.s2Ph;S.s2done=1;S.obTour=0;save();   /* no tour after setup for now (owner, 30 Nov 13:01); Take the full tour stays in Profile */
+  if(!S.role){S.role="oth";if(!S.style)S.style="clinical"}delete S.s2V;delete S.s2kErr;delete S.obFlow;delete S.obAt;delete S.s2At;delete S.obW;delete S.obT0;delete S.s2car;delete S.s2f;delete S.s2added;delete S.obPhoto;delete S.s2Ph;S.s2done=1;S.obTour=0;save();   /* no tour after setup for now (owner, 30 Nov 13:01); Take the full tour stays in Profile */
   try{A().classList.remove("obpg")}catch(e){}
   if(dk)return dLaunch();
   /* the phone keeps its loading screen, then Home */
@@ -17948,6 +18037,17 @@ try{(function(){
  const rsq=()=>!!(S.about&&S.about.rsq)&&(S.role==="sta"||S.role==="rot");
  try{const rl9=window.roleLbl;window.roleLbl=function(){const t=rl9.apply(this,arguments);return rsq()?String(t).replace(/ · (static|rotational)$/i,""):t}}catch(e){}
  try{const ar9=abRole;abRole=function(k){const had=rsq();if(S.about)delete S.about.rsq;if(had&&k===S.role){abSave();try{abRe()}catch(e){home()}return}return ar9.apply(this,arguments)}}catch(e){}
+ /* Your details' full name is started off as the first and last name from sign-up while it has never been set. It is
+    only shown in the field; it is kept once the person saves something in Your details (any field typed in or chosen
+    there; Your details saves as you go). Leaving without that keeps nothing, and a shared link keeps the first name
+    (the Phyzly Legal chat's condition, 12 Dec 2026 09:34). Cleared, it stays cleared; typed, it's never overwritten. */
+ const abSeed=()=>{const a=S.acct||{},f=String(a.name||"").trim(),l=String(a.last||"").trim();return f&&l&&!(S.hc&&S.hc.name!==undefined)?(f+" "+l).slice(0,80):""};
+ try{if(OB4){const ah8=abHtml;abHtml=function(){let h=ah8.apply(this,arguments);try{const sd=abSeed();if(sd)h=h.replace(/(<input id="ab-nm" [^>]*?)value=""/,(m,p)=>p+'data-pzseed="1" value="'+E2(sd)+'"')}catch(e){}return h};
+  const keep=e=>{try{const i=document.querySelector('#app #ab-nm[data-pzseed]'),t=e.target;if(!i||!t||!t.closest)return;
+    let box=i.parentElement;while(box&&box.id!=="app"&&!box.querySelector(".abh"))box=box.parentElement;if(!box||!box.contains(t))return;
+    if(e.type==="click"&&!t.closest('[role=radio],[role=checkbox],[role=switch]'))return;
+    i.removeAttribute("data-pzseed");if(t===i||!abSeed())return;hcS().name=i.value;save()}catch(x){}};
+  ["input","change","click"].forEach(ty=>document.addEventListener(ty,keep,true))}}catch(e){}
  try{const ah9=abHtml;abHtml=function(){let h=ah9.apply(this,arguments);if(rsq())h=h.replace(/(<button class="abo" role="radio" aria-checked=")true(" onclick="abRole\('sta'\)">[\s\S]*?<span class="abk" aria-hidden="true">)<svg[\s\S]*?<\/svg>/,"$1false$2");return h}}catch(e){}
  /* ---------- Finish your profile: one quiet card on Portfolio home, after setup, until it's done or hidden ---------- */
  const pfMiss=()=>{const r=S.role,a=S.about||{};if(r==="sta"||r==="rot")return rsq()||!a.org||!a.area?(r==="sta"?"Add where you work, and your speciality or area of work.":"Add where you work, and your rotation."):"";   /* v622: a static post is asked for its speciality or area of work (Oliver, 11 Dec 2026) */
@@ -17962,21 +18062,21 @@ try{(function(){
  /* choosing a role the older way (Profile, tests) leaves the new setup */
  try{const sr9=setRole;setRole=function(){delete S.s2At;return sr9.apply(this,arguments)}}catch(e){}
  const inS2=()=>CLon()&&S.acct&&!S.acct.guest&&S.obFlow&&VIEWS[S.s2At];
- function show(st){const a=A();if(!a)return;S.s2At=st;if(DK())return dShow(st);a.innerHTML=VIEWS[st]();a.classList.add("s2pg");s2Page()}
+ function show(st){const a=A();if(!a)return;if(OB4&&st==="s2f")st="s2e";S.s2At=st;if(DK())return dShow(st);a.innerHTML=VIEWS[st]();a.classList.add("s2pg");s2Page()}
  /* ---------- setup on a computer (1024px and wider): a navy panel on the left that melts sideways into the page, with
     the step list; Back and Skip above the step, the main button under it. Only the step moves between steps: the
     outgoing one slides left under the panel into the melt, the incoming one follows in from the right (Slow, 950ms,
     cubic-bezier(.5,0,.1,1)); going back mirrors it (design canvas, 30 Nov 2026 19:59). ---------- */
- const NAMES=["About you","What to help with","Your first entry","Reminders","You’re set up"];
- const MWS=[640,700,880,600,600];
+ const NAMES=OB4?["About you","Your first entry","Reminders","You’re set up"]:["About you","What to help with","Your first entry","Reminders","You’re set up"];
+ const MWS=OB4?[640,880,600,600]:[640,700,880,600,600];
  const DSUB={s2f:"Pick any. Nothing gets switched off; this just puts them first."};
  function dPanel(n){let p=document.getElementById("s2pnl");
   if(!p){p=document.createElement("section");p.id="s2pnl";p.setAttribute("aria-label","Getting set up");
    p.innerHTML=`<div class="s2solid" aria-hidden="true"></div><div class="s2glow s2pglow" aria-hidden="true"></div><span class="s2pwm" aria-hidden="true">Phy<span class="z">z</span>ly</span>`+
-    `<div class="s2obs s2pgs"><span class="s2pgl">Getting set up</span><div class="s2psg" role="img">${[0,1,2,3,4].map(()=>`<span class="s2sg"><i></i></span>`).join("")}</div></div>`+
+    `<div class="s2obs s2pgs"><span class="s2pgl">Getting set up</span><div class="s2psg${OB4?" s2s4":""}" role="img">${NAMES.map(()=>`<span class="s2sg"><i></i></span>`).join("")}</div></div>`+
     `<ol class="s2obs s2psl">${NAMES.map((nm,i)=>`<li class="s2sr"><span class="s2mk" aria-hidden="true"></span><span>${nm}</span></li>`).join("")}</ol>`+
-    `<p class="s2obs s2pft">Five short steps. You can change any of it later in Profile and Settings.</p>`;document.body.appendChild(p)}
-  p.querySelector(".s2psg").setAttribute("aria-label",`Step ${n} of 5`);
+    `<p class="s2obs s2pft">${OB4?"Four":"Five"} short steps. You can change any of it later in Profile and Settings.</p>`;document.body.appendChild(p)}
+  p.querySelector(".s2psg").setAttribute("aria-label",`Step ${n} of ${STEPS.length}`);
   p.querySelectorAll(".s2psg .s2sg").forEach((g,i)=>g.classList.toggle("on",i<n));
   p.querySelectorAll(".s2psl .s2sr").forEach((li,i)=>{const k=i+1;li.className="s2sr"+(k===n?" cur":k<n?" done":"");if(k===n)li.setAttribute("aria-current","step");else li.removeAttribute("aria-current");
    const m=li.querySelector(".s2mk"),want=k<n?"t":String(k);if(m.dataset.v!==want){m.dataset.v=want;m.innerHTML=k<n?ICO.tick16:String(k)}});
@@ -17989,8 +18089,8 @@ try{(function(){
    P.extra=[...hd.children].filter(c=>!c.matches(".s2row,.s2steps,h1,p.tag")).map(c=>c.outerHTML).join("");hd.remove()}
   if(bar){P.btns=[...bar.querySelectorAll("button")].map(b=>({t:b.textContent.trim(),on:b.getAttribute("onclick")||"",dk:b.classList.contains("s2dk"),dis:b.disabled}));bar.remove()}
   const w=document.createElement("div");w.appendChild(f);let body=w.innerHTML;
-  if(st==="s2e")body=`<div class="s2e2"><div class="s2e2l">${body}</div><div class="s2e2r"><h2 class="s2h2">How it’ll look in your log</h2><div class="s2card s2pv"><span class="s2ti s2pvi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${ICO.log}</svg></span><span class="s2ot"><b id="s2pvt">${E2((S.s2e&&S.s2e.t)||"Your first entry")}</b><small>${E2((MINS.find(x=>x[0]===+((S.s2e||{}).m||60))||[0,""])[1])} · ${((S.s2e||{}).d||isoD(new Date()))===isoD(new Date())?"Today":E2(pfShortD(S.s2e.d))}</small></span></div><p class="s2hint">It counts towards your CPD hours straight away. Add the reflection whenever you’re ready.</p></div></div>`;
-  P.html=`<div class="s2sth"><p class="s2stn">Step ${n} of 5</p><h1 id="s2h" tabindex="-1">${P.h||""}</h1>${P.p?`<p class="s2sts">${P.p}</p>`:""}</div>${P.extra||""}${body}`;return P}
+  if(st==="s2e")body=`<div class="s2e2"><div class="s2e2l">${body}</div><div class="s2e2r"><h2 class="s2h2">How it’ll look in your log</h2><div class="s2card s2pv"><span class="s2ti s2pvi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${ICO.log}</svg></span><span class="s2ot"><b id="s2pvt">${E2((S.s2e&&S.s2e.t)||"Your first entry")}</b><small>${E2((MINS.find(x=>x[0]===+((S.s2e||{}).m||60))||[0,""])[1])}${OB4&&(S.s2e||{}).ty?" · "+E2(kShort(S.s2e.ty)):""} · ${((S.s2e||{}).d||isoD(new Date()))===isoD(new Date())?"Today":E2(pfShortD(S.s2e.d))}</small></span></div><p class="s2hint">It counts towards your CPD hours straight away. Add the reflection whenever you’re ready.</p></div></div>`;
+  P.html=`<div class="s2sth"><p class="s2stn">Step ${n} of ${STEPS.length}</p><h1 id="s2h" tabindex="-1">${P.h||""}</h1>${P.p?`<p class="s2sts">${P.p}</p>`:""}</div>${P.extra||""}${body}`;return P}
  function dShow(st){const a=A(),n=STEPS.indexOf(st)+1,P=dParse(st,n);dPanel(n);
   let f=a.querySelector(":scope>.s2obd"),stg,sec=document.createElement("section");sec.className="s2stp";sec.dataset.st=st;sec.setAttribute("aria-labelledby","s2h");sec.style.maxWidth=MWS[n-1]+"px";sec.innerHTML=P.html;
   const fresh=!f;
@@ -18002,8 +18102,9 @@ try{(function(){
    stg.appendChild(sec);if(fresh||!cur)sec.classList.add("cur");else if(RM()){void sec.offsetWidth;sec.classList.remove("pre","prel");sec.classList.add("cur")}else{void sec.offsetWidth;requestAnimationFrame(()=>{if(sec.classList.contains("gone")||sec.classList.contains("goner"))return;sec.classList.remove("pre","prel");sec.classList.add("cur")})}
    if(!fresh)setTimeout(()=>{const h=document.getElementById("s2h");if(h&&!(document.activeElement&&sec.contains(document.activeElement)))h.focus({preventScroll:true})},RM()?0:250)}
   const bk=f.querySelector(".s2tbk"),sk=f.querySelector(".s2tsk");
-  bk.classList.toggle("off",!(n>1&&n<5&&P.back));bk.setAttribute("onclick",P.back||"");bk.tabIndex=n>1&&n<5&&P.back?0:-1;bk.setAttribute("aria-hidden",n>1&&n<5&&P.back?"false":"true");
-  sk.classList.toggle("off",!(n<=3&&P.skip));sk.setAttribute("onclick",P.skip||"");sk.tabIndex=n<=3&&P.skip?0:-1;sk.setAttribute("aria-hidden",n<=3&&P.skip?"false":"true");
+  const NL=STEPS.length,bon=n>1&&n<NL&&!!P.back,son=n<=NL-2&&!!P.skip;
+  bk.classList.toggle("off",!bon);bk.setAttribute("onclick",P.back||"");bk.tabIndex=bon?0:-1;bk.setAttribute("aria-hidden",bon?"false":"true");
+  sk.classList.toggle("off",!son);sk.setAttribute("onclick",P.skip||"");sk.tabIndex=son?0:-1;sk.setAttribute("aria-hidden",son?"false":"true");
   const ac=f.querySelector(".s2acts");ac.style.maxWidth=MWS[n-1]+"px";const pr=P.btns.find(b=>b.dk)||P.btns[0],sc=P.btns.filter(b=>b!==pr);
   const old=ac.querySelector(".s2cta .lab");const same=old&&pr&&old.textContent===pr.t;
   ac.innerHTML=sc.map(b=>`<button type="button" class="s2btn s2lt" onclick="${E2(b.on)}">${E2(b.t)}</button>`).join("")+(pr?`<button type="button" class="s2btn s2dk s2cta" onclick="${E2(pr.on)}"${pr.dis?" disabled":""}><span class="lab${same||fresh?" still":""}">${E2(pr.t)}</span></button>`:"");
@@ -18028,12 +18129,13 @@ try{(function(){
   const a=A();if(a)a.classList.remove("s2pg");const r=wl9.apply(this,arguments);s2Page();return r};
  const hm9=home;home=function(){
   const form=typeof cf!=="undefined"&&cf&&cp&&cp.v==="form";
+  if(S.s2V&&(form||(typeof window.pzVoice==="function"&&window.pzVoice()))){const a=A();if(a)a.classList.remove("s2pg");const r=hm9.apply(this,arguments);s2Page();return r}
   if(S.s2Ph&&!form&&VIEWS[S.s2At]){delete S.s2Ph;S.obFlow=1;save();show(S.s2At);return}
   if(inS2()){show(S.s2At);return}
   const a=A();if(a)a.classList.remove("s2pg");const r=hm9.apply(this,arguments);try{order()}catch(e){}try{pfCard()}catch(e){}s2Page();return r};
  /* picks move to the top of Your tools */
  const TRX={pre:/pf='pre'/,gr:/openGr\(/,ap:/apHome\(/,hc:/hcLand\(/};
- function order(){const o=(typeof S.tlOrd==="string"?S.tlOrd.split(" "):Array.isArray(S.tlOrd)?S.tlOrd:[]).filter((k,i,a)=>Object.prototype.hasOwnProperty.call(TRX,k)&&a.indexOf(k)===i);if(!o.length||tab!=="cpd"||pf!=="home")return;   /* an array on this device, or "hc pre" from the backup (f2820) */const a=A();if(!a)return;
+ function order(){const o=(OB4?["hc","pre","ap","gr"]:typeof S.tlOrd==="string"?S.tlOrd.split(" "):Array.isArray(S.tlOrd)?S.tlOrd:[]).filter((k,i,a)=>Object.prototype.hasOwnProperty.call(TRX,k)&&a.indexOf(k)===i);if(!o.length||tab!=="cpd"||pf!=="home")return;   /* an array on this device, or "hc pre" from the backup (f2820) */const a=A();if(!a)return;
   const rows=[...a.querySelectorAll("button.opt")].filter(b=>Object.values(TRX).some(rx=>rx.test(b.getAttribute("onclick")||"")));if(rows.length<2)return;
   const par=rows[0].parentElement;if(!rows.every(r=>r.parentElement===par))return;const first=rows[0];
   const key=b=>Object.keys(TRX).find(k=>TRX[k].test(b.getAttribute("onclick")||""));
@@ -18060,11 +18162,11 @@ try{(function(){
  window.s2RemOnP=async function(){const b=document.getElementById("s2rob");if(b){b.disabled=true;b.textContent="Turning on…"}const res=await s2Push(rem());const r=rem();
   if(res==="ok"){r.on=1;S.rem=r;delete S.s2rn;save();toast("Reminders are on on this device")}else{r.on=0;S.rem=r;S.s2rn=res==="denied"?"Notifications aren't allowed for Phyzly. Allow them in your phone or browser settings, then try again.":res==="unsupported"?(isIos()?"On an iPhone, add Phyzly to your Home Screen first: tap Share, then Add to Home Screen. Then open it from there and try again.":"This browser can't show reminders."):"We couldn't turn on reminders just now. Try again in a moment.";save()}if(tab==="me"&&window.meSub==="Reminders")meScreen()};
  window.s2RemOffP=async function(){await s2PushOff();const r=rem();r.on=0;S.rem=r;save();toast("Reminders are off on this device");if(tab==="me"&&window.meSub==="Reminders")meScreen()};
- const TIMES=[];for(let h=7;h<=20;h++)["00","15","30","45"].forEach(m=>TIMES.push(String(h).padStart(2,"0")+":"+m));   /* every 15 minutes, 7am to 8:45pm (owner, 30 Nov 16:33); the job runs every 15 minutes */
+ const TIMES=[];for(let h=OB4?6:7;h<=(OB4?22:20);h++)["00","15","30","45"].forEach(m=>{if(!OB4||h<22||m==="00")TIMES.push(String(h).padStart(2,"0")+":"+m)});   /* v633: 6am to 10pm (owner, 11 Dec 2026) */   /* every 15 minutes, 7am to 8:45pm (owner, 30 Nov 16:33); the job runs every 15 minutes */
  function remPage(){const r=rem();setTimeout(subCheck,0);
   return `<div class="nvband nvsubpg pzsub"><button class="lnk bkl" onclick="pzRemBack()">‹ Profile</button><h1>Reminders</h1><p class="tag">Nudges that keep your CPD up to date.</p></div>`+
-   `<div class="s2card">${weekStrip(r)}</div><div class="s2card s2list">${remRows(r,"s2RemP")}`+
-   `<label class="s2rw s2sel" for="s2tm"><span>Time</span><span class="s2rv">${tLbl(r.time)}</span>${ICO.chev}<select id="s2tm" onchange="s2RemT(this.value)">${TIMES.map(t=>`<option value="${t}"${t===r.time?" selected":""}>${tLbl(t)}</option>`).join("")}</select></label></div>`+
+   `<div class="s2card">${weekStrip(r)}${OB4?timeLine(r):""}</div><div class="s2card s2list">${remRows(r,"s2RemP")}`+
+   (OB4?"":`<label class="s2rw s2sel" for="s2tm"><span>Time</span><span class="s2rv">${tLbl(r.time)}</span>${ICO.chev}<select id="s2tm" onchange="s2RemT(this.value)">${TIMES.map(t=>`<option value="${t}"${t===r.time?" selected":""}>${tLbl(t)}</option>`).join("")}</select></label>`)+`</div>`+
    `<p class="s2fine2 s2l s2sun">${SUNLINE} You'll also hear when your leave tokens refresh on 1 April.</p>`+
    (S.s2rn?`<div class="s2note" role="status"><p>${E2(S.s2rn)}</p></div>`:"")+
    (r.on?`<p class="s2fine2 s2l">Reminders are on on this device.</p><button class="s2btn s2lt" onclick="s2RemOffP()">Turn off on this device</button>`:
@@ -18424,6 +18526,44 @@ html.s2obk #app.s2pg{max-width:none!important;width:auto!important;margin:0 0 0 
 #app .oth button{flex-shrink:0;height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--cta,#0a1f3d);color:var(--cta-ink,#fff);font:600 15px/1 Inter,-apple-system,system-ui,sans-serif;cursor:pointer}
 #app .qskip{align-self:flex-start;min-height:44px;padding:0 4px;border:0;background:none;color:var(--mute);font:600 15px/1 Inter,-apple-system,system-ui,sans-serif;cursor:pointer}
 #app .s2hd+.s2acc{margin-top:0}
+/* ---------- v633: four steps (style guide, Setting up; owner 11 Dec 2026) ---------- */
+#app .s2steps.s2s4,#app .s2seg.s2s4,#s2pnl .s2psg.s2s4{grid-template-columns:3fr 1fr 5fr 2fr}
+#app .qnote{margin:4px 4px 0;font-size:13px;line-height:1.45;color:var(--mute)}
+#app .s2e4{gap:8px}
+#app .s2e4 .s2lb{margin-top:12px}#app .s2e4 .s2lb:first-child{margin-top:0}
+#app .s2kw{margin:2px 0 -8px;line-height:0}
+#app .s2kg{display:inline}
+#app .s2kw .ch{display:inline-flex;align-items:center;gap:6px;margin:0 8px 8px 0;vertical-align:top;line-height:1.2}
+#app .s2kw .ch svg{flex:none;color:var(--blue2,#1458d6)}
+#app .s2kw .ch.on{color:var(--blue2,#1458d6)}
+#app .ch.s2more{border-style:dashed;color:var(--blue2,#1458d6);background:transparent}
+#app .s2kg[aria-invalid="true"] .ch:not(.on){border-color:var(--bad,#c2413b)}
+#app .s2sv{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 0;padding:8px 0 0;border-top:1px solid var(--line)}
+#app .s2sv span{font-size:15px;line-height:1.45;color:var(--mute)}
+#app .s2chg{flex:none;min-height:44px;padding:0 4px;border:0;background:none;color:var(--blue2,#1458d6);font:600 15px/1 Inter,-apple-system,system-ui,sans-serif;cursor:pointer;border-radius:8px}
+#app .s2chg:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+#app .s2svr{margin:0 -20px -20px;border-top:1px solid var(--line)}
+#app .s2svr .s2rw:last-child{border-radius:0 0 20px 20px}
+#app .s2svr .s2rw:focus-within{outline:2px solid var(--focus,#1a6bff);outline-offset:-4px;border-radius:16px}
+#app .s2alth{margin:8px 4px 10px;font:600 15px/1.4 Inter,system-ui,sans-serif;color:var(--mute)}
+#app .s2alt{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+#app .s2pill{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0;padding:0 18px;border:0;border-radius:999px;background:var(--card);box-shadow:var(--s2sh,0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06));color:var(--blue2,#1458d6);font:600 15px/1.2 Inter,-apple-system,system-ui,sans-serif;cursor:pointer;box-sizing:border-box;width:auto}
+#app .s2pill svg{flex:none}
+#app .s2ph2 input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+#app .s2ph2:focus-within,#app .s2pill:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:3px}
+#app .s2alt .s2vpill{min-height:44px;padding:0 18px;box-shadow:none}
+/* the TimeLine: a 4px line from 6am to 10pm, a 32px blue knob with a clock */
+#app .s2tl{margin:6px 0 0}
+#app .s2tll{position:relative;height:16px;margin:0 16px}
+#app .s2tll span{position:absolute;top:0;transform:translateX(-50%);font:400 12px/16px Inter,system-ui,sans-serif;color:var(--mute);white-space:nowrap}
+#app .s2tlt{position:relative;height:48px;margin-top:4px;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}
+#app .s2tlr{position:absolute;left:16px;right:16px;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--line)}
+#app .s2tlk{position:absolute;top:50%;left:calc(16px + (100% - 32px) * var(--p,.5));width:32px;height:32px;margin:-16px 0 0 -16px;display:grid;place-items:center;border-radius:999px;background:var(--blue,#1a6bff);color:var(--on-blue,#fff);box-shadow:0 2px 6px rgba(10,31,61,.18);transition:transform .2s ease}
+#app .s2tlt.drag .s2tlk{transform:scale(1.08)}
+#app .s2tlk:focus{outline:none}#app .s2tlk:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:4px}
+@media (prefers-reduced-motion:reduce){#app .s2tlk{transition:none}#app .s2tlt.drag .s2tlk{transform:none}}
+@media (prefers-color-scheme:dark){html.clin:not([data-theme="light"]) #app .s2tlk{color:#04122a;box-shadow:none}html.clin:not([data-theme="light"]) #app .s2pill{--s2sh:none}}
+html.clin[data-theme="dark"] #app .s2tlk{color:#04122a;box-shadow:none}html.clin[data-theme="dark"] #app .s2pill{--s2sh:none}
 @media (prefers-reduced-motion:reduce){#app .qb,#app .qbody,#app .qn,#app .qt,#app .qi,#app .ch{transition:none!important}}
 @media (prefers-color-scheme:dark){html.clin:not([data-theme="light"]) #app .qi{--s2q:none;--s2sh:none}html.clin:not([data-theme="light"]) #app .qi.done .qn{background:#123524;border-color:#123524;color:#6fd69a}}
 html.clin[data-theme="dark"] #app .qi{--s2q:none;--s2sh:none}html.clin[data-theme="dark"] #app .qi.done .qn{background:#123524;border-color:#123524;color:#6fd69a}
@@ -24529,7 +24669,11 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
   if(cx&&typeof pzDrAskKeep==="function"&&!cx.dataset.pzv){cx.dataset.pzv="1";cx.textContent="Keep as draft";cx.setAttribute("onclick","pzDrAskKeep()")}}
  /* ---------- the buttons where it starts ---------- */
  const bt=(where)=>{const lk=locked(),fl=freeLeft();return `<button type="button" class="opt pzc pzai pzvbtn${lk?" pzlock":""}" data-ai="vc" aria-description="${lk?"Uses AI. Comes with Phyzly Plus":"Uses AI to write out and sort what you say"}" onclick="${lk?"pzAiPlus()":`pzVoiceOpen('${where}')`}">${IC.mic.replace('width="20" height="20"','width="18" height="18"')}${SPK(12)}<span class="pzail">Talk it through</span>${lk?'<span class="pzplus">PLUS</span>':""}</button>`};
+ /* v633: setup's Your first entry offers it too (pz_signup.js draws it with this; s2Voice opens it) */
+ window.pzVoiceBtn=w=>visible()?bt(w):"";
  function deco(){try{if(ON()&&window.PZ&&PZ.on&&PZ.user&&S.acct&&!S.acct.guest)vCheck(false)}catch(e){}if(!visible())return;const a=A();if(!a)return;try{profRow(a)}catch(e){}
+  /* ...and when it becomes available after that step was drawn, or its locked state changes */
+  a.querySelectorAll(".s2alt").forEach(r=>{const b=r.querySelector(".pzvbtn");if(b&&b.classList.contains("pzlock")===locked())return;const h=typeof window.pzS2VB==="function"?window.pzS2VB():"";if(!h)return;const t=document.createElement("template");t.innerHTML=h;if(b)b.replaceWith(t.content.firstChild);else r.appendChild(t.content.firstChild)});
   /* the CPD log and Portfolio home: Add entry full width, then Add a photo and Talk it through side by side */
   a.querySelectorAll('button[onclick="cpdNew()"]').forEach(add=>{const ph=add.parentElement&&[...add.parentElement.children].find(x=>x.matches&&x.matches("label.phb,button.phb")&&/cpdSnap/.test(x.innerHTML+x.getAttribute("onclick")));
    if(!ph||ph.closest(".pzv2"))return;add.classList.add("pzvadd");if(add.parentElement)add.parentElement.classList.add("pzvcolp");const row=document.createElement("div");row.className="pzv2";ph.before(row);row.appendChild(ph);const sm=ph.querySelector("small");if(sm){ph.setAttribute("aria-description",sm.textContent.trim());sm.classList.add("pzvsr")}
@@ -24605,7 +24749,8 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
  try{if(typeof pzlTerms==="function"){const tm0=pzlTerms;pzlTerms=function(){let h=tm0.apply(this,arguments);if(!ON())return h;
    h=h.replace("questions to help you reflect, and SWOC points suggested from feedback you've typed in or been sent through a link.","questions to help you reflect, SWOC points suggested from feedback you've typed in or been sent through a link, and, with Talk it through, your own words, spoken or typed, sorted under the headings of a reflection model.");
    h=h.replace(/(<p>This section applies from [^<]*<\/p>)/,"$1<p>This applies from when you first use Talk it through.</p>");
-   if(window.PZ_VOICE_DATE)h=h.replace(/(<p class="tag">Last updated )[^<]*(<\/p>)/,"$1"+window.PZ_VOICE_DATE+"$2");
+   /* v633: the Terms can keep their own date when only the Privacy policy changes (PZ_TERMS_DATE) */
+   if(window.PZ_TERMS_DATE||window.PZ_VOICE_DATE)h=h.replace(/(<p class="tag">Last updated )[^<]*(<\/p>)/,"$1"+(window.PZ_TERMS_DATE||window.PZ_VOICE_DATE)+"$2");
    /* proposed (round 3): Talk it through is on free accounts too, without AI drafting */
    h=h.replace("<p>If AI drafting is on for your account, you can ask Phyzly","<p>If AI drafting or Talk it through is on for your account, you can ask Phyzly");
    return h}}}catch(e){}
@@ -27081,12 +27226,14 @@ html.pzo.clin.pzqrR:not(.s2dsk):not(.s2obk) body.pznv:not(#pz-no) #app .top:not(
   ["about",/pzlGo\('about'\)/],["privacy",/pzlGo\('privacy'\)/],["terms",/pzlGo\('terms'\)/],["credits",/pzlGo\('credits'\)/],["complaint",/pzlGo\('complaint'\)/],["agree",/pzVoiceUnagree|pzAiUnagree|pzAiWithdraw/]];
  const keyOf=b=>{const o=b.getAttribute("onclick")||"";const k=KEYS.find(x=>x[1].test(o));return k?k[0]:null};
  /* where each goes */
- const SET=[["Portfolio",["hc","pre","*note","cap","ref"]],["Reminders and feedback",["rem","sound","vib","celeb"]],["Account",["acct","*other"]],["Help",["tour","msg","upd","about"]],["Privacy and terms",["privacy","terms","credits","complaint","agree"]]];
+ const SET=[["Portfolio",window.PZ_OB4?["cap","ref"]:["hc","pre","*note","cap","ref"]],   /* v633: every tool shows for every role, so its two switches and their note go (owner, 11 Dec 2026) */["Reminders and feedback",["rem","sound","vib","celeb"]],["Account",["acct","*other"]],["Help",["tour","msg","upd","about"]],["Privacy and terms",["privacy","terms","credits","complaint","agree"]]];
  const SUB={cap:"Forward certificates and course emails to your inbox",acct:"Email, back-up, signing out and deleting your account",upd:"Replies through your links, and changes to your plan",details:"Name, band, registration and where you work",career:"Your roles and rotations so far",credits:"The open work Phyzly is built with"};
 
  function isMain(a){return tab==="me"&&!window.meSub&&!!a.querySelector('button.mrow[onclick^="abGo"]')&&!!a.querySelector('button.mrow[onclick*="pzlGo(\'privacy\')"]')}
  function who(){let full="",first="";try{const H=hcS();full=String(H&&H.name||"").trim().replace(/\s+/g," ")}catch(e){}
   try{first=String(S.acct&&S.acct.name||"").trim().split(/\s+/)[0]||""}catch(e){}
+  /* v633: the last name from sign-up gives a full name (and two initials) until Your details has one */
+  try{const l=String(S.acct&&S.acct.last||"").trim().replace(/\s+/g," ");if(!full&&first&&l)full=first+" "+l}catch(e){}
   /* the name from Your details wins, one word or more; a title (Dr, Mrs...) isn't an initial (Fable review, Profile #16) */
   const TT=/^(dr|mr|mrs|ms|miss|mx|prof|professor|sir|dame|rev)\.?$/i;
   if(full){const w=full.split(" "),n=w.filter((x,i)=>!(i<w.length-1&&TT.test(x)));return {name:full,ini:(n.length>=2?n[0][0]+n[n.length-1][0]:n[0][0]).toUpperCase()}}
@@ -28405,7 +28552,7 @@ html.pzo #app .ap2raised{box-shadow:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgb
   const W=(()=>{try{return crWord()}catch(e){return "post"}})();
   if(r&&W!=="post")o.push({k:"area",l:"Current "+W,v:a.area?AL(a):"",add:"Add your "+W,f:"ab-ar"});
   else if(r==="sta")o.push({k:"area",l:"Speciality or area of work",v:a.area?AL(a):"",add:"Add your speciality or area of work",f:"ab-ar"});   /* Oliver, 11 Dec 2026 */
-  const hc=qual||(typeof showHc==="function"&&(()=>{try{return showHc()}catch(e){return false}})());
+  const hc=qual||(typeof showHc==="function"&&(()=>{try{return typeof showHc0==="function"?showHc0():showHc()}catch(e){return false}})());   /* v633: by role, as before (every role now has the audit pack) */
   if(hc){o.push({k:"reg",l:"HCPC registration",v:String(H.regNo||"").trim(),add:"Add your registration number",f:"ab-rg"});
    let rn="";try{const P=typeof window.pzAuPeriod==="function"?window.pzAuPeriod():null;if(P&&P.row&&P.wo&&P.dl){rn=P.t<P.wo?"Opens "+long(P.wo):P.t<=P.dl?"Open until "+long(P.dl):""}}catch(e){}
    if(rn)o.push({k:"ren",l:"HCPC renewal",v:rn,add:"",f:null})}
