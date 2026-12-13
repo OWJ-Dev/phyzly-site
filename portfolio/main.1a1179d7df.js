@@ -8211,7 +8211,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v633";let rpCtx=null,rpCat=null;
+ const RP_VER="v635";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -10723,9 +10723,9 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    {ch:"Portfolio",g:"cpd",rr:1,pre:()=>{CPDRESET();openGr("pl")},s:()=>{const t=document.querySelector("#app .seg[role=tablist]");if(!t)return[];const o=[t];let n=t.nextElementSibling;while(n&&o.length<3){o.push(n);n=n.nextElementSibling}return o},pos:"top",t:"Development plan",d:()=>"Your goals, each with its steps, and the next step first.",
     fr:[{w:2200,act:()=>grTab("sw"),c:"SWOC: where you're strong, where you're growing, and what could help or get in the way."},{w:2600,act:()=>grTab("fb"),c:"Feedback: keep feedback from colleagues, or send them a link so they can write it themselves."},{w:2400,act:()=>grTab("pl"),c:"Together they're your development plan, and what an appraisal asks for."}]},
    {ch:"Portfolio",g:"cpd",rr:1,pre:()=>{CPDRESET();apHome()},s:()=>{const b=document.getElementById("apstart")||document.getElementById("apcont");if(!b)return[];const o=[b],n=b.nextElementSibling;if(n&&n.matches("p.tag"))o.push(n);return o},pos:"top",t:"Appraisals",d:()=>"Set up each appraisal, write your notes on the year, and keep a record of every one you finish."},
-   {ch:"Portfolio",g:"cpd",rr:1,on:()=>showHc(),pre:()=>{CPDRESET();openHc()},s:()=>{const h=document.querySelector("#app .sec");if(!h)return[];const o=[h];let n=h.nextElementSibling;while(n&&!n.matches(".sec")&&o.length<4){o.push(n);n=n.nextElementSibling}return o},pos:"top",t:"HCPC audit pack",d:()=>"If you're picked for HCPC audit, this puts your CPD profile together: your summary of practice, your activities, how they meet the standards, and your evidence."},
+   {ch:"Portfolio",g:"cpd",rr:1,on:()=>showHc(),pre:()=>{CPDRESET();if(window.PZ_FIX634&&typeof hcLand==="function")hcLand();else openHc()},s:()=>{const au=window.PZ_FIX634&&document.querySelector("#app .aucard");if(au)return [au];const h=document.querySelector("#app .sec");if(!h)return[];const o=[h];let n=h.nextElementSibling;while(n&&!n.matches(".sec")&&o.length<4){o.push(n);n=n.nextElementSibling}return o},pos:"top",t:"HCPC audit pack",d:()=>"If you're picked for HCPC audit, this puts your CPD profile together: your summary of practice, your activities, how they meet the standards, and your evidence."},
    {ch:"Portfolio",g:"cpd",rr:1,on:()=>showPre(),pre:()=>{CPDRESET();tab="cpd";pf="home";cp.v="list";home();window.scrollTo(0,0)},s:()=>[...document.querySelectorAll("#app button")].find(b=>/^Preceptorship/.test((b.textContent||"").trim()))||[],t:"Preceptorship",d:()=>"Your review points, meetings with your preceptor and goals for your preceptorship."},
-   {ch:"Portfolio",g:"cpd",rr:1,pre:()=>{CPDRESET();tab="cpd";pf="cpd";cp.x="cpd";cp.v="list";home();window.scrollTo(0,0)},s:()=>{const m=document.getElementById("cpmore");if(m)return [m];return [...document.querySelectorAll("#app button")].filter(b=>/^(Export my log|Import existing)/.test(b.textContent.trim()))},t:"Export and import",d:()=>"Export your log to share it or keep a copy, or bring in CPD you've kept elsewhere, from Excel, a CSV file or a pasted table. Both are in this menu."},
+   {ch:"Portfolio",g:"cpd",rr:1,pre:()=>{CPDRESET();tab="cpd";pf="cpd";cp.x="cpd";cp.v="list";home();window.scrollTo(0,0)},s:()=>{const m=document.getElementById("cpmore");if(m)return [m];return [...document.querySelectorAll("#app button")].filter(b=>/^(Export my log|Import existing)/.test(b.textContent.trim())||(window.PZ_FIX634&&/^Import it$/.test(b.textContent.trim())))},t:"Export and import",d:()=>window.PZ_FIX634&&!document.getElementById("cpmore")?"Bring in CPD you've kept elsewhere, from Excel, a CSV file or a pasted table. Once you've logged something, Export and Import are in the menu at the top of your CPD log.":"Export your log to share it or keep a copy, or bring in CPD you've kept elsewhere, from Excel, a CSV file or a pasted table. Both are in this menu."},
    {ch:"Quick ref",g:"cpd",on:()=>window.PZ_ONLY==="portfolio",pre:()=>{CPDRESET();pf="home";cp.v="list";home();window.scrollTo(0,0)},s:".tr .icb:not(.sq)",t:"Quick ref",d:()=>"Dermatomes, myotomes, reflexes, scales and medicines, at the top of every screen."},
    {ch:"Friends",g:"friends",pre:()=>{CPDRESET()},s:()=>{const b=document.querySelector(".fdbox button");return (b&&b.parentElement)||document.querySelector("#app .nvfl")},t:"Friends",d:()=>"Optional. Follow friends, swap fives and see the leaderboard."+(S.feedOn==null?" Nothing about you is shared until you say yes here.":" Turn sharing on or off in Profile.")},
    {ch:"Profile",g:"me",s:()=>{const h=[...document.querySelectorAll("#app .mgh")].find(x=>/Learning/.test(x.textContent));return h?h.nextElementSibling:document.querySelector("#app .nvfl")},t:"Profile",d:()=>"Your plan, daily time and role, plus settings and the Classic look. "+(SHORT?"Help has the full tour, with every screen and tool.":"You can take this tour again from Help.")}];
@@ -10811,7 +10811,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    if(!x.sheet&&document.querySelector(".ifbg")){c.style.visibility="hidden";await closeQR(tk,c);if(tk!==tok)return}
    const cl=moved||x.rr;const wasOpen=HC&&!HC.z;TS=cl?null:x.s;if(cl){place();if(wasOpen)await wait(300);if(tk!==tok)return}
    try{x.pre&&await x.pre()}catch(e){console.error("tour pre",e)}await wait(x.sheet?420:120);if(tk!==tok)return;
-   let E=els(x.s);if(!E.length){if(tk===tok)obTour(i+1);return}
+   let E=els(x.s);if(!E.length){if(tk===tok){if(window.PZ_FIX634){TOUR.splice(i,1);obTour(i)}else obTour(i+1)}return}
    CSd=null;c.style.visibility="hidden";c.innerHTML=card(i,x.d());
    if(cl){TS=null;if(!x.fix){await sScroll(E,x.pos||"mid");if(tk!==tok)return}TS=x.s}
    else{TS=x.s;place();if(x.fix){if(!FR){const sw=document.querySelector(".lnsw");if(sw){await sScroll([sw],"top");if(tk!==tok)return;const r=sw.getBoundingClientRect();FR={l:r.left,t:r.top,r:r.right,b:r.top+400}}}}else{await sScroll(E,x.pos||"mid");if(tk!==tok)return}}
@@ -10928,7 +10928,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
 
   /* saved groups (user_state) */
   const GROUPS={
-   settings:()=>({style:S.style,goal:S.goal,appTools:S.appTools,preTools:S.preTools,pre466:S.pre466,hcTools:S.hcTools,ivTools:S.ivTools,plcTools:S.plcTools,tourDone:S.tourDone,lnView:S.lnView,qualAt:S.qualAt,prevRole:S.prevRole,rot:S.rot,rotDate:S.rotDate,cpdX:S.cpdX,tlOrd:Array.isArray(S.tlOrd)?S.tlOrd.join(" "):S.tlOrd,refStyle:S.refStyle}),
+   settings:()=>({style:S.style,goal:S.goal,appTools:S.appTools,preTools:S.preTools,pre466:S.pre466,hcTools:S.hcTools,ivTools:S.ivTools,plcTools:S.plcTools,tourDone:S.tourDone,capIntro:S.capIntro?1:null,lnView:S.lnView,qualAt:S.qualAt,prevRole:S.prevRole,rot:S.rot,rotDate:S.rotDate,cpdX:S.cpdX,tlOrd:Array.isArray(S.tlOrd)?S.tlOrd.join(" "):S.tlOrd,refStyle:S.refStyle}),
    placements:()=>({plc:S.plc||[]}),
    audit:()=>({hc:S.hc||null}),
    apprenticeship:()=>({otj:S.otj||[],otjT:S.otjT||{},ksb:S.ksb||{}}),
@@ -10974,7 +10974,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
   /* v452: what belongs to an account on this device. Removed when you sign out, and before a different
      account is used here, so one person's Portfolio can never be read by, or copied into, another's
      (security pass 10 Nov 2026, findings 1 and 3). v454: rotation, qualification and export dates added (R9). */
-  const ACCT_K=["shT","soV","soT","ap","apPast","apTpl","cpd","plc","hc","otj","otjT","ksb","pre","cm","iv","gr","grV","rqT","pfp","role","band","nq","oth","crs","yr","pzAsk","pzAskIds","qualAt","prevRole","rot","rotDate","cpdX","about","cfDraft","tlOrd","heard","want","rdOwn","refs","refStyle","drafts","drSy","xp2","ach","achInit","achHello","achQ","celeb","insHide","pzLogged","plans","yw4Init"];
+  const ACCT_K=["shT","soV","soT","ap","apPast","apTpl","cpd","plc","hc","otj","otjT","ksb","pre","cm","iv","gr","grV","rqT","pfp","role","band","nq","oth","crs","yr","pzAsk","pzAskIds","qualAt","prevRole","rot","rotDate","cpdX","about","cfDraft","tlOrd","heard","want","capIntro","rdOwn","refs","refStyle","drafts","drSy","xp2","ach","achInit","achHello","achQ","celeb","insHide","pzLogged","plans","yw4Init"];
   const dropAcct=()=>{ACCT_K.forEach(k=>delete S[k]);delete S.sy;try{pzDevReset()}catch(e){}};
   const photosIn=o=>{const out=new Set();(JSON.stringify(o||null).match(/"(?:ph|pd)[a-z0-9]{8,}"/g)||[]).forEach(x=>out.add(x.slice(1,-1)));return out};
   const wipePhotos=async()=>{try{const ks=await phKeys();for(const k of ks)await phDel(k)}catch(e){}};
@@ -14892,7 +14892,10 @@ pfHero=function(){const all=cpdAll().filter(e=>e&&e.id).slice().sort((a,b)=>Stri
   if(bar){const bl=bar.getBoundingClientRect(),Rr=trb?Math.round(bl.right-trb.getBoundingClientRect().left+8):56,L=narrow||!br||!br.getClientRects().length?56:Math.round(br.getBoundingClientRect().right-bl.left+8),w=Math.max(L,Rr);geo={tl:narrow?Rr:w,tr:narrow?Rr:w,narrow,rb:Math.round(bl.bottom)}}
   sp(R,"--nvl",nl+"px");sp(R,"--nvs",Math.round(s)+"px");sp(R,"--nvm",m+"px");sp(R,"--nvh",Math.round(s+m)+"px");sp(tte,"--nvtl",geo.tl+"px");sp(tte,"--nvtr",geo.tr+"px");
   const h1=band.querySelector("h1"),rb=bar?(geo.rb||60):0;let ct=9e9;if(innerWidth<1024){if(sf&&nx)ct=nx.getBoundingClientRect().top+window.scrollY}else{const zs=[],ts=tte.firstChild.getBoundingClientRect();if(ts.width)zs.push([ts.left-12,ts.right+12]);if(trb){const r=trb.getBoundingClientRect();zs.push([r.left-12,r.right+12])}const cs=new Set([nx,nx&&nx.nextElementSibling,...[...A.querySelectorAll(".dk2>.dkr>*")].slice(0,3)].filter(Boolean));cs.forEach(c=>{const r=c.getBoundingClientRect();if(!r.height||!zs.some(([a,b])=>r.right>a&&r.left<b)||!surface(c))return;ct=Math.min(ct,r.top+window.scrollY)})}lth=Math.round(Math.min(s+.65*m-rb,ct-rb+14));const dty=c=>{const m=/translateY\((-?[\d.]+)px\)/.exec(c&&c.style&&c.style.transform||"");return m?+m[1]:0};hk=[...band.children].filter(c=>c!==bar&&!c.contains(bar)).map(c=>[c,c.getBoundingClientRect().top+window.scrollY-dty(c)]);{const hc=h1?[...band.children].find(c=>c.contains(h1)):null;hb=h1?Math.round(h1.getBoundingClientRect().bottom+window.scrollY-dty(hc)):0}sub=!!band.querySelector(":scope>.lnk,:scope>.bkl,:scope>*>.lnk,:scope>*>.bkl");
-  scroll()}
+  scroll();if(window.PZ_FIX634)settleAnims()}
+ /* v634: the page can still be moving in when it is measured (the sign-in handoff, the end of setup): measure again
+    each time an animation of the header, of anything in it, or of anything holding it, finishes */
+ let saK=0;function settleAnims(){try{if(!band||!document.getAnimations)return;const b=band;const as=document.getAnimations().filter(a=>{const t=a.effect&&a.effect.target;if(!t||!t.contains||a.playState==="finished"||a.playState==="idle")return false;let et=Infinity;try{et=a.effect.getComputedTiming().endTime}catch(e){}return isFinite(et)&&(t===b||t.contains(b)||b.contains(t))});if(!as.length)return;const k=++saK;as.forEach(a=>a.finished.then(()=>{if(k===saK)lq(true)},()=>0))}catch(e){}}
  /* v559: no bar. Light content behind the top row turns the wordmark and circles light and brings in the soft edge;
     below a tab's main page the small title shows once the large one has gone */
  function scroll(){if(!band)return;const y=Math.max(0,window.scrollY),o=Math.max(0,1-y/120);
@@ -18625,6 +18628,7 @@ html.pzbuild #app #pftools>*:nth-child(2){animation-delay:1.87s}html.pzbuild #ap
      the right column. ---------- */
 (function(){try{
  if(window.PZ_ONLY!=="portfolio")return;
+ if(window.PZ_FIX634)document.documentElement.classList.add("pzf634");
  const R=document.documentElement,DKQ=window.matchMedia?matchMedia("(min-width:1024px)"):{matches:false},DK=()=>!!DKQ.matches;
  const A=()=>document.getElementById("app");
  const E2=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -18700,6 +18704,9 @@ html.pzbuild #app #pftools>*:nth-child(2){animation-delay:1.87s}html.pzbuild #ap
     if(rm&&n&&+n.textContent>0){const d=n.parentElement,bt=document.createElement("button");bt.type="button";bt.className="pzst";bt.setAttribute("onclick",rm.getAttribute("onclick")||"");bt.setAttribute("aria-label",`${n.textContent} ${+n.textContent===1?"entry needs":"entries need"} a reflection: show ${+n.textContent===1?"it":"them"}`);bt.innerHTML=d.innerHTML;d.replaceWith(bt)}}}
   /* the controls in one card: search, order and Tags, then Add entry and Add a photo */
   if(!L.querySelector(":scope>.pzlc")){const qw=L.querySelector(":scope>.cpqw"),ad=L.querySelector(":scope>.cpa2");if(qw||ad){const c=document.createElement("div");c.className="pzlc";L.prepend(c);if(qw)c.appendChild(qw);if(ad)c.appendChild(ad)}}
+  /* v634: the finding card shows only when there is something to find (search and filters show from 2 entries; the add
+     buttons never show on a computer), so nothing empty stands in their place (owner, 12 Dec 2026) */
+  if(window.PZ_FIX634){const lc=L.querySelector(":scope>.pzlc");if(lc)lc.classList.toggle("pzlc0",!lc.querySelector(":scope>.cpqw"))}
   mvBk();mvMo();requestAnimationFrame(()=>{mvBk();mvMo()});
   const n=(()=>{try{return cpdAll().length}catch(e){return (S.cpd||[]).length}})();dk.classList.toggle("pzemp",!n&&!(cp.v==="form"&&typeof cf!=="undefined"&&cf));   /* (v601, owner 7 Dec 2026 19:00: with nothing logged yet, Add entry still opens the form on the right) */   /* (a count, not a sort: this runs on every redraw, keystrokes in the form included) */
   if(cp.v==="list"&&formIds){const nw=(S.cpd||[]).find(e=>e&&e.id&&!formIds.has(e.id));formIds=null;if(nw)openId=nw.id}
@@ -18824,6 +18831,7 @@ html.pzlg #app .dk2.pzlog>.dkl{margin-top:-78px;position:relative;z-index:1;disp
 html.pzlg #app .dk2.pzlog>.dkl>#cprm{display:none}
 html.pzlg #app .pzlc{background:var(--card);border-radius:20px;box-shadow:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgba(10,31,61,.06);padding:16px;display:flex;flex-direction:column;gap:12px;margin-bottom:8px}
 html.pzlg #app .pzlc>*{margin:0!important}
+html.pzlg #app .pzlc.pzlc0,html.pzf634 #app .pzwc:empty{display:none!important}
 html.pzlg #app .pzlc .cpqw{display:flex;flex-wrap:wrap;gap:8px}
 html.pzlg #app .pzlc .cpqw>.cpqi{flex:1 1 100%}
 html.pzlg #app .pzlc .cpqw>select,html.pzlg #app .pzlc .cpqw>.cptg{flex:1 1 0;min-height:44px;height:44px;margin:0}
@@ -22335,9 +22343,19 @@ html.pzlg #app .dkr>.pzdrhd{margin:-2px 0 12px}
  window.pzInboxWeekOpen=function(){S.capWk=monOf(today());save();pzInboxGo()};
 
  /* ---------- the introduction card (once, while the inbox is empty) ---------- */
+ /* v634 (owner, 12 Dec 2026): it goes for good, on every device (capIntro is kept with the account), the first time the
+    person taps Set it up, Not now or the cross, opens Capture from anywhere, has an address to send from, or has sent
+    anything in. Whether they have an address or have sent something is asked once (backend/043_capture_known.sql: it
+    only reads, and makes no Phyzly address); until the answer comes, the notice waits. */
+ let known=null;
+ const askKnown=()=>{if(known!==null||!window.PZ_FIX634)return;known="asking";const uid=PZ.user&&PZ.user.id;
+  Promise.resolve().then(()=>PZ.sb.rpc("capture_known")).then(r=>{if(!PZ.user||PZ.user.id!==uid){known=null;return}
+   if(r&&!r.error&&r.data===true){known=true;if(!S.capIntro){S.capIntro=1;save()}const c=document.getElementById("pzc2in");if(c)c.remove()}
+   else{known=false;try{placeIntro()}catch(e){}}}).catch(()=>{known=false;try{placeIntro()}catch(e){}})};
  const introOk=()=>{try{if(!acct()||S.capIntro)return false;
    /* someone who has already sent something in doesn't need the introduction */
    if((pzDrafts()||[]).some(d=>d&&d.src&&d.src!=="entry")){S.capIntro=1;save();return false}
+   if(window.PZ_FIX634){if(known===true){S.capIntro=1;save();return false}if(known!==false){askKnown();return false}}
    /* not while an entry is open on a computer, so Set it up can't close an unsaved entry */
    if(typeof cf!=="undefined"&&cf&&cp.v==="form")return false;
    return !(pzDrafts()||[]).length&&(S.cpd||[]).length>0}catch(e){return false}};
@@ -25574,7 +25592,7 @@ html[data-theme="dark"] #app .bd.prsoon,html[data-theme="dark"] #app .prlk2,html
  const typing=()=>{const f=document.activeElement;if(!f||f===document.body)return false;if(f.isContentEditable)return true;
   if(f.tagName==="TEXTAREA"||f.tagName==="SELECT")return true;if(f.tagName==="INPUT")return !/^(button|checkbox|radio|range|submit|reset|file|color|image)$/i.test(f.type||"text");return f.getAttribute&&f.getAttribute("role")==="textbox"};
  function dialogOpen(keys){const sel='[role="dialog"],[role="alertdialog"],[aria-modal="true"],#pzvc,#pzmc,#pzad,.pzshs,#twov,#obtr,.sheet.on,.shb.on,#pzsheet,.achov,.stkov,.cpc,.phv,.ifbg,.rpov';
-  return [...document.querySelectorAll(sel)].some(d=>!W.contains(d)&&vis(d)&&!d.closest("[hidden]")&&(keys||!d.closest("#obtr")))}
+  return [...document.querySelectorAll(sel)].some(d=>!W.contains(d)&&vis(d)&&!d.closest("[hidden]")&&(keys||!d.closest("#obtr,#pzdm")))}   /* v636: the demo's stop card (pz_demo.js) leaves the + and the dock in place, as the tour did */
  function formOpen(){try{if(typeof cf!=="undefined"&&cf&&cp.v==="form")return true;if(cp&&/^(import|export)$/.test(cp.v||"")&&tab==="cpd"&&pf==="cpd")return true;if(typeof pe!=="undefined"&&pe&&(pe.f||pe.v==="setup"||pe.v==="new"||pe.v==="so"))return true}catch(e){}
   /* any other form: a visible Save button on the page, or a side panel with a form in it */
   const a=document.getElementById("app");if(!a)return false;
@@ -27222,7 +27240,7 @@ html.pzo.clin.pzqrR:not(.s2dsk):not(.s2obk) body.pznv:not(#pz-no) #app .top:not(
  const CHV='<span class="mchv"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>';
  /* the rows, by what they do */
  const KEYS=[["details",/^abGo\(/],["career",/^crGo\(/],["hc",/S\.hcTools=/],["pre",/S\.preTools=/],["cap",/pzCapOpen/],["ach",/pzAchOpen/],["ref",/pzRefStyleSheet/],
-  ["rem",/s2RemGo/],["sound",/^\s*mute\(/],["vib",/S\.hap=/],["celeb",/pzCelebT/],["acct",/meSub='Account'/],["upd",/upOpen/],["tour",/obTourAgain/],["msg",/rpOpen\('g'\)/],
+  ["rem",/s2RemGo/],["sound",/^\s*mute\(/],["vib",/S\.hap=/],["celeb",/pzCelebT/],["acct",/meSub='Account'/],["upd",/upOpen/],["tour",/obTourAgain|pzTgOpen/],["msg",/rpOpen\('g'\)/],
   ["about",/pzlGo\('about'\)/],["privacy",/pzlGo\('privacy'\)/],["terms",/pzlGo\('terms'\)/],["credits",/pzlGo\('credits'\)/],["complaint",/pzlGo\('complaint'\)/],["agree",/pzVoiceUnagree|pzAiUnagree|pzAiWithdraw/]];
  const keyOf=b=>{const o=b.getAttribute("onclick")||"";const k=KEYS.find(x=>x[1].test(o));return k?k[0]:null};
  /* where each goes */
@@ -28892,6 +28910,173 @@ html.pzhd.clin body #app .nvband.pzhb.pzhb:has(+ .mcard .pzab:not(.pzcred))>.pzl
  /* leaving "Physio assistant or support worker" for another kind of role takes its band away, as changing role does */
  const ao0=abOth;abOth=function(k){if(S.role==="oth"&&S.oth==="sw"&&k!=="sw"){delete S.band;delete S.nq}return ao0.apply(this,arguments)};
 }catch(e){console.error("v632 job and bands",e)}})();
+
+/* ---------- v635: the account button at the top right, computer only (owner's brief "An account button at the top
+   right", 12 Dec 2026 16:17; design/briefs/2026-12-12-account-button/, STYLE.md "AccountButton"). Switched on by
+   PZ_ACB (patch592a).
+   - On a computer (1024px and wider, the 88px rail included), a third round glass button after Quick ref and Message
+     Phyzly, made like them, holding the person's initials (as Profile's header works them out). "Your account" to a
+     screen reader.
+   - Its menu, under it and right-aligned with it: the person (initials, name, email), then Your details, Account,
+     Settings, a line, Sign out. A menu button: Enter, Space, a click or Down opens it on the first row (Up on the last);
+     the arrow keys, Home and End move; Escape, Tab or a click outside closes it, with focus back on the button. Only
+     one header popover at a time (it and Message Phyzly close each other).
+   - Sign out does what Account's Sign out does (auOut), with its safeguards, in place: "Yes, sign out" first; if
+     something isn't backed up, the same warning (and Export them first) with "Sign out anyway".
+   - Not during setup, on the sign-in screens or in the demo (Tour and guides' Demo pill is there instead). The phone
+     doesn't change. ---------- */
+(function(){
+ if(window.PZ_ONLY!=="portfolio"||!window.PZ_ACB)return;
+ const A=()=>document.getElementById("app"),$=id=>document.getElementById(id);
+ const DK=()=>{try{return matchMedia("(min-width:1024px)").matches}catch(e){return false}};
+ const RM=()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}};
+ const E2=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const SV=(d,n)=>`<svg width="${n||20}" height="${n||20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+ const IC={user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  out:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/>'};
+
+ /* the name and initials, as Profile's header has them: Your details' full name, else first and last name from
+    sign-up, else the first name; a title (Dr, Mrs...) isn't an initial */
+ function who(){let full="",first="",last="";
+  try{full=String(S.hc&&S.hc.name||"").trim().replace(/\s+/g," ")}catch(e){}
+  try{first=String(S.acct&&S.acct.name||"").trim().split(/\s+/)[0]||"";last=String(S.acct&&S.acct.last||"").trim().replace(/\s+/g," ")}catch(e){}
+  if(!full&&first&&last)full=first+" "+last;
+  const TT=/^(dr|mr|mrs|ms|miss|mx|prof|professor|sir|dame|rev)\.?$/i;
+  if(full){const w=full.split(" "),n=w.filter((x,i)=>!(i<w.length-1&&TT.test(x)));return {name:full,ini:(n.length>=2?n[0][0]+n[n.length-1][0]:n[0][0]).toUpperCase()}}
+  return first?{name:first,ini:first[0].toUpperCase()}:{name:"",ini:""}}
+ const email=()=>{try{return String((S.acct&&S.acct.email)||(window.PZ&&PZ.user&&PZ.user.email)||"")}catch(e){return ""}};
+
+ /* where it shows: signed in, on a computer, not in setup, not on the sign-in screens, not in the demo */
+ function ok(){try{if(!DK()||!S.acct||S.acct.guest)return false;
+   if(S.obFlow||document.documentElement.classList.contains("s2launch"))return false;
+   const a=A();if(!a||a.classList.contains("obpg")||a.classList.contains("s2pg")||a.querySelector(".s2obd"))return false;
+   if(typeof window.pzDemoOn==="function"&&window.pzDemoOn())return false;
+   return true}catch(e){return false}}
+ const msgBtn=tr=>tr.querySelector(':scope>.icb[onclick^="rpOpen(\'g\')"]');
+
+ /* ---------- the button ---------- */
+ function place(){const a=A();if(!a)return;const show=ok();
+  document.querySelectorAll(".pzacb").forEach(b=>{if(!show||!a.contains(b))b.remove()});
+  if(!show){closeMenu(false);return}
+  const W=who();
+  a.querySelectorAll(".tr").forEach(tr=>{const m=msgBtn(tr);if(!m||!m.getClientRects().length)return;let b=tr.querySelector(":scope>.pzacb");
+   if(!b){b=document.createElement("button");b.type="button";b.className="icb pzacb";b.setAttribute("aria-haspopup","menu");b.setAttribute("aria-expanded","false");
+    b.setAttribute("aria-label","Your account");b.addEventListener("click",e=>{e.preventDefault();toggle(b,0)});b.addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();openMenu(b,e.key==="ArrowUp"?-1:0)}});
+    tr.appendChild(b)}else if(b.nextElementSibling)tr.appendChild(b)
+   const t=W.ini||"";if(b.dataset.ini!==t){b.dataset.ini=t;b.innerHTML=`<span class="pzacbi" aria-hidden="true">${E2(t)}</span>`}
+   b.setAttribute("aria-expanded",String(!!(M&&M.btn===b)))})}
+ let pq=0;const soon=()=>{if(pq)return;pq=1;requestAnimationFrame(()=>{pq=0;try{place()}catch(e){console.error("acct",e)}})};
+ try{new MutationObserver(soon).observe(A()||document.body,{childList:true,subtree:true})}catch(e){}
+ try{new MutationObserver(soon).observe(document.documentElement,{attributes:true,attributeFilter:["class"]})}catch(e){}   /* the end of setup's s2launch */
+ window.addEventListener("resize",()=>{soon();if(M&&!DK())closeMenu(false);else if(M)pos()});
+
+ /* ---------- the menu ---------- */
+ let M=null;   /* {el, btn, sure, busy} */
+ const ROWS=[["det","Your details",IC.user],["acct","Account",IC.shield],["set","Settings",IC.gear]];
+ function draw(){if(!M)return;const W=who(),em=email(),warn=typeof pzOutOn==="function"&&pzOutOn()?au.oc2:null;
+  const outT=M.busy?"Signing out…":warn?"Sign out anyway":M.sure?"Yes, sign out":"Sign out";
+  M.el.innerHTML=`<div class="pzacp"><span class="pzacav" aria-hidden="true">${E2(W.ini)}</span><span class="pzacnm"><b>${E2(W.name||"Your account")}</b>${em?`<small>${E2(em)}</small>`:""}</span></div>`+
+   (warn?`<div class="pzacw" role="alert"><b>Not signed out yet</b><p>${E2(warn.msg)}</p></div>`:"")+
+   `<div role="menu" aria-label="Your account" class="pzacl">`+
+   `<div role="separator" class="pzacsep"></div>`+
+   ROWS.map(([k,t,ic])=>`<button type="button" role="menuitem" tabindex="-1" class="pzaci" data-k="${k}">${SV(ic)}<span>${t}</span></button>`).join("")+
+   `<div role="separator" class="pzacsep"></div>`+
+   (warn&&warn.loc?`<button type="button" role="menuitem" tabindex="-1" class="pzaci pzacexp" data-k="exp">${SV('<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>')}<span>Export them first</span></button>`:"")+
+   `<button type="button" role="menuitem" tabindex="-1" class="pzaci pzacout${M.sure||warn?" sure":""}" data-k="out"${M.busy?' aria-disabled="true"':""}>${SV(IC.out)}<span>${outT}</span></button>`+
+   `</div>`+
+   (M.sure&&!warn&&!M.busy?`<p class="pzacq" id="pzacq">This removes your Portfolio from this computer. It stays safe in your account.</p>`:"");
+  const o=M.el.querySelector('[data-k="out"]');if(o&&M.sure&&!warn)o.setAttribute("aria-describedby","pzacq")}
+ const items=()=>M?[...M.el.querySelectorAll('[role=menuitem]')]:[];
+ function focusAt(i){const L=items();if(!L.length)return;const k=(i+L.length)%L.length;try{L[k].focus({preventScroll:true})}catch(e){}}
+ function pos(){if(!M)return;const r=M.btn.getBoundingClientRect(),w=M.el.offsetWidth||300;
+  M.el.style.top=Math.round(r.bottom+10)+"px";M.el.style.left=Math.max(8,Math.round(r.right-w))+"px"}
+ function openMenu(btn,at){if(M&&M.btn===btn){focusAt(at);return}closeMenu(false);
+  /* one header popover at a time */
+  try{const d=$("rpov");if(d&&d.classList.contains("pzpop"))window.rpClose()}catch(e){}
+  const el=document.createElement("div");el.id="pzacm";el.className="pzacm"+(RM()?"":" in");document.body.appendChild(el);
+  M={el,btn,sure:false,busy:false};draw();pos();btn.setAttribute("aria-expanded","true");
+  el.addEventListener("click",onClick);el.addEventListener("keydown",onKey);
+  focusAt(at||0)}
+ function closeMenu(back){if(!M)return;const m=M;M=null;m.el.remove();try{m.btn.setAttribute("aria-expanded","false")}catch(e){}
+  if(back&&m.btn.isConnected)try{m.btn.focus({preventScroll:true})}catch(e){}}
+ function toggle(btn,at){if(M&&M.btn===btn){closeMenu(true);return}openMenu(btn,at)}
+ window.pzAcbClose=()=>closeMenu(false);
+ function onKey(e){const L=items(),i=L.indexOf(document.activeElement);
+  if(e.key==="Escape"){e.preventDefault();e.stopPropagation();closeMenu(true);return}
+  if(e.key==="Tab"){closeMenu(false);return}
+  if(e.key==="ArrowDown"){e.preventDefault();focusAt(i+1)}else if(e.key==="ArrowUp"){e.preventDefault();focusAt(i<0?-1:i-1)}
+  else if(e.key==="Home"){e.preventDefault();focusAt(0)}else if(e.key==="End"){e.preventDefault();focusAt(-1)}}
+ /* signing out from here is Account's Sign out (auOut), with the page under the menu left as it is */
+ let quiet=false;
+ try{const ms0=meScreen;meScreen=function(){if(quiet&&!(typeof tab!=="undefined"&&tab==="me"))return;return ms0.apply(this,arguments)}}catch(e){}
+ async function signOut(){if(!M||M.busy)return;const anyway=typeof pzOutOn==="function"&&pzOutOn();
+  if(!M.sure&&!anyway){M.sure=true;draw();focusAt(-1);return}
+  M.busy=true;draw();focusAt(-1);
+  if(!anyway)au.oc=1;   /* the question has been asked here, in place */
+  quiet=true;try{await auOut()}catch(e){console.error("acct out",e)}finally{quiet=false}
+  if(!M)return;
+  let still=false;try{still=!!(S.acct&&!S.acct.guest)}catch(e){}
+  if(!still){closeMenu(false);return}
+  /* still signed in: the warning, or (if something changed in between, as on Account) the question again */
+  M.busy=false;M.sure=!!au.oc;draw();
+  focusAt(-1)}
+ function go(k){const sure=M&&M.sure;closeMenu(false);try{if(typeof au!=="undefined"&&!sure){au.oc=0}}catch(e){}
+  try{window.pzSettings=false;window.meSub=null;if(typeof abOn!=="undefined")abOn=false}catch(e){}
+  if(k==="det"){tab="me";try{abGo()}catch(e){home()}}
+  else if(k==="set"){pzSetOpen()}
+  else if(k==="acct"){pzSetOpen();const r=[...document.querySelectorAll("#app button")].find(b=>/meSub='Account'/.test(b.getAttribute("onclick")||""));if(r)r.click();else{window.meSub="Account";home()}}
+  else if(k==="exp"){try{pzOutExport()}catch(e){}}
+  window.scrollTo(0,0);
+  setTimeout(()=>{const h=document.querySelector("#app h1");if(h){if(!h.hasAttribute("tabindex"))h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}},60)}
+ function onClick(e){const b=e.target.closest&&e.target.closest("[data-k]");if(!b||!M)return;e.preventDefault();
+  if(b.getAttribute("aria-disabled")==="true")return;const k=b.dataset.k;if(k==="out")signOut();else go(k)}
+ /* a click outside closes it (the button itself toggles it); not "Discard this entry?" asked over it */
+ document.addEventListener("pointerdown",e=>{if(!M)return;const t=e.target;if(M.el.contains(t)||M.btn.contains(t)||(t.closest&&t.closest("#pzdisc")))return;closeMenu(false)},true);
+ /* leaving an entry or a goal that isn't saved asks first, as the side menu does: the rows count as leaving the page,
+    and Discard carries on with the row (pzDiscGo clicks it again) */
+ try{const pl0=pzLeaves;pzLeaves=function(el){try{if(el&&el.closest&&el.closest("#pzacm [data-k]")&&!el.closest('[aria-disabled="true"]'))return true}catch(e){}return pl0.apply(this,arguments)}}catch(e){}
+ /* with Message Phyzly open the page is inert behind it: a click on this button closes Message Phyzly (pz_pop) and
+    opens this menu, in one click (on window, so it runs before pz_pop's own listener closes it) */
+ window.addEventListener("pointerdown",e=>{try{if(M)return;const d=$("rpov");if(!d||!d.classList.contains("pzpop"))return;
+  const b=[...document.querySelectorAll("#app .pzacb")].find(x=>{const r=x.getBoundingClientRect();return r.width&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom});
+  if(b){e.preventDefault();let n=0;const go=()=>{const d2=$("rpov");if(d2&&d2.classList.contains("pzpop")){if(++n<10)setTimeout(go,50);return}
+   const b2=[...document.querySelectorAll("#app .pzacb")].find(x=>x.getClientRects().length);if(b2&&!M)openMenu(b2,0)};setTimeout(go,60)}}catch(x){}},true);
+ /* Message Phyzly opening closes this */
+ {const ro=window.rpOpen;if(typeof ro==="function")window.rpOpen=function(){closeMenu(false);return ro.apply(this,arguments)}}
+ /* a new page under it (or signing out elsewhere) closes it */
+ {const h0=home;home=function(){const r=h0.apply(this,arguments);if(M&&!quiet&&!M.busy)closeMenu(false);try{place()}catch(e){}return r}}   /* at once, so code that keeps focus by a control's place on the page counts the button */
+ {const w0=welcome;welcome=function(){const r=w0.apply(this,arguments);if(!quiet)closeMenu(false);soon();return r}}
+ window.pzAcb={who,open:()=>{const b=document.querySelector("#app .pzacb");if(b)openMenu(b,0)},menu:()=>M&&M.el};
+
+ const st=document.createElement("style");st.id="v635acct";st.textContent=`
+@media (max-width:1023.98px){#app .tr>.icb.pzacb{display:none!important}}
+#app .pzacb .pzacbi{font:600 15px/1 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:#fff;letter-spacing:.01em}
+.pzacm{position:fixed;z-index:120;width:300px;box-sizing:border-box;padding:8px;background:var(--card,#fff);color:var(--ink,#0a1f3d);border-radius:20px;box-shadow:0 18px 50px rgba(10,31,61,.18),0 2px 6px rgba(10,31,61,.08);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+.pzacm.in{animation:pzacin .16s ease-out}
+@keyframes pzacin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pzacm.in{animation:none}}
+.pzacm .pzacp{display:flex;align-items:center;gap:12px;padding:10px 10px 12px}
+.pzacm .pzacav{flex:none;width:44px;height:44px;border-radius:50%;background:var(--navy,#0a1f3d);color:#fff;display:grid;place-items:center;font:600 16px/1 inherit;font-family:inherit}
+.pzacm .pzacnm{min-width:0;display:flex;flex-direction:column;gap:2px}
+.pzacm .pzacnm b{font-size:17px;line-height:1.3;font-weight:600;overflow-wrap:anywhere}
+.pzacm .pzacnm small{font-size:13px;line-height:1.4;color:var(--mute,#5b6b82);overflow-wrap:anywhere}
+.pzacm .pzacsep{height:1px;background:var(--line,#e3e8f0);margin:4px 2px}
+.pzacm .pzaci{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 12px;border:0;border-radius:12px;background:transparent;color:var(--ink,#0a1f3d);font:400 17px/1.3 inherit;font-family:inherit;text-align:left;cursor:pointer}
+.pzacm .pzaci svg{flex:none;color:var(--mute,#5b6b82)}
+.pzacm .pzaci:hover,.pzacm .pzaci:focus{background:var(--soft,#f2f5fa);outline:none}
+.pzacm .pzaci:focus-visible{box-shadow:inset 0 0 0 2px var(--focus,#1a6bff)}
+.pzacm .pzacout.sure,.pzacm .pzacout.sure svg{color:var(--bad,#c2413b);font-weight:600}
+.pzacm .pzaci[aria-disabled="true"]{opacity:.6;cursor:default}
+.pzacm .pzacq{margin:2px 12px 8px;font-size:13px;line-height:1.45;color:var(--mute,#5b6b82)}
+.pzacm .pzacw{margin:6px 4px 8px;padding:12px;border-radius:12px;background:rgba(194,65,59,.08);color:var(--ink,#0a1f3d)}
+.pzacm .pzacw b{display:block;font-size:15px;color:var(--bad,#c2413b);margin-bottom:4px}
+.pzacm .pzacw p{margin:0;font-size:13px;line-height:1.45}
+.pzacm .pzacexp,.pzacm .pzacexp svg{color:var(--blue2,#1458d6);font-weight:600}
+`;document.head.appendChild(st);
+ soon();
+})();
 
 /* ===================== v596: one type scale for headings (owner 4 Dec 2026, 20:30) =====================
    The scale itself is window.PZ_SCALE (patches/patch553a.py, so the Claude version has it too). Loaded last, this
