@@ -8211,7 +8211,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v635";let rpCtx=null,rpCat=null;
+ const RP_VER="v636";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -10122,7 +10122,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    const subB=take("Subscription").find(e=>e.matches("button")),feedB=take("Activity feed").find(e=>e.matches("button"));
    group(A,"Account",[acct&&subRow("Account","user",C.navy,"Account",signed?"Signed in":"Not signed in"),subB&&asRow(subB,"plus",C.gold,"Phyzly Plus",{val:/Free/.test(subB.textContent)?"Free plan":"Active"}),ch["Friends profile"]&&subRow("Friends profile","friends",C.blue,"Friends profile",""),feedB&&asRow(feedB,"feed",C.green,"Share activity with friends",{desc:false})]);
    const fb=take("Feedback").find(e=>e.matches("button")),cr=take("For the team").find(e=>e.matches("button")),ab=take("About").find(e=>e.matches("button"));
-   group(A,"Help",[(()=>{const t=document.createElement("button");t.setAttribute("onclick","obTourAgain()");return asRow(t,"plan",C.navy,"Take the full tour",{desc:false,val:""})})(),(window.PZ_ONLY==="portfolio"?(()=>{const t=document.createElement("button");t.setAttribute("onclick","rpOpen('g')");return asRow(t,"msg",C.blue,"Message Phyzly",{desc:false,val:""})})():fb&&asRow(fb,"msg",C.blue,"Message Phyzly",{desc:false,val:""})),cr&&asRow(cr,"shield",C.teal,"Content review",{desc:false,val:""}),ab&&asRow(ab,"img",C.grey,"Image credits",{val:""})]);
+   group(A,"Help",[(()=>{const t=document.createElement("button");t.setAttribute("onclick",window.PZ_TG?"pzTgOpen()":"obTourAgain()");if(window.PZ_TG)t.id="pztgrow";return asRow(t,"plan",C.navy,window.PZ_TG?"Tour and guides":"Take the full tour",{desc:false,val:""})})(),(window.PZ_ONLY==="portfolio"?(()=>{const t=document.createElement("button");t.setAttribute("onclick","rpOpen('g')");return asRow(t,"msg",C.blue,"Message Phyzly",{desc:false,val:""})})():fb&&asRow(fb,"msg",C.blue,"Message Phyzly",{desc:false,val:""})),cr&&asRow(cr,"shield",C.teal,"Content review",{desc:false,val:""}),ab&&asRow(ab,"img",C.grey,"Image credits",{val:""})]);
    /* anything else (role-specific sections) as its own group, as it was */
    Object.keys(ch).forEach(t=>{if(["Profile picture","Knowledge freshness","Daily goal","How Phyzly looks","Account","Friends profile","Settings"].includes(t))return;const v=ch[t];if(!v.length)return;A.insertAdjacentHTML("beforeend",`<div class="mgh">${esc(t)}</div>`);const g=document.createElement("div");g.className="mgrp mraw";v.forEach(n=>g.appendChild(n));A.appendChild(g)});
    const left=(ch["Settings"]||[]).filter(e=>!/^\s*(Sound|Vibration|Apprenticeship tools|HCPC audit pack|Interview prep|Placements|Preceptorship)/.test(e.textContent));if(left.length){const g=document.createElement("div");g.className="mgrp mraw";left.forEach(n=>g.appendChild(n));A.appendChild(g)}
@@ -10928,7 +10928,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
 
   /* saved groups (user_state) */
   const GROUPS={
-   settings:()=>({style:S.style,goal:S.goal,appTools:S.appTools,preTools:S.preTools,pre466:S.pre466,hcTools:S.hcTools,ivTools:S.ivTools,plcTools:S.plcTools,tourDone:S.tourDone,capIntro:S.capIntro?1:null,lnView:S.lnView,qualAt:S.qualAt,prevRole:S.prevRole,rot:S.rot,rotDate:S.rotDate,cpdX:S.cpdX,tlOrd:Array.isArray(S.tlOrd)?S.tlOrd.join(" "):S.tlOrd,refStyle:S.refStyle}),
+   settings:()=>({style:S.style,goal:S.goal,appTools:S.appTools,preTools:S.preTools,pre466:S.pre466,hcTools:S.hcTools,ivTools:S.ivTools,plcTools:S.plcTools,tourDone:S.tourDone,capIntro:S.capIntro?1:null,tgSeen:typeof S.tgSeen==="string"&&/^[0-9,]{1,40}$/.test(S.tgSeen)?S.tgSeen:null,tgAt:Number.isInteger(S.tgAt)&&S.tgAt>=1&&S.tgAt<=12?S.tgAt:null,lnView:S.lnView,qualAt:S.qualAt,prevRole:S.prevRole,rot:S.rot,rotDate:S.rotDate,cpdX:S.cpdX,tlOrd:Array.isArray(S.tlOrd)?S.tlOrd.join(" "):S.tlOrd,refStyle:S.refStyle}),
    placements:()=>({plc:S.plc||[]}),
    audit:()=>({hc:S.hc||null}),
    apprenticeship:()=>({otj:S.otj||[],otjT:S.otjT||{},ksb:S.ksb||{}}),
@@ -10974,7 +10974,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
   /* v452: what belongs to an account on this device. Removed when you sign out, and before a different
      account is used here, so one person's Portfolio can never be read by, or copied into, another's
      (security pass 10 Nov 2026, findings 1 and 3). v454: rotation, qualification and export dates added (R9). */
-  const ACCT_K=["shT","soV","soT","ap","apPast","apTpl","cpd","plc","hc","otj","otjT","ksb","pre","cm","iv","gr","grV","rqT","pfp","role","band","nq","oth","crs","yr","pzAsk","pzAskIds","qualAt","prevRole","rot","rotDate","cpdX","about","cfDraft","tlOrd","heard","want","capIntro","rdOwn","refs","refStyle","drafts","drSy","xp2","ach","achInit","achHello","achQ","celeb","insHide","pzLogged","plans","yw4Init"];
+  const ACCT_K=["shT","soV","soT","ap","apPast","apTpl","cpd","plc","hc","otj","otjT","ksb","pre","cm","iv","gr","grV","rqT","pfp","role","band","nq","oth","crs","yr","pzAsk","pzAskIds","qualAt","prevRole","rot","rotDate","cpdX","about","cfDraft","tlOrd","heard","want","capIntro","tgSeen","tgAt","rdOwn","refs","refStyle","drafts","drSy","xp2","ach","achInit","achHello","achQ","celeb","insHide","pzLogged","plans","yw4Init"];
   const dropAcct=()=>{ACCT_K.forEach(k=>delete S[k]);delete S.sy;try{pzDevReset()}catch(e){}};
   const photosIn=o=>{const out=new Set();(JSON.stringify(o||null).match(/"(?:ph|pd)[a-z0-9]{8,}"/g)||[]).forEach(x=>out.add(x.slice(1,-1)));return out};
   const wipePhotos=async()=>{try{const ks=await phKeys();for(const k of ks)await phDel(k)}catch(e){}};
@@ -29076,6 +29076,675 @@ html.pzhd.clin body #app .nvband.pzhb.pzhb:has(+ .mcard .pzab:not(.pzcred))>.pzl
 .pzacm .pzacexp,.pzacm .pzacexp svg{color:var(--blue2,#1458d6);font-weight:600}
 `;document.head.appendChild(st);
  soon();
+})();
+
+/* ---------- v636: the demo's sample portfolio (owner's brief "Tour and guides", 12 Dec 2026, part 2).
+   Sam Taylor, Band 5 rotational physiotherapist at Brookvale Hospitals NHS Trust (a made-up trust). About a year of
+   CPD, so every page of the Portfolio is filled in.
+
+   CLINICAL REVIEW: reviewed on 14 Dec 2026 (Claude, Fable 5.2; review log d636-01 to d636-05, and d636-06 to d636-10
+   for the points left for Oliver). Change the words here only; nothing else in the app depends on them.
+   - No real person's name. Every name is made up: Sam Taylor, Priya Shah (preceptor, Band 7), Tom Fletcher (appraiser,
+     Band 7), Chloe Evans (Band 6, stroke unit), Ravi Patel (Band 6, MSK outpatients), Hannah Brooks (Band 6,
+     respiratory). The trust (an English acute trust) and its hospitals are made up.
+   - No patient details anywhere: no names, ages, dates of birth, NHS numbers or identifiable cases.
+   Dates are days (d) or months (mo) before the day the demo is opened, so the sample never goes stale.
+   Nothing here is ever saved: the demo (pz_demo.js) loads it in memory and drops it on leaving. ---------- */
+(function(){
+ if(window.PZ_ONLY!=="portfolio")return;
+ const TRUST="Brookvale Hospitals NHS Trust";
+ window.PZ_DEMO_NAME={first:"Sam",last:"Taylor",full:"Sam Taylor",role:"Band 5 rotational physiotherapist",org:TRUST};
+ window.pzDemoSample=function(acct){
+  const T=new Date();T.setHours(12,0,0,0);
+  const iso=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
+  const d=n=>{const x=new Date(T);x.setDate(x.getDate()-n);return iso(x)};          /* n days ago (negative: ahead) */
+  const mo=n=>{const x=new Date(T.getFullYear(),T.getMonth()-n,1);return iso(x).slice(0,7)};   /* n months ago, YYYY-MM */
+  const ts=n=>new Date(T.getTime()-n*864e5).toISOString();
+  /* reflections (the Simple model: what did you learn or do; how will it change your practice; who benefits) */
+  const R=(l,c,b)=>({l,c,b});
+  const E=[];let n=0;
+  const add=(o)=>{n++;E.push(Object.assign({id:"dm"+String(n).padStart(3,"0"),tg:[],ph:[],r:R("","","")},o));return E[E.length-1]};
+
+  /* ---------- the CPD log: about a year, three rotations (stroke, then MSK outpatients, now respiratory) ---------- */
+  add({d:d(2),t:"Basic life support update",ty:"sim",m:120,tg:["Mandatory"],ph:["phdemo0000001"],
+   r:R("Refreshed adult basic life support, and how to call for help in the hospital.",
+    "I'll find the nearest emergency equipment at the start of my first shift on any new ward.",
+    "Patients, and the team around me."),
+   cr:{d:d(-363),m:1}});
+  add({d:d(3),t:"Respiratory study day",ty:"course",m:360,tg:["Respiratory"],pp:["c","e"],
+   r:R("Airway clearance techniques for people who can't clear their own secretions, and how to choose between them.",
+    "I'll assess each person's airway clearance needs before I choose a technique, and ask a senior when I'm unsure.",
+    "Patients on the respiratory ward, and the team I hand over to.")});
+  add({d:d(6),t:"Supervision with Priya",ty:"mentor",m:45,pre:true,tg:["Preceptorship"],
+   r:R("Talked through prioritising a busy caseload on a weekend shift.","I'll use a simple priority list at the start of each weekend shift.","The patients seen first, and the team covering with me.")});
+  add({d:d(10),t:"Chest X-ray interpretation e-learning",ty:"elearn",m:90,tg:["Respiratory"],pp:["c"]});   /* needs a reflection */
+  add({d:d(16),t:"Journal club: early mobilisation in critical care",ty:"read",m:60,tg:["Respiratory","Journal club"],pp:["c","r"],
+   r:R("What the evidence says about when, and how much, to mobilise people in critical care, and why each session is planned with the whole team.","I'll agree mobilisation goals with the nurse and my senior before each session.","Patients on critical care, and the nursing team."),
+   rf:[{id:"rsdm1",ty:"web",au:[{l:"Brookvale Hospitals NHS Trust"}],yr:"2026",ti:"Early mobilisation in critical care: journal club summary",ct:"Physiotherapy department",acc:d(16)}]});
+  add({d:d(24),t:"Teaching students: chest assessment",ty:"teach",m:90,tg:["Respiratory","Teaching"],pp:["e"],
+   r:R("Planning a short teaching session for two students on placement.","I'll prepare a one-page guide next time so students can practise afterwards.","The students, and their patients on placement.")});
+  add({d:d(31),t:"Oxygen therapy update",ty:"inserv",m:60,tg:["Respiratory"],pp:["c"]});   /* needs a reflection */
+  add({d:d(38),t:"Preceptorship study day: leadership",ty:"course",m:360,pre:true,tg:["Preceptorship"],pp:["l"],
+   r:R("How to give and ask for feedback on the ward.","I'll ask for feedback after each weekend shift.","The ward team, and the people we care for.")});
+  add({d:d(45),t:"Shadowing the critical care outreach team",ty:"shad",m:240,tg:["Respiratory"],pp:["c"],
+   r:R("How the outreach team assesses a patient who is getting worse, and how the ward escalates to them.","I'll give the early warning score and how it has changed whenever I escalate or hand over, and follow the trust's escalation policy.","Patients at risk of getting worse on the ward.")});
+  add({d:d(59),t:"Manual handling update",ty:"sim",m:180,tg:["Mandatory"],ph:["phdemo0000002"],
+   r:R("Updated safe moving and handling, and the hoists on the ward.","I'll check the moving and handling plan before every transfer.","Patients, and the staff who help me move them."),
+   cr:{d:d(-306),m:1}});
+  add({d:d(66),t:"Reflective practice group",ty:"refl",m:60,tg:["Reflection"],pp:["c","l"],
+   r:R("Talked about a difficult conversation with a family about discharge plans.","I'll check what a family already knows before I explain a plan.","Families, and the team, who get clearer messages.")});
+  /* MSK outpatients rotation */
+  add({d:d(128),t:"Rotation handover: MSK outpatients to respiratory",ty:"mentor",m:60,tg:["Rotation"],
+   r:R("What to carry from MSK into my next rotation, and what I want to learn on respiratory.","I'll set two goals for the new rotation in my first week.","My new team, who know what I'm aiming for.")});
+  add({d:d(140),t:"Shoulder assessment course",ty:"course",m:420,tg:["MSK"],pp:["c"],
+   r:R("A clearer way to assess shoulder pain, and when to refer on.","I'll use the same assessment structure in every new shoulder appointment.","People coming to outpatients with shoulder pain."),
+   ref:"Course notes and handbook, Brookvale Hospitals NHS Trust physiotherapy department."});
+  add({d:d(152),t:"Journal club: exercise for knee osteoarthritis",ty:"read",m:60,tg:["MSK","Journal club"],pp:["r"],
+   r:R("The evidence for exercise as a core treatment for knee osteoarthritis.","I'll explain the reasons for exercise more clearly at the first appointment.","People with knee pain who are unsure about exercise.")});
+  add({d:d(170),t:"Supervision with Ravi",ty:"mentor",m:45,tg:["MSK"],
+   r:R("Talked about managing my clinic list and running late.","I'll write my notes straight after each appointment, and ask about a catch-up slot in my list.","People waiting in clinic.")});
+  add({d:d(186),t:"Class: back pain education group",ty:"teach",m:60,tg:["MSK","Teaching"],pp:["e"]});   /* needs a reflection */
+  add({d:d(198),t:"Outcome measures in outpatients",ty:"inserv",m:45,tg:["MSK"],pp:["c","r"],
+   r:R("Which outcome measures the department uses, and why.","I'll record the same measure at the start and end of each episode of care.","People in clinic, who can see their progress.")});
+  add({d:d(215),t:"Peer review of notes",ty:"shad",m:45,tg:["Documentation"],pp:["c"],
+   r:R("A colleague and I reviewed each other's notes against the record-keeping standards.","I'll write my clinical reasoning more clearly in my plans.","Anyone who reads my notes after me.")});
+  add({d:d(232),t:"Equality, diversity and inclusion e-learning",ty:"elearn",m:60,tg:["Mandatory"],
+   r:R("How to make reasonable adjustments in clinic.","I'll ask about any adjustments at the start of a first appointment.","Everyone coming to clinic.")});
+  /* Stroke rotation */
+  add({d:d(252),t:"Rotation handover: stroke to MSK outpatients",ty:"mentor",m:60,tg:["Rotation"],
+   r:R("What I learnt on the stroke unit, and what I want to learn in outpatients.","I'll keep using goal setting with every patient.","My new team.")});
+  add({d:d(265),t:"Positioning and handling on the stroke unit",ty:"inserv",m:60,tg:["Neuro"],pp:["c"],
+   r:R("How to position people after a stroke so they're comfortable and the weak arm and shoulder are supported, and how to handle the weak arm during transfers.",
+    "I'll check each patient's positioning plan and support the weak arm in every transfer.",
+    "Patients on the stroke unit, and the nurses and assistants who help to position them.")});
+  add({d:d(280),t:"Gait re-education in-service",ty:"inserv",m:60,tg:["Neuro"],pp:["c"],
+   r:R("Ways to fit more walking practice into each session, and how to progress it.","I'll plan more repetitions of walking practice into my sessions.","Patients on the stroke unit.")});
+  add({d:d(296),t:"Reading: national stroke guideline, rehabilitation chapter",ty:"read",m:90,tg:["Neuro"],pp:["r"],
+   r:R("What the guideline says about how much therapy people should have.","I'll plan my week so each patient gets as much therapy as I can give.","Patients on the stroke unit.")});
+  add({d:d(310),t:"Dysphagia awareness e-learning",ty:"elearn",m:60,tg:["Neuro","Mandatory"],
+   r:R("The signs that someone is having trouble swallowing.","I'll check each patient's swallowing recommendations before I offer a drink, and tell the nurse if I see any of these signs.","Patients on the stroke unit.")});
+  add({d:d(325),t:"Supervision with Chloe",ty:"mentor",m:45,tg:["Neuro","Preceptorship"],pre:true,
+   r:R("My first weeks as a newly qualified physiotherapist.","I'll ask for a short debrief after any session I'm unsure about.","My patients, and me.")});
+  add({d:d(340),t:"Trust induction",ty:"course",m:420,tg:["Mandatory"],
+   r:R("How the trust works, and who to go to for what.","I'll keep the list of key contacts with me on the ward.","My patients, and the team.")});
+
+  /* ---------- the person ---------- */
+  const acc=Object.assign({},acct||{},{name:"Sam",last:"Taylor"});
+  const S={acct:acc,role:"rot",band:5,nq:true,
+   about:{rsq:1,jt:"Band 5 rotational physiotherapist",area:"resp",since:mo(4),
+    hist:[{id:"hdemo1",a:"neuro",f:mo(12),t:mo(9),st:"5",w:"rotation",ax:"Stroke unit, Brookvale General"},
+     {id:"hdemo2",a:"msk",f:mo(8),t:mo(5),st:"5",w:"rotation",ax:"MSK outpatients, Brookvale General"},
+     {id:"hdemo3",a:"oth",f:mo(36),t:mo(13),st:"stu",w:"placement",ax:"Physiotherapy degree placements"}],
+    ms:[{id:"mdemo1",d:mo(12),st:"5",from:"stu"}]},
+   rot:"resp",rotDate:d(-60),qualAt:mo(12),
+   cpd:E,
+   /* the inbox: one email waiting to be turned into an entry */
+   drafts:[{id:"drdemo00001",src:"email",t:"Booking confirmed: COPD and pulmonary rehab update",
+    b:{cf:{t:"COPD and pulmonary rehab update",d:d(1),ty:"course",m:240},em:{of:"Learning and development team",fr:"learning@brookvale.example",su:"Booking confirmed: COPD and pulmonary rehab update",
+     tx:"Thank you for booking the COPD and pulmonary rehab update.\nIt runs from 9am to 1pm in the education centre.\nPlease bring your own notes."}},cap:ts(1),op:ts(1)}],
+   drSy:{pend:{}},
+   /* Upcoming: a course to go on */
+   plans:[{id:"pl_demo0001",d:d(-18),t:"COPD and pulmonary rehab update",ty:"course",m:240,tm:"09:00",ask:1,eve:0,tg:["Respiratory"]},
+    {id:"pl_demo0002",d:d(-46),t:"Tracheostomy care competency",ty:"sim",m:120,ask:1,eve:0,tg:["Respiratory"]}],
+   /* the reading list */
+   rdOwn:[{i:"iodemo1",t:"Review article on the active cycle of breathing techniques",a:d(12)},
+    {i:"iodemo2",t:"Department guide to non-invasive ventilation",a:d(20)},
+    {i:"iodemo3",t:"Paper on pulmonary rehabilitation after a hospital stay",a:d(33)}],
+   refs:{it:[],ls:[]},refStyle:"apa",
+   /* the development plan: goals with steps, SWOC and feedback */
+   gr:{gl:[{id:"gdemo1",t:"Lead a short respiratory in-service for the ward team",m:"Session delivered, and feedback collected from the team",by:d(-40),
+      st:[{id:"sd1",t:"Agree a topic with Priya",done:true,dn:d(20)},{id:"sd2",t:"Prepare the slides",done:false},{id:"sd3",t:"Book a date with the ward manager",done:false}],hp:"",sw:["swdemo3"],ev:[],pre:true,done:false,dn:"",oc:"",d:d(60)},
+     {id:"gdemo2",t:"Manage my weekend respiratory caseload with less support",m:"Weekend respiratory competencies signed off",by:d(-20),st:[{id:"sd4",t:"Shadow a Band 6 on two weekend shifts",done:true,dn:d(14)},{id:"sd5",t:"Go through the weekend competencies with Priya",done:false}],hp:"",sw:["swdemo2"],ev:[],pre:true,done:false,dn:"",oc:"",d:d(70)},
+     {id:"gdemo3",t:"Complete the trust manual handling update",m:"",by:"",st:[],hp:"",sw:[],ev:[],pre:false,done:true,dn:d(59),oc:"Done on the trust's update day.",d:d(100)}],
+    sw:[{id:"swdemo1",q:"s",t:"Clear handovers",pil:"clin",d:d(50),ev:[{k:"fb",id:"fbdemo1"}]},
+     {id:"swdemo2",q:"w",t:"Confidence prioritising a busy weekend caseload",pil:"lead",d:d(50),ev:[]},
+     {id:"swdemo3",q:"o",t:"The trust's teaching programme for new staff",pil:"edu",d:d(50),ev:[]},
+     {id:"swdemo4",q:"c",t:"Short staffing at weekends",pil:"lead",d:d(50),ev:[]}],
+    fb:[{id:"fbdemo1",d:d(52),who:"Hannah Brooks, Band 6 physiotherapist",rel:"peer",ctx:"Working together on the respiratory ward",txt:"What you do well: clear handovers and a calm manner with families. To work on: speaking up sooner in MDT meetings.",ph:[]},
+     {id:"fbdemo2",d:d(95),who:"Self-recorded after supervision",rel:"sup",ctx:"",txt:"Good progress with outcome measures. Keep building confidence with complex discharges.",ph:[]}],
+    sn:[],rq:[]},
+   /* this year's appraisal, in progress */
+   ap:{k:"eng",from:d(300),on:d(-35),apr:"Tom Fletcher",aprr:"Band 7 physiotherapist"},
+   apPast:[],apTpl:[],
+   /* the HCPC audit pack, part-built */
+   hc:{prof:"Physiotherapist",name:"Sam Taylor",no:"",from:d(365*2),to:d(0),reg:mo(12),regFrom:mo(12),lsk:"first",ls:d(340),prior:false,setUp:1,
+    hist:"I am a Band 5 rotational physiotherapist at a large acute trust. In my first year I have worked on the stroke unit, in MSK outpatients and now on the respiratory ward. I assess and treat adults on the wards and in clinic, help to teach students on placement, and take part in the weekend rota with a senior physiotherapist to call on.",
+    stmt:"",pick:[],ev:{},gap:{},done:{}},
+   /* preceptorship: the last month of 12, with every review point so far done and the final review to come */
+   pre:{start:d(340),len:12,who:"Priya Shah",pr:[{id:"prdemo1",n:"Priya Shah",r:"Band 7 physiotherapist",o:TRUST,f:d(340),t:""}],
+    ms:{w1:d(335),m1:d(310),m3:d(250),m6:d(160),m9:d(68)},so:{m1:{by:"Priya Shah",d:d(309)},m3:{by:"Priya Shah",d:d(249)},m6:{by:"Priya Shah",d:d(159)},m9:{by:"Priya Shah",d:d(67)}},gl:[],
+    mt:[{id:"mtdemo1",d:d(335),m:60,wi:"Priya Shah",rv:"w1",n:"Initial meeting. Went through the trust preceptorship pack and agreed an hour of protected time each month.",ac:[{id:"acd1",t:"Book onto the preceptorship study days",done:true,dn:d(300)}]},
+     {id:"mtdemo2",d:d(310),m:60,wi:"Priya Shah",rv:"m1",n:"4-week review. Settling in on the stroke unit.",ac:[]},
+     {id:"mtdemo3",d:d(250),m:60,wi:"Priya Shah",rv:"m3",n:"3-month review. Talked about moving to MSK outpatients and what I want from it.",ac:[]},
+     {id:"mtdemo5",d:d(160),m:60,wi:"Priya Shah",rv:"m6",n:"6-month review. Settled in MSK outpatients. Agreed goals for the respiratory rotation.",ac:[]},
+     {id:"mtdemo6",d:d(68),m:60,wi:"Priya Shah",rv:"m9",n:"9-month review. Settling in on the respiratory ward. Talked about the weekend competencies and an in-service for the ward team.",ac:[]},
+     {id:"mtdemo4",d:d(40),m:60,wi:"Priya Shah",n:"Monthly catch-up. Planned the in-service for the ward team.",nx:d(-12),ac:[{id:"acd2",t:"Agree a date for the in-service",done:false}]}]},
+   preTools:true,hcTools:true,pre466:1,
+   /* progress and medals: a year of CPD */
+   xp2:0,achInit:d(340),achHello:0,achQ:[],celeb:"quiet",
+   capIntro:1,tourDone:1,s2done:1,
+   /* the sample's own settings: nothing here reaches the person's account */
+   pzLogged:1};
+  return S};
+
+ /* two pictures for the sample's photos: a certificate and a page of notes, drawn here (no real logos or names) */
+ const svg=(w,h,body)=>"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`);
+ window.PZ_DEMO_PHOTOS={
+  phdemo0000001:svg(800,566,`<rect width="800" height="566" fill="#fbf8f1"/><rect x="24" y="24" width="752" height="518" fill="none" stroke="#0a1f3d" stroke-width="3"/><rect x="36" y="36" width="728" height="494" fill="none" stroke="#c9a54a" stroke-width="1.5"/>
+   <text x="400" y="140" text-anchor="middle" font-family="Georgia,serif" font-size="44" fill="#0a1f3d">Certificate of attendance</text>
+   <text x="400" y="215" text-anchor="middle" font-family="Georgia,serif" font-size="22" fill="#45526a">This is to certify that</text>
+   <text x="400" y="275" text-anchor="middle" font-family="Georgia,serif" font-size="36" fill="#0a1f3d">Sam Taylor</text>
+   <text x="400" y="335" text-anchor="middle" font-family="Georgia,serif" font-size="22" fill="#45526a">completed the Basic life support update</text>
+   <text x="400" y="440" text-anchor="middle" font-family="Georgia,serif" font-size="18" fill="#45526a">Brookvale Hospitals NHS Trust · Learning and development</text>`),
+  phdemo0000002:svg(600,800,`<rect width="600" height="800" fill="#ffffff"/>${Array.from({length:22},(x,i)=>`<line x1="40" x2="560" y1="${110+i*30}" y2="${110+i*30}" stroke="#d5dce6"/>`).join("")}
+   <text x="40" y="80" font-family="Georgia,serif" font-size="30" fill="#0a1f3d">Manual handling update</text>
+   <text x="40" y="132" font-family="Georgia,serif" font-size="20" fill="#45526a">Notes: check the plan before every transfer.</text>
+   <text x="40" y="192" font-family="Georgia,serif" font-size="20" fill="#45526a">Hoist and sling: check both before every use.</text>
+   <text x="40" y="252" font-family="Georgia,serif" font-size="20" fill="#45526a">Slide sheets: as the handling plan says.</text>`)};
+})();
+
+/* ---------- v636: Tour and guides (owner's brief, 12 Dec 2026 16:09; design/briefs/2026-12-12-tour-and-guides/; STYLE.md
+   "Tour and guides"). Switched on by PZ_TG (patch593a). Portfolio only.
+   1. The page (Settings, Help, "Tour and guides"): The full demo (Start the demo, Carry on from Chapter N), How-to guides
+      (search, the six most used, All N guides by topic) and the twelve Chapters (Seen, Carry on here). Computer: the demo
+      and guides on the left, the chapters on the right. Which chapters have been seen and where to carry on are kept
+      with the account (S.tgSeen "1,2,3", S.tgAt 4; the settings group).
+   2. The demo runs on a sample portfolio (pz_demo_sample.js). The person's own portfolio is put aside in memory and
+      comes back exactly as it was. While the demo runs nothing is written anywhere: this device's storage
+      (localStorage, sessionStorage, the photo store) refuses every write, nothing syncs, and no request reaches
+      Phyzly's server or any other. A reload opens their own portfolio (nothing of the demo was ever stored). Things
+      that would reach outside Phyzly say "Not in the demo".
+   3. Twelve chapters of stops on the real screens, each with one part lit; the Demo pill on every screen (Exit demo);
+      Chapters (a sheet on a phone, the 520px dialog on a computer); the end of a chapter; trying things (the card steps
+      aside to "Back to the tour"); Escape, Exit or Exit demo leave at once, back to where the demo was started.
+   4. How-to guides: a page each (how long, How to do it, one button to the real screen, Show me in the demo, Related).
+   ---------- */
+(function(){
+ if(window.PZ_ONLY!=="portfolio"||!window.PZ_TG)return;
+ const A=()=>document.getElementById("app"),$=id=>document.getElementById(id);
+ const DK=()=>{try{return matchMedia("(min-width:1024px)").matches}catch(e){return false}};
+ const RM=()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches||(window.__pzNoAnim===true&&!window.__pzAnimOn)}catch(e){return false}};
+ const E2=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const wait=ms=>new Promise(r=>setTimeout(r,RM()?Math.min(ms,120):ms));
+ const vis=e=>!!(e&&e.getClientRects().length&&getComputedStyle(e).visibility!=="hidden");
+ const SV=(d,n,w)=>`<svg width="${n||20}" height="${n||20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||1.9}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
+ const IC={list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',play:'<path d="M7 5l12 7-12 7z"/>',tick:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',chev:'<path d="M9 6l6 6-6 6"/>',
+  search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',cam:'<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  mail:'<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/>',chat:'<path d="M5 18.5V6.5A1.5 1.5 0 016.5 5h11A1.5 1.5 0 0119 6.5v8a1.5 1.5 0 01-1.5 1.5H9z"/>',
+  flag:'<path d="M6 21V4h10l-2 4 2 4H6"/>',out:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/>',
+  shield:'<path d="M12 3l7 3v5.5c0 4.3-2.9 7.7-7 9.5-4.1-1.8-7-5.2-7-9.5V6z"/>',plus:'<path d="M12 5v14M5 12h14"/>',book:'<path d="M5 4h11a2 2 0 012 2v14H7a2 2 0 01-2-2z"/><path d="M5 18a2 2 0 012-2h11"/>',
+  pen:'<path d="M4 20l4-1 11-11-3-3L5 16z"/>',tag:'<path d="M4 4h7l9 9-7 7-9-9z"/><circle cx="8.5" cy="8.5" r="1.3"/>',renew:'<path d="M20 11a8 8 0 00-14.5-4.5M4 4v3h3M4 13a8 8 0 0014.5 4.5M20 20v-3h-3"/>',
+  target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/>',grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',up:'<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',
+  pause:'<path d="M9 5v14M15 5v14"/>',bell:'<path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 004 0"/>',swap:'<path d="M4 8h13l-3-3M20 16H7l3 3"/>',inbox:'<path d="M4 13l2.5-7h11l2.5 7v6H4zM4 13h5l1.2 2h3.6l1.2-2h5"/>'};
+ const say=m=>{try{let r=$("pzdmlive");if(!r){r=document.createElement("div");r.id="pzdmlive";r.setAttribute("role","status");r.setAttribute("aria-live","polite");r.className="pzdmsr";document.body.appendChild(r)}r.textContent="";setTimeout(()=>{r.textContent=m},60)}catch(e){}};
+ const msg=m=>{try{toast(m)}catch(e){}say(m)};
+
+ /* ================= the chapters and their stops =================
+    Each stop: t (title), d (words), go (the screen: sync or async), s (what to light: an element or a list). The words
+    are written in the voice of the earlier tour (short, plain, UK English, no emoji). */
+ const q=(sel,root)=>{const L=[...(root||document).querySelectorAll(sel)].filter(vis);return L[0]||null};
+ const qa=(sel,root)=>[...(root||document).querySelectorAll(sel)].filter(vis);
+ const btnT=(re,sel)=>qa(sel||"#app button,#app a,#app [role=button]").find(b=>re.test((b.textContent||"").replace(/\s+/g," ").trim()))||null;
+ /* the card or group a heading belongs to */
+ const CARD=".nvfl,.inscard,.grc,.grq,.prsec,.lvk,.s2card,.aucard,.card,.ap2c,.pf2c,.mgrp,.cfc,.pzupcard,section";
+ const head=(re,sel)=>qa(sel||"#app h1,#app h2,#app h3,#app .sec,#app .mgh,#app [role=heading],#app .cfl,#app .pzlh,#app .grh2").find(h=>re.test((h.textContent||"").replace(/\s+/g," ").trim()))||null;
+ const cardOf=(re,sel)=>{const h=head(re,sel);if(!h)return null;const c=h.closest(CARD);return c&&c!==A()&&c.getBoundingClientRect().height<window.innerHeight*1.6?c:h};
+ const secRun=(re,max)=>{const h=head(re,"#app .sec,#app .mgh,#app h2,#app h3");if(!h)return [];const o=[h];let n=h.nextElementSibling;while(n&&!n.matches(".sec,.mgh,h2,h3")&&o.length<(max||3)){o.push(n);n=n.nextElementSibling}return o};
+ const row=id=>{const r=$(id);return r&&vis(r)?r:null};
+ const band=()=>q("#app .nvband");
+ const figs=()=>{const b=band();if(!b)return null;const f=qa(".pzfg,.cstrip,.pzst,.pzfgs",b);return f.length?f:null};
+ /* the screens */
+ const reset=()=>{try{document.querySelectorAll(".ifbg").forEach(e=>e.remove())}catch(e){}try{if(window.qaClose)qaClose()}catch(e){}try{const m=$("qamenu");if(m&&!m.hidden){const b=$("qaplus");if(b&&b.getAttribute("aria-expanded")==="true")b.click()}}catch(e){}
+  try{const d=$("rpov");if(d&&window.rpClose)rpClose()}catch(e){}try{window.pzSettings=false;window.meSub=null;if(typeof abOn!=="undefined")abOn=false;if(typeof pzlPg!=="undefined")pzlPg=null}catch(e){}
+  try{if(typeof grf!=="undefined")grf=null}catch(e){}};
+ const goForm=keep=>{if(keep&&typeof cf!=="undefined"&&cf&&cp.v==="form"&&!cf.id)return;reset();cf=null;cp.v="list";cpdNew()};
+ const goHome=()=>{reset();cf=null;cp.v="list";cp.x="cpd";tab="cpd";pf="home";home()};
+ const goLog=()=>{reset();cf=null;cp.v="list";cp.x="cpd";tab="cpd";pf="cpd";home()};
+ const goMe=()=>{reset();cf=null;cp.v="list";tab="me";home()};
+ const goSet=()=>{reset();cf=null;cp.v="list";pzSetOpen()};
+ const go=f=>()=>{reset();cf=null;cp.v="list";f()};
+ const SAMPLE_ID=()=>{const E=(S.cpd||[]).filter(e=>e.r&&e.r.l)[0];return E?E.id:null};
+ const NEEDS=()=>{const E=(S.cpd||[]).find(e=>!e.pre&&e.r&&!e.r.l&&!e.r.c&&!e.r.b);return E?E.id:null};
+ const openPlus=async()=>{const b=$("qaplus");if(b&&b.getAttribute("aria-expanded")!=="true"){b.click();await wait(350)}};
+
+ const CH=[
+  {t:"Getting around",sub:"Portfolio, CPD log, Profile and the + button",stops:[
+   {t:"Your Portfolio",d:"The front page of Phyzly. Your CPD log, what's coming up, your progress and every tool, in one place.",go:goHome,s:()=>cardOf(/^CPD log$/)||band()},
+   {t:"Your CPD log",d:"Every entry you've logged, newest first, grouped by month. Tap one to open it.",go:goLog,s:()=>qa("#app .mhd,#app .cpmh,#app h2").filter(h=>/20\d\d$/.test(h.textContent.trim())).slice(0,1).concat(qa("#app .cprow,#app .swr,#app [onclick^=swTap]").slice(0,3))},
+   {t:"Profile",d:"Your details, career history, progress and medals. Settings is here too, for your tools, reminders, account and help.",go:goMe,s:()=>q("#pzpf .pzpfcol")||q("#pzpf")},
+   {t:"The + button",d:"Add an entry, snap a certificate, talk a reflection through or plan a course. It's on every page.",go:goLog,s:()=>row("qaplus")},
+   {t:"Quick ref and Message Phyzly",d:"At the top of every page. Quick ref has dermatomes, myotomes, reflexes and scales. Message Phyzly reaches us with a question or an idea.",go:goHome,s:()=>qa("#app .tr>.icb:not(.pzacb)").filter(b=>/qrOpen|rpOpen/.test(b.getAttribute("onclick")||""))}]},
+  {t:"Your CPD log",sub:"Search, tags, and entries waiting for a reflection",stops:[
+   {t:"Your figures",d:"Hours and entries in the last 12 months, and how many entries still need a reflection.",go:goLog,s:()=>figs()||band()},
+   {t:"Finding things",d:"Search titles and reflections, change the order, or show one tag at a time.",go:goLog,s:()=>{const i=q("#app input[type=search],#app .cpq input,#app input[placeholder*=Search]");if(!i)return null;return i.closest(".pzlc,.cpqw,.pzwc")||i.parentElement}},
+   {t:"Needs a reflection",d:"An entry without a reflection says so. Add one when you have a minute: an audit asks for it.",go:goLog,s:()=>qa("#app [onclick^=swTap],#app .cprow").find(r=>/Add reflection/.test(r.textContent))||null},
+   {t:"An entry, opened",d:()=>DK()?"Everything about one entry: the reflection, evidence and tags. Edit changes any of it, or adds the date a certificate runs out.":"Tap an entry to open it. Change anything, add evidence or a reflection, then save.",go:async()=>{goLog();await wait(250);const id=SAMPLE_ID();if(id)cpdEdit(id)},s:()=>q("#app .dkr")||[q("#app .cftyr"),q("#app .cffwh")].filter(Boolean)}]},
+  {t:"Adding CPD",sub:"Kinds of CPD, dates, tags, references and saving",stops:[
+   {t:"Title, kind, date and time",d:"Give it a short title and choose the kind of CPD. The date is today unless you change it; add how long it took.",go:()=>goForm(true),s:()=>[row("cf-t"),row("cfr-ty"),row("cf-d")].filter(Boolean)},
+   {t:"Tags",d:"Tag entries by area, course or anything you like, so you can find them together later.",go:()=>goForm(true),s:()=>row("cfr-tg")},
+   {t:"References",d:"Paste a link or a DOI and Phyzly finds the details, in the style you choose.",go:()=>goForm(true),s:()=>row("cfr-ref")||cardOf(/^Add a reference/)},
+   {t:"Preceptorship and pillars",d:"Mark an entry as part of your preceptorship, and say which pillars of practice it covers: clinical, leadership, education and research.",go:()=>goForm(true),s:()=>[row("cfr-pre"),row("cfr-pp")].filter(Boolean)},
+   {t:"Saving",d:"Save entry puts it in your log. It counts towards your audit pack and can be exported. Try it: in the demo nothing is kept.",go:()=>goForm(true),s:()=>btnT(/^Save entry$/)||q("#cfbar .go")}]},
+  {t:"Reflecting",sub:"Reflection models, and Talk it through",stops:[
+   {t:"Prompts and models",d:"Answer three short prompts. A few lines is enough. Change model offers Gibbs, Kolb, and What? So what? Now what?",go:()=>goForm(true),s:()=>{const h=head(/^Reflection/,"#app .cfl,#app .cfch");if(!h)return null;const o=[h];const L=qa("#app textarea").slice(0,3);return o.concat(L)}},
+   {t:"Talk it through",d:"Say your reflection out loud, or type it, and Phyzly sorts your own words under the model's headings. You check it before anything is saved. It isn't used in the demo.",go:()=>goForm(true),s:()=>btnT(/Talk it through/)||btnT(/^Change model$/)},
+   {t:"Adding a reflection later",d:"Short of time? Log it now and reflect later. Your Portfolio shows how many entries are waiting.",go:goHome,s:()=>btnT(/need(s)? a reflection/)}]},
+  {t:"Evidence and helpers",sub:"Photos, drafting from photos, your inbox",stops:[
+   {t:"Photos and files",d:"Add photos of certificates and notes, or PDFs, as evidence. They stay with the entry.",go:()=>goForm(true),s:()=>row("cfr-ph")},
+   {t:"Drafting from photos",d:"Add a photo of a certificate or your notes and Phyzly drafts the entry for you to check. It isn't used in the demo.",go:async()=>{goLog();await wait(250);await openPlus()},s:()=>qa("#qamenu button,#qamenu [role=menuitem]").find(b=>/photo/i.test(b.textContent))||q("#qamenu")},
+   {t:"Your inbox",d:"Things sent to Phyzly, and entries you haven't finished, wait here until you're ready to log them.",go:goLog,s:()=>cardOf(/^Inbox/)||q("#app .pzdrl,#app .pzdr,#app #pzdrs")},
+   {t:"Capture from anywhere",d:"Your own Phyzly email address. Forward a certificate or a course email and it lands in your inbox.",go:goSet,s:()=>row("pzcaprow")}]},
+  {t:"Planning ahead",sub:"Upcoming courses, renewals, your reading list",stops:[
+   {t:"Upcoming",d:"What's next: courses you've planned, certificates to renew, review points and your appraisal date.",go:goHome,s:()=>cardOf(/^Upcoming$/)},
+   {t:"Planning a course",d:"Give a new entry a date after today and it becomes a plan. Phyzly can remind you the day before and ask how it went.",go:go(()=>{tab="cpd";pf="up";home()}),s:()=>qa("#app button,#app .pzupr,#app li").find(r=>/COPD and pulmonary rehab/.test(r.textContent)&&r.getBoundingClientRect().height<160)||null},
+   {t:"A certificate renewal",d:"Add the date a certificate runs out and choose a reminder 1, 2 or 3 months before. It shows here until then.",go:go(()=>{tab="cpd";pf="up";home()}),s:()=>qa("#app button,#app .pzupr,#app li").find(r=>/Manual handling|runs out|renew/i.test(r.textContent)&&r.getBoundingClientRect().height<160)||null},
+   {t:"Your reading list",d:"Things to read later, from your entries or your own list. Log one when you've read it.",go:go(()=>{tab="cpd";pf="home";home();rdOpen("home")}),s:()=>q("#app .rdl,#app .rdlist")||cardOf(/To read|Reading list/)}]},
+  {t:"Development plan",sub:"Goals, the action plan, SWOC and feedback",stops:[
+   {t:"Your goals",d:"What you're working towards, each with a date to aim for.",go:go(()=>{openGr("pl");grTab("pl")}),s:()=>qa("#app .grgl,#app .grg,#app [onclick^=grGl]").slice(0,2)},
+   {t:"The action plan",d:"Each goal has its steps. Tick them off as you go, and see what's next across all your goals.",go:go(()=>{openGr("pl");grTab("pl")}),s:()=>cardOf(/^(Next steps|Action plan|Up next)/)||qa("#app .grst,#app [onclick*=grSt]").slice(0,3)},
+   {t:"SWOC",d:"Your strengths, where you're growing, opportunities and challenges. Link a point to feedback or an entry as evidence.",go:go(()=>{openGr("sw");grTab("sw")}),s:()=>q("#app .grm")},
+   {t:"Feedback",d:"Keep feedback from colleagues, or ask someone with a link so they can write it themselves. Links aren't sent in the demo.",go:go(()=>{openGr("fb");grTab("fb")}),s:()=>[q("#app .grget")].concat(qa("#app .grfbr").slice(0,2)).filter(Boolean)}]},
+  {t:"Appraisals",sub:"Your questions, the pack, finish and file",stops:[
+   {t:"Setting one up",d:"Choose the kind of appraisal, the period it covers, the date and your appraiser. Phyzly gathers your CPD for that period.",go:go(()=>apHome()),s:()=>row("apcont")},
+   {t:"Your notes",d:"Write your notes on the year, question by question, in your own time. They go into your pack.",go:go(()=>{apHome();apGo2("edit")}),s:()=>row("apnotes")},
+   {t:"The pack",d:"Your CPD, feedback, SWOC, goals and pillars for the period, gathered for you and ready to share with your appraiser.",go:go(()=>{apHome();apGo2("edit")}),s:()=>[q("#app .ap2port")].filter(Boolean)},
+   {t:"Finish and file",d:"After the meeting, add the date and the objectives you agreed. Each becomes a goal, and the appraisal is kept with your past ones.",go:go(()=>{apHome();apGo2("edit")}),s:()=>row("ap2r-m-fin")}]},
+  {t:"HCPC audit pack",sub:"How ready you are, and building your profile",stops:[
+   {t:"How ready you are",d:"What an HCPC audit asks for, and where you stand on each part. A gap is allowed: you just explain it.",go:go(()=>hcLand()),s:()=>q("#app .aucard")},
+   {t:"Summary of practice",d:"What you do and who for, in a few lines. It starts your CPD profile.",go:go(()=>openHc()),s:()=>q('#app [onclick^="openHc(\'hist\')"]')},
+   {t:"Activities and the standards",d:"Choose the activities that best show your CPD, and say how they meet the HCPC's standards.",go:go(()=>openHc()),s:()=>qa('#app [onclick^="openHc(\'pick\')"],#app [onclick^="openHc(\'stmt\')"]')},
+   {t:"Evidence",d:"Add evidence for each activity. Phyzly puts the pack together in the HCPC's order, ready to send if you're picked.",go:go(()=>openHc()),s:()=>q('#app [onclick^="openHc(\'ev\')"]')}]},
+  {t:"Preceptorship",sub:"Review points, meetings and goals",stops:[
+   {t:"Review points",d:"Your programme's review points, with who signed each one off and when the next one is due.",go:go(()=>{tab="cpd";pf="pre";pe=null;home();try{preFlt("rv")}catch(e){}}),s:()=>q("#app .prprog")},
+   {t:"Meetings",d:"Log each meeting with your preceptor: what you talked about and the actions you agreed.",go:go(()=>{tab="cpd";pf="pre";pe=null;home();try{preFlt("mt")}catch(e){}}),s:()=>q("#app .prprog")},
+   {t:"Goals",d:"Your preceptorship goals, which are in your development plan too, so nothing is kept twice.",go:go(()=>{tab="cpd";pf="pre";pe=null;home();try{preFlt("all")}catch(e){}}),s:()=>q("#app .prgoals")}]},
+  {t:"Progress and rewards",sub:"Levels, your streak, medals, breaks, Insights",stops:[
+   {t:"Your progress",d:"Logging CPD earns XP and takes you up the levels. How you earn XP is on the same page.",go:go(()=>{tab="cpd";pf="xp";home()}),s:()=>q("#app .lvlv")},
+   {t:"Your week streak",d:"Weeks with at least one entry. The last 12 weeks show here, with your longest streak.",go:go(()=>{tab="cpd";pf="xp";home()}),s:()=>q("#app .lvsk")},
+   {t:"Medals",d:"Medals for what you've done: your first entry, hours in a year, reflections and more.",go:go(()=>pzAchOpen()),s:()=>q("#app .pzach-c")},
+   {t:"Taking a break",d:"On leave? A leave token pauses a week: your streak holds and picks up when you're back.",go:go(()=>{tab="cpd";pf="xp";home()}),s:()=>btnT(/leave token/i)||q("#app .lvsk")},
+   {t:"Insights",d:"The mix of your learning over the last 12 months, and how it's changing.",go:go(()=>pzInsOpen()),s:()=>q("#app .insc,#app .pzins")||cardOf(/Mix of learning/)}]},
+  {t:"Profile and settings",sub:"Your details, reminders, exporting, your account",stops:[
+   {t:"Your details",d:"Your role, band, job title, trust, rotation and HCPC registration. They fill in your packs for you.",go:go(()=>abGo()),s:()=>q("#app .abf,#app form")||cardOf(/Band|Your role/)},
+   {t:"Career history",d:"Your rotations, posts and placements, with their dates. Your CPD lines up with each one.",go:go(()=>crGo()),s:()=>q("#app .crl,#app .crlist")||cardOf(/(Now|History|Career)/)},
+   {t:"Reminders and the weekly wrap-up",d:"Choose the days and time for a nudge to log, and a weekly wrap-up of what you've done. Reminders aren't changed in the demo.",go:goSet,s:()=>qa("#app .mrow").find(r=>/Remind/.test(r.textContent))||null},
+   {t:"Celebrations and sound",d:"Full celebrations, or just a note after each save. Sound and vibration can go off too.",go:goSet,s:()=>qa("#app .mrow").filter(r=>/(Sound|Vibra|Cele)/.test(r.textContent.replace(/­/g,"")))},
+   {t:"Export everything and Import",d:"Export your log as a PDF, Excel, CSV or text, or bring in CPD you've kept elsewhere. Nothing is exported in the demo.",go:go(()=>{tab="cpd";pf="cpd";cp.x="cpd";cp.v="export";home()}),s:()=>{const h=head(/^Format$/);const L=qa('#app [onclick^="cp.xp.fmt"]');return h||L.length?[h].concat(L).filter(Boolean):band()}},
+   {t:"Message Phyzly, Updates and your account",d:"Message Phyzly, see Updates, and manage your account: email, back-up, signing out and deleting it.",go:goSet,s:()=>qa("#app .mrow").filter(r=>/^(Message Phyzly|Updates|Account)/.test(r.textContent.trim()))}]}];
+ const NCH=CH.length;
+ /* ================= the guides ================= */
+ const G=[
+  {id:"photo",t:"Add a certificate from a photo",min:1,ic:"cam",tp:"Adding CPD",steps:["Tap the <b>+</b> button, then <b>Add a photo</b>.","Take a photo of the certificate, or choose one you already have.","Phyzly drafts the entry from it. Check the title, the date and the kind of CPD.","Add a reflection if you like, then tap <b>Save entry</b>."],cta:["Open your CPD log",()=>{goLog()}],demo:[4,1],rel:["email","entry","inbox"]},
+  {id:"email",t:"Send things to Phyzly by email",min:2,ic:"mail",tp:"Evidence and your inbox",steps:["In Settings, open <b>Capture from anywhere</b>. Your own Phyzly address is at the top.","Copy it, or save it in your contacts as “Phyzly”.","Forward a certificate, a course booking or an email with the slides to that address.","It waits in the inbox on your CPD log. Open it and turn it into an entry."],cta:["Open Capture from anywhere",()=>{reset();pzCapOpen()}],demo:[4,3],rel:["photo","inbox","entry"]},
+  {id:"talk",t:"Talk a reflection through",min:2,ic:"chat",tp:"Adding CPD",steps:["Start a new entry, or open one that needs a reflection and tap <b>Edit</b>.","Under Reflection, tap <b>Talk it through</b>.","Say what happened and what you learnt, or type it. Leave out anything that could identify a patient.","Phyzly sorts your own words under the model's headings. Read them, change anything, then save the entry."],cta:["Add an entry",()=>{goForm(false)}],demo:[3,1],rel:["model","entry","photo"]},
+  {id:"plan",t:"Plan a course and get reminded",min:1,ic:"flag",tp:"Planning",steps:["Tap the <b>+</b> button, then <b>Add entry</b>.","Give it a title and choose the kind of CPD.","Set the date to the day of the course. A date after today makes it a plan.","Under Reminders, choose <b>Remind me the day before</b> or <b>Ask me how it went</b>, then tap <b>Save as planned</b>.","It shows in Upcoming. After the day, tap <b>Log it</b> to make it an entry."],cta:["Open Upcoming",()=>{reset();cf=null;cp.v="list";tab="cpd";pf="up";home()}],demo:[5,1],rel:["renew","entry","rem"]},
+  {id:"fb",t:"Ask a colleague for feedback",min:2,ic:"out",tp:"Development plan and appraisals",steps:["On your Portfolio, open <b>Development plan</b>, then <b>Feedback</b>.","Tap <b>Ask someone for feedback</b>.","Add who you're asking and what it's about, then share the link with them.","Their feedback comes back to your development plan. Until then it's under <b>Waiting for an answer</b>."],cta:["Open Feedback",()=>{reset();cf=null;cp.v="list";openGr("fb");try{grTab("fb")}catch(e){}}],demo:[6,3],rel:["swoc","goal","apprep"]},
+  {id:"hcpc",t:"Get ready for an HCPC audit",min:3,ic:"shield",tp:"HCPC audit",steps:["On your Portfolio, open <b>HCPC audit pack</b>. Audit readiness shows where you stand.","Write your summary of practice: what you do and who for.","Choose the activities that best show your CPD, and say how they meet the standards.","Add evidence for each one. Phyzly puts the pack together in the HCPC's order."],cta:["Open the HCPC audit pack",()=>{reset();cf=null;cp.v="list";hcLand()}],demo:[8,0],rel:["entry","ref","export"]},
+  {id:"entry",t:"Add a CPD entry",min:1,ic:"plus",tp:"Adding CPD",steps:["Tap the <b>+</b> button, then <b>Add entry</b>.","Give it a title, then choose the kind of CPD.","Check the date, and add how long it took.","Answer the reflection prompts. A few lines is enough.","Tap <b>Save entry</b>."],cta:["Add an entry",()=>{goForm(false)}],demo:[2,0],rel:["photo","talk","ref"]},
+  {id:"model",t:"Change the reflection model",min:1,ic:"pen",tp:"Adding CPD",steps:["Start a new entry, or open one and tap <b>Edit</b>.","Under Reflection, tap <b>Change model</b>.","Choose the model you want: three simple questions, Gibbs, Kolb, or What? So what? Now what?","Its prompts replace the old ones. Write your reflection, then save the entry."],cta:["Add an entry",()=>{goForm(false)}],demo:[3,0],rel:["talk","entry","ref"]},
+  {id:"inbox",t:"Turn an inbox item into an entry",min:1,ic:"inbox",tp:"Evidence and your inbox",steps:["Open your CPD log. Things waiting to be logged are in the inbox.","Open one. If it came by email, what was sent shows above the fields.","Check the title, the date and the kind of CPD, and add a reflection.","Tap <b>Save entry</b>. Nothing is logged until you do."],cta:["Open your CPD log",()=>{goLog()}],demo:[4,2],rel:["email","photo","entry"]},
+  {id:"ref",t:"Add a reference to an entry",min:1,ic:"book",tp:"Adding CPD",steps:["Start a new entry, or open one and tap <b>Edit</b>.","Under <b>Add a reference</b>, paste a link or a DOI and tap <b>Find details</b>, or type it and tap <b>Add it as typed</b>.","Check what Phyzly found, and change anything that looks wrong.","Save the entry. References show in your reference style, which you can change in Settings."],cta:["Add an entry",()=>{goForm(false)}],demo:[2,2],rel:["entry","model","hcpc"]},
+  {id:"renew",t:"Set a renewal date for a certificate",min:1,ic:"renew",tp:"Planning",steps:["Open the entry with the certificate and tap <b>Edit</b>.","Tap <b>Certificate runs out</b> and choose the date.","Choose when to be reminded: 1, 2 or 3 months before.","Save the entry. The date shows in Upcoming until then."],cta:["Open Upcoming",()=>{reset();cf=null;cp.v="list";tab="cpd";pf="up";home()}],demo:[5,2],rel:["plan","photo","rem"]},
+  {id:"goal",t:"Set a goal and its steps",min:2,ic:"target",tp:"Development plan and appraisals",steps:["On your Portfolio, open <b>Development plan</b>.","Tap <b>Add a goal</b>. Write what you want to achieve, and when by.","Add the steps that will get you there.","Tick each step as you do it. Your next steps show at the top of the plan."],cta:["Open your development plan",()=>{reset();cf=null;cp.v="list";openGr("pl");try{grTab("pl")}catch(e){}}],demo:[6,0],rel:["swoc","fb","apfile"]},
+  {id:"swoc",t:"Fill in your SWOC",min:2,ic:"grid",tp:"Development plan and appraisals",steps:["On your Portfolio, open <b>Development plan</b>, then <b>SWOC</b>.","Under each heading, tap <b>Add</b>: strengths, where you're growing, opportunities and challenges.","Link a point to feedback or an entry as evidence, if you have some.","Your SWOC goes into your appraisal pack."],cta:["Open your SWOC",()=>{reset();cf=null;cp.v="list";openGr("sw");try{grTab("sw")}catch(e){}}],demo:[6,2],rel:["goal","fb","apprep"]},
+  {id:"apprep",t:"Prepare for an appraisal",min:3,ic:"doc",tp:"Development plan and appraisals",steps:["On your Portfolio, open <b>Appraisals</b>, then <b>Start an appraisal</b>.","Choose which appraisal it is, the period it covers and, if you know them, the date and your appraiser. Tap <b>Start appraisal</b>.","Answer the questions about your year. Your CPD for the period is gathered for you.","Open the pack to see everything together, ready for the meeting."],cta:["Open Appraisals",()=>{reset();cf=null;cp.v="list";apHome()}],demo:[7,0],rel:["apfile","swoc","fb"]},
+  {id:"apfile",t:"Finish and file an appraisal",min:1,ic:"doc",tp:"Development plan and appraisals",steps:["After the meeting, open <b>Appraisals</b>.","Tap <b>Finish and file</b>.","Add the date it happened and the objectives you agreed, one per line. Each becomes a goal in your development plan.","File it. It's kept with your past appraisals."],cta:["Open Appraisals",()=>{reset();cf=null;cp.v="list";apHome()}],demo:[7,3],rel:["apprep","goal","export"]},
+  {id:"export",t:"Export your log",min:1,ic:"dl",tp:"Your account and settings",steps:["Open your CPD log, then the menu at the top (<b>…</b>).","Choose <b>Export my log</b>.","Choose the period, and a type of CPD or a tag if you only want some.","Choose PDF, Excel, CSV or text, then create the file."],cta:["Open Export",()=>{reset();cf=null;tab="cpd";pf="cpd";cp.x="cpd";cp.v="export";home()}],demo:[11,4],rel:["import","hcpc","apfile"]},
+  {id:"import",t:"Import CPD from a spreadsheet",min:2,ic:"up",tp:"Your account and settings",steps:["Open your CPD log, then the menu at the top (<b>…</b>).","Choose <b>Import existing CPD</b>.","Choose your Excel or CSV file, or paste a table.","Check what Phyzly found in each column, then bring the entries in."],cta:["Open your CPD log",()=>{goLog()}],demo:[11,4],rel:["export","entry","photo"]},
+  {id:"break",t:"Take a break without losing your streak",min:1,ic:"pause",tp:"Your account and settings",steps:["On your Portfolio, tap your streak to open <b>Your progress</b>.","Under Week streak, tap <b>Use a leave token for this week</b>, then confirm.","The week is paused: your streak holds but doesn't go up.","Log something that week after all and the token comes back."],cta:["Open Your progress",()=>{reset();cf=null;cp.v="list";tab="cpd";pf="xp";home()}],demo:[10,3],rel:["rem","entry","plan"]},
+  {id:"rem",t:"Change when your reminders come",min:1,ic:"bell",tp:"Your account and settings",steps:["Open <b>Settings</b>, then <b>Reminders</b>.","Choose the days, and the time for each one.","Choose which reminders you want, such as the weekly wrap-up.","Tap <b>Turn on reminders</b> if they're off. Your phone or computer asks to allow notifications."],cta:["Open Settings",()=>{goSet()}],demo:[11,2],rel:["plan","renew","break"]},
+  {id:"rot",t:"Move to your next rotation",min:1,ic:"swap",tp:"Your account and settings",steps:["In Profile, open <b>Your details</b>.","Change <b>Current rotation</b> to your new one, and the month it started.","Your last rotation goes into your Career history with its dates.","Check Career history in Profile, and add anything that's missing."],cta:["Open Your details",()=>{reset();cf=null;cp.v="list";abGo()}],demo:[11,0],rel:["entry","goal","rem"]}];
+ const GID=Object.fromEntries(G.map(g=>[g.id,g]));
+ const MOST=["photo","email","talk","plan","fb","hcpc"];
+ const TOPICS=["Adding CPD","Evidence and your inbox","Planning","Development plan and appraisals","HCPC audit","Your account and settings"];
+ window.PZ_TG_DATA={CH,G};
+
+ /* ================= kept with the account: chapters seen, and where to carry on ================= */
+ const seenOf=s=>{const o=new Set();String((s||S).tgSeen||"").split(",").forEach(x=>{const n=+x;if(Number.isInteger(n)&&n>=1&&n<=NCH)o.add(n)});return o};
+ let REAL=null;   /* the person's own state while the demo runs */
+ const me=()=>REAL||S;
+ function markSeen(n){const R=me(),s=seenOf(R);if(!s.has(n)){s.add(n);R.tgSeen=[...s].sort((a,b)=>a-b).join(",")}}
+ function setAt(n){const R=me();if(n>=1&&n<=NCH)R.tgAt=n;else delete R.tgAt}
+
+ /* ================= the demo: putting the person's portfolio aside ================= */
+ let ON=false,D=null;   /* D: {ch, st, trying, from, view} */
+ window.pzDemoOn=()=>ON;
+ /* nothing written anywhere while it runs */
+ const SPx=Storage.prototype,sSet=SPx.setItem,sRem=SPx.removeItem,sClr=SPx.clear;
+ SPx.setItem=function(){if(ON)return;return sSet.apply(this,arguments)};
+ SPx.removeItem=function(){if(ON)return;return sRem.apply(this,arguments)};
+ SPx.clear=function(){if(ON)return;return sClr.apply(this,arguments)};
+ try{const OP=IDBObjectStore.prototype;["put","add","delete","clear"].forEach(k=>{const f=OP[k];OP[k]=function(){if(ON)throw new DOMException("Not in the demo","ReadOnlyError");return f.apply(this,arguments)}})}catch(e){}
+ /* photos in the sample come from the sample file, not this device's photo store */
+ try{const PH=window.PZ_DEMO_PHOTOS||{};const pu0=phUrl;phUrl=async function(id){if(ON&&typeof id==="string"&&PH[id])return PH[id];return pu0.apply(this,arguments)}}catch(e){}
+ /* no request reaches Phyzly's server, or anywhere else, while it runs */
+ const fetch0=window.fetch.bind(window);
+ const outside=u=>{try{const x=new URL(String(u&&u.url||u),location.href);if(x.protocol==="data:"||x.protocol==="blob:")return false;return x.origin!==location.origin||/\/(rest|auth|functions|storage|realtime)\/v1\//.test(x.pathname)}catch(e){return true}};
+ window.fetch=function(u){if(ON&&outside(u)){window.__pzDemoBlocked=(window.__pzDemoBlocked||0)+1;return Promise.reject(new TypeError("Not in the demo"))}return fetch0.apply(this,arguments)};
+ try{const xo=XMLHttpRequest.prototype.open,xs=XMLHttpRequest.prototype.send;XMLHttpRequest.prototype.open=function(m,u){this.__pzo=outside(u);return xo.apply(this,arguments)};XMLHttpRequest.prototype.send=function(){if(ON&&this.__pzo){window.__pzDemoBlocked=(window.__pzDemoBlocked||0)+1;throw new DOMException("Not in the demo","NetworkError")}return xs.apply(this,arguments)}}catch(e){}
+ try{const sb=navigator.sendBeacon&&navigator.sendBeacon.bind(navigator);if(sb)navigator.sendBeacon=function(u){if(ON)return false;return sb.apply(this,arguments)}}catch(e){}
+ try{if(navigator.share){const sh=navigator.share.bind(navigator);navigator.share=function(){if(ON){msg("Not in the demo");return Promise.reject(new DOMException("Not in the demo","AbortError"))}return sh.apply(this,arguments)}}}catch(e){}
+ /* syncing waits until the demo is over */
+ let syncWas=null,dirtyWas=null;
+ function hold(){try{if(window.PZ&&typeof PZ.sync==="function"&&!syncWas){syncWas=PZ.sync;PZ.sync=function(){return ON?Promise.resolve():syncWas.apply(this,arguments)}}}catch(e){}
+  try{if(typeof window.pzDirty==="function"&&!dirtyWas){dirtyWas=window.pzDirty;window.pzDirty=function(){if(ON)return;return dirtyWas.apply(this,arguments)}}}catch(e){}}
+ function unhold(){try{if(syncWas){PZ.sync=syncWas;syncWas=null}}catch(e){}try{if(dirtyWas){window.pzDirty=dirtyWas;dirtyWas=null}}catch(e){}}
+
+ /* things that would reach outside Phyzly say so and do nothing */
+ const NOT=[[/rpOpen\('g'\)/,"Message Phyzly"],[/\bauOut\b|pzOut|auDel|delAcct|pzDelAcct|acctDel/,"account"],[/pzVoice|vcOpen|vcStart|pzTalk/,"ai"],
+  [/pzDrPhoto|qaPhoto|drPhoto|phPick|cfPhoto|\bphAdd\b|cfRowT\('ph'\)/,"photo"],[/pzCapOpen|pzCapIntro\(1\)|pzCapCopy/,"capture"],[/grGo\('lnk'|grRq|rqNew|rqSend|apSh|pfShare|pzAbShare|pzAbMail|pzAbCopy|shareLink/,"share"],
+  [/xpGo|pzXpGo|xpDl|cpdExportGo|pzExpAll|exAllGo/,"export"],[/imOpen|imGo|pzImp/,"import"],[/s2RemOn|s2RemP|s2Day|pzRemOpen|remOpen|pzRemSave|lvUse|leaveUse|pzLvUse/,"reminders"],
+  [/meSub='Account'|meSub=\\'Account\\'|pzAcctOpen|meSub="Account"/,"account"],[/pzlGo\('complaint'\)|pzcSend/,"complaint"]];
+ const NOT_TX=/^(Talk it through|Add a photo|Ask someone for feedback|Create (PDF|Excel|CSV)|Copy (as text|the text|address|link)|Download|Share|Email|Send|Sign out|Delete (my )?account|Use a leave token|Turn on reminders|Import|Export them first)/i;
+ function notIn(el){if(!el||el.closest("#pzdm,#pzdmp,#pzdmc,#pzdmbk"))return false;
+  if(el.matches&&el.matches('input[type=file]'))return true;
+  const a=el.closest&&el.closest("a[href]");if(a){const h=a.getAttribute("href")||"";if(/^(mailto|tel|sms):/i.test(h)||a.hasAttribute("download"))return true}
+  const b=el.closest&&el.closest("button,[onclick],[role=button],[role=menuitem],a,label");if(!b)return false;
+  const on=b.getAttribute("onclick")||"";if(NOT.some(([re])=>re.test(on)))return true;
+  const t=(b.textContent||"").replace(/\s+/g," ").trim();if(NOT_TX.test(t))return true;
+  if(b.matches("label")&&b.querySelector("input[type=file]"))return true;
+  /* Settings rows for reminders and the account */
+  if(b.matches(".mrow")&&/^(Remind|Account|Message Phyzly|Capture from anywhere|Make a complaint)/.test(t.replace(/­/g,"")))return true;
+  return false}
+ document.addEventListener("click",e=>{if(!ON)return;let t=e.target;if(!t||!t.closest)return;if(notIn(t)){e.preventDefault();e.stopImmediatePropagation();msg("Not in the demo")}},true);
+ document.addEventListener("change",e=>{if(ON&&e.target&&e.target.matches&&e.target.matches("input[type=file]")){e.stopImmediatePropagation();try{e.target.value=""}catch(x){}}},true);
+ /* and directly, in case anything calls them without a click */
+ const guardFn=(o,k)=>{try{const f=o[k];if(typeof f!=="function"||f.__pzdm)return;const w=function(){if(ON){msg("Not in the demo");return}return f.apply(this,arguments)};w.__pzdm=1;o[k]=w}catch(e){}};
+ function guards(){["pzCapOpen","imOpen","auOut","pzVoiceOpen","pzDrPhoto"].forEach(k=>guardFn(window,k));
+  try{const ro=window.rpOpen;if(typeof ro==="function"&&!ro.__pzdm){const w=function(k){if(ON&&k==="g"){msg("Not in the demo");return}return ro.apply(this,arguments)};w.__pzdm=1;window.rpOpen=w}}catch(e){}
+  try{if(window.PZ){["signOut","deleteAccount"].forEach(k=>guardFn(PZ,k))}}catch(e){}}
+
+ /* ---------- starting ---------- */
+ const UIK=()=>({tab,pf,cpv:cp&&cp.v,cpx:cp&&cp.x,set:!!window.pzSettings,sub:window.meSub||null,tg:TG?JSON.parse(JSON.stringify(TG)):null});
+ window.pzDemoStart=async function(ch,st){if(ON)return demoGo(ch||0,st||0);
+  try{if(typeof pzDirtyForm==="function"&&pzDirtyForm()){msg("Save or discard your entry first");return}}catch(e){}
+  hold();guards();
+  const stored=(()=>{try{return localStorage.getItem("shoulder-v2")}catch(e){return null}})();
+  REAL=S;D={ch:0,st:0,trying:false,view:UIK(),stored,y:window.scrollY,started:Date.now()};
+  let sam;try{sam=pzDemoSample(REAL.acct?JSON.parse(JSON.stringify(REAL.acct)):null)}catch(e){console.error("demo sample",e);REAL=null;D=null;unhold();msg("The demo couldn't start");return}
+  /* the account's own session stays; nothing of the sample is ever stored */
+  try{if(REAL.sy)sam.sy=JSON.parse(JSON.stringify(REAL.sy))}catch(e){}
+  ON=true;S=sam;document.documentElement.classList.add("pzdemo");
+  /* the sample's medals, worked out once and quietly (no celebration, no "We've added achievements") */
+  try{delete S.achInit;if(window.pzAchTake)pzAchTake({});S.achHello=0;S.achQ=[];S.yw4Init=S.achInit||null}catch(e){}
+  TG=null;
+  try{cf=null;cp.v="list";cp.x="cpd";cp.q="";cp.tf=null}catch(e){}
+  pill();say("Demo started. Nothing you do in the demo is saved. Exit demo is at the top of the screen.");
+  await demoGo(ch||0,st||0)};
+
+ /* ---------- leaving ---------- */
+ window.pzDemoExit=function(why){if(!ON)return;const d=D;
+  /* the stop they were on, and whether the chapter was seen to the end, are noted on the person's own state */
+  try{if(d&&!d.end){setAt(d.ch+1)}}catch(e){}
+  closeUI();
+  ON=false;
+  /* the person's own portfolio, exactly as it was. If another tab of theirs saved meanwhile, that newer copy wins. */
+  let now=null;try{now=localStorage.getItem("shoulder-v2")}catch(e){}
+  if(d&&now!==d.stored&&now){try{const R=JSON.parse(now);["tgSeen","tgAt"].forEach(k=>{if(REAL[k]!==undefined)R[k]=REAL[k];else delete R[k]});S=R}catch(e){S=REAL}}else S=REAL;
+  REAL=null;D=null;document.documentElement.classList.remove("pzdemo");
+  unhold();
+  try{cf=null;cp.v="list";cp.x="cpd";cp.q="";cp.tf=null;if(typeof grf!=="undefined")grf=null}catch(e){}
+  /* only the chapters seen and where to carry on are new: saved (and kept with the account) if they changed */
+  const v=d&&d.view;let tgCh=false;try{const old=d&&d.stored?JSON.parse(d.stored):{};tgCh=(old.tgSeen||null)!==(S.tgSeen||null)||(old.tgAt||null)!==(S.tgAt||null)}catch(e){tgCh=true}
+  if(tgCh)save();
+  try{if(window.PZ&&PZ.pending&&PZ.on)PZ.sync("quiet")}catch(e){}
+  /* back where it was started */
+  TG=v&&v.tg?v.tg:{v:"hub"};
+  try{tab="me";window.pzSettings=true;window.meSub="TourGuides";home();window.scrollTo(0,0)}catch(e){console.error(e)}
+  setTimeout(()=>{const h=q("#app h1");if(h){h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}},80);
+  say(why==="end"?"You've finished the demo. Your own portfolio is back.":"You've left the demo. Your own portfolio is back.")};
+
+ /* ---------- the overlay ---------- */
+ function pill(){let p=$("pzdmp");if(!p){p=document.createElement("div");p.id="pzdmp";p.className="pzdmp";document.body.appendChild(p)}
+  p.innerHTML=`<span class="pzdmdot" aria-hidden="true"></span><b>Demo</b><span class="pzdmns">Nothing is saved</span><button type="button" class="pzdmx" onclick="pzDemoExit()">Exit demo</button>`;
+  let k=$("pzdmbk");if(!k){k=document.createElement("button");k.type="button";k.id="pzdmbk";k.className="pzdmbk";k.hidden=true;k.textContent="Back to the tour";k.onclick=()=>backToTour();document.body.appendChild(k)}}
+ function closeUI(){["pzdm","pzdmp","pzdmbk","pzdmch"].forEach(id=>{const e=$(id);if(e)e.remove()});document.documentElement.classList.remove("pzdmtry");try{window.removeEventListener("scroll",place,true)}catch(e){}}
+ let tok=0,LIT=null;
+ function ov(){let o=$("pzdm");if(!o){o=document.createElement("div");o.id="pzdm";o.className="pzdm";
+   o.innerHTML=`<div class="pzdmhl" aria-hidden="true"></div><div class="pzdmscr" aria-hidden="true"></div><div class="pzdmc" id="pzdmc" role="dialog" aria-labelledby="pzdmt" aria-describedby="pzdmd"></div>`;
+   document.body.appendChild(o);
+   /* a tap on the page (outside the card) steps the card aside so they can try things */
+   o.querySelector(".pzdmscr").addEventListener("click",()=>tryThings());
+   o.querySelector(".pzdmhl").addEventListener("click",()=>tryThings())}
+  return o}
+ const STOPS=c=>CH[c].stops;
+ async function demoGo(c,s){if(!ON)return;c=Math.max(0,Math.min(NCH-1,c));const st=STOPS(c);s=Math.max(0,Math.min(st.length-1,s));
+  const k=++tok;D.ch=c;D.st=s;D.end=false;D.trying=false;document.documentElement.classList.remove("pzdmtry");const bk=$("pzdmbk");if(bk)bk.hidden=true;
+  closeCh(false);setAt(c+1);
+  const o=ov();o.hidden=false;o.classList.add("busy");const card=$("pzdmc");card.style.visibility="hidden";
+  const x=st[s];LIT=null;
+  try{await x.go()}catch(e){console.error("demo stop go",c,s,e)}
+  if(k!==tok||!ON)return;
+  window.scrollTo(0,0);await wait(260);if(k!==tok||!ON)return;
+  let E=null;for(let i=0;i<14&&k===tok;i++){try{E=x.s()}catch(e){E=null}E=(Array.isArray(E)?E:[E]).filter(e=>e&&vis(e));if(E.length)break;await wait(120)}
+  if(k!==tok||!ON)return;
+  LIT=E&&E.length?E:null;D.found=!!LIT;
+  drawCard();
+  if(LIT){try{const r=box(LIT),ch=card.offsetHeight||220,top=84,room=DK()?window.innerHeight-24:window.innerHeight-ch-32,h=r.b-r.t;
+    if(r.t<top||r.b>room){const want=h>room-top?r.t-top:r.t-top-Math.max(0,(room-top-h)/2);window.scrollTo({top:Math.max(0,window.scrollY+want),behavior:"auto"})}}catch(e){}}
+  o.classList.remove("busy");card.style.visibility="";place();
+  if(s===st.length-1){}  /* the end card comes after Next on the last stop */
+  focusCard()}
+ const box=L=>{const R=L.map(e=>e.getBoundingClientRect()).filter(r=>r.width>0||r.height>0);return {l:Math.min(...R.map(r=>r.left)),t:Math.min(...R.map(r=>r.top)),r:Math.max(...R.map(r=>r.right)),b:Math.max(...R.map(r=>r.bottom))}};
+ function drawCard(){const c=D.ch,s=D.st,x=STOPS(c)[s],n=STOPS(c).length,card=$("pzdmc");
+  card.className="pzdmc";
+  card.innerHTML=`<div class="pzdmtop"><span class="pzdmcn">Chapter ${c+1} of ${NCH} · ${E2(CH[c].t)}</span><span class="pzdmtb"><button type="button" class="pzdmib" aria-label="Chapters" onclick="pzDemoCh()">${SV(IC.list,20)}</button><button type="button" class="pzdmib" aria-label="Exit the demo" onclick="pzDemoExit()">${SV(IC.x,20)}</button></span></div>`+
+   `<h3 id="pzdmt" tabindex="-1">${E2(x.t)}</h3><p id="pzdmd">${E2(typeof x.d==="function"?x.d():x.d)}</p>`+
+   `<div class="pzdmbt"><span class="pzdmdots" role="img" aria-label="Stop ${s+1} of ${n}">${Array.from({length:n},(y,i)=>`<i class="${i===s?"on":i<s?"was":""}"></i>`).join("")}</span>`+
+   `<span class="pzdmnav"><button type="button" class="pzdmbk2" onclick="pzDemoPrev()"${c===0&&s===0?" disabled":""}>‹ Back</button><button type="button" class="go pzdmnx" onclick="pzDemoNext()">Next</button></span></div>`}
+ function endCard(){const c=D.ch,card=$("pzdmc"),o=ov();D.end=true;LIT=null;markSeen(c+1);
+  if(c<NCH-1)setAt(c+2);else setAt(0);
+  card.className="pzdmc pzdmend";
+  const last=c===NCH-1;
+  card.innerHTML=`<div class="pzdmtop"><span class="pzdmcn">Chapter ${c+1} of ${NCH} · ${E2(CH[c].t)}</span><span class="pzdmtb"><button type="button" class="pzdmib" aria-label="Chapters" onclick="pzDemoCh()">${SV(IC.list,20)}</button><button type="button" class="pzdmib" aria-label="Exit the demo" onclick="pzDemoExit()">${SV(IC.x,20)}</button></span></div>`+
+   (last?`<h3 id="pzdmt" tabindex="-1">That's the whole demo.</h3><p id="pzdmd">You've seen every page of Phyzly. Your own portfolio is just as you left it.</p><div class="pzdmendb"><button type="button" class="go" onclick="pzDemoExit('end')">Back to Tour and guides</button><button type="button" class="pzdmout" onclick="pzDemoCh()">Chapters</button></div>`:
+    `<h3 id="pzdmt" tabindex="-1">That's ${E2(CH[c].t)}.</h3><p id="pzdmd">Next: Chapter ${c+2}, ${E2(CH[c+1].t)}. ${E2(CH[c+1].sub)}.</p><div class="pzdmendb"><button type="button" class="go pzdmnxc" onclick="pzDemoGo(${c+1},0)">Next chapter<small>${E2(CH[c+1].t)}</small></button><span class="pzdmendr"><button type="button" class="pzdmout" onclick="pzDemoCh()">Chapters</button><button type="button" class="pzdmout" onclick="pzDemoExit()">Exit</button></span></div>`);
+  o.classList.remove("busy");place();focusCard()}
+ function focusCard(){setTimeout(()=>{const t=$("pzdmt");if(t&&ON&&!D.trying&&!$("pzdmch"))try{t.focus({preventScroll:true})}catch(e){}},40)}
+ window.pzDemoGo=(c,s)=>demoGo(c,s);
+ window.pzDemoNext=function(){if(!ON)return;if(D.end){if(D.ch<NCH-1)demoGo(D.ch+1,0);return}const n=STOPS(D.ch).length;if(D.st<n-1)demoGo(D.ch,D.st+1);else{markSeen(D.ch+1);endCard()}};
+ window.pzDemoPrev=function(){if(!ON)return;if(D.end){demoGo(D.ch,STOPS(D.ch).length-1);return}if(D.st>0)demoGo(D.ch,D.st-1);else if(D.ch>0)demoGo(D.ch-1,STOPS(D.ch-1).length-1)};
+ function place(){const o=$("pzdm"),card=$("pzdmc");if(!o||!card||!ON)return;const hl=o.querySelector(".pzdmhl"),vh=window.innerHeight,vw=document.documentElement.clientWidth;
+  card.style.left=card.style.top=card.style.right=card.style.bottom="";card.style.width="";
+  if(!LIT||D.end){hl.classList.add("shut");if(DK()){card.style.width="400px";card.style.left=Math.round((vw-400)/2)+"px";card.style.top=Math.round(vh*.32)+"px"}return}
+  const r=box(LIT),pd=8;hl.classList.remove("shut");
+  hl.style.left=(r.l-pd)+"px";hl.style.top=(r.t-pd)+"px";hl.style.width=(r.r-r.l+2*pd)+"px";hl.style.height=(r.b-r.t+2*pd)+"px";
+  if(!DK())return;   /* phone: the card sits at the bottom */
+  const cw=400,ch=card.offsetHeight,rs=vw-(r.r+pd+16)-16,ls=r.l-pd-16-16;
+  card.style.width=cw+"px";
+  if(rs>=cw){card.style.left=(r.r+pd+16)+"px";card.style.top=Math.max(84,Math.min(vh-ch-16,r.t-pd))+"px"}
+  else if(ls>=cw){card.style.left=(r.l-pd-16-cw)+"px";card.style.top=Math.max(84,Math.min(vh-ch-16,r.t-pd))+"px"}
+  else if(r.b+pd+16+ch<vh-16){card.style.left=Math.max(16,Math.min(vw-cw-16,r.l))+"px";card.style.top=(r.b+pd+16)+"px"}
+  else if(r.t-pd-16-ch>84){card.style.left=Math.max(16,Math.min(vw-cw-16,r.l))+"px";card.style.top=(r.t-pd-16-ch)+"px"}
+  else{card.style.right="24px";card.style.bottom="24px"}}
+ window.addEventListener("resize",()=>{if(ON&&!D.trying)place()});
+ window.addEventListener("scroll",()=>{if(ON&&!D.trying&&LIT)place()},{passive:true});
+
+ /* ---------- trying things ---------- */
+ function tryThings(){if(!ON||D.trying)return;D.trying=true;const o=$("pzdm");if(o)o.hidden=true;document.documentElement.classList.add("pzdmtry");const b=$("pzdmbk");if(b){b.hidden=false}say("The tour is paused. Try anything in the sample. Back to the tour is at the top.")}
+ function backToTour(){if(!ON)return;if(D.end){D.trying=false;const o=$("pzdm");if(o)o.hidden=false;const b=$("pzdmbk");if(b)b.hidden=true;document.documentElement.classList.remove("pzdmtry");endCard();return}demoGo(D.ch,D.st)}
+ window.pzDemoTry=tryThings;window.pzDemoBack=backToTour;
+
+ /* ---------- Chapters ---------- */
+ window.pzDemoCh=function(){if(!ON)return;closeCh(false);const w=document.createElement("div");w.id="pzdmch";w.className="pzdmchw";
+  const cur=D.ch,seen=seenOf(me());
+  w.innerHTML=`<div class="pzdmchb" role="dialog" aria-modal="true" aria-labelledby="pzdmcht"><div class="pzdmchh"><div><h2 id="pzdmcht">Chapters</h2><p>Jump to any part of the demo.</p></div><button type="button" class="pzdmib pzdmchx" aria-label="Close" onclick="pzDemoChClose()">${SV(IC.x,20)}</button></div>`+
+   `<div class="pzdmchl">${CH.map((x,i)=>`<button type="button" class="pzdmchr${i===cur?" on":""}" onclick="pzDemoGo(${i},0)"${i===cur?' aria-current="step"':""}><span class="pzdmn${i===cur?" cur":seen.has(i+1)?" seen":""}">${seen.has(i+1)&&i!==cur?SV(IC.tick,16,2.4):i+1}</span><span class="pzdmchtx"><b>${E2(x.t)}</b><small>${E2(x.sub)}</small></span>${i===cur?`<span class="pzdmhere">You're here</span>`:""}</button>`).join("")}</div>`+
+   `<button type="button" class="pzdmexit" onclick="pzDemoExit()">Exit the demo</button></div>`;
+  w.addEventListener("click",e=>{if(e.target===w)closeCh(true)});document.body.appendChild(w);
+  setTimeout(()=>{const b=w.querySelector(".pzdmchr.on")||w.querySelector(".pzdmchr");try{b.focus()}catch(e){}},40)};
+ function closeCh(back){const w=$("pzdmch");if(!w)return;w.remove();if(back)focusCard()}
+ window.pzDemoChClose=()=>closeCh(true);
+
+ /* ---------- keys ---------- */
+ document.addEventListener("keydown",e=>{if(!ON)return;const t=e.target,typing=t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable);
+  if(e.key==="Escape"){if($("pzdmch")){e.preventDefault();e.stopImmediatePropagation();closeCh(true);return}
+   /* the sample's own sheets and dialogs close first when trying things */
+   if(D.trying&&document.querySelector(".ifbg,#rpov,#pzdisc,.twov,[aria-modal='true']:not(#pzdmch *)"))return;
+   e.preventDefault();e.stopImmediatePropagation();pzDemoExit();return}
+  if(D.trying||$("pzdmch")||typing)return;
+  if(e.key==="ArrowRight"){e.preventDefault();pzDemoNext()}else if(e.key==="ArrowLeft"){e.preventDefault();pzDemoPrev()}
+  else if(e.key==="Tab"){const c=$("pzdmc");if(!c)return;const F=[...c.querySelectorAll("button:not([disabled])")].concat([$("pzdmp")&&$("pzdmp").querySelector("button")]).filter(Boolean);if(!F.length)return;const i=F.indexOf(document.activeElement);
+   if(e.shiftKey&&(i<=0)){e.preventDefault();F[F.length-1].focus()}else if(!e.shiftKey&&(i===F.length-1||i<0)){e.preventDefault();F[0].focus()}}},true);
+
+ /* ================= the page: Tour and guides, and a guide ================= */
+ let TG=null;   /* {v:"hub"} or {v:"guide",id} or {v:"all"}; query in TGQ */
+ let TGQ="";
+ window.pzTgOpen=function(){if(ON)return;TG={v:"hub"};TGQ="";tab="me";window.pzSettings=true;window.meSub="TourGuides";home();window.scrollTo(0,0);focusH1()};
+ window.pzTgGuide=function(id){if(ON||!GID[id])return;TG={v:"guide",id,from:TG&&TG.v==="guide"?TG.from:(TG&&TG.v)||"hub"};tab="me";window.pzSettings=true;window.meSub="TourGuides";home();window.scrollTo(0,0);focusH1()};
+ window.pzTgAll=function(){if(ON)return;TG={v:"all"};tab="me";window.pzSettings=true;window.meSub="TourGuides";home();window.scrollTo(0,0);focusH1()};
+ window.pzTgBack=function(){if(TG&&TG.v!=="hub"){const id=TG.v==="guide"?TG.id:null,from=TG.v==="guide"?TG.from:null;TG={v:from==="all"?"all":"hub"};home();window.scrollTo(0,0);
+   setTimeout(()=>{const r=id&&q(`#app [data-tg="${id}"]`);if(r)try{r.focus()}catch(e){}else focusH1()},80);return}
+  TG=null;window.meSub=null;pzSetOpen();setTimeout(()=>{const r=$("pztgrow");if(r){try{r.scrollIntoView({block:"center"})}catch(e){}try{r.focus({preventScroll:true})}catch(e){}}},120)};
+ window.pzTgCta=function(id){const g=GID[id];if(!g)return;TG=null;window.meSub=null;window.pzSettings=false;try{g.cta[1]()}catch(e){console.error(e)}window.scrollTo(0,0)};
+ window.pzTgDemo=function(id){const g=GID[id];if(!g)return;pzDemoStart(g.demo[0],g.demo[1])};
+ window.pzTgCarry=function(){const n=me().tgAt;pzDemoStart(n>=1&&n<=NCH?n-1:0,0)};
+ window.pzTgSearch=function(v){TGQ=String(v||"");const L=$("pztgres");if(L)L.innerHTML=results()};
+ const focusH1=()=>setTimeout(()=>{const h=q("#app h1");if(h){h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}},80);
+ const CHV=`<span class="mchv">${SV(IC.chev,14,2.6)}</span>`;
+ const mins=n=>n===1?"1 minute":n+" minutes";
+ const tile=ic=>`<span class="msq pztgt">${SV(IC[ic]||IC.doc,17,2)}</span>`;
+ const gRow=g=>`<button type="button" class="mrow pztgg" data-tg="${g.id}" onclick="pzTgGuide('${g.id}')">${tile(g.ic)}<span class="mtx"><span class="mlb">${E2(g.t)}</span><small>${mins(g.min)}</small></span>${CHV}</button>`;
+ const plain=s=>String(s).replace(/<[^>]+>/g,"");
+ function results(){const t=TGQ.trim().toLowerCase();
+  if(!t)return MOST.map(id=>gRow(GID[id])).join("")+`<button type="button" class="mrow pztgall" onclick="pzTgAll()"><span class="msq pztgt">${SV(IC.book,17,2)}</span><span class="mtx"><span class="mlb">All ${G.length} guides</span><small>Adding CPD, evidence, planning, appraisals, your account</small></span>${CHV}</button>`;
+  const W=t.split(/\s+/).filter(Boolean),L=G.filter(g=>{const h=(g.t+" "+g.steps.map(plain).join(" ")).toLowerCase();return W.every(w=>h.includes(w))});
+  return L.length?`<p class="pztgn" role="status">${L.length===1?"1 guide":L.length+" guides"}</p>`+L.map(gRow).join(""):`<p class="pztgn" role="status">No guides match “${E2(TGQ.trim())}”. Try another word.</p>`}
+ function hub(){const R=me(),seen=seenOf(R),at=R.tgAt,carry=at>=1&&at<=NCH&&(seen.size>0||at>1)?at:0;
+  const demo=`<div class="mgrp pzsg1 pztgdemo"><div class="mgh pzsgin" role="heading" aria-level="2">The full demo</div><div class="pztgdb"><h2 class="pztgh2">See every page of Phyzly</h2>`+
+   `<p class="pztgl">A sample portfolio with every page filled in. Sam Taylor, the people and the trust in it are made up. Tap through it, try things, and leave whenever you like. Nothing you do in the demo is saved.</p>`+
+   `<p class="pztgm">${SV(IC.list,16)}<span>${NCH} chapters</span><span>About 12 minutes</span></p>`+
+   `<button type="button" class="go pztgstart" onclick="pzDemoStart(0,0)">${SV(IC.play,16,2)}<span>Start the demo</span></button>`+
+   (carry?`<button type="button" class="lnk pztgcarry" onclick="pzTgCarry()">Carry on from Chapter ${carry}: ${E2(CH[carry-1].t)}</button>`:"")+`</div></div>`;
+  const guides=`<div class="mgh" role="heading" aria-level="2">How-to guides</div><div class="mgrp pztgguides"><div class="pztgs">${SV(IC.search,18)}<input type="search" id="pztgq" class="cin" placeholder="Search the guides" aria-label="Search the guides" autocomplete="off" value="${E2(TGQ)}" oninput="pzTgSearch(this.value)"></div><div id="pztgres">${results()}</div></div>`;
+  const chs=`<div class="mgh" role="heading" aria-level="2">Chapters</div><div class="mgrp pztgchs">${CH.map((x,i)=>{const n=i+1,isC=n===carry,isS=seen.has(n)&&!isC;
+    return `<button type="button" class="mrow pztgc" data-ch="${n}" onclick="pzDemoStart(${i},0)"><span class="msq pztgn2${isC?" cur":isS?" seen":""}" aria-hidden="true">${isS?SV(IC.tick,16,2.4):n}</span><span class="mtx"><span class="mlb">${E2(x.t)}</span><small>${E2(x.sub)}</small></span><span class="mval">${isC?`<span class="pztgpill">Carry on here</span>`:isS?"Seen":""}</span>${CHV}<span class="pzdmsr">${isC?", carry on here":isS?", seen":""}</span></button>`}).join("")}</div>`;
+  return {title:"Tour and guides",line:"Every page of Phyzly in a sample portfolio, or one job at a time.",body:DK()?`<div class="pzpfcols"><div class="pzpfcol">${demo}${guides}</div><div class="pzpfcol">${chs}</div></div>`:demo+guides+chs}}
+ function all(){const by=TOPICS.map(tp=>[tp,G.filter(g=>g.tp===tp)]).filter(x=>x[1].length);
+  const body=by.map(([tp,L])=>`<div class="mgh" role="heading" aria-level="2">${E2(tp)}</div><div class="mgrp">${L.map(gRow).join("")}</div>`).join("");
+  return {title:`All ${G.length} guides`,line:"How to do each job in Phyzly, step by step.",back:"Tour and guides",body:DK()?`<div class="pzpfcols"><div class="pzpfcol">${by.slice(0,3).map(([tp,L])=>`<div class="mgh" role="heading" aria-level="2">${E2(tp)}</div><div class="mgrp">${L.map(gRow).join("")}</div>`).join("")}</div><div class="pzpfcol">${by.slice(3).map(([tp,L])=>`<div class="mgh" role="heading" aria-level="2">${E2(tp)}</div><div class="mgrp">${L.map(gRow).join("")}</div>`).join("")}</div></div>`:body}}
+ function guide(g){const ch=CH[g.demo[0]];
+  const how=`<div class="mgrp pzsg1 pztghow"><div class="mgh pzsgin" role="heading" aria-level="2">How to do it</div><ol class="pztgol">${g.steps.map((s,i)=>`<li><span class="pztgsn" aria-hidden="true">${i+1}</span><span>${s}</span></li>`).join("")}</ol>`+
+   `<button type="button" class="go pztgcta" onclick="pzTgCta('${g.id}')">${E2(g.cta[0])}</button><button type="button" class="lnk pztgshow" onclick="pzTgDemo('${g.id}')">${SV(IC.play,14,2)}<span>Show me in the demo</span><span class="pzdmsr">: Chapter ${g.demo[0]+1}, ${E2(ch.t)}</span></button></div>`;
+  const rel=`<div class="mgh" role="heading" aria-level="2">Related guides</div><div class="mgrp">${g.rel.filter(id=>GID[id]).map(id=>gRow(GID[id])).join("")}</div>`;
+  return {title:g.t,line:`About ${mins(g.min)}.`,back:TG&&TG.from==="all"?`All ${G.length} guides`:"Tour and guides",body:DK()?`<div class="pzpfcols"><div class="pzpfcol">${how}</div><div class="pzpfcol">${rel}</div></div>`:how+rel}}
+ function page(){const P=!TG||TG.v==="hub"?hub():TG.v==="all"?all():guide(GID[TG.id])||hub();
+  return `<div class="nvband nvsubpg pzsub pztgband"><button class="lnk bkl" onclick="pzTgBack()">‹ ${E2(P.back||"Settings")}</button><h1>${E2(P.title)}</h1><p class="tag">${E2(P.line)}</p></div><div class="pzpf pzwc pzpfS pztg" id="pzpf">${P.body}</div>`}
+ const me0=meScreen;meScreen=function(){
+  if(window.meSub==="TourGuides"&&!ON){if(!TG)TG={v:"hub"};const a=A();if(a){window.meSub=null;let r;try{r=me0.apply(this,arguments)}finally{window.meSub="TourGuides"}
+    const tp=a.querySelector(".top"),th=tp?tp.outerHTML:"";a.innerHTML=page();if(th){const b=a.querySelector(".nvband");if(b)b.insertAdjacentHTML("afterbegin",th)}
+    try{if(window.s2Page)s2Page()}catch(e){}return r}}
+  return me0.apply(this,arguments)};
+ /* Back (browser, Android, iPhone swipe) inside the page goes up one level */
+ {const bk=window.pzBack;if(typeof bk==="function")window.pzBack=function(){try{if(!ON&&window.meSub==="TourGuides"&&typeof tab!=="undefined"&&tab==="me"&&!document.querySelector(".ifbg,#rpov,[aria-modal='true']")){pzTgBack();return true}}catch(e){}return bk.apply(this,arguments)}}
+ /* leaving the page any other way forgets it */
+ {const ng=window.navGo;if(typeof ng==="function")window.navGo=function(){if(!ON&&window.meSub==="TourGuides"){window.meSub=null;TG=null}return ng.apply(this,arguments)}}
+ {const so=window.pzSetOpen;if(typeof so==="function")window.pzSetOpen=function(){if(!ON&&window.meSub==="TourGuides"){TG=null}return so.apply(this,arguments)}}
+ /* a reload never lands in the demo: nothing of it was stored (and the page itself isn't kept) */
+
+ const st=document.createElement("style");st.id="v636tg";st.textContent=`
+.pzdmsr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* the page */
+#app .pztg .pztgdemo{padding-bottom:20px}
+#app .pztgdb{padding:4px 20px 0}
+#app .pztgh2{margin:6px 0 6px;font-size:22px;line-height:1.25;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
+#app .pztgl{margin:0 0 10px;font-size:15px;line-height:1.5;color:var(--mute)}
+#app .pztgm{display:flex;align-items:center;gap:6px 14px;margin:0 0 16px;font-size:13px;font-weight:600;color:var(--mute)}
+#app .pztgm svg{margin-right:-8px}
+#app .pztgstart{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:0}
+#app .pztgcarry{display:block;width:100%;margin:10px 0 0;text-align:center;font-weight:600;min-height:44px}
+#app .pztgs{position:relative;margin:12px 16px 6px}
+#app .pztgs svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}
+#app .pztgs input{width:100%;box-sizing:border-box;padding-left:44px;margin:0}
+#app .pztgn{margin:8px 20px 4px;font-size:13px;color:var(--mute)}
+#app .pztgt{background:#eef2f8!important;color:var(--navy,#0a1f3d)!important}
+#app .pztgn2{background:var(--soft,#f2f5fa)!important;color:var(--ink)!important;font-weight:600;font-size:15px;border-radius:10px}
+#app .pztgn2.seen{background:#e7f4ec!important;color:var(--ok,#1f8a4c)!important}
+#app .pztgn2.cur{background:var(--navy,#0a1f3d)!important;color:#fff!important}
+#app .pztgpill{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--tint,#e8f0ff);color:var(--blue-strong,#1458d6);font-size:12px;font-weight:600;white-space:nowrap}
+#app .pztgol{list-style:none;margin:6px 0 18px;padding:0 20px}
+#app .pztgol li{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line);font-size:17px;line-height:1.45;color:var(--ink)}
+#app .pztgol li:first-child{border-top:0}
+#app .pztgsn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--tint,#e8f0ff);color:var(--ink);display:grid;place-items:center;font-size:14px;font-weight:600;margin-top:-1px}
+#app .pztghow{padding-bottom:16px}
+#app .pztgcta{display:block;width:calc(100% - 40px);margin:0 20px}
+#app .pztgshow{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:8px 0 0;min-height:44px;font-weight:600}
+/* the demo */
+html.pzdemo #app .top .brand{visibility:hidden}
+@media (max-width:1023.98px){html.pzdemo #nvtt{visibility:hidden}}
+.pzdmp{position:fixed;z-index:140;top:calc(env(safe-area-inset-top,0px) + 14px);left:16px;display:flex;align-items:center;gap:8px;padding:5px 5px 5px 14px;border-radius:999px;background:var(--navy,#0a1f3d);color:#fff;box-shadow:0 10px 28px rgba(6,18,38,.28);font:600 15px/1 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+.pzdmp .pzdmdot{width:8px;height:8px;border-radius:50%;background:var(--coral,#ff6b57)}
+.pzdmp .pzdmns{display:none;font-weight:500;color:var(--on-navy-mute,rgba(255,255,255,.72));font-size:14px}
+.pzdmp .pzdmx{min-height:32px;padding:0 14px;border:0;border-radius:999px;background:#fff;color:var(--navy,#0a1f3d);font:600 14px/1 inherit;font-family:inherit;cursor:pointer;margin-left:4px}
+.pzdmp .pzdmx:focus-visible,.pzdmbk:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:2px}
+@media (min-width:1024px){.pzdmp{left:50%;transform:translateX(-50%)}.pzdmp .pzdmns{display:inline}}
+.pzdmbk{position:fixed;z-index:139;top:calc(env(safe-area-inset-top,0px) + 62px);left:16px;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:#fff;color:var(--navy,#0a1f3d);box-shadow:0 8px 22px rgba(6,18,38,.22);font:600 15px/1 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;cursor:pointer}
+@media (min-width:1024px){.pzdmbk{left:50%;transform:translateX(-50%)}}
+.pzdmbk[hidden]{display:none}
+.pzdm{position:fixed;inset:0;z-index:130}
+.pzdm[hidden]{display:none}
+.pzdmscr{position:absolute;inset:0}
+.pzdmhl{position:fixed;border-radius:16px;box-shadow:0 0 0 200vmax rgba(10,31,61,.45);transition:left .25s ease,top .25s ease,width .25s ease,height .25s ease;z-index:1;cursor:pointer}
+.pzdmhl.shut{left:50%!important;top:50%!important;width:0!important;height:0!important;box-shadow:0 0 0 200vmax rgba(10,31,61,.45)}
+.pzdm.busy .pzdmhl{transition:none}
+@media (prefers-reduced-motion:reduce){.pzdmhl{transition:none}}
+.pzdmc{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:2;box-sizing:border-box;max-width:480px;margin:0 auto;padding:16px 18px 14px;border-radius:22px;background:var(--card,#fff);color:var(--ink,#0a1f3d);box-shadow:0 18px 44px rgba(6,18,38,.3);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+@media (min-width:1024px){.pzdmc{right:auto;bottom:auto;margin:0}}
+.pzdmtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.pzdmcn{font-size:12px;line-height:1.3;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.pzdmtb{display:flex;gap:8px;flex:none}
+.pzdmib{width:36px;height:36px;border-radius:50%;border:0;background:var(--soft,#f2f5fa);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.pzdmib:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:2px}
+.pzdmc h3{margin:4px 0 6px;font-size:19px;line-height:1.3;font-weight:700;letter-spacing:-.01em}
+.pzdmc h3:focus{outline:none}
+.pzdmc p{margin:0 0 14px;font-size:16px;line-height:1.5;color:var(--mute)}
+.pzdmbt{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pzdmdots{display:flex;gap:5px;align-items:center}
+.pzdmdots i{display:block;width:7px;height:7px;border-radius:999px;background:var(--melt-4,#d5dce6)}
+.pzdmdots i.was{background:var(--melt-3,#8fa0ba)}
+.pzdmdots i.on{width:18px;background:var(--navy,#0a1f3d)}
+.pzdmnav{display:flex;gap:8px;align-items:center}
+.pzdmbk2,.pzdmout{min-height:44px;padding:0 16px;border:1.5px solid var(--line,#d5dce6);border-radius:999px;background:none;color:var(--ink);font:600 15px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.pzdmbk2:disabled{opacity:.35;cursor:default}
+.pzdmc .go{width:auto;margin:0;padding:0 22px;min-height:44px;white-space:nowrap}
+.pzdmendb{display:flex;flex-direction:column;gap:10px}
+.pzdmendb .go{width:100%}
+.pzdmnxc{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 22px!important}
+.pzdmnxc small{font-size:13px;font-weight:500;opacity:.8}
+.pzdmendr{display:flex;gap:8px}.pzdmendr .pzdmout{flex:1}
+.pzdmchw{position:fixed;inset:0;z-index:150;background:rgba(6,18,38,.45);display:flex;align-items:flex-end;justify-content:center}
+.pzdmchb{box-sizing:border-box;width:100%;max-height:88vh;overflow:auto;padding:20px 20px calc(env(safe-area-inset-bottom,0px) + 20px);border-radius:22px 22px 0 0;background:var(--bg2,var(--card,#fff));color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+@media (min-width:1024px){.pzdmchw{align-items:flex-start}.pzdmchb{width:520px;margin-top:150px;max-height:calc(100vh - 190px);border-radius:22px}}
+.pzdmchh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.pzdmchh h2{margin:0;font-size:26px;line-height:1.2;font-weight:800;letter-spacing:-.01em}
+.pzdmchh p{margin:4px 0 0;font-size:15px;color:var(--mute)}
+.pzdmchl{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card,#fff);margin-bottom:16px}
+.pzdmchr{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:10px 14px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;font-family:inherit;cursor:pointer}
+.pzdmchr:first-child{border-top:0}
+.pzdmchr.on{background:var(--soft,#f2f5fa)}
+.pzdmchr:hover,.pzdmchr:focus-visible{background:var(--soft,#f2f5fa);outline:none}
+.pzdmchr:focus-visible{box-shadow:inset 0 0 0 2px var(--focus,#1a6bff)}
+.pzdmn{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--soft,#f2f5fa);font-weight:600;font-size:15px}
+.pzdmn.cur{background:var(--navy,#0a1f3d);color:#fff}
+.pzdmn.seen{background:#e7f4ec;color:var(--ok,#1f8a4c)}
+.pzdmchtx{flex:1;min-width:0}.pzdmchtx b{display:block;font-size:16px;font-weight:600;line-height:1.3}.pzdmchtx small{display:block;font-size:13px;line-height:1.4;color:var(--mute)}
+.pzdmhere{flex:none;padding:3px 10px;border-radius:999px;background:var(--tint,#e8f0ff);color:var(--blue-strong,#1458d6);font-size:12px;font-weight:600}
+.pzdmexit{display:block;width:100%;min-height:48px;border:1.5px solid var(--line,#d5dce6);border-radius:999px;background:none;color:var(--ink);font:600 16px/1 inherit;font-family:inherit;cursor:pointer}
+/* dark: from the tokens' dark values (system setting, or the app's own theme switch) */
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) #app .pztgt{background:rgba(255,255,255,.08)!important;color:#fff!important}
+ html:not([data-theme=light]) #app .pztgn2.seen,html:not([data-theme=light]) .pzdmn.seen{background:rgba(52,199,89,.16)!important;color:#5fd38a!important}
+ html:not([data-theme=light]) #app .pztgn2.cur,html:not([data-theme=light]) .pzdmn.cur{background:#fff!important;color:#0a1f3d!important}
+ html:not([data-theme=light]) .pzdmp{box-shadow:0 0 0 1px rgba(255,255,255,.18),0 10px 28px rgba(0,0,0,.4)}
+ html:not([data-theme=light]) .pzdmp .pzdmx{background:#fff;color:#0a1f3d}
+ html:not([data-theme=light]) #app .pztgpill,html:not([data-theme=light]) .pzdmhere{background:rgba(110,168,255,.18);color:#a9cbff}}
+html[data-theme=dark] #app .pztgpill,html[data-theme=dark] .pzdmhere{background:rgba(110,168,255,.18);color:#a9cbff}
+html[data-theme=dark] #app .pztgt{background:rgba(255,255,255,.08)!important;color:#fff!important}
+html[data-theme=dark] #app .pztgn2.seen,html[data-theme=dark] .pzdmn.seen{background:rgba(52,199,89,.16)!important;color:#5fd38a!important}
+html[data-theme=dark] #app .pztgn2.cur,html[data-theme=dark] .pzdmn.cur{background:#fff!important;color:#0a1f3d!important}
+html[data-theme=dark] .pzdmp{box-shadow:0 0 0 1px rgba(255,255,255,.18),0 10px 28px rgba(0,0,0,.4)}
+`;document.head.appendChild(st);
 })();
 
 /* ===================== v596: one type scale for headings (owner 4 Dec 2026, 20:30) =====================
