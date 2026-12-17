@@ -8211,7 +8211,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v636";let rpCtx=null,rpCat=null;
+ const RP_VER="v637";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -28842,7 +28842,10 @@ html.pzo #app .ap2raised{box-shadow:0 10px 30px rgba(10,31,61,.10),0 1px 3px rgb
  /* ---------- Credits and licences ---------- */
  window.pzCreditsHtml=function(){return `<div class="pzl pzab pzcred">${refs()}`+
   H("Text editor")+`<p>${A("https://tiptap.dev","Tiptap")} and ${A("https://prosemirror.net","ProseMirror")}, used under the ${A("https://phyzly.app/vendor/tiptap-prosemirror-LICENSE.txt","MIT licence")}.</p>`+
-  H("Font")+`<p>${A("https://rsms.me/inter/","Inter")}, used under the ${A("https://phyzly.app/vendor/Inter-OFL.txt","SIL Open Font Licence 1.1")}.</p></div>`};
+  H("Font")+`<p>${A("https://rsms.me/inter/","Inter")}, used under the ${A("https://phyzly.app/vendor/Inter-OFL.txt","SIL Open Font Licence 1.1")}.</p>`+
+  /* v637: the trade mark line (trade mark chat, cleared 17 Dec 2026, 18:40). The TM sign only until Oliver confirms the IPO
+     registration certificate has arrived: never the R-in-a-circle sign or "registered" before then */
+  (window.PZ_TM?`<p class="pztm">Phyzly™ is a trade mark of Oliver Jones, trading as Phyzly.</p>`:"")+`</div>`};
  window.pzCredFrom=null;
  window.pzCredGo=function(from){window.pzCredFrom=from==="about"?"about":"settings";pzlGo("credits");
   setTimeout(()=>{const h=document.querySelector("#app h1");if(h){h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}},60)};
