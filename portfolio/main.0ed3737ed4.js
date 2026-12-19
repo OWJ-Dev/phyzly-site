@@ -8211,7 +8211,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v637";let rpCtx=null,rpCat=null;
+ const RP_VER="v638";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -23280,7 +23280,7 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
  const FIN=["navy","navy","navy","coral","silver","gold"];
  function medal(d,o){o=o||{};const s=o.s||84,f=o.next?"next":FIN[d.sz]||"navy",n=o.n||0,yr=o.yr||"";
   const face=d.ic&&!d.num?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d.ic}"/></svg><i class="l${String(d.lab||"").length>=10?" lg":""}">${E2(d.lab)}</i>`:`<i class="n${/^1/.test(String(d.num||""))?" n1":""}${String(d.num||"").length>=4?" n4":""}">${E2(d.num||"")}</i><i class="l">${E2(d.lab)}</i>`;
-  const ring=o.next?`<svg class="pr" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="none" stroke="#e6ebf3" style="stroke:var(--pzall-tr,#e6ebf3)" stroke-width="1.5"/><circle class="fg" pathLength="100" cx="18" cy="18" r="17" fill="none" stroke="#1a6bff" stroke-width="1.5" stroke-linecap="round" style="--to:${100-Math.round((o.pc||0)*100)}"/></svg>`:"";
+  const ring=o.next||o.ring?`<svg class="pr" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="none" stroke="#e6ebf3" style="stroke:var(--pzall-tr,#e6ebf3)" stroke-width="1.5"/><circle class="fg" pathLength="100" cx="18" cy="18" r="17" fill="none" stroke="#1a6bff" stroke-width="1.5" stroke-linecap="round" style="--to:${100-Math.round((o.pc||0)*100)}"/></svg>`:"";
   return `<span class="pzmd ${f}${s<72?" sm":""}${o.cls?" "+o.cls:""}" style="--s:${s}px" aria-hidden="true">${ring}<span class="mdf">${face}${yr?`<i class="y">${E2(yr)}</i>`:""}${o.next?"":`<span class="sh"></span>`}</span>${n>1?`<span class="rep">×${n}</span>`:""}</span>`}
  /* v595 (owner 16:10, "make the medal spin smooth"): a coin that turns in 3D. Opacity on a 3D element flattens it, so
     only the stage fades (0 to 1 over .25s as the turn starts) and only transforms move: the coin turns once (-360deg,
@@ -23365,9 +23365,9 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
  /* ---------- the cabinet ---------- */
  const earnedList=sc=>Object.entries(ACH()).map(([k,v])=>{const [id,p]=k.split("|");return {d:DEF[id],p,at:v.at}}).filter(x=>x.d&&(!sc||x.d.sc===sc));
  function nextUp(c){c=c||ctx();return M.map(m=>DEF[m[0]]).filter(d=>d.id!=="cpre"&&!ACH()[key(d.id,period(d,c))]&&!(d.id==="yaudit"&&countOf("yaudit"))&&!(/^cy/.test(d.id)&&(+String(d.num)*12-c.mons)>12))   /* v602: years with Phyzly only in their last 12 months (they only need waiting); the audit pack is earned once */.map(d=>{let pr=[0,1];try{pr=d.prog(c)}catch(e){}return {d,have:pr[0],need:pr[1],pc:Math.max(0,Math.min(.99,pr[0]/pr[1]))}}).filter(x=>x.pc>=.25&&x.d.sz>=2).sort((a,b)=>b.pc-a.pc).slice(0,3)}
- const togo=x=>{const n=Math.max(0,x.need-x.have);return x.d.lab==="HOURS"?`${n} ${n===1?"hour":"hours"} to go`:x.d.lab==="WEEKS"?`${n} ${n===1?"week":"weeks"} to go`:/^cy/.test(x.d.id)?`${n} ${n===1?"month":"months"} to go`:x.d.id==="yaudit"?`${n} ${n===1?"step":"steps"} to go`:`${n} to go`};
- const medBtn=(x,s,sm)=>{const n=countOf(x.d.id),per=x.d.sc==="y"?`, CPD year ${x.p}`:x.d.sc==="m"?`, ${fmtP(x.p)}`:"",lab=`${x.d.title}${per}, earned ${fmtD(x.at)}${x.d.sc!=="c"&&n>1?`, earned ${n} times`:""}`;
-  return `<button type="button" class="pzachm" onclick="pzAchShow('${x.d.id}','${E2(x.p)}')" aria-label="${E2(lab)}">${medal(x.d,{s,n:x.d.sc==="c"?0:n,yr:x.d.sc==="y"?x.p:""})}<b>${E2(x.d.title)}</b><small>${E2(sm||fmtD(x.at))}</small></button>`};
+ const togo=x=>{const n=Math.max(0,x.need-x.have);return x.d.lab==="HOURS"?`${n} ${n===1?"hour":"hours"} to go`:x.d.lab==="WEEKS"||(window.PZ_MRING&&x.d.id==="mweeks")/* v638: "2 weeks to go", as All medals says weeks */?`${n} ${n===1?"week":"weeks"} to go`:/^cy/.test(x.d.id)?`${n} ${n===1?"month":"months"} to go`:x.d.id==="yaudit"?`${n} ${n===1?"step":"steps"} to go`:`${n} to go`};
+ const medBtn=(x,s,sm,now)=>{const n=countOf(x.d.id),per=x.d.sc==="y"?`, CPD year ${x.p}`:x.d.sc==="m"?`, ${fmtP(x.p)}`:"",lab=`${x.d.title}${per}, earned ${fmtD(x.at)}${x.d.sc!=="c"&&n>1?`, earned ${n} times`:""}${now?`, this month ${now.t}`:""}`;
+  return `<button type="button" class="pzachm" onclick="pzAchShow('${x.d.id}','${E2(x.p)}')" aria-label="${E2(lab)}">${medal(x.d,{s,n:x.d.sc==="c"?0:n,yr:x.d.sc==="y"?x.p:"",ring:!!now,pc:now?now.pc:0})}<b>${E2(x.d.title)}</b><small>${E2(sm||fmtD(x.at))}</small></button>`};
  function cabinet(){const dk=DK();
   if(!dk&&window.meSubAll)return `<div class="nvband nvsubpg pzsub pzachband"><button class="lnk bkl" onclick="pzAchAll(0)">‹ Achievements</button><h1>All medals</h1><p class="tag">Every medal in Phyzly. Tap one to see what it takes.</p></div>`+allBody();
   const c=ctx(),s=dk?96:84,cy=cyLab(c.cy);
@@ -23426,7 +23426,11 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
    if(!/^[\d\/-]*$/.test(p)){p="";at=null}   /* (a period is digits, - and /; anything else isn't one of ours) */
    const x={d,p,at,n,on:!!at};if(!x.on){Object.assign(x,prog(d,c))}return x}).filter(x=>x.on||x.d.id!=="cpre"||(()=>{try{return showPre()}catch(e){return false}})())}))}   /* v609: Preceptorship complete is only "to earn" while the Preceptorship tool is on */
  function tile(x,s,c){const d=x.d;
-  if(x.on){const sm=d.sc==="m"?(x.p===c.ym?fmtD(x.at):`Last: ${MON[+x.p.slice(5)-1]}`):fmtD(x.at);return medBtn({d,p:x.p,at:x.at},s,sm)}
+  if(x.on){const sm=d.sc==="m"?(x.p===c.ym?fmtD(x.at):`Last: ${MON[+x.p.slice(5)-1]}`):fmtD(x.at);
+   /* v638: a monthly medal earned before but not yet this month keeps its earned look and adds this month's progress
+      ring, the same as Next up's (progress is Next up's, d.prog) */
+   let now=null;if(window.PZ_MRING&&d.sc==="m"&&x.p!==c.ym){const pr=prog(d,c);if(pr.have>0||pr.pc>0)now={pc:pr.pc,t:progTxt(d,pr)}}
+   return medBtn({d,p:x.p,at:x.at},s,sm,now)}
   const t=progTxt(d,x),lab=`${d.title}, not earned yet, ${t}`;
   return `<button type="button" class="pzachm pzall-to" onclick="pzAchTodo('${d.id}')" aria-label="${E2(lab)}">${medal(d,{s,next:true,pc:x.pc,yr:d.sc==="y"?cyLab(c.cy):""})}<b>${E2(d.title)}</b><small class="pzach-tg">${E2(t)}</small></button>`}
  function allBody(c0){const c=c0||ctx(),dk=DK(),s=dk?92:84,G=allList(c),every=G.flatMap(g=>g.L),tot=every.length,got=every.filter(x=>x.on).length;
