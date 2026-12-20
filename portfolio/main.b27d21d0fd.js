@@ -8211,7 +8211,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v640";let rpCtx=null,rpCat=null;
+ const RP_VER="v641";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -16934,12 +16934,7 @@ for(const n of ["soMake","grAskMake","apSoMake"]){const f0=window[n];if(typeof f
   return d0.apply(this,arguments)}}
 
 
-/* ---------- v533: payment test switch (this tab only) ---------- */
-try{const q=new URLSearchParams(location.search),v=q.get("paytest");
- if(v==="1")sessionStorage.setItem("pzPayTest","1");else if(v==="0")sessionStorage.removeItem("pzPayTest");
- if(v!==null){q.delete("paytest");const r=q.toString();history.replaceState(history.state,"",location.pathname+(r?"?"+r:"")+location.hash)}
- if(window.PZ_ONLY==="portfolio"&&sessionStorage.getItem("pzPayTest")==="1"&&!window.PZ_PAY_LEGAL){window.PZ_PAY_LEGAL=true;window.pzPayTesting=true;
-  setTimeout(()=>{try{toast("Payment test switch on in this tab")}catch(e){}},2500)}}catch(e){}
+/* v641: the v533 payment test switch (an address flag) was removed here (Payments and Legal chats, 20 Dec 2026). */
 
 
 /* ---------- Phyzly Portfolio (early access): Portfolio and Profile only, plus Quick ref and feedback ---------- */
