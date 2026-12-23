@@ -2214,8 +2214,8 @@ const FW={std:{n:"Simple",d:"Three short prompts. Quick and enough for most entr
 gibbs:{n:"Gibbs",d:"Gibbs reflective cycle. Six steps, good for a clinical event.",f:[["gd","Description","What happened? Stick to the facts."],["gf","Feelings","What were you thinking and feeling?"],["ge","Evaluation","What went well and what did not?"],["ga","Analysis","Why did it go that way? What does the evidence or guidance say?"],["gc","Conclusion","What else could you have done?"],["gp","Action plan","What will you do next time?"]]},
 wwn:{n:"What? So what? Now what?",d:"Rolfe's three questions. Short and practical.",f:[["w1","What?","What happened, or what did you do?"],["w2","So what?","What does it mean? What did you learn, and why does it matter?"],["w3","Now what?","What will you do differently, and what will you do next?"]]},
 kolb:{n:"Kolb",d:"Kolb's learning cycle. Good for courses and new skills.",f:[["k1","Concrete experience","What did you do or experience?"],["k2","Reflective observation","What did you notice? How did it feel?"],["k3","Abstract conceptualisation","What did you learn? What theory, evidence or guidance explains it?"],["k4","Active experimentation","How will you try it in practice?"]]}};
-const fwOf=e=>FW[e&&e.fw]||FW.std;
-const cpHas=e=>!!e.pm||!!(e.r&&fwOf(e).f.every(x=>e.r[x[0]]&&String(e.r[x[0]]).trim()));
+const fwOf=e=>(window.pzSvFwE&&window.pzSvFwE(e))||FW[e&&e.fw]||(window.pzSvFw&&window.pzSvFw(e))||FW.std;
+const cpHas=e=>{if(e.pm)return true;if(window.pzSvHas){const h=window.pzSvHas(e);if(h!=null)return h}return !!(e.r&&fwOf(e).f.every(x=>e.r[x[0]]&&String(e.r[x[0]]).trim()))};
 const cpId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const hm=d=>String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
 const ssSort=a=>a.slice().sort((x,y)=>String(x.tm).localeCompare(String(y.tm)));
@@ -2233,6 +2233,7 @@ function cpdSave(){
  if(cf.mErr){cf.err=cf.mErr;return home()}if(Math.round(+cf.m||0)>1440){cf.err=CF_MAXT;return home()}const m=Math.max(0,Math.min(1440,Math.round(+cf.m||0)));if(!/^\d{4}-\d{2}-\d{2}$/.test(cf.d)){cf.err="Choose a date.";return home()}
  S.cpd=S.cpd||[];const r={};Object.keys(FW).forEach(k=>FW[k].f.forEach(x=>{const v=cf.r[x[0]];if(v&&String(v).trim())r[x[0]]=String(v).slice(0,6000)}));
  const e={id:cf.id||cpId(),d:cf.d,t:cf.t.trim().slice(0,120),ty:cf.ty,m,fw:FW[cf.fw]?cf.fw:"std",r,tm:/^\d{2}:\d{2}$/.test(cf.tm||"")?cf.tm:"",otj:!!cf.otj,ks:(cf.ks||[]).slice(0,60)};if((cf.ph||[]).length)e.ph=cf.ph.slice(0,12);if(cf.auto)e.auto=1;if((cf.ss||[]).length)e.ss=cf.ss.slice(0,50);if(cf.pre)e.pre=1;if(e.ty==="mentor"&&cf.sv)e.sv=svClean(cf.sv);if(cf.ns)e.ns=1;if(cf.dsv&&/^\d{4}-\d{2}-\d{2}$/.test(String(cf.dsv)))e.dsv=String(cf.dsv);{const rf=String(cf.ref||"").replace(/\r/g,"").trim();if(rf)e.ref=rf.slice(0,2000)}{const rs=rfFixAll(cf.rf,50).filter(x=>!x.tx);if(rs.length)e.rf=rs}{const rd=rdClean(cf.rd);if(rd.length)e.rd=rd}{const fu=rdFu(cf.fu);if(fu)e.fu=fu}{const tg=tgClean(cf.tg);if(tg.length)e.tg=tg}try{if(typeof pzCrClean==="function"){const cr=pzCrClean(cf.cr);if(cr)e.cr=cr}}catch(er){}if(Array.isArray(cf.pp)){const pp=ppClean(cf.pp);if(pp.length||ppOf({tg:e.tg}).length)e.pp=pp}
+ try{if(window.pzSvSave)window.pzSvSave(cf,e)}catch(er){}
  const i=S.cpd.findIndex(x=>x.id===e.id),old=i>=0?S.cpd[i]:null;if(i>=0)S.cpd[i]=e;else S.cpd.unshift(e);try{if(!old&&!e.auto&&!e.ns)fdPost("📒","Logged CPD: "+cptn(e.ty)+" · "+fmtH(e.m||0),"cpd:"+e.id)}catch(er){}try{const ci=cpdXpCalc(old,e);if(ci){S.xpT=(S.xpT||0)+ci.xp;S.xpW=(S.xpW||0)+ci.xp;save();setTimeout(()=>cpdCelebrate(ci),60)}}catch(er){}rdMark(e);const fr=cf.from;if(fr==="cm"){const nid=e.id;S.cpd=S.cpd||[];const i2=S.cpd.findIndex(x=>x.id===e.id);if(i2>=0)S.cpd[i2]=e;else S.cpd.unshift(e);save();cf=null;return cmBack(nid)}if(fr==="hc"){pf="hc";hc.v="ev"}if(fr==="pre"){tab="cpd";pf="pre";pe=null}(cf.phGone||[]).forEach(id=>phDel(id).catch(()=>{}));if(e.otj)om=String(e.d).slice(0,7);save();cf=null;cp.v="list";if(fr==="otj")pf="otj";if(fr==="hc"){tab="cpd";pf="hc";hc.v="ev"}if(fr==="hcr")hcRfWhere(e);if(fr==="rd")rdWhere(e.fu?"log":"");if(fr==="pre"){tab="cpd";pf="pre";pe=null}home();window.scrollTo(0,0)}
 function armTap(re,lab){const b=[...document.querySelectorAll("#app button")].find(x=>re.test(x.textContent.trim()));if(!b)return false;b.textContent=lab;b.style.borderColor="var(--bad)";b.style.color="var(--bad)";return true}
 function cpdDel(){if(cf&&cf.from==="hcr"&&cf.del){const r=cpdDel0();if(!cf){hcRfWhere(null,"del");home();window.scrollTo(0,0)}return r}if(cf&&cf.from==="rd"&&cf.del){const r=cpdDel0();if(!cf){rdWhere("del");home();window.scrollTo(0,0)}return r}return cpdDel0()}
@@ -2270,13 +2271,14 @@ function cpdForm(){
  `<div class="cr"><div><label class="cfl" for="cf-tm">${(cf.ss||[]).length?"First start time":"Start time (optional)"}</label><input id="cf-tm" class="cin" type="time" value="${esc(cf.tm||"")}" oninput="cf.tm=this.value"></div>${showApp()?`<div><div class="cfl">Off-the-job</div><div class="chipw"><button class="chipb${cf.otj?" on":""}" onclick="cf.otj=true;cfRe()">Yes</button><button class="chipb${!cf.otj?" on":""}" onclick="cf.otj=false;cfRe()">No</button></div></div>`:""}</div>`+ssBlock()+phBlock()+
  (S.feedOn&&!cf.auto?`<div class="cfl">Activity feed</div><button class="ock${cf.ns?" on":""}" role="checkbox" aria-checked="${!!cf.ns}" onclick="cf.ns=!cf.ns;cfRe()"><i>${cf.ns?"✓":""}</i><span>Don't share this one<br><small style="color:var(--mute)">Friends only ever see the type and time, never the title or reflection.</small></span></button>`:"")+(showPre()&&(cf.pre||preIn(cf.d))?`<div class="cfl">Part of your preceptorship programme?</div><div class="chipw"><button class="chipb${cf.pre?" on":""}" onclick="cf.pre=true;cfRe()">Yes</button><button class="chipb${!cf.pre?" on":""}" onclick="cf.pre=false;cfRe()">No</button></div>`:"")+`<div class="cfl">Type</div><div class="chipw">${CPT.filter(x=>x[0]!=="app"||cf.ty==="app").map(x=>`<button class="chipb${cf.ty===x[0]?" on":""}" onclick="cfTy('${x[0]}')">${esc(x[1])}</button>`).join("")}</div>${cf.ty==="refl"?`<p class="tag" style="margin:6px 0 0">Learning from a case, an incident, a conversation or feedback you've thought through. The reflection below is the main part of this entry.</p>`:""}`+(cf.ty==="mentor"?svBlock():"")+ppBlock()+tgBlock()+
  (showApp()?ksbPick():"")+crLkRow("c",cf.id||"",cf.d,cf.crk,"cf")+
- `<div class="cfl">Reflection model</div><div class="chipw">${Object.keys(FW).filter(k=>(k!=="otj"||showApp()||cf.fw==="otj")&&(k!=="sup"||cf.ty==="mentor"||cf.fw==="sup")&&k!=="pm").map(k=>`<button class="chipb${(cf.fw||"std")===k?" on":""}" onclick="cfFw('${k}')">${esc(FW[k].n)}</button>`).join("")}</div><p class="tag" style="margin:6px 0 0">${esc(F.d)}</p>`+cfFwNote()+
+ `<div class="cfl">Reflection model</div><div class="chipw">${Object.keys(FW).filter(k=>(k!=="otj"||showApp()||cf.fw==="otj")&&(k!=="sup"||cf.fw==="sup")&&k!=="pm"&&!(window.pzSvIsTpl&&window.pzSvIsTpl(k))).map(k=>`<button class="chipb${(cf.fw||"std")===k?" on":""}" onclick="cfFw('${k}')">${esc(FW[k].n)}</button>`).join("")}</div><p class="tag" style="margin:6px 0 0">${esc(F.d)}</p>`+cfFwNote()+
  F.f.map(x=>`<label class="cfl" for="cf-${x[0]}">${esc(x[1])}</label>${x[2]?`<div class="tag" style="margin:0 0 4px">${esc(x[2])}</div>`:""}<textarea id="cf-${x[0]}" class="cin" rows="4" maxlength="6000" oninput="cf.r.${x[0]}=this.value;cpWc(this)">${esc(cf.r[x[0]]||"")}</textarea><small class="cfwc" data-wc="cf-${x[0]}">${cpWn(cf.r[x[0]]||"")}</small>`).join("")+aqBlock()+rcBlockH()+
  `<button class="go" onclick="cpdSave()">Save entry</button><button class="opt cfdisc" style="text-align:center;margin-top:10px" onclick="cpdCancel()">${cf.id?"Discard changes":"Discard entry"}</button>`+(cf.id?`<button class="opt" style="text-align:center;margin-top:10px;${cf.del?"border-color:var(--bad);color:var(--bad)":""}" onclick="cpdDel()">${cf.del?"Yes, delete":"Delete entry"}</button>`:"")+(cf.id&&!cf.auto?`<button class="lnk" style="display:block;margin:16px auto 0" onclick="grFromCpd()">Use this in my SWOC${(()=>{try{const n=grUsedBy("cpd",cf.id).length;return n?" ("+n+(n===1?" point)":" points)"):""}catch(e){return ""}})()}</button>`:"");setTimeout(phFill,0);
 }
 /* ---------- v479: supervision and mentoring ---------- */
 FW.sup={n:"Supervision",d:"Three prompts for supervision, mentoring or a 1:1.",f:[["s1","What did you discuss?","Cases in general terms, skills, wellbeing or goals. No patient details."],["s2","What did you agree to do next?","Actions, who does them and by when."],["s3","How will it help your practice?","Think patients, team and service."]]};
 function svOf(e){const v=e&&e.ty==="mentor"&&e.sv&&typeof e.sv==="object"?e.sv:null;return v?{k:String(v.k||"").slice(0,40),dir:v.dir==="giv"?"giv":"rcv",who:String(v.who||"").slice(0,60)}:null}
+function cpTyX(e){const v=svOf(e);return cpTy(e,v&&v.dir==="giv"?1:0)}
 function cpTy(e,sh){const v=svOf(e);if(!v)return cptn(e&&e.ty);const k=v.k||cptn("mentor");if(v.dir==="giv")return k+(sh?" (supervising)":", supervising "+(v.who||"someone"));return k+(!sh&&v.who?" with "+v.who:"")}
 function svClean(v){v=v||{};const c=(x,n)=>String(x==null?"":x).replace(/[<>]/g,"").replace(/\s+/g," ").trim().slice(0,n);return {k:c(v.k,40),dir:v.dir==="giv"?"giv":"rcv",who:c(v.who,60)}}
 function svNames(){const b=["Clinical supervision","Managerial supervision","Restorative supervision","Peer supervision","1:1","Mentoring","Coaching","Preceptorship meeting"],own=[];
@@ -2387,8 +2389,8 @@ function cpdScreen(){
 }
 const cpdRows=()=>cpdAll().slice().sort((a,b)=>a.d.localeCompare(b.d));
 const cpdRef=e=>{const F=fwOf(e);return F.f.map(x=>x[1]+": "+(((e.r||{})[x[0]])||"-")).concat(rfAllTx(e)?["References: "+rfAllTx(e)]:[])};
-function cpdText(){return ("CPD record\nExported "+isoD(new Date())+"\n\n"+cpdRows().map(e=>[e.d+"  "+e.t,"Type: "+cpTy(e)+" · "+(e.m||0)+" minutes"+(e.tm?" · started "+e.tm:"")].concat((e.ss||[]).length>1?["Sessions: "+ssStr(e)]:[],["Reflection model: "+fwOf(e).n]).concat((e.tg&&e.tg.length)?["Tags: "+e.tg.join(", ")]:[]).concat(e.otj?["Off-the-job training: yes"]:[],(e.ks&&e.ks.length)?["KSBs: "+ksbCodes(e.ks)]:[]).concat(cpdRef(e)).join("\n")).join("\n\n")+(cp.x==="all"?"\n\n"+pfText():"")).replace(/\n{3,}/g,"\n\n")}
-function cpdCsv(){const q=v=>{v=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};return ["Date,Start time,Sessions,Title,Type,Tags,Minutes,Reflection model,Reflection"].concat(cpdRows().map(e=>[e.d,e.tm||"",ssStr(e),e.t,cpTy(e),(e.tg||[]).join("; "),e.m||0,fwOf(e).n,cpdRef(e).join("\n")].map(q).join(","))).join("\r\n")}
+function cpdText(){return ("CPD record\nExported "+isoD(new Date())+"\n\n"+cpdRows().map(e=>[e.d+"  "+e.t,"Type: "+cpTyX(e)+" · "+(e.m||0)+" minutes"+(e.tm?" · started "+e.tm:"")].concat((e.ss||[]).length>1?["Sessions: "+ssStr(e)]:[],["Reflection model: "+fwOf(e).n]).concat((e.tg&&e.tg.length)?["Tags: "+e.tg.join(", ")]:[]).concat(e.otj?["Off-the-job training: yes"]:[],(e.ks&&e.ks.length)?["KSBs: "+ksbCodes(e.ks)]:[]).concat(cpdRef(e)).join("\n")).join("\n\n")+(cp.x==="all"?"\n\n"+pfText():"")).replace(/\n{3,}/g,"\n\n")}
+function cpdCsv(){const q=v=>{v=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};return ["Date,Start time,Sessions,Title,Type,Tags,Minutes,Reflection model,Reflection"].concat(cpdRows().map(e=>[e.d,e.tm||"",ssStr(e),e.t,cpTyX(e),(e.tg||[]).join("; "),e.m||0,fwOf(e).n,cpdRef(e).join("\n")].map(q).join(","))).join("\r\n")}
 async function cpdFile(kind){try{const dl=await claude.use("downloads");if(!dl)return cpdMsg("Saving a file is not available here. Use Copy instead.");const csv=kind==="csv";await dl.save({filename:"phyzly-"+(cp.x==="rev"?"content-review-":"cpd-")+isoD(new Date())+(csv?".csv":".txt"),data:csv?cpdCsv():cpdText()});S.cpdX=isoD(new Date());save();cpdMsg("Saved.")}catch(e){cpdMsg(e&&e.code==="declined"?"Not saved.":"Saving a file is not available here. Use Copy instead.")}}
 function cpdCopy(){const t=document.getElementById("cpx");let ok=false;try{t.focus();t.select();ok=document.execCommand("copy")}catch(e){}if(!ok){try{navigator.clipboard.writeText(t.value).then(()=>cpdMsg("Copied."),()=>cpdMsg("Select the text and copy it."));return}catch(e){}}cpdMsg(ok?"Copied.":"Select the text and copy it.");if(ok){S.cpdX=isoD(new Date());save()}}
 function cpdMsg(m){const e=document.getElementById("cpm");if(e)e.textContent=m}
@@ -2447,7 +2449,7 @@ setTimeout(phGc,4000);
 async function cpdHtmlFile(){try{const dl=await claude.use("downloads");if(!dl)return cpdMsg("Saving a file is not available here.");cpdMsg("Preparing…");
  const b64=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)});
  let body="";for(const e of cpdRows()){let imgs="";for(const id of e.ph||[]){const b=await phGet(id).catch(()=>null);if(b)imgs+=isPdf(id)?`<p>📄 PDF attached: ${esc(b.name||"document")} (saved separately)</p>`:`<img src="${await b64(b)}" alt="Attached photo">`}
-  body+=`<section><h2>${esc(e.t)}</h2><p class="m">${esc(e.d)} · ${esc(cpTy(e))} · ${e.m||0} minutes${e.tm?" · started "+esc(e.tm):""}${e.otj?" · Off-the-job":""}</p>${(e.tg||[]).length?`<p class="m">Tags: ${esc(e.tg.join(", "))}</p>`:""}${(e.ss||[]).length>1?`<p class="m">Sessions: ${esc(ssStr(e))}</p>`:""}${cpdRef(e).map(l=>`<p>${esc(l).replace(/\n/g,"<br>")}</p>`).join("")}${imgs}</section>`}
+  body+=`<section><h2>${esc(e.t)}</h2><p class="m">${esc(e.d)} · ${esc(cpTyX(e))} · ${e.m||0} minutes${e.tm?" · started "+esc(e.tm):""}${e.otj?" · Off-the-job":""}</p>${(e.tg||[]).length?`<p class="m">Tags: ${esc(e.tg.join(", "))}</p>`:""}${(e.ss||[]).length>1?`<p class="m">Sessions: ${esc(ssStr(e))}</p>`:""}${cpdRef(e).map(l=>`<p>${esc(l).replace(/\n/g,"<br>")}</p>`).join("")}${imgs}</section>`}
  const html=`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CPD record</title><style>body{font:1rem/1.5 system-ui,sans-serif;max-width:760px;margin:0 auto;padding:16px;color:#0B2E6B}section{border-top:2px solid #ddd;padding:12px 0}h2{margin:0 0 4px;font-size:1.15rem}.m{color:#556;margin:0 0 8px}img{max-width:100%;border:1px solid #ccc;border-radius:8px;margin:6px 0}</style></head><body><h1>CPD record</h1><p>Exported ${esc(isoD(new Date()))} from Phyzly</p>${body}</body></html>`;
  await dl.save({filename:"phyzly-cpd-with-photos-"+isoD(new Date())+".html",data:new Blob([html],{type:"text/html"})});S.cpdX=isoD(new Date());save();cpdMsg("Saved.")}catch(e){cpdMsg(e&&e.code==="declined"?"Not saved.":"Saving a file is not available here.")}}
 
@@ -2739,9 +2741,9 @@ function ksbClear(){(S.cpd||[]).forEach(e=>{e.ks=[]})}
 function ksbSaveOwn(){const lines=(kz.txt||"").split("\n").map(s=>s.trim()).filter(Boolean).slice(0,200),it=[];lines.forEach((l,i)=>{const m=l.match(/^([A-Za-z]{1,4}[- ]?\d{1,3})\s*[:\-–.]\s*(.+)$/);it.push({id:"u"+i,g:0,c:(m?m[1]:"KSB "+(i+1)).slice(0,10),t:(m?m[2]:l).slice(0,300)})});if(!it.length){kz.err="Paste at least one line.";return home()}S.ksb={items:it};ksbClear();save();kz={v:"main"};home()}
 function ksbReset(){if(!kz.del){kz.del=true;return home()}delete S.ksb;ksbClear();save();kz={v:"main"};home()}
 function otjFields(e){const r=e.r||{};if(e.fw==="otj")return {d:[r.o1,r.o2].filter(Boolean).join("\n"),m:r.o3||""};return {d:cpdRef(e).join("\n"),m:""}}
-function otjText(){const E=otjEnt(cp.mo||om),mins=E.reduce((a,e)=>a+(e.m||0),0);return "Off-the-job training log: "+mLabel(cp.mo||om)+"\nTotal: "+fmtH(mins)+" ("+E.length+" entries)\n\n"+(E.map(e=>{const f=otjFields(e),L2=ksbList();return ["Date: "+e.d+(e.tm?"   Time: "+e.tm:"")+"   Duration: "+(e.m||0)+" minutes"+((e.ss||[]).length>1?"\nSessions: "+ssStr(e):""),"Category: "+cptn(e.ty),"Activity: "+e.t,"Details:\n"+(f.d||"-"),"KSBs mapped: "+((e.ks||[]).map(i=>L2.find(x=>x.id===i)).filter(Boolean).map(x=>x.c+" "+x.t).join("\n  ")||"-"),"How it maps: "+(f.m||"-")].join("\n")}).join("\n\n")||"No entries.")}
-function otjCsv(){const q=v=>{v=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};return ["Date,Time,Duration (minutes),Category,Activity,Details,KSBs mapped,How it maps"].concat(otjEnt(cp.mo||om).map(e=>{const f=otjFields(e);return [e.d,e.tm||"",e.m||0,cptn(e.ty),e.t,f.d,ksbCodes(e.ks),f.m].map(q).join(",")})).join("\r\n")}
-function otjExport(){const n=otjEnt(cp.mo||om).length;app.innerHTML=head()+`<button class="lnk" onclick="cp.v='list';pf='otj';home()">‹ Off-the-job log</button><h1 style="font-size:1.5rem;margin:6px 0 2px">Export ${esc(mLabel(cp.mo||om))}</h1><p class="tag" style="margin:0 0 8px">${n} ${n===1?"entry":"entries"}. Check it before you paste it into your official log.</p><button class="go" onclick="cpdFile('csv')">Download spreadsheet (CSV)</button><button class="opt" style="text-align:center;margin-top:10px" onclick="cpdFile('txt')">Download text file</button><button class="opt" style="text-align:center" onclick="cpdCopy()">Copy as text</button><p id="cpm" class="tag" role="status"></p><textarea id="cpx" class="cin" rows="10" readonly aria-label="Off-the-job log as text">${esc(cpdText())}</textarea>`}
+function otjText(){const E=otjEnt(cp.mo||om).filter(e=>!(window.pzSvPriv&&window.pzSvPriv(e))),mins=E.reduce((a,e)=>a+(e.m||0),0);return "Off-the-job training log: "+mLabel(cp.mo||om)+"\nTotal: "+fmtH(mins)+" ("+E.length+" entries)\n\n"+(E.map(e=>{const f=otjFields(e),L2=ksbList();return ["Date: "+e.d+(e.tm?"   Time: "+e.tm:"")+"   Duration: "+(e.m||0)+" minutes"+((e.ss||[]).length>1?"\nSessions: "+ssStr(e):""),"Category: "+cptn(e.ty),"Activity: "+e.t,"Details:\n"+(f.d||"-"),"KSBs mapped: "+((e.ks||[]).map(i=>L2.find(x=>x.id===i)).filter(Boolean).map(x=>x.c+" "+x.t).join("\n  ")||"-"),"How it maps: "+(f.m||"-")].join("\n")}).join("\n\n")||"No entries.")}
+function otjCsv(){const q=v=>{v=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};return ["Date,Time,Duration (minutes),Category,Activity,Details,KSBs mapped,How it maps"].concat(otjEnt(cp.mo||om).filter(e=>!(window.pzSvPriv&&window.pzSvPriv(e))).map(e=>{const f=otjFields(e);return [e.d,e.tm||"",e.m||0,cptn(e.ty),e.t,f.d,ksbCodes(e.ks),f.m].map(q).join(",")})).join("\r\n")}
+function otjExport(){const n=otjEnt(cp.mo||om).filter(e=>!(window.pzSvPriv&&window.pzSvPriv(e))).length;app.innerHTML=head()+`<button class="lnk" onclick="cp.v='list';pf='otj';home()">‹ Off-the-job log</button><h1 style="font-size:1.5rem;margin:6px 0 2px">Export ${esc(mLabel(cp.mo||om))}</h1><p class="tag" style="margin:0 0 8px">${n} ${n===1?"entry":"entries"}. Check it before you paste it into your official log.</p><button class="go" onclick="cpdFile('csv')">Download spreadsheet (CSV)</button><button class="opt" style="text-align:center;margin-top:10px" onclick="cpdFile('txt')">Download text file</button><button class="opt" style="text-align:center" onclick="cpdCopy()">Copy as text</button><p id="cpm" class="tag" role="status"></p><textarea id="cpx" class="cin" rows="10" readonly aria-label="Off-the-job log as text">${esc(cpdText())}</textarea>`}
 {const t0=cpdText,c0=cpdCsv;cpdText=function(){return cp.x==="otj"?otjText():t0()};cpdCsv=function(){return cp.x==="otj"?otjCsv():c0()}}
 /* ---------- Swipe to delete ---------- */
 let sw=null;
@@ -6962,7 +6964,7 @@ const hcNew=()=>{hcS();const r=hcRegD();if(!r)return false;const t=new Date();re
 const showHc0=()=>S.hcTools!=null?!!S.hcTools:["ng","rot","exp","sta"].includes(S.role);window.showHc0=showHc0;
 const showHc=()=>window.PZ_OB4?true:showHc0();
 const hc={v:"home",busy:false,err:"",msg:""};
-const hcS=()=>{if(!S.hc){const t=new Date();S.hc={prof:S.role==="oth"?"":"Physiotherapist",no:"",from:isoD(new Date(t.getFullYear()-2,t.getMonth(),t.getDate())),to:isoD(t),hist:"",stmt:"",pick:[],ev:{},gap:{}}}const H=S.hc;if(H.ls==null){const f=(S.cpd||[]).reduce((a,e)=>e.d<a?e.d:a,isoD(new Date()));H.ls=f;H.lsk="first";H.prior=false;H.reg=H.reg||""}if(!H.regFrom&&H.reg&&/^\d{4}-\d{2}/.test(H.reg))H.regFrom=H.reg.slice(0,7);return H};
+const hcS=()=>{if(!S.hc){const t=new Date();S.hc={prof:S.role==="oth"?"":"Physiotherapist",no:"",from:isoD(new Date(t.getFullYear()-2,t.getMonth(),t.getDate())),to:isoD(t),hist:"",stmt:"",pick:[],ev:{},gap:{}}}const H=S.hc;try{if(window.pzSvPriv&&Array.isArray(H.pick)&&H.pick.length){const n=H.pick.filter(id=>{const e=(S.cpd||[]).find(x=>x&&x.id===id);return !(e&&window.pzSvPriv(e))});if(n.length!==H.pick.length)H.pick=n}}catch(x){}if(H.ls==null){const f=(S.cpd||[]).reduce((a,e)=>e.d<a?e.d:a,isoD(new Date()));H.ls=f;H.lsk="first";H.prior=false;H.reg=H.reg||""}if(!H.regFrom&&H.reg&&/^\d{4}-\d{2}/.test(H.reg))H.regFrom=H.reg.slice(0,7);return H};
 /* v504: the one registration date: "Registered since" (a month), shared with Profile > Your details */
 const hcRegD=()=>{try{const m=(S.hc&&S.hc.regFrom)||S.qualAt||"";return /^\d{4}-\d{2}$/.test(m)?m+"-01":""}catch(e){return ""}};
 const hcFirst=()=>(S.cpd||[]).reduce((a,e)=>e.d<a?e.d:a,isoD(new Date()));
@@ -6971,14 +6973,14 @@ const hcGs=()=>{const H=hcS(),l=hcLs(),r=hcRegD();let g=H.from;if(hcPrior()&&l>g
 const hcPrior=()=>{const H=hcS();return !!H.prior&&hcLs()>H.from};
 const hcDay=(d,n)=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);return isoD(x)};
 const wc=t=>(String(t||"").trim().match(/\S+/g)||[]).length;
-const hcIn=()=>{const H=hcS();return cpdAll().filter(e=>e.d>=H.from&&e.d<=H.to).sort((a,b)=>a.d.localeCompare(b.d))};
+const hcIn=()=>{const H=hcS();return cpdAll().filter(e=>e.d>=H.from&&e.d<=H.to&&!(window.pzSvPriv&&window.pzSvPriv(e))).sort((a,b)=>a.d.localeCompare(b.d))};
 const isPdf=id=>/^pd/.test(id);
 function hcGaps(){const H=hcS(),E=hcIn(),have=new Set(E.map(e=>e.d.slice(0,7))),out=[];let d=new Date(hcGs().slice(0,7)+"-01T12:00:00");let end=H.to.slice(0,7);if(end===isoD(new Date()).slice(0,7)){const x=new Date(end+"-01T12:00:00");x.setMonth(x.getMonth()-1);end=isoD(x).slice(0,7)}let run=[];
  const fl=()=>{if(run.length>=3)out.push({k:run[0]+"_"+run[run.length-1],a:run[0],b:run[run.length-1],n:run.length});run=[]};
  while(isoD(d).slice(0,7)<=end){const m=isoD(d).slice(0,7);if(have.has(m))fl();else run.push(m);d.setMonth(d.getMonth()+1)}fl();return out}
 const hcMo=m=>new Date(m+"-01T12:00:00").toLocaleDateString("en-GB",{month:"short",year:"numeric"});
 /* dated list: own entries individually, Phyzly auto entries rolled up per month */
-function hcList(){const rows=[],auto={};hcIn().forEach(e=>{if(e.auto){const m=e.d.slice(0,7),a=auto[m]=auto[m]||{m,n:0,min:0,t:{}};a.n+=Math.max(1,(e.ss||[]).length);a.min+=e.m||0;a.t[e.t.replace(/^(Quiz|Learning|On call): /,"")]=1}else rows.push({d:e.d,s:e.d,t:e.t+" ("+cpTy(e)+", "+fmtH(e.m||0)+")"})});
+function hcList(){const rows=[],auto={};hcIn().forEach(e=>{if(e.auto){const m=e.d.slice(0,7),a=auto[m]=auto[m]||{m,n:0,min:0,t:{}};a.n+=Math.max(1,(e.ss||[]).length);a.min+=e.m||0;a.t[e.t.replace(/^(Quiz|Learning|On call): /,"")]=1}else rows.push({d:e.d,s:e.d,t:e.t+" ("+cpTyX(e)+", "+fmtH(e.m||0)+")"})});
  Object.values(auto).forEach(a=>{const ts=Object.keys(a.t),last=isoD(new Date(new Date(a.m+"-01T12:00:00").getFullYear(),new Date(a.m+"-01T12:00:00").getMonth()+1,0));rows.push({d:hcMo(a.m),s:last,t:"Self-directed e-learning in the Phyzly app: "+a.n+" "+(a.n===1?"session":"sessions")+", "+fmtH(a.min)+". Topics: "+ts.slice(0,6).join(", ")+(ts.length>6?" and "+(ts.length-6)+" more":"")})});
  const H=hcS();if(hcPrior())rows.push({d:dFmt(H.from)+" to "+dFmt(hcDay(hcLs(),-1)),s:"0000",t:"CPD recorded in my previous log (listed separately)"});return rows.sort((a,b)=>a.s.localeCompare(b.s)).map(r=>({d:/^\d{4}-\d{2}-\d{2}$/.test(r.d)?dFmt(r.d):r.d,t:r.t}))}
 /* evidence: 1 = dated list, then each chosen entry's reflection and files */
@@ -7140,11 +7142,11 @@ function hcGapTxt(){const H=hcS(),g=hcGaps().filter(x=>(H.gap[x.k]||"").trim());
 function hcAdd(t){const H=hcS();hcSnap("stmt");H.stmt=(H.stmt.trim()?H.stmt.trim()+"\n\n":"")+t.trim();save();cfRe()}
 function hcOutline(){const ev=hcEv(),P=hcS().pick.map(id=>cpdAll().find(e=>e.id===id)).filter(Boolean);
  let t="Introduction\nIn this period I have [describe your role briefly]. My CPD has included a mix of [types of learning]. My list of activities is on the Activities tab.\n\n";
- P.forEach(e=>{const ns=ev.filter(x=>x.e===e).map(x=>x.n);t+="Activity: "+e.t+" ("+dFmt(e.d)+", "+cpTy(e).toLowerCase()+")\nWhat I did: \nWhat I learned: "+(((e.r||{}).l||(e.r||{}).o2||"").trim())+"\nHow it changed my practice (standard 3): "+(((e.r||{}).c||"").trim())+"\nHow it benefited my patients (standard 4): "+(((e.r||{}).b||"").trim())+"\nSee Evidence "+ns.join(" and ")+".\n\n"});
+ P.forEach(e=>{const ns=ev.filter(x=>x.e===e).map(x=>x.n);t+="Activity: "+e.t+" ("+dFmt(e.d)+", "+cpTyX(e).toLowerCase()+")\nWhat I did: \nWhat I learned: "+(((e.r||{}).l||(e.r||{}).o2||"").trim())+"\nHow it changed my practice (standard 3): "+(((e.r||{}).c||"").trim())+"\nHow it benefited my patients (standard 4): "+(((e.r||{}).b||"").trim())+"\nSee Evidence "+ns.join(" and ")+".\n\n"});
  t+="Summary\n[How your CPD as a whole has improved your practice and the service you give.]";hcAdd(t);toast("Outline added")}
 let HTS=null;(async()=>{try{if(typeof claude==="undefined"||!claude.use)return;const s=await claude.use("sample");if(s)HTS=s}catch(e){}})();
 async function hcAiStmt(){if(!HTS||hc.busy)return;const H=hcS(),ev=hcEv(),P=H.pick.map(id=>cpdAll().find(e=>e.id===id)).filter(Boolean);if(!P.length)return;hc.busy=true;hc.err="";cfRe();
- const acts=P.map((e,i)=>"Activity "+(i+1)+": "+e.t+"\nDate: "+e.d+"\nType: "+cpTy(e)+"\nDuration: "+fmtH(e.m||0)+"\nEvidence numbers: "+ev.filter(x=>x.e===e).map(x=>x.n).join(", ")+"\nTheir reflection:\n"+fwOf(e).f.map(x=>x[1]+" "+(((e.r||{})[x[0]])||"(blank)")).join("\n")).join("\n\n");
+ const acts=P.map((e,i)=>"Activity "+(i+1)+": "+e.t+"\nDate: "+e.d+"\nType: "+cpTyX(e)+"\nDuration: "+fmtH(e.m||0)+"\nEvidence numbers: "+ev.filter(x=>x.e===e).map(x=>x.n).join(", ")+"\nTheir reflection:\n"+(window.pzSvRest&&window.pzSvRest(e)?"(not included)":fwOf(e).f.map(x=>x[1]+" "+(((e.r||{})[x[0]])||"(blank)")).join("\n"))).join("\n\n");
  const prompt=`You are helping a UK HCPC-registered ${H.prof||"physiotherapist"} draft the personal statement section of their HCPC CPD audit profile. Use ONLY the information below. Do not invent activities, outcomes, numbers, patients or details that are not stated. Where their reflection is thin, write a short placeholder in square brackets such as [add an example of how this changed your practice].
 Rules: first person singular ("I", never "we"); plain UK English; under 1,300 words; one short introduction (their list of activities is submitted separately on the Activities tab, so never call it evidence); then one paragraph per activity covering what it was, what they learned, how it improved the quality of their practice and service delivery (HCPC standard 3) and how it benefited service users (HCPC standard 4), citing evidence as "(Evidence N)"; a short conclusion. Never include anything that could identify a patient.
 ${H.hist.trim()?"Their summary of recent work, for context:\n"+H.hist.trim().slice(0,4000)+"\n\n":""}Their chosen activities:
@@ -7198,7 +7200,8 @@ function hcFinTo(f){const x=new Date(f+"T12:00:00");x.setFullYear(x.getFullYear(
 function hcFinFrom(){const H=hcS(),t=isoD(new Date()),f=hcDay(H.to,1);return f>t?t:f}
 function hcFinGo(){const H=hcS(),past=(Array.isArray(H.past)?H.past:[]).slice();
  const rec={id:"p"+Date.now().toString(36),at:isoD(new Date()),from:H.from,to:H.to,prof:String(H.prof||""),no:String(H.no||""),hist:String(H.hist||""),stmt:String(H.stmt||""),
-  acts:H.pick.map(id=>cpdAll().find(e=>e.id===id)).filter(Boolean).map(e=>({t:String(e.t||""),d:e.d,ty:cpTy(e)})),ev:hcEv().map(x=>({n:x.n,d:String(x.d||""),st:x.st.slice()}))};
+  acts:H.pick.map(id=>cpdAll().find(e=>e.id===id)).filter(Boolean).map(e=>({t:String(e.t||""),d:e.d,ty:cpTyX(e)})),ev:hcEv().map(x=>({n:x.n,d:String(x.d||""),st:x.st.slice()}))};
+ if(window.pzSvAnyRest&&window.pzSvAnyRest(H.pick.map(id=>cpdAll().find(e=>e.id===id))))rec.rs=1;
  past.unshift(rec);while(past.length>5||(past.length>1&&JSON.stringify(past).length>120000))past.pop();
  const nf=hcFinFrom(),prev=JSON.parse(JSON.stringify(H));S.hc={prof:H.prof,no:"",from:nf,to:hcFinTo(nf),hist:"",stmt:"",pick:[],ev:{},gap:{},done:{},regFrom:H.regFrom,reg:H.reg,lsk:H.lsk,ls:H.ls,prior:false,setUp:H.setUp,past};
  hcUn.hist.length=0;hcUn.stmt.length=0;XP.ready=null;save();hcLastClr={k:"fin",prev,sig:hcStable(S.hc)};hc.nx=null;hc.v="land";hc.msg="";home();window.scrollTo(0,0);hcFocH();hcSay("Pack filed. A copy is under Filed audit packs.")}
@@ -7248,7 +7251,7 @@ function hcExp(){const C=hcChecks(),bad=C.filter(c=>!c[0]),H=hcS(),ne=hcEv().len
  `<div class="note">Saved and copied text leaves Phyzly. Check it for patient details before you send it anywhere.</div>`+hcMoreH(1)}
 function hcHtml(withImgs,imgs){const H=hcS(),ev=hcEv(),L=hcList(),g=hcGaps().filter(x=>(H.gap[x.k]||"").trim());
  const para=t=>String(t||"").trim().split(/\n{2,}/).map(p=>`<p>${esc(p).replace(/\n/g,"<br>")}</p>`).join("")||"<p>-</p>";
- const evSec=withImgs?ev.map(x=>{const e=x.e;let b="";if(x.k.startsWith("r:")){b=`<p><b>${esc(e.t)}</b><br>${esc(dFmt(e.d))} · ${esc(cpTy(e))} · ${esc(fmtH(e.m||0))}</p>`+fwOf(e).f.map(f=>`<p><b>${esc(f[1])}</b><br>${esc(((e.r||{})[f[0]])||"-").replace(/\n/g,"<br>")}</p>`).join("")+(rfAllTx(e)?`<p><b>References</b><br>${esc(rfAllTx(e)).replace(/\n/g,"<br>")}</p>`:"")}else if(isPdf(x.f))b=`<p>PDF document${imgs[x.f]&&imgs[x.f].name?": "+esc(imgs[x.f].name):""}. Uploaded as a separate file.</p>`;else b=imgs[x.f]?`<img src="${imgs[x.f].src}" alt="${esc(x.d)}">`:"<p>Image not found on this device.</p>";return `<section class="ev"><h3>Evidence ${x.n}: ${esc(x.d)}</h3>${b}</section>`}).join(""):"";
+ const evSec=withImgs?ev.map(x=>{const e=x.e;let b="";if(x.k.startsWith("r:")){b=`<p><b>${esc(e.t)}</b><br>${esc(dFmt(e.d))} · ${esc(cpTyX(e))} · ${esc(fmtH(e.m||0))}</p>`+fwOf(e).f.map(f=>`<p><b>${esc(f[1])}</b><br>${esc(((e.r||{})[f[0]])||"-").replace(/\n/g,"<br>")}</p>`).join("")+(rfAllTx(e)?`<p><b>References</b><br>${esc(rfAllTx(e)).replace(/\n/g,"<br>")}</p>`:"")}else if(isPdf(x.f))b=`<p>PDF document${imgs[x.f]&&imgs[x.f].name?": "+esc(imgs[x.f].name):""}. Uploaded as a separate file.</p>`;else b=imgs[x.f]?`<img src="${imgs[x.f].src}" alt="${esc(x.d)}">`:"<p>Image not found on this device.</p>";return `<section class="ev"><h3>Evidence ${x.n}: ${esc(x.d)}</h3>${b}</section>`}).join(""):"";
  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CPD profile</title><style>body{font:11pt/1.5 Arial,Helvetica,sans-serif;max-width:780px;margin:0 auto;padding:20px;color:#111}h1{font-size:18pt;margin:0 0 4px}h2{font-size:13pt;border-bottom:2px solid #333;padding-bottom:3px;margin:24px 0 8px}h3{font-size:11.5pt;margin:0 0 6px}table{border-collapse:collapse;width:100%;margin:6px 0}td,th{border:1px solid #777;padding:5px 7px;vertical-align:top;text-align:left}th{background:#eee}.m{color:#444}.ev{page-break-before:always;padding-top:8px}img{max-width:100%;border:1px solid #bbb}@media print{.np{display:none}}</style></head><body>`+
  (withImgs?`<p class="np" style="background:#FFF7D6;border:1px solid #E5C100;padding:8px;border-radius:6px">This yellow note won't appear when you print. To make a PDF, print this page and choose Save as PDF.</p>`:"")+
  `<h1>Continuing professional development profile</h1><table><tr><th style="width:35%">Profession</th><td>${esc(H.prof)||"&nbsp;"}</td></tr><tr><th>CPD number</th><td>${esc(H.no)||"&nbsp;"}</td></tr><tr><th>Period covered</th><td>${esc(dFmt(H.from))} to ${esc(dFmt(H.to))}</td></tr></table>`+
@@ -8211,7 +8214,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v641";let rpCtx=null,rpCat=null;
+ const RP_VER="v642";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -10928,7 +10931,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
 
   /* saved groups (user_state) */
   const GROUPS={
-   settings:()=>({style:S.style,goal:S.goal,appTools:S.appTools,preTools:S.preTools,pre466:S.pre466,hcTools:S.hcTools,ivTools:S.ivTools,plcTools:S.plcTools,tourDone:S.tourDone,capIntro:S.capIntro?1:null,ppHands:S.ppHands?1:null,tgSeen:typeof S.tgSeen==="string"&&/^[0-9,]{1,40}$/.test(S.tgSeen)?S.tgSeen:null,tgAt:Number.isInteger(S.tgAt)&&S.tgAt>=1&&S.tgAt<=12?S.tgAt:null,lnView:S.lnView,qualAt:S.qualAt,prevRole:S.prevRole,rot:S.rot,rotDate:S.rotDate,cpdX:S.cpdX,tlOrd:Array.isArray(S.tlOrd)?S.tlOrd.join(" "):S.tlOrd,refStyle:S.refStyle}),
+   settings:()=>({style:S.style,goal:S.goal,appTools:S.appTools,preTools:S.preTools,pre466:S.pre466,hcTools:S.hcTools,ivTools:S.ivTools,plcTools:S.plcTools,tourDone:S.tourDone,capIntro:S.capIntro?1:null,ppHands:S.ppHands?1:null,ppN:Number.isInteger(S.ppN)&&S.ppN>0&&S.ppN<100?S.ppN:null,tgSeen:typeof S.tgSeen==="string"&&/^[0-9,]{1,40}$/.test(S.tgSeen)?S.tgSeen:null,tgAt:Number.isInteger(S.tgAt)&&S.tgAt>=1&&S.tgAt<=12?S.tgAt:null,lnView:S.lnView,qualAt:S.qualAt,prevRole:S.prevRole,rot:S.rot,rotDate:S.rotDate,cpdX:S.cpdX,tlOrd:Array.isArray(S.tlOrd)?S.tlOrd.join(" "):S.tlOrd,refStyle:S.refStyle}),
    placements:()=>({plc:S.plc||[]}),
    audit:()=>({hc:S.hc||null}),
    apprenticeship:()=>({otj:S.otj||[],otjT:S.otjT||{},ksb:S.ksb||{}}),
@@ -10936,7 +10939,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    competencies:()=>({cm:S.cm||null}),
    interview:()=>({iv:S.iv||null}),
    appraisals:()=>({apPast:S.apPast||[],apTpl:S.apTpl||[]}),
-   tools:()=>({gr:S.gr||null,ap:S.ap||null,about:S.about||null,role:S.role||null,band:S.band==null?null:S.band,nq:!!S.nq,oth:S.oth||null,yr:S.yr==null?null:S.yr,crs:S.crs||null,heard:S.heard||null,want:Array.isArray(S.want)&&S.want.length?S.want:null,rdOwn:Array.isArray(S.rdOwn)&&S.rdOwn.length?S.rdOwn:null,insHide:S.insHide&&typeof S.insHide==="object"&&!Array.isArray(S.insHide)?S.insHide:null,pzLogged:S.pzLogged===1?1:null}),
+   tools:()=>({sv:(()=>{try{return window.pzSvClean?window.pzSvClean(S.sv):null}catch(e){return null}})(),gr:S.gr||null,ap:S.ap||null,about:S.about||null,role:S.role||null,band:S.band==null?null:S.band,nq:!!S.nq,oth:S.oth||null,yr:S.yr==null?null:S.yr,crs:S.crs||null,heard:S.heard||null,want:Array.isArray(S.want)&&S.want.length?S.want:null,rdOwn:Array.isArray(S.rdOwn)&&S.rdOwn.length?S.rdOwn:null,insHide:S.insHide&&typeof S.insHide==="object"&&!Array.isArray(S.insHide)?S.insHide:null,pzLogged:S.pzLogged===1?1:null}),
    references:()=>({refs:S.refs&&typeof S.refs==="object"&&((S.refs.it||[]).length||(S.refs.ls||[]).length)?S.refs:null}),
    /* v585: rewards (the moving-over bonus, medals, Celebrations) */
    rewards:()=>({xp2:typeof S.xp2==="number"?S.xp2:null,ach:S.ach&&typeof S.ach==="object"&&Object.keys(S.ach).length?S.ach:null,achInit:S.achInit||null,celeb:S.celeb||null,yw4Init:S.yw4Init||null}),
@@ -10953,7 +10956,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
     const ls=(Array.isArray(R.ls)?R.ls:[]).filter(l=>l&&typeof l==="object"&&typeof l.n==="string"&&l.n.replace(/\s+/g," ").trim()).slice(0,50).map(l=>{let id=/^[A-Za-z0-9_-]{1,24}$/.test(String(l.id||""))?String(l.id):"l"+Math.random().toString(36).slice(2,9);if(ids[id])id="l"+Math.random().toString(36).slice(2,9);ids[id]=1;
      return {id,n:l.n.replace(/[\u0000-\u001f]/g," ").replace(/\s+/g," ").trim().slice(0,60),k:[...new Set((Array.isArray(l.k)?l.k:[]).filter(k=>typeof k==="string"&&/^[tds][0-9a-z]{1,8}$/.test(k)))].slice(0,500)}});
     v.refs=it.length||ls.length?{it,ls}:null},
-   tools:v=>{if("pzLogged" in v)v.pzLogged=v.pzLogged===1?1:null;if("insHide" in v){const H=v.insHide,o={};if(H&&typeof H==="object"&&!Array.isArray(H))Object.keys(H).slice(0,50).forEach(k=>{if(/^[a-z_]{1,12}$/.test(k)&&DAY.test(String(H[k])))o[k]=String(H[k])});v.insHide=H&&typeof H==="object"&&!Array.isArray(H)?o:null}if("rdOwn" in v){const L=Array.isArray(v.rdOwn)?v.rdOwn:[],o=[],seen={};let nt=0,nl=0;L.forEach(x=>{if(!x||typeof x!=="object"||typeof x.t!=="string")return;const t=x.t.replace(/\s+/g," ").trim().slice(0,300),lg=typeof x.lg==="string"&&/^[A-Za-z0-9_-]{1,40}$/.test(x.lg)?x.lg:"",k=t.toLowerCase()+"|"+lg;if(!t||seen[k]||(lg?nl>=100:nt>=100))return;seen[k]=1;if(lg)nl++;else nt++;const y={i:String(x.i||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,24)||("i"+Date.now().toString(36)+o.length),t,a:/^\d{4}-\d{2}-\d{2}$/.test(String(x.a||""))?String(x.a):""};if(lg)y.lg=lg;o.push(y)});v.rdOwn=o.length?o:null}if("heard" in v&&!["col","trust","uni","social","search","else"].includes(v.heard))v.heard=null;if("about" in v){const A=v.about,o={};if(A&&typeof A==="object"&&!Array.isArray(A)){if(typeof A.area==="string"&&/^[a-z]{2,12}$/.test(A.area))o.area=A.area;if(typeof A.areaTx==="string")o.areaTx=A.areaTx.slice(0,60);if(typeof A.since==="string"&&/^\d{4}-\d{2}$/.test(A.since))o.since=A.since;if(typeof A.nf==="string"&&/^\d{4}-\d{2}$/.test(A.nf))o.nf=A.nf;if(typeof A.n==="string"&&A.n)o.n=A.n.slice(0,2000);if(typeof A.org==="string"&&A.org)o.org=A.org.slice(0,100);if(A.rsq===1||A.rsq===true)o.rsq=1;if(typeof A.uni==="string"&&A.uni)o.uni=A.uni.slice(0,100);if(A.lk&&typeof A.lk==="object"&&!Array.isArray(A.lk)){const L={};Object.keys(A.lk).slice(0,3000).forEach(k=>{const v=A.lk[k];if(/^[cfv]:[A-Za-z0-9_-]{1,64}$/.test(k)&&typeof v==="string"&&/^(none|cur|[a-z0-9]{4,24})$/.test(v))L[k]=v});o.lk=L}
+   tools:v=>{if("sv" in v){try{v.sv=window.pzSvClean?window.pzSvClean(v.sv):null}catch(e){v.sv=null}}if("pzLogged" in v)v.pzLogged=v.pzLogged===1?1:null;if("insHide" in v){const H=v.insHide,o={};if(H&&typeof H==="object"&&!Array.isArray(H))Object.keys(H).slice(0,50).forEach(k=>{if(/^[a-z_]{1,12}$/.test(k)&&DAY.test(String(H[k])))o[k]=String(H[k])});v.insHide=H&&typeof H==="object"&&!Array.isArray(H)?o:null}if("rdOwn" in v){const L=Array.isArray(v.rdOwn)?v.rdOwn:[],o=[],seen={};let nt=0,nl=0;L.forEach(x=>{if(!x||typeof x!=="object"||typeof x.t!=="string")return;const t=x.t.replace(/\s+/g," ").trim().slice(0,300),lg=typeof x.lg==="string"&&/^[A-Za-z0-9_-]{1,40}$/.test(x.lg)?x.lg:"",k=t.toLowerCase()+"|"+lg;if(!t||seen[k]||(lg?nl>=100:nt>=100))return;seen[k]=1;if(lg)nl++;else nt++;const y={i:String(x.i||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,24)||("i"+Date.now().toString(36)+o.length),t,a:/^\d{4}-\d{2}-\d{2}$/.test(String(x.a||""))?String(x.a):""};if(lg)y.lg=lg;o.push(y)});v.rdOwn=o.length?o:null}if("heard" in v&&!["col","trust","uni","social","search","else"].includes(v.heard))v.heard=null;if("about" in v){const A=v.about,o={};if(A&&typeof A==="object"&&!Array.isArray(A)){if(typeof A.area==="string"&&/^[a-z]{2,12}$/.test(A.area))o.area=A.area;if(typeof A.areaTx==="string")o.areaTx=A.areaTx.slice(0,60);if(typeof A.since==="string"&&/^\d{4}-\d{2}$/.test(A.since))o.since=A.since;if(typeof A.nf==="string"&&/^\d{4}-\d{2}$/.test(A.nf))o.nf=A.nf;if(typeof A.n==="string"&&A.n)o.n=A.n.slice(0,2000);if(typeof A.org==="string"&&A.org)o.org=A.org.slice(0,100);if(A.rsq===1||A.rsq===true)o.rsq=1;if(typeof A.uni==="string"&&A.uni)o.uni=A.uni.slice(0,100);if(A.lk&&typeof A.lk==="object"&&!Array.isArray(A.lk)){const L={};Object.keys(A.lk).slice(0,3000).forEach(k=>{const v=A.lk[k];if(/^[cfv]:[A-Za-z0-9_-]{1,64}$/.test(k)&&typeof v==="string"&&/^(none|cur|[a-z0-9]{4,24})$/.test(v))L[k]=v});o.lk=L}
      const M=/^\d{4}-(0[1-9]|1[0-2])$/,ST=["stu","app","q","5n","5","6","7","8","nb","oth"],ID=/^[a-z0-9]{4,24}$/;
      if(Array.isArray(A.hist))o.hist=A.hist.filter(e=>e&&typeof e==="object"&&ID.test(String(e.id))&&/^[a-z]{2,12}$/.test(String(e.a))&&M.test(e.f)&&M.test(e.t)&&e.f<=e.t&&ST.includes(e.st)).slice(0,200).map(e=>{const x={id:e.id,a:e.a,f:e.f,t:e.t,st:e.st};if(typeof e.ax==="string")x.ax=e.ax.slice(0,60);if(["rotation","placement","post"].includes(e.w))x.w=e.w;if(typeof e.n==="string"&&e.n)x.n=e.n.slice(0,2000);if(typeof e.o==="string"&&e.o)x.o=e.o.slice(0,100);if(typeof e.u==="string"&&e.u)x.u=e.u.slice(0,100);return x});
      if(Array.isArray(A.ms))o.ms=A.ms.filter(m=>m&&typeof m==="object"&&ID.test(String(m.id))&&M.test(m.d)&&ST.includes(m.st)).slice(0,100).map(m=>{const x={id:m.id,d:m.d,st:m.st};if(ST.includes(m.from))x.from=m.from;return x})}v.about=o}
@@ -10974,7 +10977,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
   /* v452: what belongs to an account on this device. Removed when you sign out, and before a different
      account is used here, so one person's Portfolio can never be read by, or copied into, another's
      (security pass 10 Nov 2026, findings 1 and 3). v454: rotation, qualification and export dates added (R9). */
-  const ACCT_K=["shT","soV","soT","ap","apPast","apTpl","cpd","plc","hc","otj","otjT","ksb","pre","cm","iv","gr","grV","rqT","pfp","role","band","nq","oth","crs","yr","pzAsk","pzAskIds","qualAt","prevRole","rot","rotDate","cpdX","about","cfDraft","tlOrd","heard","want","capIntro","ppHands","tgSeen","tgAt","rdOwn","refs","refStyle","drafts","drSy","xp2","ach","achInit","achHello","achQ","celeb","insHide","pzLogged","plans","yw4Init"];
+  const ACCT_K=["shT","soV","soT","ap","apPast","apTpl","cpd","plc","hc","otj","otjT","ksb","pre","cm","iv","gr","grV","rqT","pfp","role","band","nq","oth","crs","yr","pzAsk","pzAskIds","qualAt","prevRole","rot","rotDate","cpdX","about","cfDraft","tlOrd","heard","want","capIntro","ppHands","ppN","tgSeen","tgAt","rdOwn","refs","refStyle","drafts","drSy","xp2","ach","achInit","achHello","achQ","celeb","insHide","pzLogged","plans","sv","yw4Init"];
   const dropAcct=()=>{ACCT_K.forEach(k=>delete S[k]);delete S.sy;try{pzDevReset()}catch(e){}};
   const photosIn=o=>{const out=new Set();(JSON.stringify(o||null).match(/"(?:ph|pd)[a-z0-9]{8,}"/g)||[]).forEach(x=>out.add(x.slice(1,-1)));return out};
   const wipePhotos=async()=>{try{const ks=await phKeys();for(const k of ks)await phDel(k)}catch(e){}};
@@ -11003,8 +11006,9 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
      const gs=await sb.from("user_state").select("key,value,updated_at").eq("user_id",uid);live();if(gs.error)throw gs.error;
      (gs.data||[]).forEach(r=>{if(r.user_id&&r.user_id!==uid)return;const G=GROUPS[r.key];if(!G)return;const v=r.value||{},empty=Object.values(v).every(x=>x==null||(Array.isArray(x)&&!x.length)||(typeof x==="object"&&!Array.isArray(x)&&!Object.keys(x).length));if(empty)return;applyGroup(r.key,v);sy.st[r.key]=hsh(G());sy.base[r.key]=mgCl(v);sy.sat[r.key]=r.updated_at||null;changed=true})}
     /* 1. push entries that changed, and deletions (entries still waiting for "Add to my account?" stay put) */
+    if(window.pzSvGuard&&await window.pzSvGuard(sb,uid,sy,live))changed=true;
     const ask=askSet(sy);
-    const lo=new Set(sy.lo||[]),now=Date.now(),list=(S.cpd||[]).filter(e=>e&&e.id&&!lo.has(e.id)&&!(ask&&ask.has(e.id)));
+    const lo=new Set(sy.lo||[]),now=Date.now(),list=(S.cpd||[]).filter(e=>e&&e.id&&!lo.has(e.id)&&!(ask&&ask.has(e.id))&&!(window.pzSvHeld&&window.pzSvHeld(e)));
     const up=list.filter(e=>sy.ent[e.id]!==hsh(e));
     for(let i=0;i<up.length;i+=50){const part=up.slice(i,i+50),chunk=part.map(e=>{const r=toRow(e);r.user_id=uid;r.extra=Object.assign({},r.extra,{u:now});return r});
      const {error}=await sb.from("cpd_entries").upsert(chunk,{onConflict:"user_id,id"});live();if(error)throw error;part.forEach(e=>{sy.ent[e.id]=hsh(e)})}
@@ -11034,9 +11038,9 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
       take(k,f.data.value||{},f.data.updated_at)}}
     let pr=profRow(),ph=hsh(pr);if(sy.prof!==ph&&S.role){if(S.acct&&!S.acct.newsCh){const q=await sb.from("profiles").select("marketing_opt_in,marketing_opt_in_at").eq("id",uid).maybeSingle();live();if(q.error)throw q.error;if(q.data&&q.data.marketing_opt_in!=null){S.acct.news=!!q.data.marketing_opt_in;S.acct.newsAt=q.data.marketing_opt_in?(q.data.marketing_opt_in_at||new Date().toISOString()):null;pr=profRow();ph=hsh(pr)}}const {error}=await sb.from("profiles").update(pr).eq("id",uid);live();if(error)throw error;sy.prof=ph;if(S.acct&&S.acct.newsCh){delete S.acct.newsCh;save()}}
     /* 3. photos: upload new, remove ones no longer used */
-    const want=photoIds();
+    const want=photoIds(),hp=window.pzSvHeldPh?window.pzSvHeldPh():null;
     /* a photo that isn't on this device (made on another one, not yet viewed here) has nothing to upload */
-    for(const id of want){if(sy.ph[id])continue;let b=null;try{b=await phGet(id)}catch(e){}live();if(!b){sy.ph[id]=1;continue}
+    for(const id of want){if(sy.ph[id]||(hp&&hp.has(id)))continue;let b=null;try{b=await phGet(id)}catch(e){}live();if(!b){sy.ph[id]=1;continue}
      const path=phPath(id),mime=id.startsWith("pd")?"application/pdf":"image/jpeg";
      const u=await sb.storage.from("evidence").upload(path,b,{contentType:mime,upsert:true});live();if(u.error)throw u.error;
      const r=await sb.from("evidence").upsert({user_id:uid,id,entry_id:null,path,mime,bytes:Math.max(1,b.size||1),deleted_at:null},{onConflict:"user_id,id"});live();if(r.error)throw r.error;sy.ph[id]=1}
@@ -11955,13 +11959,13 @@ const xpMo=()=>{const P=xpSel();return /^\d{4}-\d{2}$/.test(String(P.mo||""))?P.
 const xpMoEnd=m=>{const d=new Date(+m.slice(0,4),+m.slice(5,7),0,12);return isoD(d)};
 function xpTo(){const P=xpSel();if(P.per==="mo")return xpMoEnd(xpMo());return P.per==="custom"&&xpDay(P.dt)||null}
 function xpFrom(){const P=xpSel();if(P.per==="mo")return xpMo()+"-01";if(P.per==="3m"){const d=new Date();d.setMonth(d.getMonth()-3);return isoD(d)}if(P.per==="12m")return isoD(new Date(Date.now()-365*864e5));if(P.per==="2y"){const d=new Date();d.setFullYear(d.getFullYear()-2);return isoD(d)}if(P.per==="custom")return xpDay(P.df)||null;return null}
-function xpRows(){const P=xpSel(),from=xpFrom(),to=xpTo();return cpdAll().filter(e=>e&&(!from||e.d>=from)&&(!to||e.d<=to)&&(!P.tg||(e.tg||[]).includes(P.tg))&&(!P.ty||cptn(e.ty)===P.ty)).sort((a,b)=>a.d.localeCompare(b.d)||String(a.tm||"").localeCompare(String(b.tm||"")))}
+function xpRows(){const P=xpSel(),from=xpFrom(),to=xpTo();return cpdAll().filter(e=>e&&(!from||e.d>=from)&&(!to||e.d<=to)&&(!P.tg||(e.tg||[]).includes(P.tg))&&(!P.ty||cptn(e.ty)===P.ty)&&!(window.pzSvPriv&&window.pzSvPriv(e))).sort((a,b)=>a.d.localeCompare(b.d)||String(a.tm||"").localeCompare(String(b.tm||"")))}
 function xpWho(sh){const H=S.hc||{},a=S.acct||{};return {name:String(H.name||(!sh&&a.name&&a.last?a.name+" "+a.last:a.name)||"").trim(),prof:String(H.prof||"").trim(),reg:String(H.regNo||"").trim()}}
 function xpPeriod(rows){const P=xpSel(),from=xpFrom(),to=xpTo(),t=isoD(new Date());if(P.per==="mo")return hcMoLong(xpMo());if(P.per==="custom"&&(from||to))return from&&to?xpNice(from)+" to "+xpNice(to):from?"From "+xpNice(from):"Up to "+xpNice(to);if(from)return xpNice(from)+" to "+xpNice(t);if(!rows.length)return "No entries";return xpNice(rows[0].d)+" to "+xpNice(rows[rows.length-1].d)}
 function xpStats(rows){const ty={},tg={},mo={};let min=0,refl=0,ph=0,pd=0;rows.forEach(e=>{const m=e.m||0;min+=m;if(cpHas(e))refl++;(e.ph||[]).forEach(f=>isPdf(f)?pd++:ph++);
  const k=cptn(e.ty);(ty[k]=ty[k]||{n:0,m:0}).n++;ty[k].m+=m;(e.tg||[]).forEach(t=>{(tg[t]=tg[t]||{n:0,m:0}).n++;tg[t].m+=m});const mk=e.d.slice(0,7);(mo[mk]=mo[mk]||{n:0,m:0}).n++;mo[mk].m+=m});
  return {n:rows.length,min,refl,ph,pd,ty,tg,mo}}
-const xpRefl=e=>fwOf(e).f.map(x=>[x[1],String(((e.r||{})[x[0]])||"").trim()]).filter(x=>x[1]).concat(rfAllTx(e)?[["References",rfAllTx(e)]]:[]);
+const xpRefl=e=>{const R=fwOf(e).f.map(x=>[x[1],String(((e.r||{})[x[0]])||"").trim()]).filter(x=>x[1]).concat(rfAllTx(e)?[["References",rfAllTx(e)]]:[]);try{return window.pzSvRefl?window.pzSvRefl(e,R):R}catch(x){return R}};
 const xpFileBase=k=>(k==="hc"?"hcpc-cpd-profile-":"cpd-record-")+isoD(new Date());
 
 /* ---------- delivery ---------- */
@@ -12004,10 +12008,10 @@ async function xpRun(kind,fn,ctx){if(XP.busy)return;XP.busy=true;XP.ctx=ctx||"cp
 
 /* ---------- text and CSV ---------- */
 function xpText(rows){const W=xpWho(),st=xpStats(rows);let t="CPD record"+(W.name?"\n"+W.name:"")+(W.prof?" · "+W.prof:"")+"\n"+xpPeriod(rows)+" · Exported "+xpLong(isoD(new Date()))+"\n"+st.n+" "+(st.n===1?"entry":"entries")+" · "+xpH(st.min)+" · "+st.refl+" reflected\n";
- rows.forEach(e=>{t+="\n"+xpNice(e.d)+(e.tm?" "+e.tm:"")+"  "+e.t+"\n"+cpTy(e)+" · "+fmtH(e.m||0)+((e.tg||[]).length?" · Tags: "+e.tg.join(", "):"")+"\n";const R=xpRefl(e);t+=(R.some(r=>r[0]!=="References")?"":"No reflection written yet.\n")+(R.length?R.map(r=>r[0]+"\n"+r[1]).join("\n\n")+"\n":"");const n=(e.ph||[]).length;if(n)t+="Evidence attached: "+n+"\n"});
+ rows.forEach(e=>{t+="\n"+xpNice(e.d)+(e.tm?" "+e.tm:"")+"  "+e.t+"\n"+cpTyX(e)+" · "+fmtH(e.m||0)+((e.tg||[]).length?" · Tags: "+e.tg.join(", "):"")+"\n";const R=xpRefl(e);t+=(R.some(r=>r[0]!=="References")?"":"No reflection written yet.\n")+(R.length?R.map(r=>r[0]+"\n"+r[1]).join("\n\n")+"\n":"");const n=(e.ph||[]).length;if(n)t+="Evidence attached: "+n+"\n"});
  return t.replace(/\n{3,}/g,"\n\n")}
 function xpCsv(rows){const q=v=>{v=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
- return "﻿"+["Date,Start time,Title,Type,Tags,Minutes,Hours,Reflection model,Reflection,Evidence"].concat(rows.map(e=>[e.d,e.tm||"",e.t,cpTy(e),(e.tg||[]).join("; "),e.m||0,((e.m||0)/60).toFixed(2),fwOf(e).n,xpRefl(e).map(r=>r[0]+": "+r[1]).join("\n"),xpEvStr(e)].map(q).join(","))).join("\r\n")}
+ return "﻿"+["Date,Start time,Title,Type,Tags,Minutes,Hours,Reflection model,Reflection,Evidence"].concat(rows.map(e=>[e.d,e.tm||"",e.t,cpTyX(e),(e.tg||[]).join("; "),e.m||0,((e.m||0)/60).toFixed(2),fwOf(e).n,xpRefl(e).map(r=>r[0]+": "+r[1]).join("\n"),xpEvStr(e)].map(q).join(","))).join("\r\n")}
 const xpEvStr=e=>{const P=(e.ph||[]).filter(isPdf).length,I=(e.ph||[]).length-P;return [I?I+(I===1?" photo":" photos"):"",P?P+(P===1?" PDF":" PDFs"):""].filter(Boolean).join(", ")};
 
 /* ---------- Excel (.xlsx), written directly: zip of XML parts, with styles ---------- */
@@ -12056,7 +12060,7 @@ function xpXlsx(sheets){const names=sheets.map((s,i)=>String(s.name).replace(/[\
  return xpZip(files)}
 function xpExcel(rows,all){const W=xpWho(),st=xpStats(rows),H=v=>({v,s:"h"});
  const log={name:"CPD log",freeze:1,cols:[13,40,24,22,9,8,10,16,70,14],land:true,
-  rows:[[H("Date"),H("Activity"),H("Type"),H("Tags"),H("Minutes"),H("Hours"),H("Start time"),H("Reflection model"),H("Reflection"),H("Evidence")]].concat(rows.map(e=>[{v:e.d,s:"d"},{v:e.t,s:"w"},{v:cpTy(e),s:"w"},{v:(e.tg||[]).join(", "),s:"w"},{v:e.m||0,s:"i"},{v:Math.round((e.m||0)/6)/10,s:"n1"},e.tm||"",{v:fwOf(e).n,s:"w"},{v:xpRefl(e).map(r=>r[0]+"\n"+r[1]).join("\n\n"),s:"w"},xpEvStr(e)]))};
+  rows:[[H("Date"),H("Activity"),H("Type"),H("Tags"),H("Minutes"),H("Hours"),H("Start time"),H("Reflection model"),H("Reflection"),H("Evidence")]].concat(rows.map(e=>[{v:e.d,s:"d"},{v:e.t,s:"w"},{v:cpTyX(e),s:"w"},{v:(e.tg||[]).join(", "),s:"w"},{v:e.m||0,s:"i"},{v:Math.round((e.m||0)/6)/10,s:"n1"},e.tm||"",{v:fwOf(e).n,s:"w"},{v:xpRefl(e).map(r=>r[0]+"\n"+r[1]).join("\n\n"),s:"w"},xpEvStr(e)]))};
  log.filter="A1:J"+(rows.length+1);
  const sum=[[{v:all?"Portfolio":"CPD record",s:"t"}],W.name?[{v:W.name+(W.prof?" · "+W.prof:""),s:"b"}]:null,[{v:xpPeriod(rows)+" · Exported "+xpLong(isoD(new Date())),s:"m"}],[],
   [H("Activities"),H("Hours"),H("Reflected"),H("Types of learning")],[st.n,{v:Math.round(st.min/6)/10,s:"n1"},st.refl,Object.keys(st.ty).length],[],
@@ -12121,7 +12125,7 @@ async function xpCpdPdf(rows,all,preFirst){const W=xpWho(),st=xpStats(rows),inc=
    L.page();L.text("Entries",{sz:13.5,w:"bold",lh:1.25,gap:2});L.rule();L.y+=14;
    let xi=0;for(const e of rows){xpProg(.06+.62*(xi/Math.max(1,rows.length)),"Entry "+(++xi)+" of "+rows.length);if(xi%4===1)await xpYield();const ev=await xpEvidence(e,inc),R=xpRefl(e);L.need(72);
     L.text(xpLong(e.d)+(e.tm?" · "+e.tm:"")+"   ·   "+fmtH(e.m||0),{sz:8.5,c:L.mute,w:"bold",gap:1});L.text(e.t,{sz:13,w:"bold",lh:1.3,gap:1});
-    L.text(cpTy(e)+((e.tg||[]).length?"   ·   "+e.tg.join(", "):""),{sz:9.5,c:L.mute,gap:8});
+    L.text(cpTyX(e)+((e.tg||[]).length?"   ·   "+e.tg.join(", "):""),{sz:9.5,c:L.mute,gap:8});
     if(!R.some(r=>r[0]!=="References"))L.text("No reflection written yet.",{sz:10,c:L.soft,w:"italic",gap:6});R.forEach(r=>{L.need(30);L.text(r[0],{sz:9,w:"bold",c:L.mute,gap:1});L.text(r[1],{sz:10.5,gap:7})});
     if(ev.img.length){L.y+=2;await L.images(ev.img,i=>"Photo "+(i+1)+(ev.img.length>1?" of "+ev.img.length:""))}
     ev.pdf.forEach(p=>{const a=xpLetter(apps.length);apps.push({a,e,p});L.text("Attached document: "+p.name+" (Appendix "+a+")",{sz:9.5,c:L.mute,gap:4})});(ev.out||[]).forEach(p=>L.text("Attached document, left out of this file: "+p.name+(p.n>0?" ("+p.n+" pages)":p.n===-3?" (locked with a password)":" (it couldn\'t be opened)"),{sz:9.5,c:L.mute,gap:4}));
@@ -12176,7 +12180,8 @@ xpIncH(P,st,all)+`<button class="go xpgo" ${none||XP.busy?"disabled":""} onclick
 }
 /* v463: iPhone fills an empty date field (and fires change) as soon as its picker opens, so redrawing the screen on change
    closed the picker. Date changes now update only the summary and the button, never the fields themselves. */
-const xpSumHtml=(rows,st)=>!rows.length?(cp.x==="all"&&xpAny(rows)?"No CPD entries in this period. The other records you ticked are still included.":"No entries match. Try a different period, type or tag."):`<b>${st.n} ${st.n===1?"entry":"entries"}</b> · ${esc(fmtH(st.min))} · ${st.refl} reflected${st.ph||st.pd?" · "+xpEvStr({ph:Array(st.ph).fill("x").concat(Array(st.pd).fill("pd"))}):""}`;
+const xpSumHtml=(rows,st)=>xpSumH0(rows,st)+(window.pzSvPrivH?window.pzSvPrivH(!rows.length):"");
+const xpSumH0=(rows,st)=>!rows.length?(cp.x==="all"&&xpAny(rows)?"No CPD entries in this period. The other records you ticked are still included.":"No entries match. Try a different period, type or tag."):`<b>${st.n} ${st.n===1?"entry":"entries"}</b> · ${esc(fmtH(st.min))} · ${st.refl} reflected${st.ph||st.pd?" · "+xpEvStr({ph:Array(st.ph).fill("x").concat(Array(st.pd).fill("pd"))}):""}`;
 function xpDateHint(){const P=xpSel();return P.per==="custom"&&xpDay(P.df)&&xpDay(P.dt)&&P.df>P.dt?`<span style="color:var(--bad)">The From date is after the To date.</span>`:"Leave either date empty to include everything before or after."}
 function xpLive(){xpLive2();XP.ready=null;const rows=xpRows(),st=xpStats(rows),q=x=>document.querySelector(x);if(q(".xpsum"))q(".xpsum").innerHTML=xpSumHtml(rows,st);if(q("#xp-dw"))q("#xp-dw").innerHTML=xpDateHint();const g=q(".xpgo");if(g)g.disabled=!xpAny(rows)||XP.busy;const w=q("#xprw");if(w)w.innerHTML=""}
 function xpGo(k){const rows=xpRows(),all=cp.x==="all",d=isoD(new Date());if(!xpAny(rows,k))return;
@@ -14469,10 +14474,10 @@ function apFinRec(ob,on){const A=apS(),D=apData(),Q=apQs(),cut=(x,n)=>String(x==
  return {id:"a"+Date.now().toString(36),at:t,k:A.k,from:D.f,to:D.to,on:on||A.on||"",apr:A.apr,aprr:A.aprr,
   qa:Q.filter(q=>String(A[q[0]]||"").trim()).map(q=>[q[1],cut(String(A[q[0]]).trim(),2000)]),lt:A.lt||"",tr:A.tr||"",
   st:{n:D.st.n,min:D.st.min,refl:D.st.refl},ty:Object.keys(D.st.ty||{}).map(k=>[cut(k,60),D.st.ty[k].n,D.st.ty[k].m]),pp,
-  cpd:D.rows.slice(0,200).map(e=>({d:e.d,t:cut(e.t,100),ty:cut(cpTy(e),60),m:e.m||0,r:!!cpHas(e)})),
+  cpd:D.rows.slice(0,200).map(e=>({d:e.d,t:cut(e.t,100),ty:cut(cpTyX(e),60),m:e.m||0,r:!!cpHas(e)})),
   fb:D.fb.slice(0,40).map(x=>({d:x.d,who:cut(x.who,80),ctx:cut(x.ctx,80),t:cut(x.t,400)})),sw:D.sw.slice(0,60).map(x=>({q:cut(x.q,40),t:cut(x.t,200)})),gl:D.gl.slice(0,30).map(g=>({t:cut(g.t,200),st:cut(g.st,40),m:cut(g.m,200)})),
   cr:(D.cr||[]).slice(0,20).map(r=>(Array.isArray(r)?r:[]).slice(0,3).map(x=>cut(x,160))),pre,
-  lob:lob?lob.g.map(g=>({t:cut(g.t,200),st:apGlSt(g)})):[],ob:(ob||[]).slice(),og:[],so:(()=>{try{return cut(apSoXpT(),400).trim()}catch(e){return ""}})(),sof:(()=>{try{return !!apSoConf()}catch(e){return false}})()}}
+  lob:lob?lob.g.map(g=>({t:cut(g.t,200),st:apGlSt(g)})):[],ob:(ob||[]).slice(),og:[],so:(()=>{try{return cut(apSoXpT(),400).trim()}catch(e){return ""}})(),sof:(()=>{try{return !!apSoConf()}catch(e){return false}})(),...(window.pzSvAnyRest&&window.pzSvAnyRest(D.rows.slice(0,200))?{rs:1}:{})}}
 function apFinDropPrev(obTxt){try{const ob=String(obTxt||"").split(/\n+/).filter(x=>x.trim()),r=apFinRec(ob,""),P=[r].concat(apPast());const out=[],tl=JSON.stringify(apTpl()).length;while(P.length>8||(P.length>1&&JSON.stringify(P).length+tl>AP_CAP))out.push(P.pop());return out}catch(e){return []}}
 /* ----- a finished appraisal ----- */
 function apPastScreen(r){const nm=apNm(r.k),D=r.cpd||[];
@@ -15608,7 +15613,7 @@ function cfFw(k){if(!cf||!FW[k])return;const cur=cfFwCur();if(k===cur)return;
  cfRe()}
 function cfFwUndo(){if(!cfFwN||cfFwN.cf!==cf)return;cf.fw=cfFwN.undo.fw;cf.r=cfFwN.undo.r;cf.fwKeep=cfFwN.undo.keep||{};cfFwN=null;cfRe()}
 function cfFwHidden(){if(!cf||!cf.r)return [];const cur=cfFwCur(),own=new Set(FW[cur].f.map(x=>x[0]));
- return Object.keys(FW).filter(k=>k!==cur&&FW[k].f.some(x=>!own.has(x[0])&&String(cf.r[x[0]]||"").trim()))}
+ return Object.keys(FW).filter(k=>k!==cur&&!(window.pzSvIsTpl&&(window.pzSvIsTpl(k)||(k==="sup"&&window.pzSvIsTpl(cur))))&&FW[k].f.some(x=>!own.has(x[0])&&String(cf.r[x[0]]||"").trim()))}
 function cfFwPull(){const hid=cfFwHidden();if(!hid.length)return;const snap={fw:cf.fw,r:JSON.parse(JSON.stringify(cf.r||{}))},cur=cfFwCur(),moved=cfFwMove(hid,cur);
  cfFwN={cf,msg:"Moved into “"+FW[cur].f[0][1]+"”. Edit it to fit.",undo:snap};cfRe()}
 function cfFwNote(){try{if(cfFwN&&cfFwN.cf===cf)return `<p class="tag cffw" role="status">${esc(cfFwN.msg)} <button class="lnk aul" onclick="cfFwUndo()">Undo</button></p>`;
@@ -15759,7 +15764,7 @@ function preXpSum(){const P=S.pre,mt=P.mt||[],mm=mt.reduce((a,m)=>a+(+m.m||0),0)
 function preXpSel(){cp.xpp=cp.xpp||{fmt:"pdf",cl:false,ph:true};return cp.xpp}
 function preXpOpen(){cp.x="pre";cp.v="export";pf="cpd";tab="cpd";pe=null;XP.ready=null;XP.msg="";home();window.scrollTo(0,0)}
 function preXpBack(){cp.v="list";cp.x="cpd";XP.ready=null;XP.msg="";tab="cpd";pf="pre";pe=null;home();window.scrollTo(0,0)}
-function preXpRows(){return cpdAll().filter(e=>e&&!e.pm&&preIn(e.d)).sort((a,b)=>a.d.localeCompare(b.d)||String(a.tm||"").localeCompare(String(b.tm||"")))}
+function preXpRows(){return cpdAll().filter(e=>e&&!e.pm&&preIn(e.d)&&!(window.pzSvPriv&&window.pzSvPriv(e))).sort((a,b)=>a.d.localeCompare(b.d)||String(a.tm||"").localeCompare(String(b.tm||"")))}
 function preXpScreen(){const P=S.pre;if(!P||!P.start)return preXpBack();const Q=preXpSel(),rows=preXpRows(),ev=(P.mt||[]).some(m=>(m.ph||[]).length)||(Q.cl&&rows.some(e=>(e.ph||[]).length));
  const card=(k,t,sub)=>{const on=Q.fmt===k;return `<button class="opt xpf${on?" on":""}" role="radio" aria-checked="${on}" onclick="cp.xpp.fmt='${k}';XP.ready=null;home()"><span class="xpt"><b>${t}</b><small>${sub}</small></span><i class="xpk" aria-hidden="true">${on?"✓":""}</i></button>`};
  const tick=(on,go,lab,sub)=>`<button class="ock${on?" on":""}" role="checkbox" aria-checked="${on}" onclick="${go};XP.ready=null;home()" style="margin-top:12px"><i>${on?"✓":""}</i><span>${lab}<br><small style="color:var(--mute)">${sub}</small></span></button>`;
@@ -15806,7 +15811,7 @@ function apOpen(){apS();cp.x="ap";cp.v="export";pf="cpd";tab="cpd";pe=null;XP.re
 function apBack(){cp.v="list";cp.x="cpd";XP.ready=null;XP.msg="";pf="home";home();window.scrollTo(0,0)}
 function apTog(k,x){const A=apS();apSet(k,A[k]===x?"":x);home()}
 function apSet(k,v){const A=apS();A[k]=v;clearTimeout(apT);apT=setTimeout(()=>{try{save()}catch(e){}},500)}
-function apRows(){const f=apFrom(),to=apTo();return cpdAll().filter(e=>e&&e.d>=f&&e.d<=to).sort((a,b)=>a.d.localeCompare(b.d))}
+function apRows(){const f=apFrom(),to=apTo();return cpdAll().filter(e=>e&&e.d>=f&&e.d<=to&&!(window.pzSvPriv&&window.pzSvPriv(e))).sort((a,b)=>a.d.localeCompare(b.d))}
 function apScreen(){if(window.PZ_AP2&&typeof window.pzAp2Pack==="function")return window.pzAp2Pack();return apScreen0()}
 function apScreen0(){const A=apS(),rows=apRows(),st=xpStats(rows),f=apFrom(),fb=(()=>{try{return grFbAll().filter(x=>x.d>=f&&x.d<=apTo()).length}catch(e){return 0}})(),G=(()=>{try{return grS()}catch(e){return {sw:[],gl:[]}}})();
  const chip=(on,lab,sub,go)=>`<button class="opt xpf${on?" on":""}" role="radio" aria-checked="${on}" onclick="${go}"><span class="xpt"><b>${lab}</b><small>${sub}</small></span><i class="xpk" aria-hidden="true">${on?"✓":""}</i></button>`;
@@ -15831,7 +15836,7 @@ function apText(){const D=apData(),A=D.A,W=xpWho();let t=apTitle(A.k)+(W.name?"\
  const notes=apQs().filter(q=>String(A[q[0]]||"").trim());if(notes.length){t+="\nMY NOTES\n";notes.forEach(q=>{t+="\n"+q[1]+"\n"+String(A[q[0]]).trim()+"\n"})}t+=apLobT();
  if(A.k==="eng")t+="\nPAY PROGRESSION (my notes; my manager confirms)\nStatutory and mandatory training done: "+apTri(A.lt)+"\nAppraisal in the last 12 months: "+apTri(A.tr)+"\n";
  if(A.k==="sco")t+="\nPAY PROGRESSION (my notes; normally automatic in NHS Scotland)\nStatutory and mandatory training done: "+apTri(A.lt)+"\n";if(A.k==="ni")t+="\nPAY PROGRESSION\nIn Health and Social Care, pay progression depends on satisfactory performance and the knowledge and skills for my post. My employer decides.\n";if(A.k==="wal")t+="\nPAY PROGRESSION (my notes; my manager confirms)\nStatutory and mandatory training done: "+apTri(A.lt)+"\nPADR in the last 12 months: "+apTri(A.tr)+"\n";
- t+="\nCPD\n"+D.st.n+" "+(D.st.n===1?"entry":"entries")+" · "+fmtH(D.st.min)+" · "+D.st.refl+" reflected\n"+D.rows.map(e=>"- "+xpNice(e.d)+": "+e.t+" ("+cpTy(e)+", "+fmtH(e.m||0)+")"+(cpHas(e)?", reflected":"")).join("\n")+"\n";t+=apPpT(D.rows);
+ t+="\nCPD\n"+D.st.n+" "+(D.st.n===1?"entry":"entries")+" · "+fmtH(D.st.min)+" · "+D.st.refl+" reflected\n"+D.rows.map(e=>"- "+xpNice(e.d)+": "+e.t+" ("+cpTyX(e)+", "+fmtH(e.m||0)+")"+(cpHas(e)?", reflected":"")).join("\n")+"\n";t+=apPpT(D.rows);
  if(D.fb.length)t+="\nFEEDBACK\n"+D.fb.map(x=>"- "+xpNice(x.d)+", "+x.who+(x.ctx?" ("+x.ctx+")":"")+": "+x.t).join("\n")+"\n";
  if(D.sw.length)t+="\nSWOC\n"+D.sw.map(x=>"- "+x.q+": "+x.t).join("\n")+"\n";
  if(D.gl.length)t+="\nGOALS\n"+D.gl.map(g=>"- "+g.t+" ("+g.st+")"+(g.m?"\n  How I'll know: "+g.m:"")).join("\n")+"\n";
@@ -16041,7 +16046,7 @@ function rcBlockH(){return cf&&cf.id&&!cf.auto&&rcOn()?`<div class="rcw" id="rcw
 function rcSaved(){return (S.cpd||[]).find(e=>e.id===(cf&&cf.id))||null}
 function rcDirty(){try{if(typeof pzSer!=="function"||typeof pzSnap==="undefined"||!pzSnap.has(cf))return false;return pzSnap.get(cf)!==pzSer(cf)}catch(e){return false}}
 function rcContent(e){const f=fwOf(e).f.map(x=>[String(x[1]).replace(/\s+/g," ").trim().slice(0,120),String(((e.r||{})[x[0]])||"").trim().slice(0,6000)]).filter(x=>x[0]&&x[1]).slice(0,9);if(f.length&&rfAllTx(e))f.push(["References",rfAllTx(e).slice(0,6000)]);
- return {t:String(e.t||"").replace(/\s+/g," ").trim().slice(0,200)||"CPD entry",d:e.d,ty:String(cpTy(e)||"").slice(0,120),m:Math.max(0,Math.min(100000,Math.round(+e.m||0))),f}}
+ return {t:String(e.t||"").replace(/\s+/g," ").trim().slice(0,200)||"CPD entry",d:e.d,ty:String(cpTyX(e)||"").slice(0,120),m:Math.max(0,Math.min(100000,Math.round(+e.m||0))),f}}
 function rcAsk(){rc.err="";rc.show=null;const e=rcSaved();if(!e)return;
  if(rcDirty()){rc.err="Save your changes first, so the link shows your reflection as it is now.";return rcRe()}
  if(!rcContent(e).f.length){rc.err="Write your reflection first, then save it.";return rcRe()}
@@ -16329,7 +16334,7 @@ function apShData(){const D=apData(),A=D.A,W=xpWho(1),X=[],sec=(h,b)=>{b=b.filte
    {t:"kv",r:ty.map(k=>[k,D.st.ty[k].n+" · "+fmtH(D.st.ty[k].m)])},
    P.any?{t:"p",m:1,x:"Four pillars of practice (an entry can count towards more than one)"}:null,
    P.any?{t:"kv",r:PP.map(p=>[p[1],P[p[0]].n+" · "+fmtH(P[p[0]].m)]).concat(P.none?[["No pillar chosen",String(P.none)]]:[])}:null,
-   {t:"rows",r:D.rows.map(e=>({a:String(e.t||"").slice(0,300),b:xpNice(e.d)+" · "+cpTy(e)+" · "+fmtH(e.m||0)+" · "+(cpHas(e)?"Reflection written":"No reflection yet")}))}]
+   {t:"rows",r:D.rows.map(e=>({a:String(e.t||"").slice(0,300),b:xpNice(e.d)+" · "+cpTyX(e)+" · "+fmtH(e.m||0)+" · "+(cpHas(e)?"Reflection written":"No reflection yet")}))}]
   :[{t:"p",m:1,x:"No CPD entries in this period."}]);
  sec("Feedback",D.fb.map(x=>({t:"qa",q:xpNice(x.d)+" · "+x.who+(x.ctx?" · "+x.ctx:""),a:x.t||"-"})));
  sec("SWOC",GRQ.map(q=>{const I=D.sw.filter(x=>x.q===q[1]);return I.length?[{t:"p",m:1,x:q[1]},{t:"ul",i:I.map(x=>x.t)}]:[]}).reduce((a,b)=>a.concat(b),[]));
@@ -16566,7 +16571,7 @@ async function pzAiImg(blob){try{const bm=await createImageBitmap(blob);let side
 /* the three existing helpers: on phyzly.app they go to the server function; in the Claude version, as before */
 {const f0=hcAiStmt;hcAiStmt=async function(){if(!pzAiOn()){if(pzAiSync()||(window.PZ_AI&&!HTS))return;return f0.apply(this,arguments)}if(hc.busy)return;if(!pzAiAck())return pzAiAsk(hcAiStmt);
  const H=hcS(),ev=hcEv(),P=H.pick.map(id=>cpdAll().find(e=>e.id===id)).filter(Boolean);if(!P.length)return;
- const acts=P.map((e,i)=>"Activity "+(i+1)+": "+e.t+"\nDate: "+e.d+"\nType: "+cpTy(e,true)+"\nDuration: "+fmtH(e.m||0)+"\nEvidence numbers: "+ev.filter(x=>x.e===e).map(x=>x.n).join(", ")+"\nTheir reflection:\n"+fwOf(e).f.map(x=>x[1]+" "+(((e.r||{})[x[0]])||"(blank)")).join("\n")).join("\n\n");
+ const acts=P.map((e,i)=>"Activity "+(i+1)+": "+e.t+"\nDate: "+e.d+"\nType: "+cpTy(e,true)+"\nDuration: "+fmtH(e.m||0)+"\nEvidence numbers: "+ev.filter(x=>x.e===e).map(x=>x.n).join(", ")+"\nTheir reflection:\n"+(window.pzSvRest&&window.pzSvRest(e)?"(not included)":fwOf(e).f.map(x=>x[1]+" "+(((e.r||{})[x[0]])||"(blank)")).join("\n"))).join("\n\n");
  if(!pzAiPid(acts+"\n"+(H.hist||""),hcAiStmt))return;hc.busy=true;hc.err="";cfRe();
  try{const r=await pzAiCall("hc_statement",{prof:H.prof||"",hist:H.hist||"",acts});hc.busy=false;const t=String(r.statement||"").trim();if(!t){hc.err="Couldn't draft it this time. Try again.";return cfRe()}hcAdd(t);hc.msg="Draft added below your text. Edit it into your own words.";cfRe()}
  catch(e){hc.busy=false;hc.err=pzAiErr(e,"Couldn't draft it this time. Try again.");cfRe()}}}
@@ -16899,7 +16904,7 @@ async function pzPayCopy(){if(XP.busy)return;
  const make=async()=>{const a=S.acct||{},data={about:"A copy of everything in your Phyzly Portfolio. Photos and PDFs are in the files folder, named by the reference used for them here.",
    exported:new Date().toISOString(),app:"Phyzly Portfolio",account:Object.assign({first_name:a.name||""},a.last?{last_name:a.last}:{},{email:a.email||""}),
    profile:{role:S.role||null,what_you_want_phyzly_for:Array.isArray(S.want)&&S.want.length&&typeof window.pzWantL==="function"?window.pzWantL():null,band:S.band==null?null:S.band,newly_qualified:!!S.nq,other_role:S.oth||null,course:S.crs||null,course_year:S.yr==null?null:S.yr},
-   cpd_entries:S.cpd||[],planned_cpd:S.plans||[],hcpc_audit_pack:S.hc||null,preceptorship:S.pre||null,feedback_swoc_and_plan:S.gr||null,feedback_by_link:S.grV||null,sign_offs:S.soV||null,comments_on_reflections:(()=>{try{return rcV().l.map(a=>{const q=rcV().rq.find(r=>r.id===a.rq);return {entry:q?q.e:null,name:a.nm,role:a.ro,comment:a.c,date:a.d,note:"Comment received by link. Phyzly doesn't check who comments."}})}catch(e){return null}})(),
+   cpd_entries:S.cpd||[],planned_cpd:S.plans||[],supervision:S.sv||null,hcpc_audit_pack:S.hc||null,preceptorship:S.pre||null,feedback_swoc_and_plan:S.gr||null,feedback_by_link:S.grV||null,sign_offs:S.soV||null,comments_on_reflections:(()=>{try{return rcV().l.map(a=>{const q=rcV().rq.find(r=>r.id===a.rq);return {entry:q?q.e:null,name:a.nm,role:a.ro,comment:a.c,date:a.d,note:"Comment received by link. Phyzly doesn't check who comments."}})}catch(e){return null}})(),
    appraisal:S.ap||null,finished_appraisals:S.apPast||[],appraisal_templates:S.apTpl||[],career_history:S.about||null,placements:S.plc||[],competencies:S.cm||null,interview_prep:S.iv||null,apprenticeship:{otj:S.otj||[],otj_targets:S.otjT||{},ksb:S.ksb||{}},reading_list_added_on_the_page:S.rdOwn||[],leave_tokens:(()=>{try{const v=window.pzLeave&&pzLeave.state;return v?{allowance_this_leave_year:v.allowance,left:v.left,paused_weeks:(v.weeks||[]).map(x=>({week_starting:x.w,token_used_on:x.at}))}:null}catch(e){return null}})(),inbox:(Array.isArray(S.drafts)?S.drafts:[]).filter(d=>d&&typeof d==="object"&&d.id).map(d=>({note:"An item still in your inbox. One you haven't opened for 90 days is deleted.",id:d.id,title:d.t||"",came_from:d.src==="email"?"email":d.src==="entry"?"saved for later in the app":String(d.src||""),added:d.cap||null,last_opened:d.op||null,unfinished_entry:(d.b&&d.b.cf)||null,email:(d.b&&d.b.em)||null})),reference_list:{note:"References added on the Reference list page (references added on an entry are with the entry, in rf, or in ref when typed), and your named lists. A list holds keys that match its references.",usual_style:S.refStyle||"apa",added_on_the_page:(S.refs&&S.refs.it)||[],lists:(S.refs&&S.refs.ls)||[]}};
   const ids=[...new Set((JSON.stringify(data).match(/"(?:ph|pd)[a-z0-9]{8,40}"/g)||[]).map(x=>x.slice(1,-1)))].filter(id=>/^(ph|pd)[a-z0-9]{8,40}$/.test(id));
   const out=[{name:"phyzly-data.json",data:JSON.stringify(data,null,2)},{name:"README.txt",data:"Phyzly Portfolio: a copy of your data, made "+xpLong(isoD(new Date()))+".\r\n\r\nphyzly-data.json holds everything you've added, in JSON, a standard format other apps and spreadsheets can read.\r\nThe files folder holds your photos and PDFs. Each is named by the reference used for it in phyzly-data.json.\r\n\r\nCheck it for patient details before you share it with anyone.\r\n"}];
@@ -21631,7 +21636,10 @@ html.clin[data-theme="dark"] #app .insz-d{border-color:#3a4d6b;background:#1b2b4
  /* v607 (Talk it through): what was said (cf.vt, for "Show what you said") stays on this device with the draft and is
     never sent up; it goes when the entry is saved or the draft deleted */
  const noVt=b=>{if(!b||typeof b!=="object")return {};if(!(b.cf&&typeof b.cf==="object"&&"vt" in b.cf))return b;const c=Object.assign({},b.cf);delete c.vt;return Object.assign({},b,{cf:c})};
- const rowOf=d=>({id:d.id,src:d.src,title:String(d.t||"").slice(0,200),body:noVt(d.b),opened_at:d.op||nowI()});
+ /* v642: an unfinished restorative session carries the mark the account's own check reads (cf.rs, backend/055), so one on
+    the person's own version of the template is recognised there too */
+ const rsOn=b=>{try{const c=b&&b.cf;if(c&&typeof c==="object"&&c.rs!==1&&window.pzSvRestForm&&window.pzSvRestForm(c))return Object.assign({},b,{cf:Object.assign({},c,{rs:1})})}catch(e){}return b};
+ const rowOf=d=>({id:d.id,src:d.src,title:String(d.t||"").slice(0,200),body:rsOn(noVt(d.b)),opened_at:d.op||nowI()});
  const fromRow=r=>({id:String(r.id),src:String(r.src||"entry"),t:String(r.title||""),b:r.body&&typeof r.body==="object"?r.body:{},cap:r.captured_at||nowI(),op:r.opened_at||r.captured_at||nowI()});
  /* did the last try reach the account? (false: the card says the drafts are on this device only for now) */
  let upOk=true;
@@ -21652,6 +21660,8 @@ html.clin[data-theme="dark"] #app .insz-d{border-color:#3a4d6b;background:#1b2b4
       if(w&&(S.cpd||[]).some(e=>e&&e.id===w)&&!(S.sy&&S.sy.ent&&S.sy.ent[w])&&!(wt&&Date.now()-wt>3*864e5)){continue}
       const r=await PZ.sb.from("drafts").delete().eq("user_id",uid).eq("id",id);if(r.error)throw r.error;delete FS().wait[id]}
      else if(op==="open"){if(d){const r=await PZ.sb.from("drafts").update({opened_at:d.op}).eq("user_id",uid).eq("id",id);if(r.error)throw r.error}}
+     /* v642: an unfinished restorative session waits here until the agreement is in force (pz_sup.js, pzSvHeld) */
+     else if(d&&d.b&&d.b.cf&&window.pzSvHeld&&window.pzSvHeld(d.b.cf))continue;
      else if(d){const r=await PZ.sb.from("drafts").upsert(Object.assign({user_id:uid},rowOf(d)),{onConflict:"user_id,id"}).select("captured_at,opened_at");if(r.error)throw r.error;
       const row=Array.isArray(r.data)&&r.data[0],x=byId(id);if(row&&x){if(row.captured_at)x.cap=row.captured_at;if(row.opened_at&&x.v===v)x.op=row.opened_at}}
      /* only clear it if nothing changed while it was on its way */
@@ -21836,6 +21846,8 @@ html.clin[data-theme="dark"] #app .insz-d{border-color:#3a4d6b;background:#1b2b4
   window.pzDrKeep=function(){if(!cf||!cf.drf)return;const r=store();if(!r)return;leave();dropIn=r.d.id;setOpen(true);home();window.scrollTo(0,0);undoToast(r);focusShelf(r.d.id)};
  window.pzDrDel=function(){if(!cf||!cf.drf)return;if(!cf.drDel){cf.drDel=1;cfRe();setTimeout(()=>{const b=document.querySelector("#app .pzdrdel");if(b)try{b.focus({preventScroll:true})}catch(e){}},30);return}
   const id=cf.drf,dd=byId(id);noteFiles();if(dd)letGo([...fidsOf(dd)]);S.drafts=L().filter(d=>d.id!==id);mark(id,"del");leave();home();window.scrollTo(0,0);say("Deleted from your inbox.");try{toast("Deleted from your inbox")}catch(e){}focusShelf()};
+ /* v642: deleting an item by id for another layer (withdrawing the restorative agreement), the same way as above */
+ window.pzDraftRemove=function(id){const dd=byId(id);if(!dd)return false;try{letGo([...fidsOf(dd)])}catch(e){}S.drafts=L().filter(d=>d.id!==id);mark(id,"del");return true};
  /* opening a draft: the normal Add entry form, filled in */
  window.pzDrOpen=function(id){const d=byId(id);if(!d)return;document.querySelectorAll("#pzdrt").forEach(x=>x.remove());
   if(typeof cf!=="undefined"&&cf&&cp.v==="form"&&cf.drf===id)return;
@@ -22765,6 +22777,8 @@ img.ProseMirror-separator {
    return r}}
 
  /* ---------- the entry view: Copy as plain text ---------- */
+ /* its parts, for the check that comes first (pz_share.js, v642): [key, question, words] */
+ window.pzRtParts=e=>{try{return fwOf(e).f.map(x=>{const h=richOf(e,x[0]);return [x[0],x[1],h?plain(h):norm((e.r||{})[x[0]])]}).filter(x=>x[2])}catch(x){return []}};
  window.pzRtCopy=async function(id){const e=(S.cpd||[]).find(x=>x&&x.id===id);if(!e)return;let F;try{F=fwOf(e)}catch(x){return}
   const parts=F.f.map(x=>{const h=richOf(e,x[0]);const t=h?plain(h):norm((e.r||{})[x[0]]);return t?x[1]+"\n"+t:""}).filter(Boolean);const txt=parts.join("\n\n");
   let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(x){}
@@ -24399,8 +24413,64 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
   const NM="[A-Z][a-zA-Z'’\\-]+";const roleBefore=s=>/(colleague|physio|physiotherapist|nurse|doctor|consultant|registrar|sister|senior|supervisor|preceptor|manager|team lead|band \d|\bot\b|therapist|hca|student)\s*,?\s*$/i.test(T.slice(Math.max(0,s-30),s));
   /* names with a title (any case, spelt out or not) */
   const ci=w=>w.replace(/[a-z]/gi,c=>`[${c.toLowerCase()}${c.toUpperCase()}]`);
-  let R=new RegExp(`\\b(${TITLE.replace(/\w+/g,ci)})\\.?\\s+(${NM}(?:\\s+${NM})?)`,"g");while((m=R.exec(T)))add(m.index,m.index+m[0].length,"name",STAFF.test(m[1])||roleBefore(m.index)?"a colleague":"the patient");
-  R=/\b(mr|mrs|ms|miss|mister|missus|dr|doctor|nurse|sister)\.?\s+(?!(?:was|is|said|and|the|a|had|has|who|came|told|asked|did|will|would|on|in|at|to|for|with|from)\b)([a-z][a-z'’\-]{1,})/g;while((m=R.exec(T)))add(m.index,m.index+m[0].length,"name",STAFF.test(m[1])||roleBefore(m.index)?"a colleague":"the patient");
+  /* v642 (PZ_MISS; design brief of 22 Dec 2026, section 9; Legal chat, F): "miss" is an ordinary word too. Written without its
+     capital it isn't a title after "I", "don't", "to", "near", "a" and the like ("I don't miss anything", "a near miss"),
+     before a day, a place or another word that isn't a name, or before a first name (the first-name check flags the
+     name alone, so Replace leaves "miss" where it was). "Miss" followed by a surname is still flagged. */
+  /* (tightened after the independent review of 23 Dec 2026: a word ending "nt" no longer counts as "n't"; "to" only
+     counts after "want", "going", "not" and the like, so "spoke to miss khan" is flagged; after "a", "the" or "this"
+     the next word has to be one of the ordinary words below; and a word that is also a surname, "may", "ward",
+     "gibbs", only passes when "miss" is plainly a verb.) */
+  /* (third review, 23 Dec 2026: "the doctor wasn't available" and "the nurse looking after him" are no longer flagged;
+     "a near miss last week" isn't; "prof walker", "master jones" and "mx taylor" are; "sister may" and "nurse ward" are;
+     and Replace takes the whole of "miss sarah jones" or "miss de souza".) */
+  /* (recheck of that review, 23 Dec 2026: an "-ing" word after the job is ordinary only if it is on the list, since
+     Irving, Downing and Keeling are surnames; "near miss" is ordinary only at the start of a sentence or after "a",
+     "the" and the like, so "I stood near miss khan" is flagged; "may" and "ward" after the job are names unless an
+     ordinary word follows; a title with a capital before a lower-case name, "Mrs jones", is read as a title; and the
+     word after a first name isn't taken as the surname when it is plainly a verb.) */
+  const MISS=!!window.PZ_MISS,
+   /* "miss" is plainly a verb only after I, we or they (with a word or two such as "will", "often" or "never" between),
+      after "you" with such a word, after a "n't" word, or after "want to", "going to" and the like. A question word, a
+      modal or an adverb on its own doesn't count: "did miss jones fall", "usually miss green attends" (second review) */
+   strong=i=>{const b=T.slice(Math.max(0,i-40),i),MID="(?:will|would|shall|should|could|can|may|might|must|really|still|also|always|sometimes|often|usually|rarely|never|not|do|did|just|nearly|almost|only|ever)";
+    return new RegExp("(?:\\b(?:i|we|they)\\s+(?:"+MID+"\\s+){0,2}|\\byou\\s+(?:"+MID+"\\s+){1,2}|\\b(?:don|doesn|didn|can|won|wouldn|couldn|shouldn|mustn|mightn|needn)['’]?t\\s+(?:"+MID+"\\s+)?|['’](?:ll|d|ve)\\s+(?:"+MID+"\\s+)?|\\bhit(?:\\s+(?:and|or)\\s+|-(?:and|or)-))$","i").test(b)||
+     /\b(?:want|wants|wanted|going|not|likely|tend|tends|tended|try|tries|tried|trying|seem|seems|seemed|hate|hated|afraid|about|used|have|has|had|need|needs|needed|able|easy|easier|hard|harder|enough|liable|bound|began|begin|start|started|continue|continued|chose|choose|decided|prefer|preferred)\s+to\s+$/i.test(b)},
+   SAFEW=/^(?:i|i'm|i'd|i've|i'll|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|july|september|october|november|december|nhs|hcpc|csp|ahp|mdt|icu|itu|hdu|ed|ae|gp|ot|slt|salt|copd|cf|msk|ics|uk|band|bed|room|phyzly|christmas|easter|covid|trust)$/,
+   MSW=/^(?:nurse|nurses|society|team|teams|clinic|clinics|service|services|specialist|specialists|centre|center|trust|therapy|relapse|relapses|symptoms|diagnosis|patients|patient|physio|rehab|unit|word|office|excel|forms|outlook|project|access|care|pathway|register|drugs|treatment|fatigue|research|group|awareness|hug|last|benefit|benefits|flare|flares|progression|related|specific|since|years|year|diagnosed|often|usually|can|could|should|might|need|needs|find|finds|struggle|struggles|does|after|before|during|when|because|as|than|if|or|but|that|which|have|this|these|people)$/;
+  const bare=w=>String(w||"").replace(/['’]s$/,"").toLowerCase();
+  let R=new RegExp(`\\b(${TITLE.replace(/\w+/g,ci)})\\.?\\s+(${NM}(?:\\s+${NM})?)`,"g");while((m=R.exec(T))){
+   if(MISS&&m[1]==="miss"){const w1=bare(m[2].split(/\s+/)[0]);if(strong(m.index)||SAFEW.test(w1)||SAFEW.test(w1.replace(/s$/,""))||FIRST.has(w1)){R.lastIndex=m.index+m[1].length;continue}}
+   /* "MS" in capitals before a word like Nurse or Society is multiple sclerosis, not a title */
+   if(MISS&&m[1]==="MS"&&MSW.test(bare(m[2].split(/\s+/)[0]))){R.lastIndex=m.index+m[1].length;continue}
+   add(m.index,m.index+m[0].length,"name",STAFF.test(m[1])||roleBefore(m.index)?"a colleague":"the patient")}
+  R=new RegExp("\\b("+(MISS?"[Mm]r|[Mm]rs|[Mm]s|[Mm]iss|[Mm]ister|[Mm]issus|[Dd]r|[Dd]octor|[Nn]urse|[Ss]ister|[Pp]rof|[Pp]rofessor|[Mm]aster|[Mm]x":"mr|mrs|ms|miss|mister|missus|dr|doctor|nurse|sister")+")\\.?\\s+(?!(?:was|is|said|and|the|a|had|has|who|came|told|asked|did|will|would|on|in|at|to|for|with|from)\\b)([a-z][a-z'’\\-]{1,})","g");
+  /* the same for words written without capitals: "miss breaks", "miss out", "a near miss happened", "nurse led clinic",
+     "the sister ward round" and "doctor rounds" aren't names. "saw miss jones" and "nurse patel" still are. */
+  const MISSW=/^(?:out|an|my|your|his|her|their|our|it|its|this|that|these|those|any|anything|something|nothing|everything|some|one|you|him|them|me|us|much|most|many|more|so|too|breaks|break|lunch|lunches|meals|sessions|session|appointments|appointment|meetings|meeting|work|training|teaching|days|shifts|shift|doses|dose|medication|medications|things|signs|cues|errors|opportunities|deadlines|handover|handovers|rounds|having|being|seeing|working|doing|going|happened|happens|occurred|reported|reporting|report|reports|or|but|if|when|because|as|while|than|each|every|all|key|important|early|subtle|mum|dad|family|friends|colleagues|two|three|four|five|six|seven|eight|nine|ten|several|few|both|another|clinic|clinics|class|classes|physio|physiotherapy|therapy|treatment|treatments|exercise|exercises|school|college|calls|call|visits|visit|targets|target|steps|step|details|detail|information|points|point|placement|placements|lectures|lecture|study|review|reviews|referrals|referral|results|result|rate|rates|here|there|by|of|can|could|might|should|due|caused|led|means|meant|like|where|which|involving|during|after|before|without|about|between|event|events|incident|incidents|log|form|today|yesterday|tomorrow|again|parts|part|bits|stuff|patients|people|falls|deterioration|red|what|how|why|whether|not|rehab|appointments|out-patients|outpatients|follow-up|follow|home|time|times|data|notes|documentation|things|anyone|someone|everyone|nobody|them|is|was|were|are|has|had|have|did|does|will|would|and|the|a|on|in|at|to|for|with|from)$/;
+  const STAFFW=/^(?:led|specialist|specialists|practitioner|practitioners|consultant|consultants|manager|managers|educator|educators|prescriber|prescribers|associate|associates|station|rounds|round|team|teams|staffing|staff|handover|review|reviews|reviewed|can|could|should|must|might|were|looking|covering|caring|working|helping|doing|running|leading|taking|giving|having|being|coming|going|saying|asking|telling|feeling|reviewing|bringing|treating|assessing|seeing|managing|supporting|attending|waiting|checking|explaining|teaching|supervising|shadowing|calling|starting|finishing|leaving|arriving|sitting|talking|speaking|writing|prescribing|referring|discharging|admitting|monitoring|observing|visiting|following|moving|using|making|trying|wanting|needing|thinking|listening|feels|feel|think|believes|agrees|expects|give|gives|gave|given|want|feedback|tomorrow|available|present|away|off|busy|are|about|if|when|but|or|because|that|which|then|also|in|of|by|as|than|colleague|colleagues|shortage|shortages|ratio|ratios|role|roles|training|education|sites|site|explained|advised|helped|suggested|recommended|mentioned|noted|checked|agreed|felt|thought|gave|took|wanted|needed|reported|raised|arrived|left|called|phoned|rang|wrote|prescribed|referred|reviewed|assessed|examined|confirmed|decided|offered|showed|taught|supported|knew|knows|thinks|says|wants|needs|does|didn|doesn|wasn|isn|hadn|hasn|couldn|wouldn|just|later|already|first|still|never|always|also|then|on|at|to|for|with|from|not|so|too|there|here|who|whose|whom|now|today|yesterday|today's|myself|himself|herself|themselves|hospital|hospitals|act|organisation|organisations|company|unit|units|service|services|clinic|clinics|round|rounds|came|went|saw|said|told|asked|did|had|has|was|is|will|would|smiled|listened|agreed|disagreed|replied|answered|seemed|looked|spoke|talked|joined|attended|visited|stayed|worked|covered|started|finished|stopped|continued|tried|used|found|made|put|got|kept|let|ran|sat|stood|walked|moved|turned|opened|closed|signed|documented|handed|escalated|bleeped|paged|discharged|admitted|treated|mobilised|supervised|mentored|observed|shadowed|led)$/,
+   NT=/^[a-z]+n['’]t$/,
+   /* "may" and "ward" after the job are names ("sister may asked me", "referred by nurse ward") unless an ordinary
+      word follows ("the doctor may want to", "the sister ward round") */
+   MAYW=/^(?:may|ward|wards)$/,MAYN=/^(?:was|is|said|has|had|will|would|came|told|asked|and|who|(?!need$|bed$|feed$|speed$)[a-z]{2,}ed)$/,
+   PROFW=/^(?:of|emeritus|or|but|that|which|level|role|title|led|there|here|when|if|as|than|by)$/,
+   MASTW=/^(?:class|classes|copy|plan|key|list|file|files|degree|degrees|level|of|this|that|these|those|it|my|your|his|her|their|our|new|each|every|all|some|any|more|one|two|skills|skill|techniques|technique|how|what|document|sheet|template|record|records|bedroom|switch)$/,
+   MASTB=/\b(?:(?:will|can|could|must|should|would|i|we|they|you|web|scrum|head|station|past|grand)|(?:want|wants|wanted|need|needs|needed|hope|hopes|hoped|try|trying|tried|learn|learning|learnt|able|going|hard|easy|time|order|how)\s+to)\s+$/,
+   /* a word after a first name that is plainly what they did, not their surname ("mrs mary fell at home") */
+   VERBW=/^(?:fell|felt|came|went|said|told|had|was|got|took|gave|made|sat|stood|ran|saw|knew|thought|left|lost|kept|became|began|broke|brought|chose|did|drank|ate|found|forgot|held|hurt|let|met|paid|put|rang|rose|sent|slept|spoke|spent|understood|woke|wore|wrote|could|would|should|can|will|might|must|also|then|now|has|is|does|needs|wants|says|feels|lives|uses|walks|kindly|really|usually|often|still|just|never|always)$/,EDN=/^(?:ahmed|mohammed|mohamed|muhammed|muhammad|reed|syed|saeed|rasheed|rashed|hamed|hameed|majeed|waheed|sayed|freed|steed|kelly|reilly|o'reilly|daly|connolly|donnelly|farrelly|scully|tully|lilly|holly|solly|kennelly|gormley|bailly|polly|molly|sally|billy)$/,
+   PART=/^(?:de|da|dos|das|del|della|di|du|van|von|der|den|ter|le|la|al|el|bin|ibn|ben|st|mac|mc)$/,
+   STOPW=/^(?:was|is|said|and|the|a|had|has|who|came|told|asked|did|will|would|on|in|at|to|for|with|from)$/,
+   MRW=/^(?:scan|scans|scanner|scanning|imaging|angiogram|angiography|arthrogram|result|results|report|reports|findings|images|image|sequence|sequences|appointment|appointments|request|requests|safety|department|suite|compatible|conditional|showed|shows|confirmed|revealed)$/;
+  while((m=R.exec(T))){let e=m.index+m[0].length;if(MISS){const t1=m[1].toLowerCase(),w=bare(m[2]),pre=T.slice(Math.max(0,m.index-44),m.index).toLowerCase();
+    /* the word after this one, if the sentence carries on */
+    const mayOrd=at=>{const nx=/^\s+([a-z][a-z'’\-]*)/.exec(T.slice(at));return !!nx&&!MAYN.test(nx[1])};
+    const nearOk=/(?:^|[.!?:;]\s+|\b(?:a|an|the|another|this|that|one|two|three|four|five|of|our|any|no|every|each|first|second|recent|serious|potential|possible|reported|as|and|or)\s+)near[\s-]+$/.test(pre)||/near-$/.test(pre);
+    if(t1==="miss"?(MISSW.test(w)||SAFEW.test(w)||strong(m.index)||nearOk):((/^(?:nurse|sister|doctor|dr)$/.test(t1)&&(STAFFW.test(w)||NT.test(w)||SAFEW.test(w)||(MAYW.test(w)&&mayOrd(e))))||(t1==="ms"&&MSW.test(w))||(t1==="mr"&&MRW.test(w))||(/^prof/.test(t1)&&(PROFW.test(w)||STAFFW.test(w)||NT.test(w)))||(t1==="master"&&(MASTW.test(w)||MASTB.test(pre))))){R.lastIndex=m.index+m[1].length;continue}
+    /* "miss sarah jones", "miss de souza", "mr van der Berg": the whole name goes, not the first word of it. After a first
+       name the next word is taken unless it is plainly what they did ("mrs mary fell", "nurse emma demonstrated"). */
+    let w0=w,first=FIRST.has(w),n=0;while(n<3&&(PART.test(w0)||(first&&n===0))){const nx=/^\s+([A-Za-z][a-z'’\-]+)/.exec(T.slice(e));if(!nx)break;const cap=/^[A-Z]/.test(nx[1]),nw=bare(nx[1]);
+     if(cap?(NOTNAME.has(nw)||/^(?:The|And|But|So|Then|On|In|At|To|From|For|With|Today|Yesterday|I|He|She|They|We|It)$/.test(nx[1])):(!PART.test(nw)&&(STOPW.test(nw)||MISSW.test(nw)||STAFFW.test(nw)||NT.test(nw)||(first&&n===0&&(VERBW.test(nw)||(/(?:ed|ly)$/.test(nw)&&!EDN.test(nw)))))))break;e+=nx[0].length;w0=nw;first=false;n++}}
+   add(m.index,e,"name",STAFF.test(m[1])||roleBefore(m.index)?"a colleague":"the patient")}
   /* "called Dave", "named Mrs Smith", "her name was Jo" */
   R=/\b(?:called|named|(?:his|her|their) name (?:is|was))\s+([A-Za-z][a-z'’\-]+(?:\s+[A-Z][a-z'’\-]+)?)/g;while((m=R.exec(T))){if(NOTNAME.has(m[1].toLowerCase())||/^(?:the|a|an|it|in|on|me|him|her|them|back|up|out)$/i.test(m[1]))continue;add(m.index,m.index+m[0].length,"name","")}
   /* a first name (with a surname after it, if there is one), anywhere in a sentence */
@@ -24685,6 +24755,9 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
   const cx=root.querySelector("button.cfcx")||[...root.querySelectorAll("button")].find(b=>b.textContent.trim()==="Cancel"&&b.closest(".pzsave,.cfbar,[class*=save]"));
   if(cx&&typeof pzDrAskKeep==="function"&&!cx.dataset.pzv){cx.dataset.pzv="1";cx.textContent="Keep as draft";cx.setAttribute("onclick","pzDrAskKeep()")}}
  /* ---------- the buttons where it starts ---------- */
+ /* a supervision session on one of the templates (v642), and any restorative session, has no Talk it through until
+    dictating a session is built and agreed to (stage 3, PZ_SVV, agreement voice2) */
+ const svHold=()=>{try{return !window.PZ_SVV&&!!(typeof cf!=="undefined"&&cf&&((window.pzSvIsTpl&&window.pzSvIsTpl(cf.fw))||(window.pzSvRest&&window.pzSvRest(cf))))}catch(e){return false}};
  const bt=(where)=>{const lk=locked(),fl=freeLeft();return `<button type="button" class="opt pzc pzai pzvbtn${lk?" pzlock":""}" data-ai="vc" aria-description="${lk?"Uses AI. Comes with Phyzly Plus":"Uses AI to write out and sort what you say"}" onclick="${lk?"pzAiPlus()":`pzVoiceOpen('${where}')`}">${IC.mic.replace('width="20" height="20"','width="18" height="18"')}${SPK(12)}<span class="pzail">Talk it through</span>${lk?'<span class="pzplus">PLUS</span>':""}</button>`};
  /* v633: setup's Your first entry offers it too (pz_signup.js draws it with this; s2Voice opens it) */
  window.pzVoiceBtn=w=>visible()?bt(w):"";
@@ -24698,7 +24771,7 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
   a.querySelectorAll(".pzv2 .pzvbtn").forEach(b=>{const lk=locked();if(b.classList.contains("pzlock")!==lk){const t=document.createElement("template");t.innerHTML=bt(typeof pf!=="undefined"&&pf==="home"?"home":"log");b.replaceWith(t.content.firstChild)}});
   /* the entry form: beside Ask me questions to reflect on */
   if(typeof cf!=="undefined"&&cf&&typeof cp!=="undefined"&&cp.v==="form"&&!a.querySelector('[data-ai="vc"]:not(.pzv2 *)')){const fwH=FW[cf.fw]||FW.std;
-   if(!["sup","pm","otj"].includes(cf.fw)){const aq=a.querySelector('[data-ai="aq"]');const t=document.createElement("template");t.innerHTML=bt("entry");const b=t.content.firstChild;b.classList.add("pzvfbtn");
+   if(!["sup","pm","otj"].includes(cf.fw)&&!svHold()){const aq=a.querySelector('[data-ai="aq"]');const t=document.createElement("template");t.innerHTML=bt("entry");const b=t.content.firstChild;b.classList.add("pzvfbtn");
     if(aq){const w=aq.closest(".pzvaq")||(()=>{const w=document.createElement("div");w.className="pzvaq";aq.before(w);w.appendChild(aq);return w})();w.appendChild(b)}
     else{const f=a.querySelector(`#cf-${fwH.f[0][0]},[id^="cf-r-"],.pzrtx`);const w=f&&(f.closest(".pzrtw,.pzaiw")||f);if(w&&w.parentElement){const d=document.createElement("div");d.className="pzvaq";d.appendChild(b);const lb=w.previousElementSibling&&w.previousElementSibling.matches("label,.cfl")?w.previousElementSibling:w;lb.before(d)}}}}
   formDeco()}
@@ -24774,7 +24847,7 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
  /* (Legal chat, 8 Dec 2026) Talk it through has its own agreement and wording, so "How AI drafting works" doesn't describe
     it */
  /* from the form: remember the model in use, so the reflection fills that one */
- {const o0=window.pzVoiceOpen;window.pzVoiceOpen=function(from){o0(from);if(V&&V.from==="entry"&&typeof cf!=="undefined"&&cf){V.fw0=FW[cf.fw]&&!["sup","pm","otj"].includes(cf.fw)?cf.fw:"std"}}}
+ {const o0=window.pzVoiceOpen;window.pzVoiceOpen=function(from){o0(from);if(V&&V.from==="entry"&&typeof cf!=="undefined"&&cf){V.fw0=FW[cf.fw]&&!["sup","pm","otj"].includes(cf.fw)&&!svHold()?cf.fw:"std"}}}
 
  /* ---------- a question over the journey ---------- */
  window.addEventListener("keydown",e=>{if(e.key!=="Escape")return;const d=document.getElementById("pzvask");if(!d)return;e.preventDefault();e.stopImmediatePropagation();const n=d.querySelector("#pzvaskn");if(n)n.click()},true);
@@ -24788,7 +24861,7 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
   if(e.key==="Tab"){const L=[...o.querySelectorAll("button,textarea,[contenteditable],input,[tabindex='0']")].filter(x=>!x.disabled&&x.getClientRects().length);if(!L.length)return;const a0=L[0],z=L[L.length-1];if(e.shiftKey&&document.activeElement===a0){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a0.focus()}}},true);
  window.addEventListener("pagehide",()=>{recKill()});
  /* for the tests: move the recording clock on, and see whether a recording is held */
- window.pzVoiceScan=t=>scan(String(t),new Set()).map(f=>[f.txt,f.kind,f.rep]);window.pzVoiceFixAllTxt=t=>{let T=String(t),F=scan(T,new Set());F.sort((a,b)=>b.s-a.s).forEach(f=>{T=apply(T,f)});return T};
+ window.pzVoiceScan=t=>scan(String(t),new Set()).map(f=>[f.txt,f.kind,f.rep]);/* v642: the same check for Share (layers/pz_share.js) */window.pzVoiceFlags=(t,ig)=>scan(String(t),ig instanceof Set?ig:new Set());window.pzVoiceApply=(t,f)=>apply(String(t),f);window.pzVoiceFixAllTxt=t=>{let T=String(t),F=scan(T,new Set());F.sort((a,b)=>b.s-a.s).forEach(f=>{T=apply(T,f)});return T};
  window.pzVoiceParse={mins:t=>minsOf(t),date:t=>dateOf(t),ok:(t,src)=>supported(t,src),split:t=>split(t).map(x=>x.t)};
  window.pzVoiceSkip=ms=>{if(REC)REC.acc+=+ms||0};window.pzVoiceHeld=()=>({rec:!!REC,blob:!!(V&&V.blob),secs:secs(),live:!!(REC&&REC.stream&&REC.stream.getTracks().some(t=>t.readyState==="live"))});
 
@@ -26439,7 +26512,8 @@ html.pzhd.clin body #app .nvband .auline{color:#b8c4d6!important}
  const actIn=e=>({k:e.id,t:String(e.t||"").slice(0,200),d:e.d,ty:e.ty||"",r:fwOf(e).f.map(x=>[x[0],String((e.r||{})[x[0]]||"").trim().slice(0,3000)]).filter(x=>x[1])});
  const draftTxt=x=>["was","learned","changed","benefit"].map(f=>String(x[f]||"").trim()).filter(Boolean).join(" ");
  const missOf=x=>[["w","was"],["l","learned"],["c","changed"],["b","benefit"]].filter(([,f])=>!String(x[f]||"").trim()).map(([k])=>k);
- async function draft(ids,tag){if(hc.busy)return;if(aiLk())return pzAiPlus();if(!aiOn())return;const H=H_(),E2=ids.map(ent).filter(Boolean);if(!E2.length)return;
+ async function draft(ids,tag){if(hc.busy)return;if(aiLk())return pzAiPlus();if(!aiOn())return;const H=H_(),E2=ids.map(ent).filter(Boolean).filter(e=>!(window.pzSvRest&&window.pzSvRest(e)));   /* v642: a restorative supervision session is never part of an AI request */
+  if(!E2.length)return;
   const again=()=>draft(ids,tag);
   /* the same agreement and patient-details checks as every AI helper */
   try{if(!pzAiAck())return pzAiAsk(again)}catch(e){}
@@ -26605,7 +26679,7 @@ html.pzhd.clin body #app .nvband .auline{color:#b8c4d6!important}
  window.pzAuEvFocus=(title)=>setTimeout(()=>{const h=document.querySelector(title?"#app #aupch":"#app .aupc .auokb")||document.querySelector("#app #aupch");if(h){if(h.id==="aupch")h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}},60);
  /* "View" on a reflective record: a read-only view of the record as it goes in the pack (#6) */
  window.pzAuEvRec=function(id){const e=ent(id);if(!e)return;let R=[];try{R=fwOf(e).f.map(x=>[x[1],String((e.r||{})[x[0]]||"").trim()]).filter(x=>x[1])}catch(x){}
-  let ty="";try{ty=cpTy(e)}catch(x){}const meta=[dFmt(e.d),ty,e.m?fmtH(e.m):""].filter(Boolean).join(" · ");
+  let ty="";try{ty=(typeof cpTyX==="function"?cpTyX:cpTy)(e)}catch(x){}const meta=[dFmt(e.d),ty,e.m?fmtH(e.m):""].filter(Boolean).join(" · ");
   infoSheet(`<div class="aurecv"><small class="aukick2">REFLECTIVE RECORD · EVIDENCE ${evNum(id)||""}</small><h2>${E(String(e.t||""))}</h2>${meta?`<p class="ausm">${E(meta)}</p>`:""}`+
    (R.length?R.map(r=>`<h3>${E(r[0])}</h3><p>${E(r[1]).replace(/\n/g,"<br>")}</p>`).join(""):`<p>This entry has no reflection yet.</p>`)+
    `<button type="button" class="opt" style="text-align:center;margin-top:16px" onclick="document.querySelectorAll('.ifbg').forEach(x=>x.remove());cpdEdit('${E(id)}','hc')">Open entry</button></div>`,"Reflective record")};
@@ -29322,7 +29396,7 @@ html.pzhd.clin body #app .nvband.pzhb.pzhb:has(+ .mcard .pzab:not(.pzcred))>.pzl
    {t:"Your figures",d:"Hours and entries in the last 12 months, and how many entries still need a reflection.",go:goLog,s:()=>figs()||band()},
    {t:"Finding things",d:"Search titles and reflections, change the order, or show one tag at a time.",go:goLog,s:()=>{const i=q("#app input[type=search],#app .cpq input,#app input[placeholder*=Search]");if(!i)return null;return i.closest(".pzlc,.cpqw,.pzwc")||i.parentElement}},
    {t:"Needs a reflection",d:"An entry without a reflection says so. Add one when you have a minute: an audit asks for it.",go:goLog,s:()=>qa("#app [onclick^=swTap],#app .cprow").find(r=>/Add reflection/.test(r.textContent))||null},
-   {t:"An entry, opened",d:()=>DK()?"Everything about one entry: the reflection, evidence and tags. Edit changes any of it, or adds the date a certificate runs out.":"Tap an entry to open it. Change anything, add evidence or a reflection, then save.",go:async()=>{goLog();await wait(250);const id=SAMPLE_ID();if(id)cpdEdit(id)},s:()=>q("#app .dkr")||[q("#app .cftyr"),q("#app .cffwh")].filter(Boolean)}]},
+   {t:"An entry, opened",d:()=>DK()?"Everything about one entry: the reflection, evidence and tags. Edit changes any of it, or adds the date a certificate runs out.":"Tap an entry to open it. Change anything, add evidence or a reflection, then save.",go:async()=>{goLog();await wait(250);const id=SAMPLE_ID();if(id)(DK()?cpdEdit(id):cpdEdit(id,"tour"))},s:()=>q("#app .dkr")||[q("#app .cftyr"),q("#app .cffwh")].filter(Boolean)}]},
   {t:"Adding CPD",sub:"Kinds of CPD, dates, tags, references and saving",stops:[
    {t:"Title, kind, date and time",d:"Give it a short title and choose the kind of CPD. The date is today unless you change it; add how long it took.",go:()=>goForm(true),s:()=>[row("cf-t"),row("cfr-ty"),row("cf-d")].filter(Boolean)},
    {t:"Tags",d:"Tag entries by area, course or anything you like, so you can find them together later.",go:()=>goForm(true),s:()=>row("cfr-tg")},
@@ -29774,6 +29848,916 @@ html[data-theme=dark] .pzdmp{box-shadow:0 0 0 1px rgba(255,255,255,.18),0 10px 2
    const first=a.querySelector(".dkl #pzdr")||a.querySelector(".dkl #pzc2in")||a.querySelector(":scope>.nvfl")||a.querySelector(":scope>.cpa2")||a.querySelector(".dkl>.pzlc");
    if(first)first.insertAdjacentHTML("afterend",card())}catch(e){console.error("ppnote",e)}}
  {const h0=home;home=function(){const r=h0.apply(this,arguments);try{after()}catch(e){console.error("ppnote",e)}return r}}
+})();
+
+/* ---------- v642 trial (23 Dec 2026): Supervision as a tool of its own. Design brief approved by the owner on 22 Dec 2026
+   (design/briefs/2026-12-22-supervision/BRIEF.md, sections 1 to 6); wording cleared to build as a trial by the Phyzly
+   Legal chat, 22 Dec 2026 23:16 (legal-clearance-2026-12-22.md, section A). Portfolio only, behind PZ_SUP (patch599a).
+   - Every session is still a CPD entry of the type Supervision or mentoring. Nothing about hours, the log or the audit
+     pack changes. Preceptorship meetings keep today's form and never show here.
+   - Kept with the account (S.sv, in the saved group "tools"): the Bring list (br), how often for each kind (gap), the
+     person's own templates (tp), the template last used for each kind (last), and the dates the restorative agreement
+     was given and withdrawn (h). On an entry: the actions (ac), what was covered from the list (bl), the restorative
+     switch (rx), and the wording of its own-template questions (tq, tn) so they read the same if the template goes.
+   - Templates are reflection frameworks (FW) with their own keys, so every screen and export that shows an entry's
+     questions and answers shows them. Five ready made (svc, svr, svm, svp, svg) and the person's own (svu_<id>).
+     Switching never deletes text: an answer whose question isn't in the new template stays under its old question.
+   - "What did you agree to do next?" is a tick list for new sessions (e.ac). An entry that has text in the old box
+     keeps it (framework "sup"), shown above the list.
+   - A restorative session is one written with the Restorative template (or the person's own version of it). It needs
+     the agreement first (version health1; backend/055_health_consent.sql keeps the date on the server too), is left
+     out of exports and packs unless its switch is on, and is deleted when the agreement is withdrawn.
+   - How often sends nothing: it only changes when "due now" and the existing in-app reminder card show.
+   - Booking the next session saves planned CPD (S.plans, layers/pz_upcoming.js), so it shows in Upcoming.
+   Nothing here records what people do, and nothing is sent anywhere except the saved portfolio itself. ---------- */
+(function(){
+ if(window.PZ_ONLY!=="portfolio"||!window.PZ_SUP)return;
+ if(typeof svOf!=="function"||typeof FW!=="object"||typeof portScreen!=="function")return;
+ const E=s=>esc(String(s==null?"":s));
+ const A=()=>document.getElementById("app");
+ const DAY=/^\d{4}-\d{2}-\d{2}$/;
+ const today=()=>isoD(new Date());
+ const DK=()=>{try{return matchMedia("(min-width:1024px)").matches}catch(e){return false}};
+ const addD=(d,n)=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);return isoD(x)};
+ const dDiff=(a,b)=>Math.round((Date.parse(a+"T12:00:00")-Date.parse(b+"T12:00:00"))/864e5);
+ const far=d=>Math.abs(dDiff(String(d),today()))>180;
+ const dS=d=>{try{const y=far(d);return dFmt(d,y?{day:"numeric",month:"short",year:"numeric"}:{day:"numeric",month:"short"})}catch(e){return d}};
+ const dW=d=>{try{const y=far(d);return dFmt(d,y?{weekday:"short",day:"numeric",month:"short",year:"numeric"}:{weekday:"short",day:"numeric",month:"short"}).replace(",","")}catch(e){return d}};
+ const dL=d=>{try{return dFmt(d,{day:"numeric",month:"long",year:"numeric"})}catch(e){return d}};
+ const rid=()=>Math.random().toString(36).slice(2,10).padEnd(8,"0");
+ const say=m=>{try{toast(m)}catch(e){}};
+ const CHV='<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+ const XI='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+ const SHI='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.700-7-5.500-7-10V6z"/></svg>';
+ const HRT='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.400-7-9.500A4 4 0 0 1 12 8a4 4 0 0 1 7 2.500C19 15.600 12 20 12 20z"/></svg>';
+ const TOOL='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 19c.6-3 3-5 6-5s5.400 2 6 5"/><circle cx="17.500" cy="9" r="2.300"/><path d="M16.500 14.200c2.400.3 4 2 4.500 4.800"/></svg>';
+
+ /* ---------- the templates ---------- */
+ const READY={
+  svc:{n:"Clinical supervision",f:[["s1","What did you discuss?","Cases in general terms, skills, wellbeing or goals. No patient details."],["s3","How will it help your practice?","Think patients, team and service."]]},
+  svr:{n:"Restorative supervision",f:[["vr1","How have you been since last time?","At work and outside it, as much as you want to say."],["vr2","What’s been weighing on you?","Situations in general terms. No patient details."],["vr3","What’s helped, or gone well?","Big or small."],["vr4","What would help from here?","From you, your team or your supervisor."]]},
+  svm:{n:"Managerial 1:1",f:[["vm1","How is your workload?","Caseload, rota and anything getting in the way."],["vm2","How are your goals going?","Appraisal objectives or your development plan."],["vm3","What training or support do you need?","Courses, shadowing, equipment or time."],["vm4","Anything else you raised?",""]]},
+  svp:{n:"Peer supervision",f:[["vp1","What did you bring?","A case or situation in general terms. No patient details."],["vp2","What did others suggest?","Other views, evidence or experience."],["vp3","What will you try?","One or two things to take back to practice."]]},
+  svg:{n:"Supervising someone else",f:[["vg1","What did they bring?","In general terms. Don’t name them or any patient."],["vg2","What feedback or guidance did you give?",""],["vg3","What did you learn as a supervisor?","What worked, and what you’d do differently."]]}};
+ const ORDER=["svc","svr","svm","svp","svg"];
+ const KT={"clinical supervision":"svc","mentoring":"svc","coaching":"svc","managerial supervision":"svm","1:1":"svm","restorative supervision":"svr","peer supervision":"svp"};
+ const HV="health1";
+ const ACTQ="What did you agree to do next?";
+ const GIVHINT="Write about your own practice as a supervisor. Nothing about the other person’s health, and nothing that could identify them.";
+ const RESTHINT="If you write about a colleague, use their role, not their name.";
+ ORDER.forEach(k=>{FW[k]={n:READY[k].n,d:"",f:READY[k].f.map(x=>x.slice()),sv:1}});
+ const OWNK=/^u[a-z0-9]{8}q[0-9]{1,2}$/;
+ const isTpl=k=>typeof k==="string"&&(ORDER.includes(k)||/^svu_[a-z0-9]{8}$/.test(k));
+ const txt=(x,n)=>String(x==null?"":x).replace(/\s+/g," ").trim().slice(0,n);
+
+ /* ---------- what is kept (S.sv), checked on the way in from the account too ---------- */
+ const GAPS=[["w1","Every week",7],["w2","Every 2 weeks",14],["m1","Once a month",30],["w6","Every 6 weeks",42],["w8","Every 8 weeks",56],["m3","Every 3 months",91]];
+ const gapOf=g=>GAPS.find(x=>x[0]===g)||null;
+ function clean(v){v=v&&typeof v==="object"&&!Array.isArray(v)?v:{};const o={br:[],gap:{},tp:[],last:{},h:{}};
+  (Array.isArray(v.br)?v.br:[]).slice(0,50).forEach(b=>{if(!b||typeof b!=="object")return;const t=txt(b.t,200),id=/^[a-z0-9]{8}$/.test(String(b.id))?String(b.id):rid();if(t)o.br.push({id,t})});
+  const kk=k=>txt(k,40).toLowerCase();
+  if(v.gap&&typeof v.gap==="object")Object.keys(v.gap).slice(0,40).forEach(k=>{const g=String(v.gap[k]);if(kk(k)&&(gapOf(g)||g==="none"))o.gap[kk(k)]=g});
+  (Array.isArray(v.tp)?v.tp:[]).slice(0,20).forEach(t=>{if(!t||typeof t!=="object"||!/^[a-z0-9]{8}$/.test(String(t.id)))return;const n=txt(t.n,40);if(!n)return;
+   const q=[];(Array.isArray(t.q)?t.q:[]).slice(0,8).forEach(x=>{if(!x||typeof x!=="object")return;const k=String(x.k||""),qq=txt(x.q,120);if(OWNK.test(k)&&k.slice(1,9)===t.id&&qq&&!q.some(y=>y.k===k))q.push({k,q:qq,h:txt(x.h,160)})});
+   if(!q.length)return;const r={id:String(t.id),n,q};if(t.base==="svr")r.base="svr";const u=kk(t.use);if(u)r.use=u;if(Number.isInteger(t.nq)&&t.nq>0&&t.nq<100)r.nq=t.nq;o.tp.push(r)});
+  if(v.last&&typeof v.last==="object")Object.keys(v.last).slice(0,40).forEach(k=>{const f=String(v.last[k]);if((kk(k)||k==="~giv")&&isTpl(f))o.last[k==="~giv"?k:kk(k)]=f});
+  const h=v.h&&typeof v.h==="object"?v.h:{};if(DAY.test(String(h.on||"")))o.h.on=h.on;if(DAY.test(String(h.off||"")))o.h.off=h.off;if(h.re&&o.h.on&&o.h.on===o.h.off)o.h.re=1;if(o.h.on||o.h.off)o.h.v=HV;
+  return o}
+ window.pzSvClean=v=>{try{const o=clean(v);return o.br.length||o.tp.length||Object.keys(o.gap).length||Object.keys(o.last).length||o.h.on||o.h.off?o:null}catch(e){return null}};
+ const SV=()=>{if(!S.sv||typeof S.sv!=="object"||!Array.isArray(S.sv.br)||!Array.isArray(S.sv.tp)||!S.sv.gap||!S.sv.last||!S.sv.h)S.sv=clean(S.sv);return S.sv};
+ /* the person's own templates as frameworks; one that has gone is rebuilt from the entries written with it */
+ function reg(){try{const st=SV(),live={};st.tp.forEach(t=>{live["svu_"+t.id]=1;FW["svu_"+t.id]={n:t.n,d:"",f:t.q.map(q=>[q.k,q.q,q.h||""]),sv:1,own:1,base:t.base||""}});
+   Object.keys(FW).forEach(k=>{if(/^svu_/.test(k)&&!live[k])delete FW[k]});
+   (S.cpd||[]).forEach(e=>{if(e&&typeof e.fw==="string"&&/^svu_[a-z0-9]{8}$/.test(e.fw)&&!FW[e.fw]&&Array.isArray(e.tq)){const f=e.tq.filter(x=>Array.isArray(x)&&OWNK.test(String(x[0]))&&String(x[0]).slice(1,9)===e.fw.slice(4)).map(x=>[String(x[0]),txt(x[1],120),""]);if(f.length)FW[e.fw]={n:txt(e.tn,40)||"Your template",d:"",f,sv:1,own:1,gone:1,base:e.tb==="svr"?"svr":""}}})}catch(e){console.error("sup reg",e)}}
+ const isRest=k=>k==="svr"||!!(FW[k]&&FW[k].own&&FW[k].base==="svr")||(typeof k==="string"&&k.startsWith("svu_")&&SV().tp.some(t=>t.base==="svr"&&k==="svu_"+t.id));
+ const shortN=k=>{const n=(FW[k]||{}).n||"";return k==="sup"?"Clinical":n.replace(/ supervision$/,"")};
+ const isPmK=k=>svKey(k)==="preceptorship meeting";
+ const sessions=()=>(S.cpd||[]).filter(e=>e&&e.ty==="mentor"&&!e.pm&&!isPmK((e.sv||{}).k)).sort((a,b)=>String(b.d).localeCompare(String(a.d))||String(b.tm||"").localeCompare(String(a.tm||"")));
+ const kindOf=e=>{const v=svOf(e);return (v&&v.k)||cptn("mentor")};
+ /* every question the app has ever asked under a key, for an answer left behind by a switch */
+ function labelOf(k,e){if(OWNK.test(k)){const s0=e&&Array.isArray(e.tq)?e.tq.find(x=>Array.isArray(x)&&x[0]===k&&x[1]):null;if(s0)return String(s0[1])}
+  for(const t of ORDER){const x=READY[t].f.find(y=>y[0]===k);if(x)return x[1]}if(k==="s2")return ACTQ;
+  for(const t of SV().tp){const x=t.q.find(y=>y.k===k);if(x)return x.q}const s=e&&Array.isArray(e.tq)?e.tq.find(x=>Array.isArray(x)&&x[0]===k):null;return s?String(s[1]):""}
+ const svKeyOk=k=>k==="s1"||k==="s2"||k==="s3"||/^v[rmpg][1-4]$/.test(k)||OWNK.test(k);
+ /* answers under a supervision question that the entry's own questions don't show: after a switch of template, a
+    removed question, or a change of the entry's type or reflection model. (The old three, s1 to s3, belong to the
+    app's own "text from another model" note when the entry isn't on a supervision template.) */
+ function leftover(e){const r=(e&&e.r)||{},fw=e&&e.fw,tplish=fw==="sup"||isTpl(fw),F=(()=>{try{return fwOf(e)}catch(x){return FW[fw]||FW.std}})(),own=new Set((F.f||[]).map(x=>x[0]));
+  return Object.keys(r).filter(k=>svKeyOk(k)&&!own.has(k)&&(tplish||!/^s[123]$/.test(k))&&String(r[k]||"").trim()&&labelOf(k,e)).map(k=>[k,labelOf(k,e)])}
+ const acts=e=>(Array.isArray(e&&e.ac)?e.ac:[]).filter(a=>a&&typeof a==="object"&&String(a.t||"").trim());
+ function acClean(L){const o=[];(Array.isArray(L)?L:[]).slice(0,30).forEach(a=>{if(!a||typeof a!=="object")return;const t=txt(a.t,200);if(!t)return;const x={id:/^[a-z0-9]{8}$/.test(String(a.id))?String(a.id):rid(),t};if(a.by)x.by=1;if(DAY.test(String(a.dn||"")))x.dn=a.dn;o.push(x)});return o}
+
+ /* ---------- hooks the core calls (patch599a) ---------- */
+ window.pzSvIsTpl=isTpl;
+ const lost=new Set();
+ /* a session written on one of the person's own templates shows its questions as they were worded when it was first
+    saved, so rewording a template later doesn't reword what a past session was asked (independent review, 23 Dec) */
+ const fwE=new WeakMap();
+ window.pzSvFwE=e=>{try{if(!e||!e.tq||typeof e.fw!=="string"||e.fw.charCodeAt(2)!==117||!e.fw.startsWith("svu_"))return null;const F=FW[e.fw];if(!F)return null;const c=fwE.get(e);if(c&&c.tq===e.tq&&c.F===F)return c.v;
+   const m={};e.tq.forEach(x=>{if(Array.isArray(x)&&x[1])m[x[0]]=String(x[1])});let diff=false;const f=F.f.map(x=>{const l=m[x[0]];if(l&&l!==x[1]){diff=true;return [x[0],l,x[2]]}return x}),v=diff?Object.assign({},F,{f}):null;fwE.set(e,{tq:e.tq,F,v});return v}catch(x){return null}};
+ window.pzSvFw=e=>{try{if(e&&isTpl(e.fw)&&!FW[e.fw]&&!lost.has(e.fw)){reg();if(!FW[e.fw])lost.add(e.fw)}return (e&&FW[e.fw])||null}catch(x){return null}};
+ /* a session written with a template counts as reflected once any of its questions is answered */
+ window.pzSvHas=e=>{try{if(!e||!isTpl(e.fw)||!FW[e.fw])return null;return FW[e.fw].f.some(x=>e.r&&String(e.r[x[0]]||"").trim())}catch(x){return null}};
+ /* A restorative session is one that holds an answer to a Restorative question (the ready-made template's, or the
+    person's own version's), or is on that template. It stays one whatever happens to its template, direction or
+    type afterwards (independent review, 23 Dec 2026): the mark rs is kept on the entry while any such answer is. */
+ const ownRestK=(k,e)=>{const id=k.slice(1,9),t=SV().tp.find(x=>x.id===id);if(t)return t.base==="svr";return !!(e&&((e.tb==="svr"&&typeof e.fw==="string"&&e.fw.slice(4)===id)||(Array.isArray(e.rb)&&e.rb.includes(id))))};
+ const restText=e=>{const r=(e&&e.r)||{};return Object.keys(r).some(k=>String(r[k]||"").trim()&&(/^vr[1-4]$/.test(k)||(OWNK.test(k)&&ownRestK(k,e))))};
+ const isRestE=e=>{try{return !!(e&&!e.pm&&(e.rs===1||isRest(e.fw)||restText(e)))}catch(x){return !!(e&&e.rs===1)}};
+ const unpick=id=>{try{const H=S.hc;if(H&&Array.isArray(H.pick)&&H.pick.includes(id)){H.pick=H.pick.filter(x=>x!==id)}}catch(x){}};
+ window.pzSvRest=isRestE;
+ /* left out of Export everything, the appraisal pack and its link, the audit pack and the supervision record */
+ window.pzSvPriv=e=>{try{return isRestE(e)&&(!e.rx||heldNow())}catch(x){return false}};
+ /* one held on this device counts as private too, whatever its switch says, so no appraisal or pack carries its title to the
+    account (Legal chat, 23 Dec 2026, 16:40). Only once the account has said there is no agreement: before it has answered
+    (just opened, offline) nothing is hidden, or people who have agreed would lose sessions from exports, and their audit
+    pack choices for good, since hcS() drops private ones (independent review, 23 Dec 2026) */
+ const heldNow=()=>signedIn()&&inF.ok===false;
+ window.pzSvPrivN=()=>{try{return (S.cpd||[]).filter(e=>window.pzSvPriv(e)).length}catch(x){return 0}};
+ window.pzSvRefl=(e,R)=>{try{if(!e||e.pm)return R;if(e.ty!=="mentor"&&!acts(e).length&&!leftover(e).length&&!(Array.isArray(e.bl)&&e.bl.length))return R;const out=R.filter(x=>x[0]!=="References"),ref=R.filter(x=>x[0]==="References");
+   leftover(e).forEach(x=>{if(x[0]!=="s2")out.push([x[1],String(e.r[x[0]]).trim()])});
+   const a=acts(e),old=e.fw!=="sup"&&String((e.r||{}).s2||"").trim();
+   if(a.length||old){const lines=a.map(x=>(x.dn?"Done: ":"To do: ")+x.t+(x.by&&!x.dn?" (by next session)":""));const i=out.findIndex(x=>x[0]===ACTQ);
+    if(i>=0)out[i]=[ACTQ,[out[i][1]].concat(lines).join("\n")];else out.push([ACTQ,(old?[old]:[]).concat(lines).join("\n")])}
+   const bl=(Array.isArray(e.bl)?e.bl:[]).filter(Boolean);if(bl.length)out.push(["Covered from your list",bl.join("\n")]);
+   return out.concat(ref)}catch(x){return R}};
+ window.pzSvActs=acts;window.pzSvLeft=leftover;
+ /* the export screen says when private entries are left out ("1 private entry not shown"). Only there: the file itself
+    doesn't, so whoever it is sent to isn't told (Legal chat, 23 Dec 2026, 11:58; Oliver, 23 Dec 2026, 16:52) */
+ try{const r0=xpRows;xpRows=function(){const R=r0.apply(this,arguments);try{if(cp.xp&&cp.xp.sv&&!XP.snap)return R.filter(e=>!e.pm&&!isPmK((svOf(e)||{}).k))}catch(e){}return R}}catch(e){console.error("sup rows",e)}
+ window.pzSvPrivH=none=>{try{const P=xpSel(),from=xpFrom(),to=xpTo();
+    const n=(S.cpd||[]).filter(e=>e&&window.pzSvPriv(e)&&(!from||e.d>=from)&&(!to||e.d<=to)&&(!P.tg||(e.tg||[]).includes(P.tg))&&(!P.ty||cptn(e.ty)===P.ty)).length;
+    return n?(none?" ":" · ")+n+(n===1?" private entry not shown":" private entries not shown")+(none?".":""):""}catch(e){return ""}};
+ /* saving a session: called by cpdSave with the form and the entry it has just made, before it is stored */
+ window.pzSvSave=(c,e)=>{try{if(!c||!e)return;const st=SV(),ment=e.ty==="mentor";
+   Object.keys(c.r||{}).forEach(k=>{if(svKeyOk(k)&&String(c.r[k]||"").trim()&&!e.r[k])e.r[k]=String(c.r[k]).slice(0,6000)});
+   if(isTpl(c.fw)&&FW[c.fw])e.fw=c.fw;
+   const ac=acClean(c.ac);if(ac.length)e.ac=ac;if(c.rb)e.rb=c.rb;if(c.tb&&!e.tb)e.tb=c.tb;
+   const tick=c.blT&&typeof c.blT==="object"?c.blT:{},back=c.blU&&typeof c.blU==="object"?c.blU:{};let bl=(Array.isArray(c.bl)?c.bl:[]).map(t=>txt(t,200)).filter(Boolean);
+   const ret=bl.filter((t,i)=>back[i]);bl=bl.filter((t,i)=>!back[i]);
+   st.br.filter(b=>tick[b.id]).forEach(b=>{if(!bl.includes(b.t))bl.push(b.t)});st.br=st.br.filter(b=>!tick[b.id]);ret.forEach(t=>{if(st.br.length<50&&!st.br.some(b=>b.t===t))st.br.push({id:rid(),t})});
+   if(bl.length)e.bl=bl.slice(0,50);
+   /* restorative: the mark, the ids of the person's own restorative templates it has answers for (so it is still known
+      if a template is later deleted), the switch; with the switch off it also leaves the audit pack's picks */
+   {const ids=[...new Set(Object.keys(e.r).filter(k=>OWNK.test(k)&&String(e.r[k]||"").trim()&&ownRestK(k,c)).map(k=>k.slice(1,9)))];if(ids.length)e.rb=ids;else delete e.rb;
+    if(isRest(e.fw)||restText(e)||c.rs===1){e.rs=1;if(c.rx)e.rx=1;else unpick(e.id)}}
+   /* the wording of the person's own questions stays with the entry: today's for the template in use, and as they
+      were for any answer whose question has since been removed or belongs to another of their templates */
+   {const tq=[],has=k=>tq.some(y=>y[0]===k);if(FW[e.fw]&&FW[e.fw].own){e.tn=FW[e.fw].n;if(FW[e.fw].base==="svr")e.tb="svr";const old={};(Array.isArray(c.tq)?c.tq:[]).forEach(x=>{if(Array.isArray(x)&&x[1])old[x[0]]=String(x[1])});FW[e.fw].f.forEach(x=>tq.push([x[0],old[x[0]]||x[1]]))}
+    Object.keys(e.r).forEach(k=>{if(!OWNK.test(k)||has(k))return;const l=labelOf(k,c)||labelOf(k,e);if(l)tq.push([k,txt(l,120)])});if(tq.length)e.tq=tq.slice(0,40)}
+   const v=svOf(e);if(ment&&v&&isTpl(e.fw)&&!isPmK(v.k))st.last[v.dir==="giv"?"~giv":svKey(v.k)]=e.fw;
+   const b=c.bk;if(ment&&b&&DAY.test(String(b.d||""))&&b.d>today()&&v)book(v,b.d,b.tm,e.m,e.fw)}catch(x){console.error("sup save",x)}};
+
+ /* ---------- how often, and when a kind is due ---------- */
+ const lastOf=k=>{const kk=svKey(k),L=sessions().filter(e=>{const v=svOf(e);return v&&v.dir!=="giv"&&svKey(v.k)===kk&&e.d<=today()});return L.length?L[0]:null};
+ const plansFor=(k,past)=>{const kk=k==null?null:svKey(k),lo=past?addD(today(),-60):today();return (Array.isArray(S.plans)?S.plans:[]).filter(p=>p&&p.ty==="mentor"&&DAY.test(String(p.d||""))&&p.d>=lo&&!(p.x&&p.x.sv&&isPmK(p.x.sv.k))&&(kk==null||svKey(p.x&&p.x.sv&&p.x.sv.k)===kk)).sort((a,b)=>a.d.localeCompare(b.d))};
+ let inInfo=false;
+ /* the existing sum (svInfo) follows the person's choice: a chosen gap is due once it has passed, "No set gap" is never
+    due, and a booked session for that kind stops it */
+ {const i0=svInfo;svInfo=function(k){const o=i0.apply(this,arguments);try{if(!o||k==null||inInfo)return o;const g=SV().gap[svKey(k)];o.auto=o.med;
+    if(g==="none"){o.med=null;o.due=false;o.set="none"}else if(gapOf(g)){o.med=gapOf(g)[2];o.set=g;o.due=o.ago!=null&&o.ago>o.med}
+    if(o.due&&plansFor(k).length)o.due=false}catch(e){}return o}}
+ function gapLine(k){const o=svInfo(k)||{},g=SV().gap[svKey(k)];if(g==="none")return "No set gap";if(gapOf(g))return gapOf(g)[1];return o.auto?"About every "+svGap(o.auto)+" so far":"No pattern yet"}
+ const gapDays=k=>{const o=svInfo(k);return o&&o.med?o.med:null};
+
+ /* ---------- the restorative agreement (version health1) ---------- */
+ const agreed=()=>{const h=SV().h;return !!(h.on&&(!h.off||h.off<h.on||(h.off===h.on&&h.re)))};
+ const signedIn=()=>{try{return !!(window.PZ&&PZ.on&&PZ.user&&PZ.user.id&&PZ.sb&&S.acct&&!S.acct.guest&&!S.signedOut)&&!(window.pzDemoOn&&pzDemoOn())}catch(e){return false}};
+ async function consentSet(agree){if(!signedIn())return true;try{const r=await PZ.sb.rpc("health_consent_set",{p_v:HV,p_agree:!!agree});return !!(r&&!r.error&&r.data&&r.data.ok===true)}catch(e){return false}}
+ let ag=null;
+ function agreeH(){return `<div class="svsh svag"><h2 id="svagh">Before you write about how you’re doing</h2>`+
+   `<p>Restorative supervision is about how work is affecting you, so you may write about your health or wellbeing. Phyzly stores what you write in your account so you can read it back. Only you see it, unless you choose to share it. If you use a shared computer, sign out when you finish.</p>`+
+   `<button type="button" class="svchk${ag.ack?" on":""}" id="svagc" role="checkbox" aria-checked="${!!ag.ack}" onclick="pzSvAgAck()"><i aria-hidden="true">${ag.ack?"✓":""}</i><span><b>I agree to Phyzly storing what I write about my own health and wellbeing.</b></span></button>`+
+   `<p class="svsm">You can withdraw this in Settings, under Privacy and terms. If you do, your restorative sessions are deleted.</p>`+
+   `<p class="sverr" id="svage" role="alert"${ag.err?"":" hidden"}>${E(ag.err||"")}</p>`+
+   `<button type="button" class="go${ag.ack?"":" svoff"}" id="svagb" ${ag.ack?"":'aria-disabled="true"'} onclick="pzSvAgree()">Agree and continue</button><button type="button" class="lnk svalt" data-close onclick="pzSvAgNo()">Not now</button></div>`}
+ function askAgree(then,no){ag={ack:false,err:"",then,no,busy:false};infoSheet(agreeH(),"Restorative supervision agreement")}
+ const agDraw=()=>{const b=document.querySelector(".ifsh .svag");if(b)b.outerHTML=agreeH();const c=document.getElementById("svagc");if(c)try{c.focus({preventScroll:true})}catch(e){}};
+ window.pzSvAgAck=()=>{if(!ag)return;ag.ack=!ag.ack;ag.err="";agDraw()};
+ window.pzSvAgNo=()=>{const n=ag&&ag.no;ag=null;document.querySelectorAll(".ifbg").forEach(x=>x.remove());try{n&&n()}catch(e){}};
+ window.pzSvAgree=async function(){if(!ag||ag.busy)return;if(!ag.ack){ag.err="Tick the box to continue. If you’d rather not, choose Not now.";return agDraw()}
+  ag.busy=true;const ok=await consentSet(true);if(!ag)return;ag.busy=false;
+  if(!ok){ag.err="We couldn’t save your agreement. Check your connection and try again.";return agDraw()}
+  const h=SV().h;h.on=today();h.v=HV;if(h.off===h.on)h.re=1;else delete h.re;if(signedIn()){inF.uid=PZ.user.id;inF.ok=true}save();const t=ag.then;ag=null;document.querySelectorAll(".ifbg").forEach(x=>x.remove());try{t&&t()}catch(e){console.error("sup agree",e)}};
+ window.pzSvAgreed=agreed;window.pzSvGone=window.pzSvGone||[];
+ /* a finished appraisal or a filed audit pack that lists a restorative session is marked (rs), so that withdrawing can say it
+    still does (Legal chat, 23 Dec 2026, 14:46). Called as the copy is made: apFinRec and hcFinGo, patch599a section 10 */
+ window.pzSvAnyRest=L=>{try{return (L||[]).some(e=>e&&isRestE(e))}catch(e){return false}};
+ const finList=()=>{try{return [].concat(Array.isArray(S.apPast)?S.apPast:[],S.hc&&Array.isArray(S.hc.past)?S.hc.past:[]).some(r=>r&&r.rs===1)}catch(e){return false}};
+ window.pzSvRx=()=>{try{if(!cf)return;cf.rx=!cf.rx;cfRe();setTimeout(()=>{const b=document.getElementById("cfr-rx");if(b)try{b.focus({preventScroll:true})}catch(e){}},0)}catch(e){}};
+ try{const q0=aqAsk;aqAsk=function(){try{if(cf&&isRestE(cf))return}catch(x){}return q0.apply(this,arguments)}}catch(e){}
+ try{const m0=rcMake;rcMake=function(){try{if(isRestE(rcSaved()))return}catch(x){}return m0.apply(this,arguments)};const a0=rcAsk;rcAsk=function(){try{if(isRestE(rcSaved()))return}catch(x){}return a0.apply(this,arguments)}}catch(e){}
+ /* ---------- a restorative session and the account (Legal chat, 23 Dec 2026, items 1 and 2) ----------
+    The account holds one only while the agreement is in force. Before each sync the account is asked (health_consent_get);
+    unless it says yes, restorative sessions, unfinished ones and their photos stay on this device, and the agreement is
+    asked for again. That covers a session written offline after the agreement was withdrawn on another device, and one
+    written before signing up. A session the account had and has since deleted (a withdrawal elsewhere) goes from here. */
+ const inF={uid:"",ok:null,asked:new Set()};
+ const heldDrafts=()=>(Array.isArray(S.drafts)?S.drafts:[]).filter(d=>d&&d.b&&d.b.cf&&typeof d.b.cf==="object"&&restForm(d.b.cf));
+ const restForm=c=>isRestE(c)||isRest(c&&c.fw);
+ function restAll(){return (S.cpd||[]).filter(isRestE)}
+ window.pzSvRestForm=restForm;
+ /* "Record it in Preceptorship" isn't offered on a restorative session: it would carry what was written into the
+    preceptorship notes, outside the agreement and out of reach of a withdrawal (independent review, 23 Dec 2026) */
+ try{const n0=svPreNote;svPreNote=function(){try{if(cf&&restForm(cf))return ""}catch(e){}return n0.apply(this,arguments)};
+   const t0=svToPre;svToPre=function(){try{if(cf&&restForm(cf))return}catch(e){}return t0.apply(this,arguments)}}catch(e){console.error("sup pre",e)}
+ window.pzSvHeld=e=>{try{return restForm(e)&&inF.ok!==true}catch(x){return false}};
+ const phIn=o=>(JSON.stringify(o||null).match(/"(?:ph|pd)[a-z0-9]{8,}"/g)||[]).map(x=>x.slice(1,-1));
+ window.pzSvHeldPh=()=>{try{if(inF.ok===true)return null;const o=new Set();restAll().concat(heldDrafts()).forEach(x=>phIn(x).forEach(i=>o.add(i)));return o.size?o:null}catch(x){return null}};
+ /* the entries still waiting for "Add to my account?", or kept on this phone only, aren't on their way to the account */
+ const toGo=sy=>{const lo=new Set((sy&&sy.lo)||[]),wait=S.pzAsk?new Set(S.pzAskIds||[]):null;return restAll().filter(e=>!lo.has(e.id)&&!(S.pzAsk&&(!S.pzAskIds||wait.has(e.id))))};
+ const goneSay=n=>"Agreement withdrawn. "+n+(n===1?" restorative session deleted.":" restorative sessions deleted.");
+ window.pzSvGuard=async function(sb,uid,sy,live){if(inF.uid!==uid){inF.uid=uid;inF.ok=null;inF.asked.clear()}
+   const R=restAll();if(!R.length&&!heldDrafts().length&&!agreed()){inF.ok=null;return false}
+   R.forEach(e=>{if(e.rs!==1)e.rs=1});   /* the mark the server's own check reads */
+   let c=null;try{const r=await sb.rpc("health_consent_get");c=r&&!r.error&&r.data&&typeof r.data==="object"?r.data:null}catch(e){}live();
+   if(!c){inF.ok=null;return false}
+   inF.ok=c.agreed===true;let ch=false;
+   if(c.withdrawn_on){const had=R.filter(e=>sy.ent&&sy.ent[e.id]);for(let i=0,n=0;i<had.length;i+=200){const part=had.slice(i,i+200);let q=null;try{q=await sb.from("cpd_entries").select("id").eq("user_id",uid).in("id",part.map(e=>e.id))}catch(e){}live();
+     if(!q||q.error||!Array.isArray(q.data))break;const there=new Set(q.data.map(x=>x&&x.id)),gone=part.filter(e=>!there.has(e.id));if(gone.length){dropHere(gone);ch=true;n+=gone.length}
+     /* say so: withdrawn on another device, or here when the answer was lost on the way back */
+     if(n&&!inF.ok&&i+200>=had.length)say(goneSay(n))}}
+   if(!inF.ok&&agreed()){const h=SV().h;if(c.withdrawn_on&&!c.agreed_v){h.off=DAY.test(String(c.withdrawn_on))&&c.withdrawn_on>=h.on?c.withdrawn_on:today();delete h.re}else{delete h.on;delete h.off;delete h.re}ch=true}
+   if(!inF.ok)askSoon(sy);
+   return ch};
+ /* ask again, once for each session held, when nothing else is open */
+ let askT=0;
+ const waiting=sy=>toGo(sy).map(e=>e.id).concat(heldDrafts().map(d=>d.id));
+ function askSoon(sy){clearTimeout(askT);if(!waiting(sy).some(i=>!inF.asked.has(i)))return;askT=setTimeout(()=>{try{if(inF.ok!==false||!signedIn())return;const W=waiting(S.sy);if(!W.some(i=>!inF.asked.has(i)))return;
+   if(document.hidden||document.querySelector(".ifbg,#svask,#shask,#pzvc")||(typeof cf!=="undefined"&&cf)||document.getElementById("obtr"))return askSoon(S.sy);
+   W.forEach(i=>inF.asked.add(i));askAgree(()=>{try{home();PZ.sync()}catch(e){}},()=>{})}catch(e){console.error("sup hold",e)}},1500)}
+ window.pzSvAskNow=()=>askAgree(()=>{try{home();PZ.sync()}catch(e){}},()=>{});
+ /* and the open entry says so meanwhile */
+ window.pzShFoot=window.pzShFoot||[];
+ window.pzShFoot.push(e=>{try{if(!signedIn()||inF.ok!==false||!isRestE(e))return "";return `<div class="svheld" id="svheld"><p>On this device only. Phyzly adds it to your account once you agree to it storing wellbeing notes.</p><button type="button" class="lnk" onclick="pzSvAskNow()">Read the agreement</button></div>`}catch(x){return ""}});
+ /* a session leaves this device with everything that points to it */
+ function dropHere(gone){const ids=new Set(gone.map(e=>e.id));
+   gone.forEach(e=>(e.ph||[]).forEach(id=>{if((S.cpd||[]).some(x=>x&&!ids.has(x.id)&&(x.ph||[]).includes(id)))return;try{phDel(id).catch(()=>{})}catch(x){}try{if(S.sy&&S.sy.ph)delete S.sy.ph[id]}catch(x){}}));
+   /* any copy held for a link (a comment link made before the session was restorative, a confirmation link) goes too */
+   gone.forEach(e=>{try{if(typeof rcDropEntry==="function")rcDropEntry(e.id)}catch(x){}(window.pzSvGone||[]).forEach(f=>{try{f(e.id)}catch(x){}})});
+   if(S.cm&&S.cm.v)Object.keys(S.cm.v).forEach(k=>{if(S.cm.v[k]&&S.cm.v[k].ev)S.cm.v[k].ev=S.cm.v[k].ev.filter(i=>!ids.has(i))});
+   gone.forEach(e=>unpick(e.id));S.cpd=(S.cpd||[]).filter(e=>!ids.has(e.id));if(S.sy&&S.sy.ent)gone.forEach(e=>{delete S.sy.ent[e.id]})}
+ /* a live appraisal pack link: the copy others read is made again without the restorative sessions. It is done first, so
+    that once the withdrawal has gone through nothing of them is left there; if it can't be updated, sharing is stopped */
+ let pkOff=false;
+ async function packFirst(){pkOff=false;if(!signedIn())return true;const uid=PZ.user.id,sb=PZ.sb;let q;try{q=await sb.from("pack_shares").select("id,expires_at").eq("user_id",uid)}catch(e){return false}
+   if(q.error)return !!q.error.code;const row=(q.data||[]).find(x=>x&&x.id&&new Date(x.expires_at)>new Date());if(!row)return true;
+   let c=null;const all=S.cpd;try{if(S.ap&&typeof apShData==="function"){S.cpd=(all||[]).filter(e=>!isRestE(e));c=JSON.parse(JSON.stringify(apShData()))}}catch(e){c=null}finally{S.cpd=all}
+   if(c){try{const u=await sb.from("pack_shares").update({content:c}).eq("user_id",uid).eq("id",row.id);if(!u.error)return true}catch(e){}}
+   try{const d=await sb.from("pack_shares").delete().eq("user_id",uid).eq("id",row.id);pkOff=!d.error;return !d.error}catch(e){return false}}
+ /* withdrawing: the account deletes every restorative session in the same step as it records the withdrawal (backend/055:
+    the rows, unfinished ones, the photo records and link copies) and hands back the files still to be removed, which go
+    now; any that can't (the connection drops) are taken by the account's nightly tidy-up. Then everything here goes. */
+ window.pzSvWithdraw=function(){ask2("Withdraw your agreement?","Your restorative sessions will be deleted from Phyzly. Export them first if you’d like a copy."+(finList()?" Appraisals and audit packs you’ve already finished still list any session you chose to include. You can delete those yourself.":""),"Withdraw and delete","Cancel",async()=>{
+   const no=()=>say("We couldn’t withdraw it just now. Check your connection and try again.");let got=null;
+   if(signedIn()){try{if(PZ.cur)await Promise.race([PZ.cur,new Promise(r=>setTimeout(r,3000))])}catch(e){}
+     if(!(await packFirst()))return no();
+     try{const r=await PZ.sb.rpc("health_consent_set",{p_v:HV,p_agree:false});got=r&&!r.error&&r.data&&r.data.ok===true?r.data:null}catch(e){}if(!got||!Array.isArray(got.ids)){if(pkOff)say("We couldn’t withdraw it just now. Check your connection and try again. Your appraisal pack link has been stopped.");else no();return}inF.uid=PZ.user.id;inF.ok=false}
+   const gone=restAll();dropHere(gone);
+   if(Array.isArray(S.plans))S.plans=S.plans.filter(p=>!(p&&p.x&&isRest(p.x.fw)));
+   /* an unfinished one too: Inbox items ("Finish later", deleted the Inbox's own way so the account's copy goes),
+      the copy of an unsaved form, and the form itself if one is open */
+   try{(Array.isArray(S.drafts)?S.drafts.slice():[]).forEach(d=>{const c=d&&d.b&&d.b.cf;if(c&&restForm(c)){if(typeof window.pzDraftRemove==="function")window.pzDraftRemove(d.id);else S.drafts=S.drafts.filter(x=>x!==d)}})}catch(x){}
+   try{const c=S.cfDraft&&S.cfDraft.cf;if(c&&restForm(c))S.cfDraft=null}catch(x){}
+   try{if(typeof cf!=="undefined"&&cf&&restForm(cf)){cf=null;cp.v="list"}}catch(x){}
+   const st=SV();st.h.off=today();delete st.h.re;Object.keys(st.last).forEach(k=>{if(isRest(st.last[k]))delete st.last[k]});
+   save();try{home()}catch(x){}say((gone.length?goneSay(gone.length):"Agreement withdrawn.")+(got&&pkOff?" Your appraisal pack link has been stopped too.":""));if(got&&pkOff)try{apShSync(true)}catch(x){}
+   const F=got&&Array.isArray(got.files)?got.files.filter(f=>f&&f.id&&String(f.path||"").startsWith(PZ.user.id+"/")):[];
+   for(let i=0;i<F.length;i+=100){const part=F.slice(i,i+100);try{const rm=await PZ.sb.storage.from("evidence").remove(part.map(f=>String(f.path)));if(rm&&rm.error)break;await PZ.sb.rpc("health_files_gone",{p_ids:part.map(f=>String(f.id))})}catch(e){break}}
+   /* a photo that was on its way up when the agreement was withdrawn is removed by the next sync: run it now */
+   if(got)try{PZ.sync()}catch(e){}})};
+ function ask2(h,p,yes,no,go){document.querySelectorAll("#svask").forEach(x=>x.remove());const d=document.createElement("div");d.id="svask";d.className="svask";d.setAttribute("role","alertdialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","svaskh");d.setAttribute("aria-describedby","svaskp");
+  const back=document.activeElement;d.innerHTML=`<div class="svaskc"><h2 id="svaskh">${E(h)}</h2><p id="svaskp">${E(p)}</p><button type="button" class="go svaskn">${E(no)}</button><button type="button" class="opt svasky">${E(yes)}</button></div>`;
+  const close=()=>{d.remove();document.removeEventListener("keydown",key,true);try{back&&back.isConnected&&back.focus({preventScroll:true})}catch(e){}};
+  const key=ev=>{if(ev.key==="Escape"){ev.stopPropagation();close()}else if(ev.key==="Tab"){const b=[...d.querySelectorAll("button")],i=b.indexOf(document.activeElement);ev.preventDefault();b[(i+(ev.shiftKey?b.length-1:1))%b.length].focus()}};
+  d.querySelector(".svaskn").onclick=close;d.querySelector(".svasky").onclick=()=>{close();try{go()}catch(e){console.error(e)}};d.onclick=ev=>{if(ev.target===d)close()};
+  document.addEventListener("keydown",key,true);document.body.appendChild(d);try{d.querySelector(".svaskn").focus({preventScroll:true})}catch(e){}}
+ window.pzSvAsk=ask2;
+ /* Settings, under Privacy and terms: the row, once agreed */
+ function setRow(a){try{const old=a.querySelector("#svhrow"),h=SV().h;const want=typeof tab!=="undefined"&&tab==="me"&&agreed()&&!!a.querySelector('button.mrow[onclick*="pzlGo(\'privacy\')"]');
+   if(!want){if(old)old.remove();return}if(old)return;const rows=[...a.querySelectorAll("button.mrow")];const at=a.querySelector("#pzvprow")||rows.find(b=>/pzlGo\('terms'\)/.test(b.getAttribute("onclick")||""))||rows[rows.length-1];if(!at)return;
+   const b=document.createElement("button");b.type="button";b.className="mrow";b.id="svhrow";b.setAttribute("onclick","pzSvHRow()");
+   b.innerHTML=`<span class="msq" style="background:var(--tint,#eaf1ff);color:var(--blue,#1a6bff)" aria-hidden="true">${HRT}</span><span class="mtx"><span class="mlb">Restorative supervision</span><small>Agreed on ${E(dL(h.on))}</small></span><span class="mchv" aria-hidden="true">${CHV}</span>`;at.after(b)}catch(e){console.error("sup row",e)}}
+ window.pzSvHRow=()=>{const h=SV().h;infoSheet(`<div class="svsh"><h2>Restorative supervision</h2><p>You agreed on ${E(dL(h.on))} to Phyzly storing what you write about your health and wellbeing.</p><button type="button" class="opt svwd" data-close onclick="pzSvWithdraw()">Withdraw</button></div>`,"Restorative supervision")};
+ {const ms0=window.meScreen;if(typeof ms0==="function")window.meScreen=function(){const r=ms0.apply(this,arguments);try{const a=A();if(a)setRow(a)}catch(e){}return r}}
+
+ /* ---------- the session form (shared with Add entry) ---------- */
+ const seen=new WeakSet();
+ const onForm=()=>{try{return !!(cf&&cp.v==="form"&&cf.ty==="mentor"&&tab==="cpd"&&pf==="cpd")}catch(e){return false}};
+ function tplForKind(k,dir){const st=SV();if(dir==="giv"){const l=st.last["~giv"];return l&&FW[l]&&!isRest(l)?l:"svg"}const kk=svKey(k),l=st.last[kk];if(l&&FW[l]&&isTpl(l))return l;
+  const own=st.tp.find(t=>t.use&&t.use===kk);if(own)return "svu_"+own.id;return KT[kk]||"svc"}
+ /* before the form is drawn: which template this session opens with */
+ function pick(){if(!onForm())return;reg();let clean=false;try{clean=pzSnap.has(cf)&&pzSnap.get(cf)===pzSer(cf)}catch(e){}if(!cf.sv)cf.sv={k:cf.id?"":svLast(),dir:"rcv",who:""};const v=cf.sv;if(isPmK(v.k))return;cf.r=cf.r||{};
+  seen.add(cf);const cur=cf.fw||"std",has=k=>String(cf.r[k]||"").trim();
+  const stdEmpty=!FW.std.f.some(x=>has(x[0]));
+  let nx=cur;
+  if(cur==="sup"){if(!has("s2"))nx=cf.id?"svc":null}
+  else if(cur==="std"){if(stdEmpty)nx=null}
+  else if(isTpl(cur)){if(!cf.id&&!cf.__tplUser&&cf.__tplAuto===cur&&cf.__tplKey!==svKey(v.k)+"|"+v.dir)nx=null}
+  if(nx===null){nx=tplForKind(v.k,v.dir);cf.__tplAuto=nx;cf.__tplKey=svKey(v.k)+"|"+v.dir}
+  if(isRest(nx)&&v.dir==="giv"){nx="svg";cf.__tplAuto=nx}
+  if(isRest(nx)&&!agreed()){if(!cf.__hAsked)cf.__hAsk=nx;nx=has("s2")?"sup":"svc";if(cf.__tplAuto)cf.__tplAuto=nx}
+  if(!Array.isArray(cf.ac))cf.ac=[];
+  if(nx!==cur&&FW[nx])cf.fw=nx;
+  /* what this adds to a form nobody has touched yet doesn't count as a change (Cancel then asks nothing) */
+  if(clean){try{pzSnap.set(cf,pzSer(cf))}catch(e){}}}
+ window.pzSvTplSet=function(k){if(!cf||!FW[k])return;const go=()=>{cf.fw=k;cf.__tplUser=1;document.querySelectorAll(".ifbg").forEach(x=>x.remove());cfRe();setTimeout(()=>{const b=document.getElementById("cffwb");if(b)try{b.focus({preventScroll:true})}catch(e){}},0)};
+  if(isRest(k)&&!agreed()){document.querySelectorAll(".ifbg").forEach(x=>x.remove());return askAgree(go,()=>{})}go()};
+ const tplRow=(k,cur)=>`<button type="button" class="svrow${k===cur?" on":""}" ${k===cur?'aria-current="true"':""} onclick="pzSvTplSet('${k}')"><span><b>${E(FW[k].n)}</b><small>${E(FW[k].f.map(x=>x[1]).slice(0,2).join(" · "))}</small></span>${k===cur?'<span class="svtk" aria-hidden="true">✓</span>':""}</button>`;
+ window.pzSvTplOpen=function(){if(!cf)return;reg();const cur=cf.fw,giv=cf.sv&&cf.sv.dir==="giv",st=SV();
+  const own=st.tp.filter(t=>!(giv&&t.base==="svr")).map(t=>tplRow("svu_"+t.id,cur)).join(""),rdy=ORDER.filter(k=>!(giv&&k==="svr")).map(k=>tplRow(k,cur)).join("");
+  infoSheet(`<div class="svsh svtpl"><h2>Change template</h2><p class="svsm">Your answers stay if you switch.</p><h3>Your own</h3><div class="svcard">${own}<button type="button" class="svrow svaddr" onclick="pzSvTplEdit('','form')"><span><b>+ Make your own</b></span></button></div><h3>Ready made</h3><div class="svcard">${rdy}</div>`+
+   (isRest(cur)||isRestE(cf)?"":`<div class="svcard"><button type="button" class="svrow" data-close onclick="pzSvModels()"><span><b>Use a reflection model instead</b><small>Gibbs, Kolb, What? So what? Now what? and more</small></span>${CHV}</button></div>`)+`</div>`,"Change template")};
+ /* a restorative session never moves to a reflection model: the move would fold its answers into an ordinary box,
+    where nothing marks them as wellbeing notes (second independent review, 23 Dec 2026). The mark also rides on the
+    form (cf.rs), so it survives whatever else happens before the save. */
+ try{const f0=cfFw;cfFw=function(k){try{if(cf&&(isRest(cf.fw)||isRestE(cf))&&!isTpl(k)){cf.rs=1;say("A restorative session keeps its own questions.");return}}catch(x){}return f0.apply(this,arguments)}}catch(e){}
+ try{const t0=cfFwT;cfFwT=function(){try{if(cf&&(isRest(cf.fw)||isRestE(cf)))return}catch(x){}return t0.apply(this,arguments)}}catch(e){}
+ window.pzSvModels=()=>{try{if(typeof cfFwO!=="undefined"&&cfFwO!==cf)cfFwT();else cfRe()}catch(e){try{cfFwT()}catch(x){}}};
+ const tickRow=(on,go,t,sub,cls)=>`<button type="button" class="ock${on?" on":""} prck${cls?" "+cls:""}" role="checkbox" aria-checked="${!!on}" onclick="${go}"><i>${on?"✓":""}</i><span>${E(t)}${sub?`<small>${E(sub)}</small>`:""}</span></button>`;
+ function listH(){const st=SV(),T=cf.blT||{},U=cf.blU||{},bl=Array.isArray(cf.bl)?cf.bl:[];if(!st.br.length&&!bl.length)return "";
+  return `<div class="svflh"><span class="cfl">From your list</span><span class="tag">Tick what you covered</span></div><div class="prcard prlist svflc">`+bl.map((t,i)=>tickRow(!U[i],`pzSvBlU(${i})`,t)).join("")+st.br.map(b=>tickRow(!!T[b.id],`pzSvBlT('${b.id}')`,b.t)).join("")+`</div>`}
+ window.pzSvBlT=id=>{if(!cf)return;cf.blT=cf.blT||{};if(cf.blT[id])delete cf.blT[id];else cf.blT[id]=1;redo("svfl",listH(),`[onclick="pzSvBlT('${id}')"]`)};
+ window.pzSvBlU=i=>{if(!cf)return;cf.blU=cf.blU||{};if(cf.blU[i])delete cf.blU[i];else cf.blU[i]=1;redo("svfl",listH(),`[onclick="pzSvBlU(${i})"]`)};
+ function redo(id,h,foc){const b=document.getElementById(id);if(!b)return;b.innerHTML=h;if(foc){const f=b.querySelector(foc);if(f)try{f.focus({preventScroll:true})}catch(e){}}}
+ function acH(){const L=Array.isArray(cf.ac)?cf.ac:[];
+  return `<div class="prcard prlist svacc">`+L.map((a,i)=>`<div class="svacr">${tickRow(!!a.dn,`pzSvAcT(${i})`,a.t,a.dn?"Done "+dS(a.dn):"")}<button type="button" class="svbyb${a.by?" on":""}" aria-pressed="${!!a.by}" onclick="pzSvAcBy(${i})">By next session</button><button type="button" class="svx" aria-label="Remove action: ${E(a.t)}" onclick="pzSvAcX(${i})">${XI}</button></div>`).join("")+
+   `<div class="prgadd svadd"><input id="svac-t" class="cin" maxlength="200" placeholder="Add an action" aria-label="Add an action" onkeydown="if(event.key==='Enter'){event.preventDefault();pzSvAcAdd()}"><button type="button" class="go" onclick="pzSvAcAdd()">Add</button></div></div>`}
+ window.pzSvAcAdd=()=>{if(!cf)return;const i=document.getElementById("svac-t"),t=txt(i&&i.value,200);if(!t)return;cf.ac=Array.isArray(cf.ac)?cf.ac:[];if(cf.ac.length>=30){say("Up to 30 actions for one session.");return}cf.ac.push({id:rid(),t});redo("svacw",acH(),"#svac-t")};
+ window.pzSvAcT=i=>{const a=cf&&cf.ac&&cf.ac[i];if(!a)return;if(a.dn)delete a.dn;else a.dn=today();redo("svacw",acH(),`[onclick="pzSvAcT(${i})"]`)};
+ window.pzSvAcBy=i=>{const a=cf&&cf.ac&&cf.ac[i];if(!a)return;if(a.by)delete a.by;else a.by=1;redo("svacw",acH(),`[onclick="pzSvAcBy(${i})"]`)};
+ window.pzSvAcX=i=>{if(!cf||!cf.ac)return;cf.ac.splice(i,1);redo("svacw",acH(),"#svac-t")};
+ /* booking the next session (section 6): nothing chosen to start */
+ const canBook=()=>{try{return !!(window.PZ_UPC&&typeof pzPlanClean==="function")&&!(typeof pzUpPlanned==="function"&&pzUpPlanned())&&!cf.__plan}catch(e){return false}};
+ const bkBase=()=>{const d=DAY.test(String(cf&&cf.d))?cf.d:today();return d<today()?today():d};
+ function bkFields(b,kind,from){const g=SV().gap[svKey(kind)],gd=gapOf(g)?gapOf(g)[2]:0,match=b.d&&gd&&dDiff(b.d,from)===gd;
+  if(!b.d&&!b.pick)return `<div class="chipw" role="group" aria-label="When is your next session">${[2,3,4].map(n=>`<button type="button" class="chipb" onclick="pzSvBk(${n})">In ${n} weeks</button>`).join("")}<button type="button" class="chipb" onclick="pzSvBk(0)">Pick a date</button></div>`;
+  return (b.pick?`<label class="cfl svbl" for="svbk-d">Date</label><input type="date" id="svbk-d" class="cin" min="${addD(today(),1)}" value="${E(b.d||"")}" onchange="pzSvBkD(this.value)">`
+    :`<div class="svbkd"><b>${E(dW(b.d))}</b><button type="button" class="lnk" onclick="pzSvBk(-1)">Change</button></div>`)+
+   (match?`<p class="tag svbkm">${E(gapOf(g)[1])} is what you’ve chosen</p>`:"")+
+   `<label class="cfl svbl" for="svbk-t">Time <span class="svopt">(optional)</span></label><input type="time" id="svbk-t" class="cin" value="${E(b.tm||"")}" aria-describedby="svbk-tn" onchange="pzSvBkT(this.value)"><p class="tag" id="svbk-tn">${b.tm?"":"Not set"}</p>`}
+ function bkH(){const b=cf.bk||{};return `<div class="cfl" id="svbkh">Book your next session <span class="svopt">(optional)</span></div>`+bkFields(b,cf.sv&&cf.sv.k,bkBase())+`<p class="tag svbkn">It goes in Upcoming when you save, with the same kind, template and supervisor. If reminders are on, we’ll ask how it went the day after.</p>`}
+ let bkOwn=null;   /* "Book a date" on the page: the same three fields alone */
+ const bkCur=()=>bkOwn?bkOwn.b:(cf?(cf.bk=cf.bk||{}):{});
+ const bkRe=foc=>{if(bkOwn){const w=document.getElementById("svbkow");if(w)w.innerHTML=bkOwnH();const f=foc&&document.querySelector(".ifsh "+foc);if(f)try{f.focus({preventScroll:true})}catch(e){}}else redo("svbk",bkH(),foc)};
+ window.pzSvBk=n=>{const b=bkCur(),from=bkOwn?today():bkBase();if(n>0){b.d=addD(from,n*7);b.pick=0;bkRe(".svbkd .lnk")}else if(n===0){b.pick=1;b.d="";bkRe("#svbk-d")}else{b.d="";b.pick=0;b.tm="";bkRe(".chipb")}};
+ window.pzSvBkD=v=>{const b=bkCur();b.d=DAY.test(v)&&v>today()?v:"";if(v&&!b.d)say("Choose a date after today.");bkRe("#svbk-d")};
+ window.pzSvBkT=v=>{const b=bkCur();b.tm=/^\d{2}:\d{2}$/.test(v)?v:"";const n=document.getElementById("svbk-tn");if(n)n.textContent=b.tm?"":"Not set"};
+ function book(v,d,tm,m,fw){try{if(typeof pzPlanClean!=="function")return null;const k=v.k||cptn("mentor");
+   const p=pzPlanClean({id:"pl_"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),d,t:k,ty:"mentor",m:Math.max(0,Math.round(+m||60)),tm:tm||"",ask:1,eve:0,at:today(),x:{sv:{k:v.k||"",dir:v.dir==="giv"?"giv":"rcv",who:v.who||""},fw:isTpl(fw)?fw:undefined}});
+   if(!p)return null;const L=(Array.isArray(S.plans)?S.plans:[]).filter(x=>x&&x.id!==p.id);L.push(p);L.sort((a,b)=>a.d.localeCompare(b.d)||a.id.localeCompare(b.id));S.plans=L;return p}catch(e){console.error("sup book",e);return null}}
+ /* after the form is drawn: the parts this layer adds to it */
+ function formFix(){const a=A();let form=false;try{form=!!(cf&&cp.v==="form"&&tab==="cpd"&&pf==="cpd")}catch(e){}if(!a||!form)return;
+  const ment=cf.ty==="mentor";if(ment&&isPmK(cf.sv&&cf.sv.k))return;
+  /* an entry of another type that still holds a session's parts (its type was changed): they stay in view */
+  if(!ment&&!(leftover(cf).length||acts(cf).length||isRestE(cf)))return;
+  const hd=a.querySelector(".cffwh");if(!hd||hd.dataset.sv)return;hd.dataset.sv="1";
+  const fw=cf.fw||"std",tpl=ment&&(fw==="sup"||isTpl(fw)),F=FW[fw]||FW.std,giv=ment&&cf.sv&&cf.sv.dir==="giv",restF=isRest(fw)||isRestE(cf);
+  /* the heading: Questions, the template, Change template */
+  {const op=(()=>{try{return cfFwO===cf}catch(e){return false}})(),cb=hd.querySelector("#cffwb"),v0=hd.querySelector(".cffwv");
+   if(tpl){[...hd.childNodes].forEach(n=>{if(n.nodeType===3)n.remove()});if(v0)v0.remove();hd.insertAdjacentHTML("afterbegin",`Questions <span class="cffwv">· ${E(shortN(fw))}</span>`)}
+   if(ment&&cb&&!op){cb.textContent="Change template";cb.setAttribute("onclick","pzSvTplOpen()");cb.setAttribute("aria-haspopup","dialog");cb.removeAttribute("aria-expanded");cb.removeAttribute("aria-controls")}}
+  const hints=(giv?[GIVHINT]:[]).concat(restF?[RESTHINT]:[]);if(hints.length)hd.insertAdjacentHTML("afterend",hints.map(h=>`<p class="tag svhint">${E(h)}</p>`).join(""));
+  /* From your list, above the questions */
+  if(ment)hd.insertAdjacentHTML("beforebegin",`<div class="svfl" id="svfl">${listH()}</div>`);
+  /* after the last question: answers left by a switch, the actions, booking */
+  const lastK=F.f.length?F.f[F.f.length-1][0]:null;let at=lastK&&(a.querySelector(`[data-wc="cf-${lastK}"]`)||document.getElementById("pzrtx-"+lastK)||document.getElementById("cf-"+lastK));
+  if(!at)at=hd;else{let n=at.nextElementSibling;while(n&&(n.matches(".cfwc,.pzrtx,.pzrtk")||(n.id&&n.id.endsWith("-"+lastK)))){at=n;n=n.nextElementSibling}}
+  const lo=leftover(cf),box=document.createElement("div");box.className="svx2";
+  box.innerHTML=(lo.filter(x=>x[0]!=="s2"||fw!=="sup").length?`<p class="tag svlo">From another template. Your answers stay if you switch.</p>`+lo.map(x=>`<label class="cfl" for="svlo-${x[0]}">${E(x[1])}</label><textarea id="svlo-${x[0]}" class="cin" rows="3" maxlength="6000" oninput="cf.r['${x[0]}']=this.value">${E(cf.r[x[0]]||"")}</textarea>`).join(""):"")+
+   (tpl||acts(cf).length?`<div class="svac" id="svac">${fw==="sup"?"":`<div class="cfl" id="svach">${ACTQ}</div>`}<div id="svacw" role="group" aria-label="${ACTQ}">${acH()}</div></div>`:"")+
+   (ment&&canBook()?`<div class="svbk" id="svbk">${bkH()}</div>`:"");
+  at.after(box);
+  /* an old entry's text for "What did you agree to do next?" moves down, above the list */
+  if(fw==="sup"){const lab=document.getElementById("pzrtl-s2")||a.querySelector('label[for="cf-s2"]'),ta=document.getElementById("cf-s2"),ac=document.getElementById("svac");
+   if(lab&&ta&&ac){const mv=[lab];let n=lab.nextElementSibling;while(n&&n!==box&&!(n.matches("label.cfl")&&n!==lab)){mv.push(n);n=n.nextElementSibling}mv.forEach(x=>ac.insertBefore(x,document.getElementById("svacw")))}}
+  /* a restorative session: the two paragraphs under the patient-details line, and the switch */
+  if(restF){const pd=a.querySelector(".cfpd");if(pd)pd.insertAdjacentHTML("afterend",`<div class="cfpd svrp">${HRT}<span>Only you see this, unless you choose to share it. It’s left out of exports and your appraisal pack unless you turn that on for this session.</span></div><div class="cfpd svrp svrp2"><span>If you need support now, speak to your supervisor, occupational health or your GP.</span></div>`);
+   const opt=document.getElementById("cfopt");if(opt&&!document.getElementById("cfr-rx"))opt.insertAdjacentHTML("afterbegin",`<button type="button" class="pzrow" id="cfr-rx" role="switch" aria-checked="${!!cf.rx}" onclick="pzSvRx()"><span>Include in exports and your appraisal pack</span><span class="pzsw" aria-hidden="true"></span></button>`)}
+  /* a restorative session isn't offered the comment-by-link on its reflection: that would put a copy of the notes on
+     the server for someone else to read, which the clearance of 22 Dec 2026 doesn't cover */
+  if(restF){const w=document.getElementById("rcw");if(w)w.remove();
+   /* nor the AI's "questions to reflect on", which would send the answers to the AI service: the agreement (health1)
+      is for storing them, not for that */
+   a.querySelectorAll('[data-ai="aq"],.aqn').forEach(x=>{if(!x.closest(".pzv2"))x.remove()})}
+  /* the agreement, the first time the Restorative template would open */
+  if(cf.__hAsk&&!cf.__hAsked){const k=cf.__hAsk,c=cf;cf.__hAsked=1;delete cf.__hAsk;setTimeout(()=>{if(cf===c)askAgree(()=>{if(cf===c&&FW[k]&&!(c.sv&&c.sv.dir==="giv")){c.fw=k;c.__tplAuto=k;cfRe()}},()=>{})},60)}}
+
+ /* ---------- the page (pf "sv") ---------- */
+ let doneOpen=false;
+ const openActs=()=>{const o=[];sessions().forEach(e=>acts(e).forEach(a=>o.push([e,a])));return o};
+ const plur=(n,a,b)=>n+" "+(n===1?a:b);
+ function nextCard(){const pl=plansFor(null,true),p=pl[0],ses=sessions(),nb=SV().br.length,na=openActs().filter(x=>!x[1].dn).length;
+  const card=(t,line,btn,go,extra,dk)=>`<section class="prcard prnx svnx" id="svnx" aria-labelledby="svnxt"><p class="prk">NEXT SESSION</p><h2 class="prnxt" id="svnxt">${E(t)}</h2>${line?`<p class="prnxp">${line}</p>`:""}<button type="button" class="go prgo" id="svnxb"${dk!=null?` data-k="${E(dk)}"`:""} onclick="${go}">${E(btn)}</button>${extra||""}</section>`;
+  const have=[nb?plur(nb,"thing","things")+" to bring":"",na?plur(na,"action","actions")+" still open":""].filter(Boolean).join(" and ");
+  if(p){const v=(p.x&&p.x.sv)||{};return card(v.k||p.t,`${E(dW(p.d))}${v.who&&v.dir!=="giv"?", with "+E(v.who):""}.${have?" You have "+have+".":""}`,"Start session notes",`pzSvStart('${E(p.id)}')`,`<p class="prsm">Saved to your CPD log too, so it counts towards your hours.</p><button type="button" class="lnk prlnk" onclick="pzSvNew()">Log a different session</button>`)}
+  if(!ses.length)return card("Your first session","Log one to start your record, or add what you want to bring.","Start session notes","pzSvNew()");
+  const lastR=ses.find(e=>{const v=svOf(e);return !v||v.dir!=="giv"})||ses[0],k=kindOf(lastR),o=svInfo(k)||{},g=SV().gap[svKey(k)],gd=gapDays(k);let half="";
+  if(gd&&g!=="none"){const nd=addD(lastR.d,gd);if(nd>=today())half=gapOf(g)?` You’ve chosen ${gapOf(g)[1].toLowerCase()}, so the next is around ${E(dW(nd))}.`:` Your usual gap is about ${svGap(gd)}, so the next is around ${E(dW(nd))}.`}
+  return card(k,"Not booked yet."+half,"Book a date","pzSvBook(this.dataset.k)",`<button type="button" class="lnk prlnk" onclick="pzSvNew()">Log a session now</button>`,k)}
+ function bringH(){const st=SV();return `<section class="prsec svbr" aria-labelledby="svbrh"><div class="prsh"><h2 id="svbrh">Bring to my next session</h2></div><div class="prcard prlist" id="svbrc">`+
+   `<div class="prgadd"><input id="svbr-t" class="cin" maxlength="200" placeholder="Add something to talk about" aria-label="Add something to talk about" onkeydown="if(event.key==='Enter'){event.preventDefault();pzSvBrAdd()}"><button type="button" class="go" onclick="pzSvBrAdd()">Add</button></div>`+
+   st.br.map(b=>`<div class="svbrr"><span>${E(b.t)}</span><button type="button" class="svx" aria-label="Remove: ${E(b.t)}" onclick="pzSvBrX('${b.id}')">${XI}</button></div>`).join("")+`</div><p class="prfoot">Private to you. No patient details.</p></section>`}
+ window.pzSvBrAdd=()=>{const i=document.getElementById("svbr-t"),t=txt(i&&i.value,200);if(!t)return;const st=SV();if(st.br.length>=50){say("Up to 50 things on your list.");return}st.br.push({id:rid(),t});save();page();setTimeout(()=>{const n=document.getElementById("svbr-t");if(n)try{n.focus({preventScroll:true})}catch(e){}},0)};
+ window.pzSvBrX=id=>{const st=SV();st.br=st.br.filter(b=>b.id!==id);save();page();setTimeout(()=>{const n=document.getElementById("svbr-t");if(n)try{n.focus({preventScroll:true})}catch(e){}},0)};
+ function actsH(){const all=openActs(),open=all.filter(x=>!x[1].dn),dn=all.filter(x=>x[1].dn);
+  const r=x=>tickRow(!!x[1].dn,`pzSvAct('${E(x[0].id)}','${x[1].id}')`,x[1].t,"From "+dS(x[0].d)+(x[1].dn?" · done "+dS(x[1].dn):x[1].by?" · by next session":""));
+  return `<section class="prsec svacs" aria-labelledby="svacsh"><div class="prsh"><h2 id="svacsh">Actions</h2><span class="prshs">From your sessions</span></div><div class="prcard prlist">`+
+   (open.length?open.map(r).join(""):`<p class="prempty">Nothing open. Actions you agree in sessions appear here.</p>`)+
+   (dn.length?`<details class="prdn"${doneOpen?" open":""} ontoggle="pzSvDn(this.open)"><summary>${CHV}<span>Completed (${dn.length})</span></summary>${dn.map(r).join("")}<p class="prempty">Tap one to move it back to open.</p></details>`:"")+`</div></section>`}
+ window.pzSvDn=o=>{doneOpen=!!o};
+ window.pzSvAct=(eid,aid)=>{const e=(S.cpd||[]).find(x=>x&&x.id===eid),a=e&&acts(e).find(x=>x.id===aid);if(!a)return;if(a.dn)delete a.dn;else a.dn=today();save();page();setTimeout(()=>{const b=document.querySelector(`#app [onclick="pzSvAct('${eid}','${aid}')"]`);if(b)try{b.focus({preventScroll:true})}catch(x){}},0)};
+ function kinds(){const m={};sessions().slice().reverse().forEach(e=>{const v=svOf(e);if(v&&v.dir!=="giv")m[svKey(v.k)]=v.k||cptn("mentor")});return Object.values(m)}
+ function yoursH(){const K=kinds();if(!K.length)return "";
+  return `<section class="prsec svys" aria-labelledby="svysh"><div class="prsh"><h2 id="svysh">Your supervision</h2></div><div class="prcard prlist">`+K.map((k,i)=>{const o=svInfo(k)||{},l=lastOf(k),p=plansFor(k)[0];
+    return `<button type="button" class="prrow svyr" id="svyr${i}" onclick="pzSvGap(${i})"><span><b>${E(k)}</b><small>${E(gapLine(k))}${l?" · last "+E(dS(l.d)):""}${o.due?` · <span class="svdue">due now</span>`:""}</small></span><span class="svrt">${p?E(dS(p.d)):"Not booked"}</span>${CHV}</button>`}).join("")+`</div></section>`}
+ function pastH(){const L=sessions();if(!L.length)return "";
+  return `<section class="prsec svps" aria-labelledby="svpsh"><div class="prsh"><h2 id="svpsh">Past sessions</h2>${L.length>4?`<button type="button" class="lnk svall" onclick="pzSvAll()">See all</button>`:""}</div><div class="prcard prlist">`+L.slice(0,4).map(e=>{const v=svOf(e)||{},n=acts(e).filter(a=>!a.dn).length;
+    return `<button type="button" class="prrow" onclick="pzSvOpen('${E(e.id)}')"><span><b>${E(e.t||kindOf(e))}</b><small>${E(dS(e.d))} · ${E(fmtH(e.m||0))}${v.who&&v.dir!=="giv"?" · with "+E(v.who):""}</small></span>${n?`<span class="svrt">${n} open</span>`:""}${CHV}</button>`}).join("")+`</div></section>`}
+ function moreH(){const n=SV().tp.length;const row=(id,t,sub,go)=>`<button type="button" class="prrow" id="${id}" onclick="${go}"><span><b>${t}</b><small>${E(sub)}</small></span>${CHV}</button>`;
+  return `<section class="prsec svmore" aria-labelledby="svmh"><div class="prsh"><h2 id="svmh">More</h2></div><div class="prcard prlist">`+row("svm-tp","Templates","5 ready made"+(n?", "+n+" of your own":""),"pzSvTpls()")+row("svm-xp","Export my supervision record","PDF, Excel or text","pzSvExport()")+`</div></section>`}
+ function figs(){const y=addD(today(),-365),L=sessions().filter(e=>e.d>=y&&e.d<=today()),m=L.reduce((a,e)=>a+(+e.m||0),0),na=openActs().filter(x=>!x[1].dn).length,h=Math.round(m/6)/10;
+  const f=(n,l)=>`<span class="svfg"><b>${n}</b><span>${l}</span></span>`;return `<span class="svfig" role="group" aria-label="Your supervision in figures">${f(L.length,"Sessions, last 12 months")}${f(h,h===1?"Hour":"Hours")}${f(na,na===1?"Action open":"Actions open")}</span>`}
+ function page(){const a=A();if(!a)return;reg();SV();
+  const hd=head()+tabs()+bk("pf='home';home();window.scrollTo(0,0)","Portfolio")+`<h1 style="font-size:1.6rem;margin:6px 0 2px">Supervision</h1><p class="tag prhl svhl"><span class="prhlt">Your sessions, and what to bring to the next one. Private to you.</span>${figs()}</p>`;
+  const last=`<p class="prlast">Not an official record. Keep your employer’s supervision paperwork up to date too.</p>`;
+  a.innerHTML=hd+(DK()?`<div class="prw svw"><div class="prwl">${nextCard()}${bringH()}${pastH()}</div><div class="prwr">${actsH()}${yoursH()}${moreH()}${last}</div></div>`:nextCard()+bringH()+actsH()+yoursH()+pastH()+moreH()+last)}
+ {const ps=window.portScreen||portScreen;const nps=function(){try{if(pf==="sv"){page();return}}catch(e){console.error("sup page",e)}return ps.apply(this,arguments)};try{portScreen=nps}catch(e){}window.portScreen=nps}
+ window.pzSvHome=function(){try{cf=null;cp.v="list"}catch(e){}tab="cpd";pf="sv";try{pe=null}catch(e){}home();window.scrollTo(0,0)};
+ try{matchMedia("(min-width:1024px)").addEventListener("change",()=>{try{if(tab==="cpd"&&pf==="sv"&&!cf)home()}catch(e){}})}catch(e){}
+ /* starting notes: the shared form, with the kind, supervisor and template already chosen */
+ window.pzSvNew=function(k){cpdNew();cf.ty="mentor";cf.fw="sup";cf.t="";cf.m=60;if(k){cf.sv={k:String(k),dir:"rcv",who:""};const l=lastOf(k),v=l&&svOf(l);if(v)cf.sv.who=v.who}cf.__ret="sv";try{pzSnap.set(cf,pzSer(cf))}catch(e){}home();window.scrollTo(0,0)};
+ const XK=["id","d","t","ty","m","tm","r","err","del","from","ph","phGone","mErr","plAsk","plEve","phMsg","drf","cap","fu","ai","cr"];
+ window.pzSvStart=function(id){try{const p=(Array.isArray(S.plans)?S.plans:[]).find(x=>x&&x.id===id);if(!p)return pzSvNew();cpdNew();
+   Object.assign(cf,{d:p.d>today()?today():p.d,t:p.t,ty:p.ty,m:p.m,tm:p.d>today()?"":(p.tm||"")});if(p.x)Object.keys(p.x).forEach(k=>{if(!XK.includes(k)&&!k.startsWith("__"))cf[k]=JSON.parse(JSON.stringify(p.x[k]))});
+   ["pre","tg","pp","ref"].forEach(k=>{if(p[k]!=null)cf[k]=JSON.parse(JSON.stringify(p[k]))});if(p.ph)cf.ph=p.ph.slice();
+   cf.__fromPlan=p.id;cf.__ret="sv";if(isTpl(cf.fw))cf.__tplUser=1;else cf.fw="sup";seen.add(cf);pick();try{pzSnap.set(cf,pzSer(cf))}catch(e){}home();window.scrollTo(0,0)}catch(e){console.error("sup start",e)}};
+ window.pzSvOpen=id=>{try{cpdEdit(id);if(window.pzSh&&window.pzSh.from&&!DK()&&cp.v==="read"){window.pzSh.from({go:()=>pzSvHome(),label:"Supervision"});home()}}catch(e){console.error(e)}};
+ window.pzSvAll=function(){try{cp.svf=1;cp.q="";cp.nf=false;cp.tf=null;cp.ins=null;cf=null;cp.v="list"}catch(e){}tab="cpd";pf="cpd";home();window.scrollTo(0,0)};
+ window.pzSvAllOff=function(){try{cp.svf=null}catch(e){}home()};
+ window.pzSvExport=function(){try{const was=cp.xp&&!cp.xp.sv?cp.xp:null;cp.xp={per:"all",tg:null,ty:cptn("mentor"),df:"",dt:"",ph:true,hc:false,fmt:"pdf",sv:1,sv0:was};cp.x="cpd";cp.v="export";cf=null;XP.ready=null;XP.msg=""}catch(e){}tab="cpd";pf="cpd";home();window.scrollTo(0,0)};
+ /* "See all": the CPD log showing only supervision and mentoring */
+ {const k0=window.pzInsKeep;window.pzInsKeep=function(e){try{if(cp&&cp.svf&&!(e&&e.ty==="mentor"&&!e.pm))return false}catch(x){}return typeof k0==="function"?k0.apply(this,arguments):true}}
+ function allBar(){try{const a=A();if(!a)return;const on=cp&&cp.svf&&tab==="cpd"&&pf==="cpd"&&cp.v==="list"&&!cf;const old=document.getElementById("svallb");if(!on){if(old)old.remove();if(cp&&cp.svf&&!(tab==="cpd"&&pf==="cpd"))cp.svf=null;return}if(old)return;
+   const at=a.querySelector(".cpqw")||a.querySelector(".dkl .pzlc")||a.querySelector(":scope>.nvband");if(!at)return;at.insertAdjacentHTML(at.matches(".nvband")?"afterend":"beforebegin",`<div class="svallb" id="svallb" role="status"><span>Showing supervision and mentoring</span><button type="button" class="lnk" onclick="pzSvAllOff()">Show everything</button></div>`)}catch(e){console.error("sup all",e)}}
+
+ /* ---------- How often (section 5): a sheet on a phone, a dialog on a computer ---------- */
+ let gk=null;
+ window.pzSvGap=function(i){const k=kinds()[i];if(k==null)return;gk={k,i};const cur=SV().gap[svKey(k)]||"auto",o=svInfo(k)||{};
+  const opt=(v,t,sub)=>`<button type="button" class="svrow${cur===v?" on":""}" role="radio" aria-checked="${cur===v}" onclick="pzSvGapSet('${v}')"><span><b>${E(t)}</b>${sub?`<small>${E(sub)}</small>`:""}</span>${cur===v?'<span class="svtk" aria-hidden="true">✓</span>':""}</button>`;
+  infoSheet(`<div class="svsh svgap"><h2>How often</h2><p class="svsm">${E(k)}</p><div class="svcard" role="radiogroup" aria-label="How often for ${E(k)}">${GAPS.map(g=>opt(g[0],g[1])).join("")}</div><div class="svcard" role="radiogroup" aria-label="Or">${opt("auto","Work it out from my sessions",o.auto?"About every "+svGap(o.auto)+" so far":"")}${opt("none","No set gap","It never shows as due")}</div></div>`,"How often")};
+ window.pzSvGapSet=v=>{if(!gk)return;const st=SV(),kk=svKey(gk.k);if(v==="auto")delete st.gap[kk];else if(gapOf(v)||v==="none")st.gap[kk]=v;save();document.querySelectorAll(".ifbg").forEach(x=>x.remove());const i=gk.i;gk=null;home();setTimeout(()=>{const b=document.getElementById("svyr"+i);if(b)try{b.focus({preventScroll:true})}catch(e){}},0)};
+ /* Book a date, from the page */
+ function bkOwnH(){return `<div class="cfl">When is it?</div>`+bkFields(bkOwn.b,bkOwn.k,today())}
+ window.pzSvBook=function(k){const l=lastOf(k),v=l&&svOf(l);bkOwn={k:String(k||""),b:{},who:v?v.who:"",m:l?l.m:60,fw:l&&isTpl(l.fw)?l.fw:undefined};
+  infoSheet(`<div class="svsh svbko"><h2>Book a date</h2><p class="svsm">${E(k)}</p><div id="svbkow">${bkOwnH()}</div><p class="svsm">It goes in Upcoming, with the same kind, template and supervisor.</p><button type="button" class="go" onclick="pzSvBookSave()">Save</button></div>`,"Book a date");
+  const bg=document.querySelector(".ifbg");if(bg){const mo=new MutationObserver(()=>{if(!bg.isConnected){bkOwn=null;mo.disconnect()}});mo.observe(document.body,{childList:true})}};
+ window.pzSvBookSave=function(){if(!bkOwn)return;const b=bkOwn.b;if(!DAY.test(String(b.d||""))||b.d<=today()){say("Choose a date first.");return}
+  const fw=bkOwn.fw&&isRest(bkOwn.fw)&&!agreed()?undefined:bkOwn.fw;const p=book({k:bkOwn.k,dir:"rcv",who:bkOwn.who},b.d,b.tm,bkOwn.m,fw);bkOwn=null;document.querySelectorAll(".ifbg").forEach(x=>x.remove());if(p){save();say("Booked. It’s in Upcoming on Portfolio.")}home()};
+
+ /* ---------- Templates and Edit template (section 4) ---------- */
+ let te=null;
+ window.pzSvTpls=function(){reg();const st=SV();const row=(k,sub)=>`<button type="button" class="svrow" onclick="pzSvTplEdit('${k}','list')"><span><b>${E(FW[k].n)}</b><small>${E(sub)}</small></span>${CHV}</button>`;
+  infoSheet(`<div class="svsh svtpl"><h2>Templates</h2><h3>Your own</h3><div class="svcard">${st.tp.map(t=>row("svu_"+t.id,plur(t.q.length,"question","questions")+(t.use?" · for "+kindName(t.use):""))).join("")}<button type="button" class="svrow svaddr" onclick="pzSvTplEdit('','list')"><span><b>+ Make your own</b></span></button></div><h3>Ready made</h3><div class="svcard">${ORDER.map(k=>row(k,plur(FW[k].f.length,"question","questions"))).join("")}</div></div>`,"Templates")};
+ const kindName=kk=>{const n=svNames().find(x=>svKey(x)===kk);return n||kk};
+ const useKinds=()=>svNames().filter(n=>!isPmK(n));
+ window.pzSvTplEdit=function(k,from){reg();const st=SV(),own=k&&FW[k]&&FW[k].own?st.tp.find(t=>"svu_"+t.id===k):null,rdy=k&&ORDER.includes(k)?k:"";
+  if((rdy==="svr"||(own&&own.base==="svr"))&&!agreed()){document.querySelectorAll(".ifbg").forEach(x=>x.remove());return askAgree(()=>pzSvTplEdit(k,from),()=>{})}
+  te={from,id:own?own.id:"",rdy,n:own?own.n:rdy?"My "+FW[rdy].n.charAt(0).toLowerCase()+FW[rdy].n.slice(1):"",base:own?own.base||"":rdy==="svr"?"svr":"",use:own?own.use||"":"",
+   q:own?own.q.map(q=>({k:q.k,q:q.q,h:q.h||""})):rdy?FW[rdy].f.map(x=>({k:"",q:x[1],h:x[2]||"",from:x[0]})):[{k:"",q:"",h:""}],err:""};teDraw()};
+ function teH(){const t=te,K=useKinds();
+  return `<div class="svsh svte"><h2>${t.id?"Edit template":t.rdy?"Edit template":"Make your own"}</h2>${t.rdy?`<p class="svsm">This becomes your version. The ready-made one stays as it is.</p>`:""}`+
+   `<label class="cfl" for="svte-n">Name</label><input id="svte-n" class="cin" maxlength="40" value="${E(t.n)}" oninput="pzSvTe('n',-1,this.value)">`+
+   `<div class="cfl">Questions</div><div id="svteq">${t.q.map((q,i)=>`<div class="svteq" draggable="true" data-i="${i}" ondragstart="pzSvTeDrag(event,${i})" ondragover="event.preventDefault()" ondrop="pzSvTeDrop(event,${i})"><div class="svteh"><span class="svten">Question ${i+1}</span><span class="svtem"><button type="button" class="svmv" aria-label="Move question ${i+1} up" ${i?"":"disabled"} onclick="pzSvTeMv(${i},-1)">↑</button><button type="button" class="svmv" aria-label="Move question ${i+1} down" ${i<t.q.length-1?"":"disabled"} onclick="pzSvTeMv(${i},1)">↓</button><button type="button" class="svx" aria-label="Remove question ${i+1}" onclick="pzSvTeX(${i})">${XI}</button></span></div>`+
+     `<input class="cin" maxlength="120" placeholder="The question" aria-label="Question ${i+1}" value="${E(q.q)}" oninput="pzSvTe('q',${i},this.value)"><input class="cin svteh2" maxlength="160" placeholder="A hint under it (optional)" aria-label="Hint for question ${i+1}" value="${E(q.h)}" oninput="pzSvTe('h',${i},this.value)"></div>`).join("")}</div>`+
+   (t.q.length<8?`<button type="button" class="lnk svteadd" onclick="pzSvTeAdd()">+ Add a question</button>`:`<p class="svsm">Up to 8 questions.</p>`)+
+   `<label class="cfl" for="svte-u">Use it for</label><select id="svte-u" class="cin" onchange="pzSvTe('use',-1,this.value)"><option value="">Only when I choose it</option>${K.map(n=>`<option value="${E(svKey(n))}"${t.use===svKey(n)?" selected":""}>${E(n)}</option>`).join("")}</select>`+
+   (t.base==="svr"?`<p class="svsm">${E(RESTHINT)} Sessions written with it are restorative sessions.</p>`:"")+
+   `<p class="sverr" role="alert"${t.err?"":" hidden"}>${E(t.err)}</p><button type="button" class="go" onclick="pzSvTeSave()">Save template</button>`+(t.id?`<button type="button" class="opt svwd" onclick="pzSvTeDel(this)">Delete this template</button>`:"")+`</div>`}
+ function teDraw(foc){const sh=document.querySelector(".ifbg .ifsh");if(sh&&sh.querySelector(".svte")){sh.querySelector(".svte").outerHTML=teH()}else infoSheet(teH(),"Edit template");if(foc){const f=document.querySelector(".ifsh "+foc);if(f)try{f.focus({preventScroll:true})}catch(e){}}}
+ window.pzSvTe=(f,i,v)=>{if(!te)return;if(i<0)te[f]=String(v);else if(te.q[i])te.q[i][f]=String(v)};
+ window.pzSvTeAdd=()=>{if(!te||te.q.length>=8)return;te.q.push({k:"",q:"",h:""});teDraw(`.svteq[data-i="${te.q.length-1}"] input`)};
+ window.pzSvTeX=i=>{if(!te)return;te.q.splice(i,1);if(!te.q.length)te.q.push({k:"",q:"",h:""});teDraw(".svteadd")};
+ window.pzSvTeMv=(i,d)=>{if(!te)return;const j=i+d;if(j<0||j>=te.q.length)return;const x=te.q[i];te.q[i]=te.q[j];te.q[j]=x;teDraw(`.svteq[data-i="${j}"] .svmv:not([disabled])`)};
+ let dragI=null;window.pzSvTeDrag=(ev,i)=>{dragI=i;try{ev.dataTransfer.effectAllowed="move";ev.dataTransfer.setData("text/plain",String(i))}catch(e){}};
+ window.pzSvTeDrop=(ev,i)=>{ev.preventDefault();if(!te||dragI==null||dragI===i)return;const x=te.q.splice(dragI,1)[0];te.q.splice(i,0,x);dragI=null;teDraw()};
+ window.pzSvTeSave=function(){if(!te)return;const st=SV(),n=txt(te.n,40),q=te.q.map(x=>({k:x.k,q:txt(x.q,120),h:txt(x.h,160)})).filter(x=>x.q);
+  if(!n){te.err="Give it a name.";return teDraw("#svte-n")}if(!q.length){te.err="Add at least one question.";return teDraw(".svteq input")}
+  if(!te.id&&st.tp.length>=20){te.err="Up to 20 templates of your own.";return teDraw()}
+  const id=te.id||rid(),old=st.tp.find(t=>t.id===id);let nq=old&&old.nq?old.nq:0;q.forEach(x=>{if(!OWNK.test(x.k)||x.k.slice(1,9)!==id){nq++;x.k="u"+id+"q"+nq}});
+  const t={id,n,q,nq};if(te.base==="svr")t.base="svr";const u=txt(te.use,40).toLowerCase();if(u){t.use=u;st.tp.forEach(o=>{if(o.id!==id&&o.use===u)delete o.use});delete st.last[u]}
+  if(old)st.tp[st.tp.indexOf(old)]=t;else st.tp.push(t);save();lost.clear();reg();const from=te.from,key="svu_"+id;te=null;document.querySelectorAll(".ifbg").forEach(x=>x.remove());
+  if(from==="form"&&cf){pzSvTplSet(key)}else{home();pzSvTpls()}say("Template saved.")};
+ window.pzSvTeDel=function(b){if(!te||!te.id)return;if(!b.dataset.arm){b.dataset.arm="1";b.textContent="Yes, delete it";return}const st=SV();st.tp=st.tp.filter(t=>t.id!==te.id);Object.keys(st.last).forEach(k=>{if(st.last[k]==="svu_"+te.id)delete st.last[k]});save();reg();te=null;document.querySelectorAll(".ifbg").forEach(x=>x.remove());home();pzSvTpls();say("Template deleted. Sessions written with it keep their questions.")};
+
+ /* ---------- the row in Your tools (section 1) ---------- */
+ function toolRow(){try{const a=A();if(!a||!(tab==="cpd"&&pf==="home")||cf)return;const g=a.querySelector("#pftools");if(!g||g.querySelector("#svtool"))return;
+   const p=plansFor(null)[0],rows=[...g.querySelectorAll(":scope>button.opt:not(.pfx)")],after=rows.find(b=>/pf='pre'/.test(b.getAttribute("onclick")||""))||rows[0];
+   const h=`<button class="opt" id="svtool" onclick="pzSvHome()"><div class="row"><b>Supervision<span class="cic">${TOOL}</span></b><span>${p?"Next "+E(dS(p.d)):""}</span></div><small>Sessions, actions and what to bring next time</small>${g.querySelector(".pzch")?`<span class="pzch" aria-hidden="true">${CHV}</span>`:""}</button>`;
+   if(after)after.insertAdjacentHTML("afterend",h);else g.insertAdjacentHTML("afterbegin",h)}catch(e){console.error("sup tool",e)}}
+
+ /* ---------- wiring: before and after every redraw; back to the page after a session started from it ---------- */
+ {const h0=window.home||home;const nh=function(){try{if(cp.xp&&cp.xp.sv&&!(cp.v==="export"&&cp.x==="cpd"))cp.xp=cp.xp.sv0||null}catch(e){}try{pick()}catch(e){console.error("sup pick",e)}const r=h0.apply(this,arguments);try{formFix();toolRow();allBar()}catch(e){console.error("sup",e)}return r};window.home=nh;try{home=nh}catch(e){}}
+ {const cs=window.cpdSave||cpdSave;const ns=function(){let ret=null;try{ret=cf&&cf.__ret}catch(e){}const r=cs.apply(this,arguments);try{if(!cf&&ret==="sv"){tab="cpd";pf="sv";home();window.scrollTo(0,0)}}catch(e){}return r};window.cpdSave=ns;try{cpdSave=ns}catch(e){}}
+ {const cc=window.cpdCancel||cpdCancel;const nc=function(){let ret=null;try{ret=cf&&cf.__ret}catch(e){}const r=cc.apply(this,arguments);try{if(!cf&&ret==="sv"){tab="cpd";pf="sv";home();window.scrollTo(0,0)}}catch(e){}return r};window.cpdCancel=nc;try{cpdCancel=nc}catch(e){}}
+ try{reg()}catch(e){}
+ window.pzSv={READY,ORDER,GAPS,isRest,isTpl,agreed,sessions,kinds,plansFor,labelOf,reg,HV};
+
+ /* ---------- the look (design/STYLE.md, "Supervision"; made like the Preceptorship page) ---------- */
+ const st=document.createElement("style");st.id="pzsup-css";st.textContent=`
+#app .svfig{display:none}
+@media (min-width:1024px){#app .svhl{padding-right:calc(min(460px,44%) + 32px)}#app .svfig{display:flex;gap:36px;position:absolute;right:0;bottom:4px;margin:0}
+ #app .svfg{display:block;text-align:left}#app .svfg b{display:block;font-size:1.5rem;font-weight:700;color:#fff;line-height:1.2}#app .svfg span{display:block;font-size:.875rem;color:#c7d3ea}}
+#app .svbrr{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 6px 6px 16px}#app .svbrr>span{flex:1;min-width:0;font-size:1.0625rem;overflow-wrap:anywhere}
+#app .svx,.ifsh .svx{flex:none;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;color:var(--mute);border-radius:12px;cursor:pointer}
+#app .svx:hover,.ifsh .svx:hover{color:var(--ink);background:var(--soft,#f1f4f9)}
+#app .svrt{flex:none!important;font-size:.875rem;color:var(--mute);white-space:nowrap}
+#app .svdue{color:var(--attn,#9a5b00);font-weight:600}
+#app .svall{min-height:44px;padding:0 4px;font-weight:600;font-size:1rem;color:#1a6bff;background:none;border:0;cursor:pointer}
+#app .svallb{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0;padding:8px 8px 8px 16px;border-radius:14px;background:var(--tint,#eaf1ff);color:var(--ink);font-size:.9375rem}
+#app .svallb .lnk{min-height:44px;font-weight:600}
+#app .svflh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:18px 0 8px}#app .svflh .cfl{margin:0}#app .svflh .tag{margin:0}
+#app .svflc,#app .svacc{border:1px solid var(--line);box-shadow:none;border-radius:16px}
+#app .svhint{margin:2px 0 4px}
+#app .svheld{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:var(--soft,#f1f4f9);font-size:.9375rem;line-height:1.45}#app .svheld p{margin:0 0 4px}#app .svheld .lnk{min-height:44px;font-weight:600;padding:0}
+#app .svx2{margin:0}
+#app .svac{margin:18px 0 0}#app .svac>.cfl{margin:0 0 8px}
+#app .svacr{display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:center}#app .svacr>.ock{min-width:0;margin:0;border:0;border-radius:0;box-shadow:none;background:none}
+#app .svacr>.svbyb{grid-column:1;justify-self:start;margin:-4px 0 10px 54px}
+#app .svbyb{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--mute);font-size:.8125rem;font-weight:600;cursor:pointer}
+#app .svbyb.on{background:var(--tint,#eaf1ff);border-color:transparent;color:var(--blue2,#1458d6)}
+#app .svbk{margin:22px 0 0}#app .svbk .chipw{margin-top:8px}#app .svopt{font-weight:500;color:var(--mute)}
+#app .svbkd,.ifsh .svbkd{display:flex;align-items:center;gap:14px;margin:8px 0 0;font-size:1.0625rem}#app .svbkd .lnk,.ifsh .svbkd .lnk{min-height:44px;font-weight:600}
+#app .svbl,.ifsh .svbl{margin-top:12px}#app .svbkn{margin:8px 0 0}
+#app #svbk-d,#app #svbk-t,.ifsh #svbk-d,.ifsh #svbk-t{max-width:220px}
+#app .svrp{margin-top:8px}#app .svrp2{padding-left:30px}
+#app .svlo{margin:16px 0 0}
+#app #svtool .cic svg{width:18px;height:18px}
+.ifsh .svsh h2{margin:6px 0 6px;font-size:1.375rem;font-weight:700;letter-spacing:-.01em}.ifsh .svsh h3{margin:18px 4px 8px;font-size:.8125rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.ifsh .svsh p{margin:8px 0;line-height:1.5}.ifsh .svsm{color:var(--mute);font-size:.9375rem}
+.ifsh .svcard{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:0 0 12px;background:var(--card)}
+.ifsh .svrow{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 16px;border:0;background:none;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.ifsh .svrow+.svrow{border-top:1px solid var(--line)}.ifsh .svrow>span:first-child{flex:1;min-width:0}.ifsh .svrow b{display:block;font-weight:600;font-size:1rem}.ifsh .svrow small{display:block;color:var(--mute);font-size:.875rem;margin-top:2px}
+.ifsh .svrow.on{background:var(--tint,#eaf1ff)}.ifsh .svtk{flex:none;color:var(--blue2,#1458d6);font-weight:700}.ifsh .svrow>svg{flex:none;color:var(--mute)}
+.ifsh .svaddr b{color:#1a6bff}
+.ifsh .svchk{display:flex;align-items:flex-start;gap:12px;width:100%;margin:12px 0 4px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card);text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.ifsh .svchk i{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--field,#8b97ab);display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;color:#fff}
+.ifsh .svchk.on i{background:var(--cta,#0b1f44);border-color:var(--cta,#0b1f44)}.ifsh .svchk b{font-weight:600}
+.ifsh .svsh .go{width:100%;margin:14px 0 0}.ifsh .svoff{opacity:.5}.ifsh .svalt{display:block;margin:6px auto 0;min-height:44px;font-weight:600}
+.ifsh .sverr{color:var(--bad,#b42318);font-weight:600}
+.ifsh .svwd{width:100%;text-align:center;margin:12px 0 0;border-color:var(--bad,#b42318);color:var(--bad,#b42318)}
+.ifsh .svteq{border:1px solid var(--line);border-radius:14px;padding:8px 12px 12px;margin:0 0 10px;background:var(--card)}.ifsh .svteh{display:flex;align-items:center;justify-content:space-between}
+.ifsh .svten{font-size:.875rem;font-weight:600;color:var(--mute)}.ifsh .svtem{display:flex;align-items:center}.ifsh .svmv{width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:1.1rem;border-radius:12px;cursor:pointer}.ifsh .svmv[disabled]{opacity:.3;cursor:default}
+.ifsh .svteq .cin{margin:0 0 8px}.ifsh .svteh2{margin:0!important}.ifsh .svteadd{display:block;min-height:44px;font-weight:600;margin:0 0 6px}
+.svask{position:fixed;inset:0;z-index:10050;background:rgba(8,16,36,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.svaskc{background:var(--card,#fff);color:var(--ink);border-radius:20px;padding:22px;max-width:420px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.svaskc h2{margin:0 0 8px;font-size:1.25rem}.svaskc p{margin:0 0 16px;color:var(--mute);line-height:1.5}.svaskc .go{width:100%;margin:0 0 10px}.svaskc .opt{width:100%;text-align:center;margin:0;border-color:var(--bad,#b42318);color:var(--bad,#b42318)}
+html[data-theme="dark"] #app .svall,html[data-theme="dark"] .ifsh .svaddr b{color:#5ca3ff}
+html.clin:not([data-theme="light"]) #app .svall,html.clin:not([data-theme="light"]) .ifsh .svaddr b{color:#5ca3ff}
+html[data-theme="dark"] #app .svdue{color:#f5b955}html.clin:not([data-theme="light"]) #app .svdue{color:#f5b955}
+`;document.head.appendChild(st);
+})();
+
+/* ---------- v642 trial (23 Dec 2026): open an entry to read it, and share it. Design brief approved by the owner on
+   22 Dec 2026 (design/briefs/2026-12-22-share/BRIEF.md); wording cleared to build as a trial by the Phyzly Legal chat,
+   22 Dec 2026 23:16 (legal-clearance-2026-12-22.md, section B). Portfolio only, behind PZ_SHARE (patch599a).
+   - Phone: tapping an entry opens it to read (as a computer already does): the back link, the title, the date, time and
+     "with" line, then Edit, Share and More options (Delete entry), then the entry in one card. An entry that still
+     needs a reflection opens straight in the form, as before, and so does anything opened from another tool's own
+     screen. Edit opens today's form; Save and Cancel come back.
+   - Computer: a Share button beside Edit in the open entry's top row. The open entry also shows a session's actions.
+   - Share: "Share as a PDF" and "Copy as text" (stage 2 adds "Ask someone to confirm it" through pzShRows).
+   - Made on the device with Export everything's code (xpPdf). Making, previewing, sharing or copying sends nothing to
+     Phyzly's servers, and nothing is recorded: no count, no date, nothing in the saved portfolio. (Export everything
+     notes the date of the last export, S.cpdX; this does not.)
+   - The patient-details check Talk it through uses (pzVoiceFlags) runs on the device over everything that will be in
+     the PDF. Replacing changes the entry itself, after asking.
+   - A restorative session asks first ("Share this restorative session?"). ---------- */
+(function(){
+ if(window.PZ_ONLY!=="portfolio"||!window.PZ_SHARE)return;
+ if(typeof cpdEdit!=="function"||typeof portScreen!=="function"||typeof fwOf!=="function")return;
+ const E=s=>esc(String(s==null?"":s));
+ const A=()=>document.getElementById("app");
+ const DK=()=>{try{return matchMedia("(min-width:1024px)").matches}catch(e){return false}};
+ const byId=id=>(S.cpd||[]).find(e=>e&&e.id===id)||null;
+ const longD=d=>{try{return dFmt(d,{day:"numeric",month:"long",year:"numeric"})}catch(e){return d}};
+ const shortD=d=>{try{return dFmt(d,{day:"numeric",month:"short",year:"numeric"})}catch(e){return d}};
+ const hrs=m=>{try{return fmtH(+m||0)}catch(e){return (m||0)+" min"}};
+ const say=m=>{try{toast(m)}catch(e){}};
+ const IC={edit:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.500 6.500l4 4"/></svg>',
+  share:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
+  more:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.800"/><circle cx="12" cy="12" r="1.800"/><circle cx="19" cy="12" r="1.800"/></svg>',
+  pdf:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/></svg>',
+  copy:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',
+  shield:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.500-3 8.300-7 10-4-1.700-7-5.500-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+  clip:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.500l-8.500 8.500a5 5 0 0 1-7-7L13 4.500a3.500 3.500 0 0 1 5 5L9.500 18a2 2 0 0 1-3-3L14 7.500"/></svg>',
+  tag:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7l9 9-7 7-9-9z"/><circle cx="8.500" cy="8.500" r="1.200"/></svg>',
+  chev:'<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>'};
+ const isRest=e=>{try{return !!(window.pzSvRest&&window.pzSvRest(e))}catch(x){return false}};
+ const acts=e=>{try{return window.pzSvActs?window.pzSvActs(e):[]}catch(x){return []}};
+ const left=e=>{try{return window.pzSvLeft?window.pzSvLeft(e).filter(x=>x[0]!=="s2"||e.fw!=="sup"):[]}catch(x){return []}};
+ const withLine=e=>{try{const v=svOf(e);if(!v||!v.who)return "";return v.dir==="giv"?"supervising "+v.who:"with "+v.who}catch(x){return ""}};
+ const ACTQ="What did you agree to do next?";
+ /* stage 2 and later add to these: rows in Share, and lines under an entry (a confirmation) */
+ window.pzShRows=window.pzShRows||[];window.pzShLines=window.pzShLines||[];
+ /* and: a block at the foot of the open entry (pzShFoot: e => HTML), whole pages of their own on a phone (pzShPages:
+    name => () => HTML, shown while cp.v is that name), and more text for the patient-details check (pzShCheck) */
+ window.pzShFoot=window.pzShFoot||[];window.pzShPages=window.pzShPages||{};
+ const footH=e=>{let h="";window.pzShFoot.forEach(f=>{try{h+=f(e)||""}catch(x){console.error("share foot",x)}});return h};
+ const lines=(e,mode)=>{const o=[];window.pzShLines.forEach(f=>{try{const r=f(e,mode);if(Array.isArray(r))r.forEach(x=>{if(x)o.push(x)})}catch(x){console.error("share lines",x)}});return o};
+
+ /* ---------- what an entry says, as parts (the read view, the PDF and the text copy all draw these) ---------- */
+ /* live: the open entry on screen. Anything that leaves the app (the PDF, its preview, the text copy) says "(supervising)"
+    for a session the person gave, never who they supervised (review log d642-05; Oliver, 23 Dec 2026) */
+ const gave=e=>{try{return (svOf(e)||{}).dir==="giv"}catch(x){return false}};
+ function parts(e,inc,live){inc=inc||{ans:true,act:true,tags:false};const r=e.r||{},F=fwOf(e),W=(()=>{try{return xpWho()}catch(x){return {}}})();
+  const job=(()=>{try{return (window.pzJobT&&pzJobT())||W.prof||""}catch(x){return W.prof||""}})();
+  const qa=[];if(inc.ans){F.f.forEach(x=>{const t=String(r[x[0]]||"").trim();if(t)qa.push({k:x[0],q:x[1],t})});left(e).forEach(x=>{const t=String(r[x[0]]||"").trim();if(t)qa.push({k:x[0],q:x[1],t})});
+   try{const rf=rfAllTx(e);if(rf)qa.push({k:"",q:"References",t:rf})}catch(x){}}
+  const old=inc.act&&e.ty==="mentor"&&e.fw!=="sup"?String(r.s2||"").trim():"";
+  return {title:e.t||"Untitled entry",name:W.name||"",job,date:longD(e.d),time:hrs(e.m),type:(()=>{try{return live?cpTy(e):cpTyX(e)}catch(x){return ""}})(),wl:!live&&gave(e)?"":withLine(e),
+   qa,old,ac:inc.act?acts(e):[],bl:inc.ans&&Array.isArray(e.bl)?e.bl.filter(Boolean):[],tags:inc.tags?(e.tg||[]):[],ev:inc.tags?(()=>{try{return xpEvStr(e)}catch(x){return ""}})():"",
+   conf:lines(e,"copy"),foot:"Made with Phyzly. Not an official record."}}
+ function asText(e,inc){const P=parts(e,inc),o=[P.title];if(P.name||P.job)o.push([P.name,P.job].filter(Boolean).join(" · "));o.push([P.date,P.time,P.type].filter(Boolean).join(" · "),"");
+  P.qa.forEach(x=>{o.push(x.q,x.t,"")});
+  if(P.ac.length||P.old){o.push(ACTQ);if(P.old)o.push(P.old);P.ac.forEach(a=>o.push((a.dn?"[x] ":"[ ] ")+a.t+(a.by&&!a.dn?" (by next session)":"")));o.push("")}
+  if(P.bl.length){o.push("Covered from your list");P.bl.forEach(t=>o.push("- "+t));o.push("")}
+  if(P.tags.length)o.push("Tags: "+P.tags.join(", "));if(P.ev)o.push("Evidence: "+P.ev);if(P.tags.length||P.ev)o.push("");
+  if(P.conf.length){P.conf.forEach(c=>o.push(c));o.push("")}o.push(P.foot);return o.join("\n").replace(/\n{3,}/g,"\n\n")}
+ const rtv=(e,k,t)=>{try{if(k&&window.pzRtView){const h=window.pzRtView(e,k);if(h)return `<div class="pzrtv shp">${h}</div>`}}catch(x){}return String(t).split(/\n{2,}/).map(p=>`<p class="shp">${E(p).replace(/\n/g,"<br>")}</p>`).join("")};
+ /* the body of an entry as HTML: live (tick boxes that work) on the open entry, plain in the preview */
+ function bodyH(e,inc,live){const P=parts(e,inc,live);let h=P.qa.map(x=>`<p class="shq">${E(x.q)}</p>${rtv(e,x.k,x.t)}`).join("");
+  if(P.ac.length||P.old)h+=`<p class="shq">${ACTQ}</p>`+(P.old?rtv(e,"",P.old):"")+`<div class="shacs">`+P.ac.map(a=>live?`<button type="button" class="shac${a.dn?" on":""}" role="checkbox" aria-checked="${!!a.dn}" onclick="pzShAct('${E(e.id)}','${E(a.id)}')"><i aria-hidden="true">${a.dn?"✓":""}</i><span>${E(a.t)}${a.by&&!a.dn?`<small>By next session</small>`:""}</span></button>`:`<div class="shac${a.dn?" on":""}"><i aria-hidden="true">${a.dn?"✓":""}</i><span>${E(a.t)}${a.by&&!a.dn?`<small>By next session</small>`:""}</span></div>`).join("")+`</div>`;
+  if(P.bl.length)h+=`<p class="shq">Covered from your list</p><ul class="shbl">${P.bl.map(t=>`<li>${E(t)}</li>`).join("")}</ul>`;
+  return {P,h}}
+ window.pzShAct=(eid,aid)=>{const e=byId(eid),a=e&&acts(e).find(x=>x.id===aid);if(!a)return;if(a.dn)delete a.dn;else a.dn=isoD(new Date());save();if(DK()){deskFix(true)}else{home()}setTimeout(()=>{const b=document.querySelector(`#app [onclick="pzShAct('${eid}','${aid}')"]`);if(b)try{b.focus({preventScroll:true})}catch(x){}},0)};
+ const rcH2=e=>{try{if(typeof rcV!=="function"||typeof rcOn!=="function"||!rcOn())return "";const V=rcV(),R=V.rq.filter(r=>r.e===e.id),C=V.l.filter(a=>R.some(r=>r.id===a.rq)).sort((a,b)=>String(b.at).localeCompare(String(a.at)));if(!C.length)return "";
+   return `<p class="shq">Comments on this reflection</p>`+C.map(a=>`<div class="shrc"><p class="shp">${E(a.c)}</p><small>${E(a.nm)}, ${E(a.ro)} · ${E(dFmt(a.d))}</small></div>`).join("")}catch(x){return ""}};
+ const confH=(e,mode)=>{const L=lines(e,mode);return L.length?`<div class="shconf">${L.map(c=>`<p>${E(c)}</p>`).join("")}</div>`:""};
+
+ /* ---------- phone: an entry opens to read ---------- */
+ let rv=null,editing=false,menuArm=false;
+ function readH(e){const B=bodyH(e,{ans:true,act:true,tags:false},true),ph=(e.ph||[]).length,tg=e.tg||[],wl=withLine(e);
+  return head()+tabs()+bk("pzShBack()",rvFrom&&rvFrom.label?rvFrom.label:"CPD log")+`<h1 class="shh1" id="shh1" tabindex="-1" style="font-size:1.6rem;margin:6px 0 2px">${E(e.t||"Untitled entry")}</h1><p class="tag shmeta">${E(longD(e.d))} · ${E(hrs(e.m))}${wl?" · "+E(wl):""}</p>`+
+   /* each button sits in its own small card, so the header's melt leaves the row as it is (layers/pz_head.js) */
+   `<div class="shrow"><div class="shpw"><button type="button" class="shpill" id="shedit" onclick="pzShEdit()">${IC.edit}Edit</button></div><div class="shpw"><button type="button" class="shpill" id="shshare" aria-haspopup="dialog" onclick="pzShare('${E(e.id)}')">${IC.share}Share</button></div>`+
+   `<div class="shmw"><button type="button" class="shmo" id="shmo" aria-label="More options" aria-expanded="false" aria-controls="shmenu" onclick="pzShMore(this)">${IC.more}</button><div class="shmenu" id="shmenu" hidden><button type="button" class="shdel" id="shdel" onclick="pzShDel(this)">Delete entry</button></div></div></div>`+
+   `<article class="shcard" aria-labelledby="shh1"><p class="shty">${E(B.P.type)}</p>${B.h||`<p class="shnone">No reflection yet.</p>`}${confH(e,"entry")}${rcH2(e)}${footH(e)}</article>`+
+   `<div class="shcard shrows"><button type="button" class="shrw" onclick="pzShEdit()"><span class="shri">${IC.clip}</span><span class="shrt">Evidence</span><span class="shrv">${ph?ph+(ph===1?" photo":" photos"):"None"}</span>${IC.chev}</button><button type="button" class="shrw" onclick="pzShEdit()"><span class="shri">${IC.tag}</span><span class="shrt">Tags</span><span class="shrv">${tg.length?E(tg.join(", ")):"None"}</span>${IC.chev}</button></div>`}
+ let rvFrom=null;   /* {go, label}: set by a tool that opens an entry from its own page (the Supervision page) */
+ window.pzShBack=()=>{const f=rvFrom;rv=null;rvFrom=null;try{cf=null;cp.v="list"}catch(e){}if(f&&typeof f.go==="function"){try{f.go();return}catch(e){}}tab="cpd";pf="cpd";home();window.scrollTo(0,0)};
+ window.pzShEdit=()=>{const id=rv;if(!id||!byId(id))return pzShBack();editing=true;try{cpdEdit(id)}finally{editing=false}try{if(cf){let clean=false;try{clean=pzSnap.has(cf)&&pzSnap.get(cf)===pzSer(cf)}catch(e){}cf.__rv=id;if(clean)try{pzSnap.set(cf,pzSer(cf))}catch(e){}}}catch(e){}};
+ window.pzShMore=b=>{const m=document.getElementById("shmenu");if(!m)return;const open=m.hidden;m.hidden=!open;b.setAttribute("aria-expanded",String(open));menuArm=false;const d=document.getElementById("shdel");if(d){d.textContent="Delete entry";d.classList.remove("arm")}if(open&&d)d.focus()};
+ window.pzShDel=b=>{const e=byId(rv);if(!e)return pzShBack();if(!menuArm){menuArm=true;b.textContent="Yes, delete";b.classList.add("arm");return}
+  /* the log's own delete (swDel), so everything that goes with an entry goes the same way: its link copies on the
+     server, its place in other tools, and the few seconds of Undo */
+  menuArm=false;const id=e.id,f=rvFrom;rv=null;rvFrom=null;try{cf=null;cp.v="list"}catch(x){}tab="cpd";pf="cpd";if(typeof swDel==="function")swDel(id);else{S.cpd=(S.cpd||[]).filter(x=>x.id!==id);save();home()}window.scrollTo(0,0);
+  /* opened from another page (Portfolio's card, the Supervision page): back there, as deleting from the form does */
+  if(f&&typeof f.go==="function")try{f.go()}catch(x){}};
+ document.addEventListener("click",ev=>{const m=document.getElementById("shmenu");if(m&&!m.hidden&&!ev.target.closest(".shmw")){m.hidden=true;const b=document.getElementById("shmo");if(b)b.setAttribute("aria-expanded","false")}const dm=document.getElementById("shdm");if(dm&&!ev.target.closest(".shdw"))closeDm()},true);
+ document.addEventListener("keydown",ev=>{if(ev.key!=="Escape")return;const m=document.getElementById("shmenu");if(m&&!m.hidden){m.hidden=true;const b=document.getElementById("shmo");if(b){b.setAttribute("aria-expanded","false");b.focus()}ev.stopPropagation();return}if(document.getElementById("shdm")){closeDm(true);ev.stopPropagation()}},true);
+ {const ce0=window.cpdEdit||cpdEdit;const ne=function(id,from){try{if(!editing&&!from&&!DK()&&!/^pm_/.test(String(id))){const e=byId(id);if(e&&!e.pm&&cpHas(e)&&!(typeof cf!=="undefined"&&cf&&cp.v==="form")){if(rv!==id)rvFrom=null;
+      /* opened from Portfolio's card: the back link says Portfolio and goes back there, to the same place on the page */
+      if(tab==="cpd"&&pf==="home"){const y=window.scrollY||0;rvFrom={label:"Portfolio",go:()=>{tab="cpd";pf="home";cp.v="list";home();const g=()=>window.scrollTo(0,y);g();requestAnimationFrame(g)}}}
+      rv=id;cf=null;cp.v="read";tab="cpd";pf="cpd";home();window.scrollTo(0,0);setTimeout(()=>{const t=document.getElementById("shh1");if(t)try{t.focus({preventScroll:true})}catch(x){}},0);return}}}catch(x){console.error("share open",x)}
+   const r=ce0.apply(this,arguments);try{deskFix()}catch(x){}return r};window.cpdEdit=ne;try{cpdEdit=ne}catch(e){}}
+ {const ps=window.portScreen||portScreen;const nps=function(){try{if(pf==="cpd"&&window.pzShPages[cp.v]&&!(typeof cf!=="undefined"&&cf)){const h=window.pzShPages[cp.v]();if(h!=null){A().innerHTML=h;return}cp.v="list"}
+   if(pf==="cpd"&&(cp.v==="read"||cp.v==="shpdf")){const e=byId(cp.v==="read"?rv:(sh&&sh.id));if(e&&!(typeof cf!=="undefined"&&cf)){A().innerHTML=cp.v==="read"?readH(e):pdfPageH(e);return}cp.v="list"}}catch(e){console.error("share read",e);try{cp.v="list"}catch(x){}}return ps.apply(this,arguments)};try{portScreen=nps}catch(e){}window.portScreen=nps}
+ /* Save and Cancel from Edit come back to the entry */
+ const backTo=id=>{try{if(!cf&&id&&byId(id)&&!DK()&&tab==="cpd"&&pf==="cpd"&&cp.v==="list"){rv=id;cp.v="read";home();window.scrollTo(0,0)}}catch(e){}};
+ {const cs=window.cpdSave||cpdSave;const ns=function(){let id=null;try{id=cf&&cf.__rv}catch(e){}const r=cs.apply(this,arguments);backTo(id);return r};window.cpdSave=ns;try{cpdSave=ns}catch(e){}}
+ {const cc=window.cpdCancel||cpdCancel;const nc=function(){let id=null;try{id=cf&&cf.__rv}catch(e){}const r=cc.apply(this,arguments);backTo(id);return r};window.cpdCancel=nc;try{cpdCancel=nc}catch(e){}}
+
+ /* ---------- computer: Share beside Edit, and a session's actions in the open entry ---------- */
+ function deskFix(force){try{if(!DK())return;const a=A(),v=a&&a.querySelector(".dkr .pzev");if(!v)return;const eb=v.querySelector(".pzevh .pzbtn"),m=eb&&/pzEdit\((.+)\)/.exec(eb.getAttribute("onclick")||"");if(!m)return;let id;try{id=JSON.parse(m[1])}catch(x){return}const e=byId(id);if(!e)return;
+   if(!v.querySelector("#shdbtn"))eb.insertAdjacentHTML("afterend",`<span class="shdw"><button type="button" class="pzbtn" id="shdbtn" aria-haspopup="menu" aria-expanded="false" onclick="pzShare(${E(JSON.stringify(id))})">${IC.share}Share</button></span>`);
+   const old=v.querySelector(".shdx");if(old&&!force)return;if(old)old.remove();const B=bodyH(e,{ans:false,act:true,tags:false},true),lo=left(e),cf2=confH(e,"entry");
+   const extra=lo.map(x=>`<p class="pzevq">${E(x[1])}</p>${rtv(e,"",String(e.r[x[0]]||""))}`).join("")+B.h+(Array.isArray(e.bl)&&e.bl.length?`<p class="shq">Covered from your list</p><ul class="shbl">${e.bl.map(t=>`<li>${E(t)}</li>`).join("")}</ul>`:"")+cf2+footH(e);
+   const at=v.querySelector(".pzevr");if(at)at.insertAdjacentHTML("beforebegin",`<div class="shdx">${extra}</div>`)}catch(e){console.error("share desk",e)}}
+ {const h0=window.home||home;const nh=function(){const r=h0.apply(this,arguments);try{deskFix()}catch(e){}return r};window.home=nh;try{home=nh}catch(e){}}
+ {const o0=window.pzOpen;if(typeof o0==="function")window.pzOpen=function(){const r=o0.apply(this,arguments);try{deskFix()}catch(e){}return r}}
+ window.addEventListener("hashchange",()=>setTimeout(()=>{try{deskFix()}catch(e){}},0));window.addEventListener("popstate",()=>setTimeout(()=>{try{deskFix()}catch(e){}},0));
+
+ /* ---------- Share: a sheet on a phone, a menu under the button on a computer ---------- */
+ function ask(h,p,yes,no,go){document.querySelectorAll("#shask").forEach(x=>x.remove());const d=document.createElement("div");d.id="shask";d.className="shask";d.setAttribute("role","alertdialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","shaskh");d.setAttribute("aria-describedby","shaskp");
+  const back=document.activeElement;d.innerHTML=`<div class="shaskc"><h2 id="shaskh">${E(h)}</h2><p id="shaskp">${E(p)}</p><button type="button" class="go shasky">${E(yes)}</button><button type="button" class="opt shaskn">${E(no)}</button></div>`;
+  const close=()=>{d.remove();document.removeEventListener("keydown",key,true);try{back&&back.isConnected&&back.focus({preventScroll:true})}catch(e){}};
+  const key=ev=>{if(ev.key==="Escape"){ev.stopPropagation();close()}else if(ev.key==="Tab"){const b=[...d.querySelectorAll("button")],i=b.indexOf(document.activeElement);ev.preventDefault();b[(i+(ev.shiftKey?b.length-1:1))%b.length].focus()}};
+  d.querySelector(".shaskn").onclick=close;d.querySelector(".shasky").onclick=()=>{close();try{go()}catch(e){console.error(e)}};d.onclick=ev=>{if(ev.target===d)close()};
+  document.addEventListener("keydown",key,true);document.body.appendChild(d);try{d.querySelector(".shaskn").focus({preventScroll:true})}catch(e){}}
+ window.pzShAsk=ask;
+ const restFirst=(e,go)=>{if(isRest(e))ask("Share this restorative session?","This session is about how you’ve been. Once you’ve sent it, you can’t take it back.","Share it","Cancel",go);else go()};
+ const row=(id,ic,t,sub,go)=>`<button type="button" class="shsr" id="${id}" role="menuitem" onclick="${go}"><span class="shsi">${ic}</span><span class="shsx"><b>${E(t)}</b><small id="${id}s">${E(sub)}</small></span></button>`;
+ function rowsH(e){let h=row("shs-pdf",IC.pdf,"Share as a PDF","To email, print or keep",`pzSharePdf('${E(e.id)}')`)+row("shs-txt",IC.copy,"Copy as text","To paste into an email or a form",`pzShareCopy('${E(e.id)}')`);
+  window.pzShRows.forEach(f=>{try{const r=f(e);if(r&&r.t)h+=row(r.id||"shs-x",r.ic||IC.share,r.t,r.sub||"",r.go)}catch(x){console.error("share rows",x)}});return h}
+ function closeDm(foc){const m=document.getElementById("shdm");if(m)m.remove();const b=document.getElementById("shdbtn");if(b){b.setAttribute("aria-expanded","false");if(foc)try{b.focus()}catch(e){}}}
+ window.pzShare=function(id){const e=byId(id);if(!e)return;restOk=null;
+  if(DK()){const b=document.getElementById("shdbtn");if(document.getElementById("shdm"))return closeDm(true);if(!b)return;b.insertAdjacentHTML("afterend",`<div class="shdm" id="shdm" role="menu" aria-label="Share this entry">${rowsH(e)}</div>`);b.setAttribute("aria-expanded","true");const f=document.querySelector("#shdm .shsr");if(f)f.focus();return}
+  infoSheet(`<div class="shsh"><h2>Share this entry</h2><p class="shsm">You choose what goes, and see it first.</p><div class="shsl" role="menu">${rowsH(e)}</div></div>`,"Share this entry")};
+ const closeAll=()=>{document.querySelectorAll(".ifbg").forEach(x=>x.remove());closeDm()};
+ async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;left:-9999px;top:0";document.body.appendChild(ta);ta.select();const ok=document.execCommand("copy");ta.remove();return !!ok}catch(x){return false}}}
+ /* Copy as text goes through the patient-details check as the PDF does (Legal chat, 23 Dec 2026, 11:58, item 3). With
+    nothing flagged it copies at once; otherwise the same page as the PDF's opens, and nothing is copied until each thing
+    found is replaced or marked "Not a patient detail" */
+ window.pzShareCopy=function(id){const e=byId(id);if(!e)return;const inPdf=!!(sh&&sh.id===id&&document.getElementById("shpd"));
+  restFirstOnce(e,async()=>{const inc=inPdf?sh.inc:{ans:true,act:true,tags:false};
+   if(inPdf){sh.flags=scan(e);if(sh.flags.length){sh.msg="";return redraw(".shfb, .shnot")}}
+   else if(flagsOf(fields(e,inc),new Set()).length)return openPage(e,"txt");
+   const ok=await copyText(textOf(e,inc)),s=document.getElementById(inPdf?"shpd-cs":"shs-txts"),m=ok?"Copied. Nothing flagged. This check can miss things, so read it through before you send it.":"We couldn’t copy it. Try Share as a PDF instead.";
+   if(inPdf){if(sh)sh.msg=ok?"Copied.":m;const n=document.getElementById("shpd-cs")||document.getElementById("shnote");if(n){n.textContent=ok?"Copied.":m;n.setAttribute("role","status")}}
+   else if(s){s.textContent=m;s.setAttribute("role","status")}else say(ok?"Copied.":"We couldn’t copy it.")})};
+ /* the computer's "Copy reflection as plain text" (More menu) goes the same way (Legal chat, 23 Dec 2026, 14:46): the extra
+    step on a restorative session, then the check. What it copies is as before: the answers only, so the page it opens
+    when something is flagged shows and checks just those (inc.only) */
+ if(typeof window.pzRtCopy==="function"&&window.pzRtParts)window.pzRtCopy=function(id){const e=byId(id);if(!e)return;restOk=null;
+  restFirstOnce(e,async()=>{const inc={ans:true,act:false,tags:false,only:true};if(flagsOf(fields(e,inc),new Set()).length)return openPage(e,"txt",inc);
+   const m=(await copyText(textOf(e,inc)))?"Copied. Nothing flagged. This check can miss things, so read it through before you send it.":"We couldn’t copy it.";try{toast(m)}catch(x){say(m)}})};
+ const textOf=(e,inc)=>inc.only?window.pzRtParts(e).map(x=>x[1]+"\n"+x[2]).join("\n\n"):asText(e,inc);
+ /* the extra step on a restorative session is asked once for each time Share is opened, not again for each button */
+ let restOk=null;const restFirstOnce=(e,go)=>{if(restOk===e.id)return go();restFirst(e,()=>{restOk=e.id;go()})};
+
+ /* ---------- Share as a PDF: a page on a phone, a dialog on a computer ---------- */
+ let sh=null,seq=0;
+ const fields=(e,inc)=>{if(inc.only)return window.pzRtParts(e).map(x=>["r:"+x[0],x[1],String((e.r||{})[x[0]]||"").trim()]);const P=parts(e,inc),o=[["t","Title",P.title]];if(P.wl)o.push(["w","Who with",(svOf(e)||{}).who||""]);P.qa.forEach(x=>{o.push([x.k?"r:"+x.k:"x:ref",x.q,x.t])});if(P.old)o.push(["r:s2",ACTQ,P.old]);P.ac.forEach(a=>o.push(["a:"+a.id,"Action",a.t]));P.bl.forEach((t,i)=>o.push(["b:"+i,"Covered from your list",t]));
+  P.tags.forEach((t,i)=>o.push(["g:"+i,"Tag",t]));(window.pzShCheck||[]).forEach(f=>{try{(f(e)||[]).forEach(x=>o.push(x))}catch(x){}});return o};
+ /* the patient-details check over a list of [key, label, text]: also used by the confirmation link (pz_conf.js) */
+ function flagsOf(list,ignore){const out=[];if(typeof window.pzVoiceFlags!=="function")return out;list.forEach(f=>{let F=[];try{F=window.pzVoiceFlags(f[2],ignore)}catch(x){}F.forEach(x=>out.push({fid:f[0]+"|"+x.s+"|"+x.e,key:f[0],lab:f[1],f:x}))});return out}
+ const scan=e=>flagsOf(fields(e,sh.inc),sh.ignore);
+ const fLine=x=>x.f.rep?`“${E(x.f.txt)}” becomes “${E(x.f.rep)}”`:`“${E(x.f.txt)}” is taken out`;
+ const checkH=()=>flagH(sh.flags||[],"pzShFix","pzShNot");
+ function flagH(F,fix,not){const n=F.length;
+  if(!n)return `<div class="shchk shok" role="status"><span class="shct">${IC.shield}</span><p><b>Nothing flagged.</b> This check can miss things, so read it through before you send it.</p></div>`;
+  return `<div class="shchk shfl" role="group" aria-labelledby="shfh"><p class="shfh" id="shfh">${IC.shield}<b>${n===1?"1 thing might":n+" things might"} identify a patient</b></p><p class="shfp">Swap them out before you share. Replacing changes the entry itself.</p>`+
+   F.map((x,i)=>`<div class="shfr"><span>${fLine(x)}<small>${E(x.lab)}</small></span>${/^(?:x|c):/.test(x.key)?"":`<button type="button" class="opt shfb" onclick="${fix}(${i})">${x.f.rep?"Replace":"Remove"}</button>`}<button type="button" class="lnk shnot" aria-label="Not a patient detail: ${E(x.f.txt)}" onclick="${not}(${i})">Not a patient detail</button></div>`).join("")+`</div>`}
+ function paperH(e){if(sh.inc.only)return `<div class="shpaper" id="shpaper" aria-label="Preview">${window.pzRtParts(e).map(x=>`<p class="shq">${E(x[1])}</p><p class="shp" style="white-space:pre-wrap">${E(x[2])}</p>`).join("")}</div>`;const B=bodyH(e,sh.inc,false),P=B.P;
+  return `<div class="shpaper" id="shpaper" aria-label="Preview"><h3>${E(P.title)}</h3>${P.name||P.job?`<p class="shpn">${E([P.name,P.job].filter(Boolean).join(" · "))}</p>`:""}<p class="shpm">${E([P.date,P.time,P.type].filter(Boolean).join(" · "))}</p>${B.h}`+
+   (P.tags.length?`<p class="shpm">Tags: ${E(P.tags.join(", "))}</p>`:"")+(P.ev?`<p class="shpm">Evidence: ${E(P.ev)}</p>`:"")+confH(e,"copy")+`<p class="shpf">${E(P.foot)}</p></div>`}
+ const tick=(k,t,on)=>`<button type="button" class="shtk${on?" on":""}" role="checkbox" aria-checked="${!!on}" onclick="pzShInc('${k}')"><i aria-hidden="true">${on?"✓":""}</i><span>${t}</span></button>`;
+ function ctlH(e){const phone=!DK(),blocked=(sh.flags||[]).length>0,ready=!!sh.blob&&!blocked;
+  const cpB=(cls,id2)=>`<button type="button" class="${cls}${blocked?" shoff":""}" id="${id2}" ${blocked?'aria-disabled="true"':""} onclick="pzShareCopy('${E(e.id)}')">Copy as text</button>`,first="Sort out the flagged details first.";
+  return `<div class="shctl" id="shctl">${sh.inc.only?"":`<p class="shinh" id="shinh">Include</p><div class="shinc" role="group" aria-labelledby="shinh">${tick("ans","My answers",sh.inc.ans)}${acts(e).length||(e.ty==="mentor"&&e.fw!=="sup"&&String((e.r||{}).s2||"").trim())?tick("act","Actions",sh.inc.act):""}${tick("tags","Tags and evidence names",sh.inc.tags)}</div>`}`+checkH()+
+   (sh.as==="txt"?cpB("go shgo","shgo")+`<p class="shnote" id="shpd-cs" role="status">${blocked?first:sh.msg||"To paste into an email or a form"}</p>`:phone?`<button type="button" class="go shgo${ready?"":" shoff"}" id="shgo" ${ready?"":'aria-disabled="true"'} onclick="pzShSend()">Share PDF</button><p class="shnote" id="shnote" role="status">${blocked?"Sort out the flagged details first.":sh.msg||"Opens your phone’s share options, such as Mail or Outlook."}</p>`
+    :`<button type="button" class="go shgo${ready?"":" shoff"}" id="shgo" ${ready?"":'aria-disabled="true"'} onclick="pzShSend()">Download PDF</button>${cpB("opt shcp","shpd-c")}<p class="shnote" id="shpd-cs" role="status">${blocked?"Sort out the flagged details first.":sh.msg||""}</p><p class="shnote">To email it, attach the PDF in Outlook, Gmail or your usual email.</p>`)+`</div>`}
+ const innerH=e=>`<div class="shpd" id="shpd"><div class="shpv">${DK()?`<p class="shlead">This is what they’ll see.</p>`:""}${paperH(e)}</div>${ctlH(e)}</div>`;
+ function pdfPageH(e){return head()+tabs()+bk("pzShPdfBack()","Back")+`<h1 class="shh1" id="shh1" tabindex="-1" style="font-size:1.6rem;margin:6px 0 2px">${nameOf()}</h1><p class="tag shmeta">This is what they’ll see.</p>`+innerH(e)}
+ window.pzShPdfBack=()=>{const id=sh&&sh.id;sh=null;restOk=null;try{cp.v=id&&byId(id)?"read":"list"}catch(e){}rv=id;home();window.scrollTo(0,0)};
+ window.pzSharePdf=function(id){const e=byId(id);if(!e)return;restFirstOnce(e,()=>openPage(e,"pdf"))};
+ const nameOf=()=>sh&&sh.as==="txt"?"Copy as text":"Share as a PDF";
+ function openPage(e,as,inc){const id=e.id;closeAll();sh={id,as,inc:inc||{ans:true,act:true,tags:false},ignore:new Set(),flags:[],blob:null,msg:""};sh.flags=scan(e);
+   if(DK()){infoSheet(innerH(e),nameOf());const s=document.querySelector(".ifbg .ifsh");if(s){s.classList.add("shdlg");s.insertAdjacentHTML("afterbegin",`<h2 class="shdh">${nameOf()}</h2>`)}
+    const bg=document.querySelector(".ifbg");if(bg){const mo=new MutationObserver(()=>{if(!bg.isConnected){sh=null;restOk=null;mo.disconnect()}});mo.observe(document.body,{childList:true})}}
+   else{rv=id;cp.v="shpdf";tab="cpd";pf="cpd";home();window.scrollTo(0,0)}prep()}
+ function redraw(foc){const e=sh&&byId(sh.id);if(!e)return;const w=document.getElementById("shpd");if(w)w.outerHTML=innerH(e);if(foc){const f=document.querySelector(foc);if(f)try{f.focus({preventScroll:true})}catch(x){}}}
+ window.pzShInc=k=>{if(!sh)return;sh.inc[k]=!sh.inc[k];const e=byId(sh.id);sh.flags=scan(e);sh.blob=null;sh.msg="";redraw(`.shtk[onclick="pzShInc('${k}')"]`);prep()};
+ window.pzShNot=i=>{const x=sh&&sh.flags[i];if(!x)return;sh.ignore.add(String(x.f.txt).toLowerCase());sh.flags=scan(byId(sh.id));redraw(".shfb, #shgo");prep()};
+ /* Replace: the entry itself changes, after asking */
+ window.pzShFix=i=>{const x=sh&&sh.flags[i],e=sh&&byId(sh.id);if(!x||!e)return;ask(x.f.rep?"Replace it in the entry?":"Take it out of the entry?","This changes the entry itself, not only this copy.",x.f.rep?"Replace":"Remove","Cancel",()=>{
+   if(!fixIn(e,x.key,x.f))sh.ignore.add(String(x.f.txt).toLowerCase());
+   save();sh.flags=scan(e);sh.blob=null;redraw(".shfb, #shgo");prep()})};
+ function fixIn(e,k,f0){const ap=t=>window.pzVoiceApply(String(t||""),f0);
+   if(k==="t")e.t=ap(e.t).slice(0,120)||"Untitled entry";else if(k==="w"&&e.sv)e.sv.who=ap(e.sv.who).slice(0,60);
+   else if(k.startsWith("r:")){const f=k.slice(2);e.r[f]=ap(String(e.r[f]||"").trim());if(e.rh&&e.rh[f])delete e.rh[f]}
+   else if(k.startsWith("a:")){const a=acts(e).find(z=>z.id===k.slice(2));if(a)a.t=ap(a.t)}
+   else if(k.startsWith("b:")&&Array.isArray(e.bl))e.bl[+k.slice(2)]=ap(e.bl[+k.slice(2)]);
+   else if(k.startsWith("g:")&&Array.isArray(e.tg)){e.tg[+k.slice(2)]=ap(e.tg[+k.slice(2)]);e.tg=e.tg.filter(Boolean)}
+   else return false;
+   return true}
+ const fileName=e=>(String(e.t||"Entry").replace(/[\\/:*?"<>|\u0000-\u001f]/g," ").replace(/\s+/g," ").trim().slice(0,80)||"Entry")+" "+shortD(e.d)+".pdf";
+ window.pzShFileName=fileName;
+ async function makePdf(e,inc){const P=parts(e,inc);
+  return xpPdf(async L=>{const doc=L.doc;L.h1(P.title);if(P.name||P.job)L.text([P.name,P.job].filter(Boolean).join(" · "),{sz:12,w:"bold",gap:1});L.text([P.date,P.time,P.type].filter(Boolean).join(" · "),{sz:9.5,c:L.mute,gap:14});L.rule();L.y+=14;
+    const body=(k,t)=>{let h="";try{h=k&&window.pzRt&&pzRt.richOf?pzRt.richOf(e,k):""}catch(x){}if(h&&window.pzRtPdf){try{window.pzRtPdf(L,h,{sz:10.5,gap:9});return}catch(x){}}L.text(t,{sz:10.5,gap:9})};
+    P.qa.forEach(x=>{L.need(34);L.text(x.q,{sz:9,w:"bold",c:L.mute,gap:1});body(x.k,x.t)});
+    if(P.ac.length||P.old){L.need(34);L.text(ACTQ,{sz:9,w:"bold",c:L.mute,gap:2});if(P.old)L.text(P.old,{sz:10.5,gap:5});
+     P.ac.forEach(a=>{const ln=L.lines(a.t+(a.by&&!a.dn?" (by next session)":""),10.5,"normal",L.CW-18);L.need(ln.length*15+4);const y=L.y+2;doc.setDrawColor(...L.mute);doc.setLineWidth(0.9);doc.roundedRect(L.M,y,9.500,9.500,1.500,1.500,"S");if(a.dn){doc.setDrawColor(...L.ink);doc.setLineWidth(1.3);doc.line(L.M+2.200,y+5,L.M+4.200,y+7.200);doc.line(L.M+4.200,y+7.200,L.M+7.600,y+2.600)}L.text(a.t+(a.by&&!a.dn?" (by next session)":""),{sz:10.5,x:L.M+18,gap:3})});L.y+=6}
+    if(P.bl.length){L.need(34);L.text("Covered from your list",{sz:9,w:"bold",c:L.mute,gap:1});P.bl.forEach(t=>L.text("•  "+t,{sz:10.5,gap:1}));L.y+=8}
+    if(P.tags.length)L.text("Tags: "+P.tags.join(", "),{sz:9.5,c:L.mute,gap:2});if(P.ev)L.text("Evidence: "+P.ev,{sz:9.5,c:L.mute,gap:2});
+    if(P.conf.length){L.y+=8;L.need(40);L.rule();L.y+=10;P.conf.forEach((c,i)=>L.text(c,{sz:i?9.5:10.5,w:i?"normal":"bold",c:i?L.mute:L.ink,gap:2}))}
+   },P.foot)}
+ window.pzShMake=makePdf;
+ /* the file is made as soon as the page opens and after each change, so the button can hand it over at once */
+ function prep(){if(!sh||sh.as==="txt")return;const my=++seq,s=sh,e=byId(s.id);if(!e)return;if((s.flags||[]).length){s.blob=null;return}
+  makePdf(e,s.inc).then(b=>{if(sh!==s||my!==seq)return;s.blob=b;const g=document.getElementById("shgo");if(g){g.classList.remove("shoff");g.removeAttribute("aria-disabled")}},err=>{console.error("share pdf",err);if(sh!==s||my!==seq)return;s.msg="We couldn’t make the PDF. Copy as text still works.";const n=document.getElementById(DK()?"shpd-cs":"shnote");if(n)n.textContent=s.msg})}
+ function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>{try{URL.revokeObjectURL(u)}catch(e){}},4000)}
+ window.pzShSend=function(){const e=sh&&byId(sh.id);if(!e||!sh.blob||(sh.flags||[]).length)return;const name=fileName(e),note=m=>{sh.msg=m;const n=document.getElementById(DK()?"shpd-cs":"shnote");if(n)n.textContent=m};
+  if(DK()){download(sh.blob,name);return note("Downloaded.")}
+  let file=null,can=false;try{file=new File([sh.blob],name,{type:"application/pdf"});can=!!(navigator.canShare&&navigator.share&&navigator.canShare({files:[file]}))}catch(x){can=false}
+  if(can){navigator.share({files:[file],title:e.t||"Entry"}).then(()=>{},err=>{if(err&&err.name==="AbortError")return;download(sh.blob,name);note("Your browser couldn’t share the file, so it was downloaded instead.")})}
+  else{download(sh.blob,name);note("Your browser can’t share a file, so it was downloaded instead.")}};
+
+ /* ---------- the look (design/STYLE.md, "Open entry and Share") ---------- */
+ const st=document.createElement("style");st.id="pzshare-css";st.textContent=`
+#app .shmeta{margin:0 0 14px}
+#app .shrow{display:flex;align-items:center;gap:10px;margin:4px 0 14px;position:relative;z-index:2}
+#app .shpw{flex:1;min-width:0;height:48px;box-sizing:border-box;border-radius:999px;border:1px solid var(--line);background:var(--card);box-shadow:var(--sh1)}
+#app .shpill{width:100%;height:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;border:0;background:none;color:var(--ink);font:inherit;font-size:1rem;font-weight:600;cursor:pointer;margin:0;padding:0}
+#app .shmw{position:relative;flex:none;width:48px;height:48px;box-sizing:border-box;border-radius:50%;border:1px solid var(--line);background:var(--card);box-shadow:var(--sh1)}
+#app .shmo{width:100%;height:100%;border-radius:50%;border:0;background:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin:0;padding:0}
+#app .shmenu{position:absolute;right:0;top:54px;min-width:200px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px rgba(8,16,36,.18);padding:6px;z-index:20}
+#app .shmenu button{display:block;width:100%;min-height:48px;padding:0 14px;border:0;background:none;text-align:left;font:inherit;font-size:1rem;color:var(--bad,#b42318);font-weight:600;border-radius:10px;cursor:pointer}
+#app .shmenu button.arm{background:#b42318;color:#fff}
+#app .shcard{background:var(--card);border-radius:20px;box-shadow:var(--sh1);padding:18px;margin:0 0 12px}
+#app .shty{margin:0 0 10px;font-size:.875rem;font-weight:600;color:var(--mute)}
+#app .shq,.ifsh .shq{margin:16px 0 4px;font-size:.8125rem;font-weight:700;letter-spacing:.02em;color:var(--mute)}#app .shcard .shq:first-of-type{margin-top:4px}
+#app .shp,.ifsh .shp{margin:0 0 8px;font-size:1.0625rem;line-height:1.5;color:var(--ink);overflow-wrap:anywhere}#app .shp p,.ifsh .shp p{margin:0 0 8px}
+#app .shnone{margin:0;color:var(--mute)}
+#app .shacs,.ifsh .shacs{margin:4px 0 0}
+#app .shac,.ifsh .shac{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:44px;padding:8px 0;border:0;background:none;text-align:left;font:inherit;font-size:1.0625rem;color:var(--ink)}#app button.shac{cursor:pointer}
+#app .shac i,.ifsh .shac i,.ifsh .shtk i,#app .shtk i{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--field,#8b97ab);display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:.9rem;color:#fff}
+#app .shac.on i,.ifsh .shac.on i,.ifsh .shtk.on i,#app .shtk.on i{background:var(--ok,#1a7f4b);border-color:var(--ok,#1a7f4b)}
+#app .shac small,.ifsh .shac small{display:block;font-size:.875rem;color:var(--mute);margin-top:2px}
+#app .shbl,.ifsh .shbl{margin:0 0 8px;padding-left:20px;font-size:1.0625rem;line-height:1.5}
+#app .shconf,.ifsh .shconf{margin:16px 0 0;padding:12px 14px;border-radius:14px;background:var(--soft,#f1f4f9);font-size:.9375rem}#app .shconf p,.ifsh .shconf p{margin:0 0 4px}#app .shconf p:first-child,.ifsh .shconf p:first-child{font-weight:600}
+#app .shrc{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:var(--soft,#f1f4f9)}#app .shrc .shp{margin:0 0 4px}#app .shrc small{color:var(--mute);font-size:.875rem}
+#app .shrows{padding:0;overflow:hidden}
+#app .shrw{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 16px;border:0;background:none;text-align:left;font:inherit;font-size:1rem;color:var(--ink);cursor:pointer}#app .shrw+.shrw{border-top:1px solid var(--line)}
+#app .shri{flex:none;color:var(--mute);display:inline-flex}#app .shrt{flex:1}#app .shrv{color:var(--mute);font-size:.9375rem;max-width:50%;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#app .shrw>svg{flex:none;color:var(--mute)}
+#app .shdw{position:relative;display:inline-flex}
+#app .shdm{position:absolute;right:0;top:calc(100% + 8px);width:360px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 40px rgba(8,16,36,.2);padding:6px;z-index:30}
+#app .shdx{margin:0 0 8px}#app .shdx .shq{margin:16px 0 4px}
+.shsr{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 10px;border:0;background:none;text-align:left;font:inherit;color:var(--ink);border-radius:12px;cursor:pointer}.shsr:hover{background:var(--soft,#f1f4f9)}
+.shsi{flex:none;width:40px;height:40px;border-radius:12px;background:var(--tint,#eaf1ff);color:var(--blue2,#1458d6);display:inline-flex;align-items:center;justify-content:center}
+.shsx{flex:1;min-width:0}.shsx b{display:block;font-size:1rem;font-weight:600}.shsx small{display:block;font-size:.8125rem;color:var(--mute);margin-top:2px}
+.ifsh .shsh h2{margin:6px 0 4px;font-size:1.375rem;font-weight:700}.ifsh .shsm{margin:0 0 10px;color:var(--mute)}
+.shpd{display:block}
+.shlead{margin:0 0 10px;font-weight:600;color:var(--ink)}
+.shpaper{background:#fff;color:#18202b;border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 18px rgba(8,16,36,.1);padding:22px 20px;margin:0 0 16px}
+.shpaper h3{margin:0 0 4px;font-size:1.25rem;font-weight:700;color:#18202b!important}.shpaper .shpn{margin:0;font-weight:600;color:#18202b!important}.shpaper .shpm{margin:2px 0 10px;font-size:.875rem;color:#687280}
+.shpaper .shq{color:#687280!important}.shpaper .shp,.shpaper .shac,.shpaper .shbl{color:#18202b!important;font-size:1rem!important}.shpaper .shac small{color:#687280!important}
+.shpaper .shconf{background:#f4f6f8!important;color:#18202b}.shpaper .shpf{margin:18px 0 0;padding-top:10px;border-top:1px solid #dee2e8;font-size:.8125rem;color:#687280}
+.shinh{margin:0 0 6px;font-weight:700;color:var(--ink)}
+.shtk{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 0;border:0;background:none;text-align:left;font:inherit;font-size:1rem;color:var(--ink);cursor:pointer}
+.shchk{margin:12px 0;padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.shok{display:flex;align-items:flex-start;gap:12px}.shok p{margin:0;line-height:1.45}.shct{flex:none;width:40px;height:40px;border-radius:12px;background:var(--okbg,#e6f4ec);color:var(--ok,#1a7f4b);display:inline-flex;align-items:center;justify-content:center}
+.shfh{display:flex;align-items:center;gap:8px;margin:0 0 4px;color:var(--attn,#9a5b00)}.shfp{margin:0 0 8px;color:var(--mute);font-size:.9375rem}
+.shfr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 0;border-top:1px solid var(--line)}.shfr>span{flex:1 1 60%;min-width:0;overflow-wrap:anywhere}.shfr small{display:block;color:var(--mute);font-size:.8125rem}
+.shfr .opt{margin:0;width:auto;min-height:44px;padding:0 16px}.shfr .lnk{min-height:44px;font-weight:600}
+.shctl .go{width:100%;margin:8px 0 0}.shctl .shcp{width:100%;text-align:center;margin:10px 0 0}.shoff{opacity:.5}
+.shnote{margin:8px 0 0;font-size:.875rem;color:var(--mute);text-align:center}
+@media (min-width:1024px){.ifsh.shdlg{width:900px!important;max-width:calc(100vw - 48px)!important}.ifsh .shdh{margin:4px 0 14px;font-size:1.375rem;font-weight:700}
+ .ifsh.shdlg .shpd{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}.ifsh.shdlg .shpv{background:var(--bg,#f4f6f9);border-radius:16px;padding:18px;max-height:64vh;overflow:auto}.ifsh.shdlg .shpaper{margin:0}}
+.shask{position:fixed;inset:0;z-index:10050;background:rgba(8,16,36,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.shaskc{background:var(--card,#fff);color:var(--ink);border-radius:20px;padding:22px;max-width:420px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.shaskc h2{margin:0 0 8px;font-size:1.25rem}.shaskc p{margin:0 0 16px;color:var(--mute);line-height:1.5}.shaskc .go{width:100%;margin:0 0 10px}.shaskc .opt{width:100%;text-align:center;margin:0}
+html[data-theme="dark"] .shsi{background:rgba(92,163,255,.16);color:#8fbfff}html.clin:not([data-theme="light"]) .shsi{background:rgba(92,163,255,.16);color:#8fbfff}
+`;document.head.appendChild(st);
+ window.pzSh={flagsOf,flagH,fixIn,parts,asText,fields,fileName,state:()=>sh,ask,from:f=>{rvFrom=f||null},deskFix:()=>deskFix(true),open:id=>{rv=id},rv:()=>rv,closeAll,copyText,withLine,rtv,IC};
+})();
+
+/* ---------- v642 trial (23 Dec 2026): the Privacy policy and Terms wording that goes with the Supervision tool and
+   Share, and the one-time notice for accounts from before the release. Wording cleared by the Phyzly Legal chat,
+   22 Dec 2026 23:16 (design/briefs/2026-12-22-supervision/legal-clearance-2026-12-22.md): Privacy policy P1 to P5
+   (the tool) and P6 (Share), Terms T1 (Share). Each is made on the finished text, exactly as cleared; a change whose
+   place can't be found is reported in the console (and fails app/tests/z99yz6_lg1.py). The policy's own apostrophes
+   are straight ones, so the cleared wording is written the same way. Portfolio only, behind PZ_LG1 (patch599a).
+   The notice: shown once on the CPD log to signed-in accounts made before PZ_LG1_FROM (the release day, a constant),
+   never in the demo. Which notice was last closed is kept with the account (S.ppN, the settings group), so it shows
+   once on all their devices. Later stages add their own lines through window.PZ_LGN. ---------- */
+(function(){if(window.PZ_ONLY!=="portfolio"||!window.PZ_LG1)return;
+ const miss=n=>{try{console.error("pz_lg1: place not found for "+n)}catch(e){}};
+ const sub=(h,n,re,to)=>{if(!re.test(h)){miss(n);return h}return h.replace(re,to)};
+ window.pzLgSub=sub;
+ const P1="<li>Supervision: the notes you add to bring to your next session, the actions you agreed and whether they're done, how often you want each kind of supervision, and your own templates.</li>";
+ const P6="<li>Sharing an entry: a PDF or a text copy of an entry is made on your device. We don't send it or keep it, and we don't record that you made one or who you sent it to.</li>";
+ const P2="We don't ask for sensitive information about you, such as your health, with one exception. The Restorative template in Supervision asks how you've been, so you may write about your health or wellbeing there. We ask you to agree before you first use it. You can withdraw in Settings, under Privacy and terms, and your restorative sessions are then deleted. They're left out of exports and your appraisal pack unless you turn that on for a session. If you choose to write about your health anywhere else, we store it so you can read it back, and you can delete it at any time.";
+ const P3='<div class="pzlr"><b>Keeping what you write about your own health or wellbeing in restorative supervision</b><div><span>What we use:</span> Your answers in sessions written with the Restorative template</div><div><span>Our lawful basis:</span> Contract: it is part of the service. For what it says about your health: your explicit consent, which you can withdraw at any time</div></div>';
+ const P4="<li><b>Restorative supervision:</b> the dates you agreed or withdrew are kept until you delete your account. If you withdraw, your restorative sessions are deleted.</li>";
+ const P5="<li>withdraw your agreement to Phyzly storing what you write about your health and wellbeing in restorative supervision, in Settings, under Privacy and terms. Your restorative sessions are then deleted;</li>";
+ const T1a="<p>You're responsible for what you add, what you share and who you share it with. You can export it or delete it at any time.</p>";
+ const T1b="<p>When you share an entry as a PDF or as text, it is made on your device. Phyzly doesn't send it, and doesn't see who you send it to. Before you share, check there are no patient details in it, and nothing about a colleague that you shouldn't pass on. We can't take a copy back once you've sent it. This applies from when you first share an entry.</p>";
+ function privacy(h){if(!window.PZ_LG1)return h;
+  h=sub(h,"P1 and P6",/(<li>CPD entries:[^<]*<\/li>)/,"$1"+P1+P6);
+  h=sub(h,"P2",/We don't ask for sensitive information about you, such as your health\. If you choose to write about it(?: in a reflection)?, we store it (?:only )?so you can read it back, and you can delete it at any time\./,P2);
+  h=sub(h,"P3",/(<div class="pzlr"><b>Running your account and keeping your portfolio available on your devices<\/b><div>(?:(?!<\/div>)[\s\S])*<\/div><div>(?:(?!<\/div>)[\s\S])*<\/div><\/div>)/,"$1"+P3);
+  h=sub(h,"P4",/(<li><b>Things you delete:<\/b>[^<]*<\/li>)/,"$1"+P4);
+  /* P5: after the Talk it through item; where Talk it through isn't offered, before the item that follows it */
+  if(/<li>withdraw your agreement to Talk it through[^<]*<\/li>/.test(h))h=h.replace(/(<li>withdraw your agreement to Talk it through[^<]*<\/li>)/,"$1"+P5);
+  else h=sub(h,"P5",/(<li>(?:withdraw|object)[^<]*news emails[^<]*<\/li>)/,"$1"+P5);
+  return h}
+ function terms(h){if(!window.PZ_LG1)return h;return sub(h,"T1",/<p>You're responsible for what you add\. You can export it or delete it at any time\.<\/p>/,T1a+T1b)}
+ {const p0=window.pzlPrivacy||pzlPrivacy;const np=function(){let h=p0.apply(this,arguments);try{h=privacy(h)}catch(e){console.error("pz_lg1 privacy",e)}return h};window.pzlPrivacy=np;try{pzlPrivacy=np}catch(e){}}
+ {const t0=window.pzlTerms||pzlTerms;const nt=function(){let h=t0.apply(this,arguments);try{h=terms(h)}catch(e){console.error("pz_lg1 terms",e)}return h};window.pzlTerms=nt;try{pzlTerms=nt}catch(e){}}
+
+ /* ---------- the one-time notice ---------- */
+ window.PZ_LGN=window.PZ_LGN||[];
+ window.PZ_LGN.push({n:1,from:window.PZ_LG1_FROM,t:"They now cover Supervision, including what you write about your own wellbeing in restorative sessions, and sharing an entry as a PDF or as text."});
+ const acct=()=>{try{return !!(window.PZ&&PZ.on&&PZ.user&&PZ.user.id&&S.acct&&!S.acct.guest&&!S.signedOut)}catch(e){return false}};
+ const demo=()=>{try{return !!(window.pzDemoOn&&pzDemoOn())}catch(e){return false}};
+ const ukDay=d=>{try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"}).format(d)}catch(e){return d.toISOString().slice(0,10)}};
+ const made=()=>{try{const c=PZ.user&&PZ.user.created_at;return c?ukDay(new Date(c)):""}catch(e){return ""}};
+ const dueL=()=>{if(!window.PZ_LG1||!acct()||demo())return [];const m=made();if(!m)return [];const seen=Number.isInteger(S.ppN)?S.ppN:0;return window.PZ_LGN.filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(String(x.from||""))&&x.n>seen&&m<x.from).sort((a,b)=>a.n-b.n)};
+ window.pzLgDue=dueL;
+ const X='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+ const E=s=>esc(String(s==null?"":s));
+ const card=L=>`<section class="pzdrn pzcapn pzppn pzlgn" id="pzlgn" aria-labelledby="pzlgn-h"><button type="button" class="pzcapx" aria-label="Close" onclick="pzLgNote('')">${X}</button>`
+  +`<h2 id="pzlgn-h">We've updated our Privacy policy and Terms</h2>${L.map(x=>`<p>${E(x.t)}</p>`).join("")}`
+  +`<div class="pzdrnb"><button type="button" class="go" onclick="pzLgNote('privacy')">Read the Privacy policy</button><button type="button" class="lnk pzlgt" onclick="pzLgNote('terms')">Read the Terms</button></div></section>`;
+ window.pzLgNote=go=>{try{const L=dueL();if(L.length){S.ppN=Math.max(...L.map(x=>x.n));save()}}catch(e){}const c=document.getElementById("pzlgn");if(c)c.remove();if(go)try{pzlGo(go)}catch(e){}};
+ function after(){try{const a=document.getElementById("app");if(!a||!(tab==="cpd"&&pf==="cpd")||(typeof cf!=="undefined"&&cf)||cp.v!=="list")return;if(document.getElementById("pzlgn")||document.getElementById("pzppn"))return;const L=dueL();if(!L.length)return;
+   const first=a.querySelector(".dkl #pzdr")||a.querySelector(".dkl #pzc2in")||a.querySelector(":scope>.nvfl")||a.querySelector(":scope>.cpa2")||a.querySelector(".dkl>.pzlc");
+   if(first)first.insertAdjacentHTML("afterend",card(L))}catch(e){console.error("lgnote",e)}}
+ {const h0=window.home||home;const nh=function(){const r=h0.apply(this,arguments);try{after()}catch(e){console.error("lgnote",e)}return r};window.home=nh;try{home=nh}catch(e){}}
+ const st=document.createElement("style");st.textContent="#app .pzlgn .pzlgt{min-height:44px;margin-left:8px;font-weight:600}";document.head.appendChild(st);
 })();
 
 /* ===================== v596: one type scale for headings (owner 4 Dec 2026, 20:30) =====================
