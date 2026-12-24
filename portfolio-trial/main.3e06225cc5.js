@@ -24262,6 +24262,8 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
   if(DK()&&typeof pf!=="undefined"&&pf==="cpd"&&!cf){home()}
   if(!quiet&&FOC&&FOC.isConnected)try{FOC.focus({preventScroll:true})}catch(e){}FOC=null}
  window.pzVoiceClose=()=>close();
+ /* the way out from every step (Oliver, 24 Dec 2026: on a phone there was none after the first page). Asks first if there is something to lose */
+ window.pzVoiceExit=()=>{if(!V)return;if(V.st==="rec"||V.st==="short")pzVoiceCancel();else if(busyWith())ask("Leave Talk it through?","What you’ve recorded or written here will be lost.","Leave","Stay",()=>close());else close()};
  /* inside the CPD log's right column on a computer, or full screen (a dialog) everywhere else */
  const inPanel=()=>DK()&&V&&V.from!=="entry"&&typeof pf!=="undefined"&&pf==="cpd"&&typeof cp!=="undefined"&&cp.v==="list"&&!(typeof cf!=="undefined"&&cf)&&!!document.querySelector("#app .dk2.pzlog>.dkr");
  function host(){if(inPanel()){const o=document.getElementById("pzvc");if(o&&!o.classList.contains("pzvin"))o.remove();document.documentElement.classList.remove("pzvon");return document.querySelector("#app .dk2.pzlog>.dkr")}
@@ -24302,7 +24304,7 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
     const u=t.isConnected?t:(tid&&document.getElementById(tid))||(oc&&document.querySelector(`[onclick="${oc.replace(/"/g,'\\"')}"]`))||(t.matches(".phb")&&document.querySelector("#app .phb"))||(c0&&!/^(?:opt|go|lnk)$/.test(c0)&&document.querySelector("#app ."+c0+",#nav ."+c0));try{if(u)u.click()}catch(x){}})}catch(x){}},true);
 
  /* ---------- each screen ---------- */
- const top=(bk,bkLab,ttl,right)=>`<div class="pzvtop">${bk?`<button type="button" class="pzvbk" onclick="${bk}">${IC.back}<span>${E2(bkLab)}</span></button>`:"<span></span>"}<span class="pzvttl" aria-hidden="true">${E2(ttl)}</span>${right||"<span class='pzvsp'></span>"}</div>`;
+ const top=(bk,bkLab,ttl,right)=>`<div class="pzvtop">${bk?`<button type="button" class="pzvbk" onclick="${bk}">${IC.back}<span>${E2(bkLab)}</span></button>`:"<span></span>"}<span class="pzvttl" aria-hidden="true">${E2(ttl)}</span>${right||`<button type="button" class="pzvbk pzvout" aria-label="Close Talk it through" onclick="pzVoiceExit()"><span aria-hidden="true">✕</span></button>`}</div>`;
  function screen(){const s=V.st;
   if(s==="intro")return intro();if(s==="rec")return recH();if(s==="short")return recH();if(s==="work")return workH();if(s==="fail")return failH();
   if(s==="type")return typeH();if(s==="check")return checkH();if(s==="model")return modelH();if(s==="sorting")return sortingH();if(s==="draft")return draftH();if(s==="replace")return replaceH();if(s==="agree")return agreeH();if(s==="nomic")return nomicH();if(s==="askt")return asktH();return ""}
@@ -24373,7 +24375,7 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
   v.err="";const w=v.next;v.next=null;if(w==="sort"){v.st="check";sortNow();return}if(w==="tx"&&v.blob){v.st="work";v.wk=0;draw(false);transcribe();return}w==="rec"?recGo():pzVoiceType()};
  window.pzVoiceBackIntro=()=>{if(!V)return;V.st="intro";V.err="";draw()};
  window.pzVoiceType=function(){if(!V)return;recKill();V.together=false;V.route="type";V.st="type";draw("#pzvtx")};
- function typeH(){return top(V.from==="entry"?"pzVoiceClose()":"pzVoiceBackIntro()",V.from==="entry"?"Your entry":V.text?"Back":"CPD log","Talk it through")+
+ function typeH(){return top(V.from==="entry"?"pzVoiceExit()":"pzVoiceBackIntro()",V.from==="entry"?"Your entry":V.text?"Back":"CPD log","Talk it through")+
   `<div class="pzvsc"><h2 id="pzvch">Say it or type it, however it comes out</h2><p class="pzvlead">${V.ses?"Don’t worry about order. Phyzly sorts it under your template’s questions afterwards.":"Don’t worry about order or headings. Phyzly sorts it into a reflection model afterwards."}</p>`+
   `<label class="pzvsr" for="pzvtx">${V.ses?"Your notes of the session":"What you want to reflect on"}</label><textarea id="pzvtx" class="cin pzvtx" rows="10" maxlength="12000" oninput="pzVoiceTyping(this.value)">${E2(V.typed||"")}</textarea>`+
   `<p class="pzvtip">${IC.kb}<span>Tap the microphone on your keyboard to dictate instead of typing.</span></p><p class="pzvtip">${IC.shield}<span>No names. Say “the patient” or “a colleague”.</span></p>`+(V.err?`<p class="pzverr" role="alert">${E2(V.err)}</p>`:"")+`</div>`+
@@ -24395,7 +24397,7 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
   try{mr.start(1000)}catch(e){recKill();V.st="nomic";V.why="Recording couldn’t start. You can type or dictate it instead.";draw();return}
   try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){const ac=new AC(),src=ac.createMediaStreamSource(stream),an=ac.createAnalyser();an.fftSize=1024;src.connect(an);REC.ac=ac;REC.an=an}}catch(e){}
   /* the microphone taken away (a call on an iPhone): carry on with what's recorded; muted for a moment: pause */
-  stream.getTracks().forEach(t=>{t.addEventListener("ended",()=>{if(REC&&REC.stream===stream&&!REC.fin&&!REC.hold){if(secs()>=1){if(V&&V.ses)hold("mic");else finish()}else{recKill();if(V){V.st="intro";V.err="The recording stopped. Try again.";draw()}}}});t.addEventListener("mute",()=>{if(REC&&REC.stream===stream&&REC.run)recPause(true)})});
+  stream.getTracks().forEach(t=>{t.addEventListener("ended",()=>{if(REC&&REC.stream===stream&&!REC.fin&&!REC.hold){if(secs()>=1){if(V&&V.ses)hold("mic");else finish()}else{recKill();if(V){V.st="intro";V.err="The recording stopped. Try again.";draw()}}}});t.addEventListener("mute",()=>{if(REC&&REC.stream===stream&&REC.run)recPause(true)});t.addEventListener("unmute",()=>{if(REC&&REC.stream===stream&&REC.mut){REC.mut=false;if(V&&V.st==="rec"&&!V.cx)draw(false);say("The microphone is back. Tap Resume to carry on.")}})});
   wake(true);V.st="rec";V.more=!!more;draw("#pzvdone");tick();say("Recording")};
  const secs=()=>REC?Math.floor((REC.acc+(REC.run?Date.now()-REC.t0:0))/1000):0;
  const clk=n=>Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
@@ -24405,7 +24407,7 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
    `<div class="pzvsc pzvrec"><h2 id="pzvch" class="pzvsr">Recording</h2><p class="pzvst${held?" pzvheld":""}" id="pzvst">${IC.dot}<span>${held?"Stopped":run?"Recording":"Paused"}</span></p><p class="pzvclk" id="pzvclk" aria-hidden="true">${clk(n)}</p>`+
    `<div class="pzvwave" aria-hidden="true">${RM()?`<span class="pzvlvl"><i id="pzvlvl"></i></span>`:`<canvas id="pzvcan" width="560" height="120"></canvas>`}</div>`+
    (held?`<p class="pzvhint pzvheldp" role="status">${REC.hold==="limit"?"That’s the 10 minutes.":"The recording has stopped."} Tap Done to use it, or Discard.</p><p class="pzvwarn" id="pzvwarn"></p>`
-    :`<p class="pzvhint">Take your time. Pause whenever you need to think.</p><p class="pzvwarn" id="pzvwarn">${n>=WARNS?"1 minute left":""}</p>`)+
+    :`<p class="pzvhint">Take your time. Pause whenever you need to think.</p><p class="pzvwarn" id="pzvwarn">${REC&&REC.mut?MUTED:n>=WARNS?"1 minute left":""}</p>`)+
    (se?`<div class="pzvstuck pzvsc2">${nl.length?`<p class="pzvsk">From your list</p><ul class="pzvsl">${nl.slice(0,8).map(x=>`<li>${E2(x.t)}</li>`).join("")}</ul>`:""}<p class="pzvsk">Your template</p><ul class="pzvsl">${se.q.map(x=>`<li>${E2(x[1])}</li>`).join("")}<li>${ACTQ}</li></ul></div>`
     :`<div class="pzvstuck"><p class="pzvsk">If you get stuck</p><p class="pzvsq" id="pzvsq">${E2(STUCK[(REC?REC.stuck:0)%STUCK.length])}</p></div>`)+
    (tog?`<p class="pzvnn">${IC.shield}<span><b>Don’t use names</b>, for patients or colleagues.</span></p>`:`<p class="pzvnn">${IC.shield}<span><b>Don’t use names</b> or anything that could identify a patient. Say “the patient”.</span></p>`)+
@@ -24433,8 +24435,13 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
   x.clearRect(0,0,W,H);x.fillStyle=getComputedStyle(c).color||"#fff";REC.hist.forEach((v,i)=>{const h=Math.max(6,v*H*.95);x.beginPath();const X=i*(bw+gap),Y=(H-h)/2;if(x.roundRect)x.roundRect(X,Y,bw,h,2);else x.rect(X,Y,bw,h);x.fill()})}
  async function wake(on){try{if(on&&navigator.wakeLock&&REC&&(!REC.lock||REC.lock.released)){REC.lock=await navigator.wakeLock.request("screen")}else if(!on&&REC&&REC.lock){await REC.lock.release();REC.lock=null}}catch(e){}}
  function recPause(auto){if(!REC||!REC.run||REC.hold)return;REC.acc+=Date.now()-REC.t0;REC.run=false;try{REC.mr.pause()}catch(e){}if(V&&V.st==="rec"){draw(false);const b=document.querySelector("#pzvc .pzvpz");if(b&&!auto)try{b.focus({preventScroll:true})}catch(e){}}say("Paused")}
+ const MUTED="Your phone is still using the microphone, so nothing would be recorded. Finish your call and tap Resume again, or tap Done to use what you have.";
+ const micOff=()=>!!(REC&&REC.stream&&REC.stream.getAudioTracks().some(t=>t.muted));
  window.pzVoicePause=()=>recPause(false);
- window.pzVoiceResume=function(){if(!REC)return;if(REC.hold){if(V.st==="short")V.st="rec";draw("#pzvdone");return}if(V.st==="short")V.st="rec";if(!REC.run){if(REC.mr.state==="inactive"){if(V.ses){hold("mic");return}finish();return}REC.t0=Date.now();REC.run=true;try{REC.mr.resume()}catch(e){}wake(true)}draw("#pzvc .pzvpz");tick();say("Recording")};
+ window.pzVoiceResume=function(){if(!REC)return;if(REC.hold){if(V.st==="short")V.st="rec";draw("#pzvdone");return}if(V.st==="short")V.st="rec";
+  /* the phone still has the microphone (a call, seen on Oliver's iPhone, 24 Dec 2026): stay paused and say so, rather than run the clock over silence */
+  if(!REC.run&&REC.mr.state!=="inactive"&&micOff()){REC.mut=true;draw("#pzvc .pzvpz");say(MUTED);return}REC.mut=false;
+  if(!REC.run){if(REC.mr.state==="inactive"){if(V.ses){hold("mic");return}finish();return}REC.t0=Date.now();REC.run=true;try{REC.mr.resume()}catch(e){}wake(true)}draw("#pzvc .pzvpz");tick();say("Recording")};
  /* a call coming in, or the app going to the background: pause and keep what's recorded */
  document.addEventListener("visibilitychange",()=>{if(document.hidden&&REC&&REC.run)recPause(true)});
  window.pzVoiceCancel=function(){if(!V)return;if(!REC||secs()<1){recKill();if(V.more){V.st="draft";V.more=false;draw();return}V.st="intro";draw();return}recPause(true);V.cx=true;draw()};
@@ -24986,7 +24993,7 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
   d.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();shut()}});setTimeout(()=>{const b=d.querySelector("#pzvaskn");if(b)b.focus()},20)}
  /* Escape and Tab inside the full-screen journey */
  document.addEventListener("keydown",e=>{const o=document.getElementById("pzvc");if(!V||!o||document.getElementById("pzvask")||o.classList.contains("pzvin"))return;
-  if(e.key==="Escape"){e.preventDefault();if(V.st==="rec"||V.st==="short")pzVoiceCancel();else if(busyWith())ask("Leave Talk it through?","What you’ve recorded or written here will be lost.","Leave","Stay",()=>close());else close();return}
+  if(e.key==="Escape"){e.preventDefault();pzVoiceExit();return}
   if(e.key==="Tab"){const L=[...o.querySelectorAll("button,textarea,[contenteditable],input,[tabindex='0']")].filter(x=>!x.disabled&&x.getClientRects().length);if(!L.length)return;const a0=L[0],z=L[L.length-1];if(e.shiftKey&&document.activeElement===a0){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a0.focus()}}},true);
  window.addEventListener("pagehide",()=>{recKill()});
  /* for the tests: move the recording clock on, and see whether a recording is held */
@@ -25041,6 +25048,7 @@ html.pzvon #pzaiq,html.pzvon #pzaip{z-index:210!important}
 .pzvtop{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 6px;min-height:56px}
 .pzvc.pzvin .pzvtop{padding:18px 24px 4px}
 .pzvbk{justify-self:start;display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 6px 0 0;border:0;background:none;color:var(--blue,#1a6bff);font:inherit;font-size:16px;font-weight:500;cursor:pointer}
+.pzvout{justify-self:end;justify-content:center;width:44px;padding:0;margin-right:-10px;font-size:18px}
 .pzvttl{font-weight:700;font-size:16px;text-align:center;white-space:nowrap}
 .pzvsc{flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px 16px 24px;display:flex;flex-direction:column;gap:16px}
 .pzvc.pzvin .pzvsc{padding:8px 24px 24px;overflow:visible}
