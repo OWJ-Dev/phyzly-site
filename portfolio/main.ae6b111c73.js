@@ -29977,7 +29977,7 @@ html[data-theme=dark] .pzdmp{box-shadow:0 0 0 1px rgba(255,255,255,.18),0 10px 2
  window.pzSvRefl=(e,R)=>{try{if(!e||e.pm)return R;if(e.ty!=="mentor"&&!acts(e).length&&!leftover(e).length&&!(Array.isArray(e.bl)&&e.bl.length))return R;const out=R.filter(x=>x[0]!=="References"),ref=R.filter(x=>x[0]==="References");
    leftover(e).forEach(x=>{if(x[0]!=="s2")out.push([x[1],String(e.r[x[0]]).trim()])});
    const a=acts(e),old=e.fw!=="sup"&&String((e.r||{}).s2||"").trim();
-   if(a.length||old){const lines=a.map(x=>(x.dn?"Done: ":"To do: ")+x.t+(x.by&&!x.dn?" (by next session)":""));const i=out.findIndex(x=>x[0]===ACTQ);
+   if(a.length||old){const lines=a.map(x=>(x.dn?"Done: ":"To do: ")+x.t);const i=out.findIndex(x=>x[0]===ACTQ);
     if(i>=0)out[i]=[ACTQ,[out[i][1]].concat(lines).join("\n")];else out.push([ACTQ,(old?[old]:[]).concat(lines).join("\n")])}
    const bl=(Array.isArray(e.bl)?e.bl:[]).filter(Boolean);if(bl.length)out.push(["Covered from your list",bl.join("\n")]);
    return out.concat(ref)}catch(x){return R}};
@@ -30181,27 +30181,33 @@ html[data-theme=dark] .pzdmp{box-shadow:0 0 0 1px rgba(255,255,255,.18),0 10px 2
  window.pzSvBlU=i=>{if(!cf)return;cf.blU=cf.blU||{};if(cf.blU[i])delete cf.blU[i];else cf.blU[i]=1;redo("svfl",listH(),`[onclick="pzSvBlU(${i})"]`)};
  function redo(id,h,foc){const b=document.getElementById(id);if(!b)return;b.innerHTML=h;if(foc){const f=b.querySelector(foc);if(f)try{f.focus({preventScroll:true})}catch(e){}}}
  function acH(){const L=Array.isArray(cf.ac)?cf.ac:[];
-  return `<div class="prcard prlist svacc">`+L.map((a,i)=>`<div class="svacr">${tickRow(!!a.dn,`pzSvAcT(${i})`,a.t,a.dn?"Done "+dS(a.dn):"")}<button type="button" class="svbyb${a.by?" on":""}" aria-pressed="${!!a.by}" onclick="pzSvAcBy(${i})">By next session</button><button type="button" class="svx" aria-label="Remove action: ${E(a.t)}" onclick="pzSvAcX(${i})">${XI}</button></div>`).join("")+
+  return `<div class="prcard prlist svacc">`+L.map((a,i)=>`<div class="svacr">${tickRow(!!a.dn,`pzSvAcT(${i})`,a.t,a.dn?"Done "+dS(a.dn):"")}<button type="button" class="svx" aria-label="Remove action: ${E(a.t)}" onclick="pzSvAcX(${i})">${XI}</button></div>`).join("")+
    `<div class="prgadd svadd"><input id="svac-t" class="cin" maxlength="200" placeholder="Add an action" aria-label="Add an action" onkeydown="if(event.key==='Enter'){event.preventDefault();pzSvAcAdd()}"><button type="button" class="go" onclick="pzSvAcAdd()">Add</button></div></div>`}
- window.pzSvAcAdd=()=>{if(!cf)return;const i=document.getElementById("svac-t"),t=txt(i&&i.value,200);if(!t)return;cf.ac=Array.isArray(cf.ac)?cf.ac:[];if(cf.ac.length>=30){say("Up to 30 actions for one session.");return}cf.ac.push({id:rid(),t});redo("svacw",acH(),"#svac-t")};
+ window.pzSvAcAdd=()=>{if(!cf)return;const i=document.getElementById("svac-t"),t=txt(i&&i.value,200);if(!t)return;cf.ac=Array.isArray(cf.ac)?cf.ac:[];if(cf.ac.length>=30){say("Up to 30 actions for one supervision.");return}cf.ac.push({id:rid(),t});redo("svacw",acH(),"#svac-t")};
  window.pzSvAcT=i=>{const a=cf&&cf.ac&&cf.ac[i];if(!a)return;if(a.dn)delete a.dn;else a.dn=today();redo("svacw",acH(),`[onclick="pzSvAcT(${i})"]`)};
- window.pzSvAcBy=i=>{const a=cf&&cf.ac&&cf.ac[i];if(!a)return;if(a.by)delete a.by;else a.by=1;redo("svacw",acH(),`[onclick="pzSvAcBy(${i})"]`)};
  window.pzSvAcX=i=>{if(!cf||!cf.ac)return;cf.ac.splice(i,1);redo("svacw",acH(),"#svac-t")};
  /* booking the next session (section 6): nothing chosen to start */
  const canBook=()=>{try{return !!(window.PZ_UPC&&typeof pzPlanClean==="function")&&!(typeof pzUpPlanned==="function"&&pzUpPlanned())&&!cf.__plan}catch(e){return false}};
  const bkBase=()=>{const d=DAY.test(String(cf&&cf.d))?cf.d:today();return d<today()?today():d};
- function bkFields(b,kind,from){const g=SV().gap[svKey(kind)],gd=gapOf(g)?gapOf(g)[2]:0,match=b.d&&gd&&dDiff(b.d,from)===gd;
-  if(!b.d&&!b.pick)return `<div class="chipw" role="group" aria-label="When is your next session">${[2,3,4].map(n=>`<button type="button" class="chipb" onclick="pzSvBk(${n})">In ${n} weeks</button>`).join("")}<button type="button" class="chipb" onclick="pzSvBk(0)">Pick a date</button></div>`;
-  return (b.pick?`<label class="cfl svbl" for="svbk-d">Date</label><input type="date" id="svbk-d" class="cin" min="${addD(today(),1)}" value="${E(b.d||"")}" onchange="pzSvBkD(this.value)">`
+ const bkSaid=(b,kind,from)=>{const g=SV().gap[svKey(kind)],gd=gapOf(g)?gapOf(g)[2]:0;return b.d&&gd&&dDiff(b.d,from)===gd?gapOf(g)[1]+" is what you’ve chosen":""};
+ /* "supervision", as people say it (Oliver, 23 Dec 2026); mentoring, coaching and the person's own kinds keep "session" */
+ const nounOf=k=>!k||/supervis|1:1/i.test(String(k))?"supervision":"session";
+ function bkFields(b,kind,from){
+  if(!b.d&&!b.pick)return `<div class="chipw" role="group" aria-label="When is your next ${nounOf(kind)}">${[2,3,4].map(n=>`<button type="button" class="chipb" onclick="pzSvBk(${n})">In ${n} weeks</button>`).join("")}<button type="button" class="chipb" onclick="pzSvBk(0)">Pick a date</button></div>`;
+  return (b.pick?`<label class="cfl svbl" for="svbk-d">Date</label><input type="date" id="svbk-d" class="cin" min="${addD(today(),1)}" value="${E(b.d||"")}" onchange="pzSvBkD(this.value)" onblur="pzSvBkB(this)">`
     :`<div class="svbkd"><b>${E(dW(b.d))}</b><button type="button" class="lnk" onclick="pzSvBk(-1)">Change</button></div>`)+
-   (match?`<p class="tag svbkm">${E(gapOf(g)[1])} is what you’ve chosen</p>`:"")+
+   `<p class="tag svbkm" id="svbkm" role="status">${E(bkSaid(b,kind,from))}</p>`+
    `<label class="cfl svbl" for="svbk-t">Time <span class="svopt">(optional)</span></label><input type="time" id="svbk-t" class="cin" value="${E(b.tm||"")}" aria-describedby="svbk-tn" onchange="pzSvBkT(this.value)"><p class="tag" id="svbk-tn">${b.tm?"":"Not set"}</p>`}
- function bkH(){const b=cf.bk||{};return `<div class="cfl" id="svbkh">Book your next session <span class="svopt">(optional)</span></div>`+bkFields(b,cf.sv&&cf.sv.k,bkBase())+`<p class="tag svbkn">It goes in Upcoming when you save, with the same kind, template and supervisor. If reminders are on, we’ll ask how it went the day after.</p>`}
+ function bkH(){const b=cf.bk||{};return `<div class="cfl" id="svbkh">Book your next ${nounOf(cf.sv&&cf.sv.k)} <span class="svopt">(optional)</span></div>`+bkFields(b,cf.sv&&cf.sv.k,bkBase())+`<p class="tag svbkn">It goes in Upcoming when you save, with the same kind, template and supervisor. If reminders are on, we’ll ask how it went the day after.</p>`}
  let bkOwn=null;   /* "Book a date" on the page: the same three fields alone */
  const bkCur=()=>bkOwn?bkOwn.b:(cf?(cf.bk=cf.bk||{}):{});
  const bkRe=foc=>{if(bkOwn){const w=document.getElementById("svbkow");if(w)w.innerHTML=bkOwnH();const f=foc&&document.querySelector(".ifsh "+foc);if(f)try{f.focus({preventScroll:true})}catch(e){}}else redo("svbk",bkH(),foc)};
  window.pzSvBk=n=>{const b=bkCur(),from=bkOwn?today():bkBase();if(n>0){b.d=addD(from,n*7);b.pick=0;bkRe(".svbkd .lnk")}else if(n===0){b.pick=1;b.d="";bkRe("#svbk-d")}else{b.d="";b.pick=0;b.tm="";bkRe(".chipb")}};
- window.pzSvBkD=v=>{const b=bkCur();b.d=DAY.test(v)&&v>today()?v:"";if(v&&!b.d)say("Choose a date after today.");bkRe("#svbk-d")};
+ /* An iPhone reports today's date the moment an empty date box opens, and again at each tap. So a change only keeps the
+    date: redrawing the box, or putting the cursor back in it, closed the calendar and opened it again, on a loop (Oliver,
+    23 Dec 2026). A date that can't be used is said, and cleared, once the box is left */
+ window.pzSvBkD=v=>{const b=bkCur();b.d=DAY.test(v)&&v>today()?v:"";const n=document.getElementById("svbkm");if(n)n.textContent=bkSaid(b,bkOwn?bkOwn.k:cf&&cf.sv&&cf.sv.k,bkOwn?today():bkBase())};
+ window.pzSvBkB=el=>{if(!el.isConnected||!(bkOwn||cf))return;const b=bkCur();if(el.value&&!b.d){const t=el.value===today();el.value="";/* today is only what an iPhone puts there on opening */if(!t)say("Choose a date after today.")}};
  window.pzSvBkT=v=>{const b=bkCur();b.tm=/^\d{2}:\d{2}$/.test(v)?v:"";const n=document.getElementById("svbk-tn");if(n)n.textContent=b.tm?"":"Not set"};
  function book(v,d,tm,m,fw){try{if(typeof pzPlanClean!=="function")return null;const k=v.k||cptn("mentor");
    const p=pzPlanClean({id:"pl_"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),d,t:k,ty:"mentor",m:Math.max(0,Math.round(+m||60)),tm:tm||"",ask:1,eve:0,at:today(),x:{sv:{k:v.k||"",dir:v.dir==="giv"?"giv":"rcv",who:v.who||""},fw:isTpl(fw)?fw:undefined}});
@@ -30248,22 +30254,22 @@ html[data-theme=dark] .pzdmp{box-shadow:0 0 0 1px rgba(255,255,255,.18),0 10px 2
  const openActs=()=>{const o=[];sessions().forEach(e=>acts(e).forEach(a=>o.push([e,a])));return o};
  const plur=(n,a,b)=>n+" "+(n===1?a:b);
  function nextCard(){const pl=plansFor(null,true),p=pl[0],ses=sessions(),nb=SV().br.length,na=openActs().filter(x=>!x[1].dn).length;
-  const card=(t,line,btn,go,extra,dk)=>`<section class="prcard prnx svnx" id="svnx" aria-labelledby="svnxt"><p class="prk">NEXT SESSION</p><h2 class="prnxt" id="svnxt">${E(t)}</h2>${line?`<p class="prnxp">${line}</p>`:""}<button type="button" class="go prgo" id="svnxb"${dk!=null?` data-k="${E(dk)}"`:""} onclick="${go}">${E(btn)}</button>${extra||""}</section>`;
+  const card=(t,line,btn,go,extra,dk)=>`<section class="prcard prnx svnx" id="svnx" aria-labelledby="svnxt"><p class="prk">NEXT ${nounOf(t).toUpperCase()}</p><h2 class="prnxt" id="svnxt">${E(t)}</h2>${line?`<p class="prnxp">${line}</p>`:""}<button type="button" class="go prgo" id="svnxb"${dk!=null?` data-k="${E(dk)}"`:""} onclick="${go}">${E(btn)}</button>${extra||""}</section>`;
   const have=[nb?plur(nb,"thing","things")+" to bring":"",na?plur(na,"action","actions")+" still open":""].filter(Boolean).join(" and ");
-  if(p){const v=(p.x&&p.x.sv)||{};return card(v.k||p.t,`${E(dW(p.d))}${v.who&&v.dir!=="giv"?", with "+E(v.who):""}.${have?" You have "+have+".":""}`,"Start session notes",`pzSvStart('${E(p.id)}')`,`<p class="prsm">Saved to your CPD log too, so it counts towards your hours.</p><button type="button" class="lnk prlnk" onclick="pzSvNew()">Log a different session</button>`)}
-  if(!ses.length)return card("Your first session","Log one to start your record, or add what you want to bring.","Start session notes","pzSvNew()");
+  if(p){const v=(p.x&&p.x.sv)||{};return card(v.k||p.t,`${E(dW(p.d))}${v.who&&v.dir!=="giv"?", with "+E(v.who):""}.${have?" You have "+have+".":""}`,`Start ${nounOf(v.k||p.t)} notes`,`pzSvStart('${E(p.id)}')`,`<p class="prsm">Saved to your CPD log too, so it counts towards your hours.</p><button type="button" class="lnk prlnk" onclick="pzSvNew()">Log a different ${nounOf(v.k||p.t)}</button>`)}
+  if(!ses.length)return card("Your first supervision","Log one to start your record, or add what you want to bring.","Start supervision notes","pzSvNew()");
   const lastR=ses.find(e=>{const v=svOf(e);return !v||v.dir!=="giv"})||ses[0],k=kindOf(lastR),o=svInfo(k)||{},g=SV().gap[svKey(k)],gd=gapDays(k);let half="";
   if(gd&&g!=="none"){const nd=addD(lastR.d,gd);if(nd>=today())half=gapOf(g)?` You’ve chosen ${gapOf(g)[1].toLowerCase()}, so the next is around ${E(dW(nd))}.`:` Your usual gap is about ${svGap(gd)}, so the next is around ${E(dW(nd))}.`}
-  return card(k,"Not booked yet."+half,"Book a date","pzSvBook(this.dataset.k)",`<button type="button" class="lnk prlnk" onclick="pzSvNew()">Log a session now</button>`,k)}
- function bringH(){const st=SV();return `<section class="prsec svbr" aria-labelledby="svbrh"><div class="prsh"><h2 id="svbrh">Bring to my next session</h2></div><div class="prcard prlist" id="svbrc">`+
+  return card(k,"Not booked yet."+half,"Book a date","pzSvBook(this.dataset.k)",`<button type="button" class="lnk prlnk" onclick="pzSvNew()">Log a ${nounOf(k)} now</button>`,k)}
+ function bringH(){const st=SV();return `<section class="prsec svbr" aria-labelledby="svbrh"><div class="prsh"><h2 id="svbrh">Bring to my next supervision</h2></div><div class="prcard prlist" id="svbrc">`+
    `<div class="prgadd"><input id="svbr-t" class="cin" maxlength="200" placeholder="Add something to talk about" aria-label="Add something to talk about" onkeydown="if(event.key==='Enter'){event.preventDefault();pzSvBrAdd()}"><button type="button" class="go" onclick="pzSvBrAdd()">Add</button></div>`+
    st.br.map(b=>`<div class="svbrr"><span>${E(b.t)}</span><button type="button" class="svx" aria-label="Remove: ${E(b.t)}" onclick="pzSvBrX('${b.id}')">${XI}</button></div>`).join("")+`</div><p class="prfoot">Private to you. No patient details.</p></section>`}
  window.pzSvBrAdd=()=>{const i=document.getElementById("svbr-t"),t=txt(i&&i.value,200);if(!t)return;const st=SV();if(st.br.length>=50){say("Up to 50 things on your list.");return}st.br.push({id:rid(),t});save();page();setTimeout(()=>{const n=document.getElementById("svbr-t");if(n)try{n.focus({preventScroll:true})}catch(e){}},0)};
  window.pzSvBrX=id=>{const st=SV();st.br=st.br.filter(b=>b.id!==id);save();page();setTimeout(()=>{const n=document.getElementById("svbr-t");if(n)try{n.focus({preventScroll:true})}catch(e){}},0)};
  function actsH(){const all=openActs(),open=all.filter(x=>!x[1].dn),dn=all.filter(x=>x[1].dn);
-  const r=x=>tickRow(!!x[1].dn,`pzSvAct('${E(x[0].id)}','${x[1].id}')`,x[1].t,"From "+dS(x[0].d)+(x[1].dn?" · done "+dS(x[1].dn):x[1].by?" · by next session":""));
-  return `<section class="prsec svacs" aria-labelledby="svacsh"><div class="prsh"><h2 id="svacsh">Actions</h2><span class="prshs">From your sessions</span></div><div class="prcard prlist">`+
-   (open.length?open.map(r).join(""):`<p class="prempty">Nothing open. Actions you agree in sessions appear here.</p>`)+
+  const r=x=>tickRow(!!x[1].dn,`pzSvAct('${E(x[0].id)}','${x[1].id}')`,x[1].t,"From "+dS(x[0].d)+(x[1].dn?" · done "+dS(x[1].dn):""));
+  return `<section class="prsec svacs" aria-labelledby="svacsh"><div class="prsh"><h2 id="svacsh">Actions</h2><span class="prshs">From your supervisions</span></div><div class="prcard prlist">`+
+   (open.length?open.map(r).join(""):`<p class="prempty">Nothing open. Actions you agree in supervision appear here.</p>`)+
    (dn.length?`<details class="prdn"${doneOpen?" open":""} ontoggle="pzSvDn(this.open)"><summary>${CHV}<span>Completed (${dn.length})</span></summary>${dn.map(r).join("")}<p class="prempty">Tap one to move it back to open.</p></details>`:"")+`</div></section>`}
  window.pzSvDn=o=>{doneOpen=!!o};
  window.pzSvAct=(eid,aid)=>{const e=(S.cpd||[]).find(x=>x&&x.id===eid),a=e&&acts(e).find(x=>x.id===aid);if(!a)return;if(a.dn)delete a.dn;else a.dn=today();save();page();setTimeout(()=>{const b=document.querySelector(`#app [onclick="pzSvAct('${eid}','${aid}')"]`);if(b)try{b.focus({preventScroll:true})}catch(x){}},0)};
@@ -30272,14 +30278,14 @@ html[data-theme=dark] .pzdmp{box-shadow:0 0 0 1px rgba(255,255,255,.18),0 10px 2
   return `<section class="prsec svys" aria-labelledby="svysh"><div class="prsh"><h2 id="svysh">Your supervision</h2></div><div class="prcard prlist">`+K.map((k,i)=>{const o=svInfo(k)||{},l=lastOf(k),p=plansFor(k)[0];
     return `<button type="button" class="prrow svyr" id="svyr${i}" onclick="pzSvGap(${i})"><span><b>${E(k)}</b><small>${E(gapLine(k))}${l?" · last "+E(dS(l.d)):""}${o.due?` · <span class="svdue">due now</span>`:""}</small></span><span class="svrt">${p?E(dS(p.d)):"Not booked"}</span>${CHV}</button>`}).join("")+`</div></section>`}
  function pastH(){const L=sessions();if(!L.length)return "";
-  return `<section class="prsec svps" aria-labelledby="svpsh"><div class="prsh"><h2 id="svpsh">Past sessions</h2>${L.length>4?`<button type="button" class="lnk svall" onclick="pzSvAll()">See all</button>`:""}</div><div class="prcard prlist">`+L.slice(0,4).map(e=>{const v=svOf(e)||{},n=acts(e).filter(a=>!a.dn).length;
+  return `<section class="prsec svps" aria-labelledby="svpsh"><div class="prsh"><h2 id="svpsh">Past supervisions</h2>${L.length>4?`<button type="button" class="lnk svall" onclick="pzSvAll()">See all</button>`:""}</div><div class="prcard prlist">`+L.slice(0,4).map(e=>{const v=svOf(e)||{},n=acts(e).filter(a=>!a.dn).length;
     return `<button type="button" class="prrow" onclick="pzSvOpen('${E(e.id)}')"><span><b>${E(e.t||kindOf(e))}</b><small>${E(dS(e.d))} · ${E(fmtH(e.m||0))}${v.who&&v.dir!=="giv"?" · with "+E(v.who):""}</small></span>${n?`<span class="svrt">${n} open</span>`:""}${CHV}</button>`}).join("")+`</div></section>`}
  function moreH(){const n=SV().tp.length;const row=(id,t,sub,go)=>`<button type="button" class="prrow" id="${id}" onclick="${go}"><span><b>${t}</b><small>${E(sub)}</small></span>${CHV}</button>`;
   return `<section class="prsec svmore" aria-labelledby="svmh"><div class="prsh"><h2 id="svmh">More</h2></div><div class="prcard prlist">`+row("svm-tp","Templates","5 ready made"+(n?", "+n+" of your own":""),"pzSvTpls()")+row("svm-xp","Export my supervision record","PDF, Excel or text","pzSvExport()")+`</div></section>`}
  function figs(){const y=addD(today(),-365),L=sessions().filter(e=>e.d>=y&&e.d<=today()),m=L.reduce((a,e)=>a+(+e.m||0),0),na=openActs().filter(x=>!x[1].dn).length,h=Math.round(m/6)/10;
-  const f=(n,l)=>`<span class="svfg"><b>${n}</b><span>${l}</span></span>`;return `<span class="svfig" role="group" aria-label="Your supervision in figures">${f(L.length,"Sessions, last 12 months")}${f(h,h===1?"Hour":"Hours")}${f(na,na===1?"Action open":"Actions open")}</span>`}
+  const f=(n,l)=>`<span class="svfg"><b>${n}</b><span>${l}</span></span>`;return `<span class="svfig" role="group" aria-label="Your supervision in figures">${f(L.length,L.length===1?"Supervision, last 12 months":"Supervisions, last 12 months")}${f(h,h===1?"Hour":"Hours")}${f(na,na===1?"Action open":"Actions open")}</span>`}
  function page(){const a=A();if(!a)return;reg();SV();
-  const hd=head()+tabs()+bk("pf='home';home();window.scrollTo(0,0)","Portfolio")+`<h1 style="font-size:1.6rem;margin:6px 0 2px">Supervision</h1><p class="tag prhl svhl"><span class="prhlt">Your sessions, and what to bring to the next one. Private to you.</span>${figs()}</p>`;
+  const hd=head()+tabs()+bk("pf='home';home();window.scrollTo(0,0)","Portfolio")+`<h1 style="font-size:1.6rem;margin:6px 0 2px">Supervision</h1><p class="tag prhl svhl"><span class="prhlt">Your supervisions, and what to bring to the next one. Private to you.</span>${figs()}</p>`;
   const last=`<p class="prlast">Not an official record. Keep your employer’s supervision paperwork up to date too.</p>`;
   a.innerHTML=hd+(DK()?`<div class="prw svw"><div class="prwl">${nextCard()}${bringH()}${pastH()}</div><div class="prwr">${actsH()}${yoursH()}${moreH()}${last}</div></div>`:nextCard()+bringH()+actsH()+yoursH()+pastH()+moreH()+last)}
  {const ps=window.portScreen||portScreen;const nps=function(){try{if(pf==="sv"){page();return}}catch(e){console.error("sup page",e)}return ps.apply(this,arguments)};try{portScreen=nps}catch(e){}window.portScreen=nps}
@@ -30305,7 +30311,7 @@ html[data-theme=dark] .pzdmp{box-shadow:0 0 0 1px rgba(255,255,255,.18),0 10px 2
  let gk=null;
  window.pzSvGap=function(i){const k=kinds()[i];if(k==null)return;gk={k,i};const cur=SV().gap[svKey(k)]||"auto",o=svInfo(k)||{};
   const opt=(v,t,sub)=>`<button type="button" class="svrow${cur===v?" on":""}" role="radio" aria-checked="${cur===v}" onclick="pzSvGapSet('${v}')"><span><b>${E(t)}</b>${sub?`<small>${E(sub)}</small>`:""}</span>${cur===v?'<span class="svtk" aria-hidden="true">✓</span>':""}</button>`;
-  infoSheet(`<div class="svsh svgap"><h2>How often</h2><p class="svsm">${E(k)}</p><div class="svcard" role="radiogroup" aria-label="How often for ${E(k)}">${GAPS.map(g=>opt(g[0],g[1])).join("")}</div><div class="svcard" role="radiogroup" aria-label="Or">${opt("auto","Work it out from my sessions",o.auto?"About every "+svGap(o.auto)+" so far":"")}${opt("none","No set gap","It never shows as due")}</div></div>`,"How often")};
+  infoSheet(`<div class="svsh svgap"><h2>How often</h2><p class="svsm">${E(k)}</p><div class="svcard" role="radiogroup" aria-label="How often for ${E(k)}">${GAPS.map(g=>opt(g[0],g[1])).join("")}</div><div class="svcard" role="radiogroup" aria-label="Or">${opt("auto","Work it out from my supervisions",o.auto?"About every "+svGap(o.auto)+" so far":"")}${opt("none","No set gap","It never shows as due")}</div></div>`,"How often")};
  window.pzSvGapSet=v=>{if(!gk)return;const st=SV(),kk=svKey(gk.k);if(v==="auto")delete st.gap[kk];else if(gapOf(v)||v==="none")st.gap[kk]=v;save();document.querySelectorAll(".ifbg").forEach(x=>x.remove());const i=gk.i;gk=null;home();setTimeout(()=>{const b=document.getElementById("svyr"+i);if(b)try{b.focus({preventScroll:true})}catch(e){}},0)};
  /* Book a date, from the page */
  function bkOwnH(){return `<div class="cfl">When is it?</div>`+bkFields(bkOwn.b,bkOwn.k,today())}
@@ -30348,12 +30354,12 @@ html[data-theme=dark] .pzdmp{box-shadow:0 0 0 1px rgba(255,255,255,.18),0 10px 2
   const t={id,n,q,nq};if(te.base==="svr")t.base="svr";const u=txt(te.use,40).toLowerCase();if(u){t.use=u;st.tp.forEach(o=>{if(o.id!==id&&o.use===u)delete o.use});delete st.last[u]}
   if(old)st.tp[st.tp.indexOf(old)]=t;else st.tp.push(t);save();lost.clear();reg();const from=te.from,key="svu_"+id;te=null;document.querySelectorAll(".ifbg").forEach(x=>x.remove());
   if(from==="form"&&cf){pzSvTplSet(key)}else{home();pzSvTpls()}say("Template saved.")};
- window.pzSvTeDel=function(b){if(!te||!te.id)return;if(!b.dataset.arm){b.dataset.arm="1";b.textContent="Yes, delete it";return}const st=SV();st.tp=st.tp.filter(t=>t.id!==te.id);Object.keys(st.last).forEach(k=>{if(st.last[k]==="svu_"+te.id)delete st.last[k]});save();reg();te=null;document.querySelectorAll(".ifbg").forEach(x=>x.remove());home();pzSvTpls();say("Template deleted. Sessions written with it keep their questions.")};
+ window.pzSvTeDel=function(b){if(!te||!te.id)return;if(!b.dataset.arm){b.dataset.arm="1";b.textContent="Yes, delete it";return}const st=SV();st.tp=st.tp.filter(t=>t.id!==te.id);Object.keys(st.last).forEach(k=>{if(st.last[k]==="svu_"+te.id)delete st.last[k]});save();reg();te=null;document.querySelectorAll(".ifbg").forEach(x=>x.remove());home();pzSvTpls();say("Template deleted. Supervisions written with it keep their questions.")};
 
  /* ---------- the row in Your tools (section 1) ---------- */
  function toolRow(){try{const a=A();if(!a||!(tab==="cpd"&&pf==="home")||cf)return;const g=a.querySelector("#pftools");if(!g||g.querySelector("#svtool"))return;
    const p=plansFor(null)[0],rows=[...g.querySelectorAll(":scope>button.opt:not(.pfx)")],after=rows.find(b=>/pf='pre'/.test(b.getAttribute("onclick")||""))||rows[0];
-   const h=`<button class="opt" id="svtool" onclick="pzSvHome()"><div class="row"><b>Supervision<span class="cic">${TOOL}</span></b><span>${p?"Next "+E(dS(p.d)):""}</span></div><small>Sessions, actions and what to bring next time</small>${g.querySelector(".pzch")?`<span class="pzch" aria-hidden="true">${CHV}</span>`:""}</button>`;
+   const h=`<button class="opt" id="svtool" onclick="pzSvHome()"><div class="row"><b><span class="cic">${TOOL.replace('width="18" height="18"','width="16" height="16" class="cico"')}</span>Supervision</b><span>${p?"Next "+E(dS(p.d)):""}</span></div><small style="color:var(--mute)">Supervisions, actions and what to bring next time</small>${g.querySelector(".pzch")?`<span class="pzch" aria-hidden="true">${CHV}</span>`:""}</button>`;
    if(after)after.insertAdjacentHTML("afterend",h);else g.insertAdjacentHTML("afterbegin",h)}catch(e){console.error("sup tool",e)}}
 
  /* ---------- wiring: before and after every redraw; back to the page after a session started from it ---------- */
@@ -30381,18 +30387,17 @@ html[data-theme=dark] .pzdmp{box-shadow:0 0 0 1px rgba(255,255,255,.18),0 10px 2
 #app .svhint{margin:2px 0 4px}
 #app .svheld{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:var(--soft,#f1f4f9);font-size:.9375rem;line-height:1.45}#app .svheld p{margin:0 0 4px}#app .svheld .lnk{min-height:44px;font-weight:600;padding:0}
 #app .svx2{margin:0}
+html.clin body #app .svw .prsh.pzct.pzcp{margin:0!important;padding:18px 16px 6px!important}
+#app .svnx .prsm{max-width:none!important}
 #app .svac{margin:18px 0 0}#app .svac>.cfl{margin:0 0 8px}
 #app .svacr{display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:center}#app .svacr>.ock{min-width:0;margin:0;border:0;border-radius:0;box-shadow:none;background:none}
-#app .svacr>.svbyb{grid-column:1;justify-self:start;margin:-4px 0 10px 54px}
-#app .svbyb{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--mute);font-size:.8125rem;font-weight:600;cursor:pointer}
-#app .svbyb.on{background:var(--tint,#eaf1ff);border-color:transparent;color:var(--blue2,#1458d6)}
 #app .svbk{margin:22px 0 0}#app .svbk .chipw{margin-top:8px}#app .svopt{font-weight:500;color:var(--mute)}
 #app .svbkd,.ifsh .svbkd{display:flex;align-items:center;gap:14px;margin:8px 0 0;font-size:1.0625rem}#app .svbkd .lnk,.ifsh .svbkd .lnk{min-height:44px;font-weight:600}
 #app .svbl,.ifsh .svbl{margin-top:12px}#app .svbkn{margin:8px 0 0}
 #app #svbk-d,#app #svbk-t,.ifsh #svbk-d,.ifsh #svbk-t{max-width:220px}
 #app .svrp{margin-top:8px}#app .svrp2{padding-left:30px}
 #app .svlo{margin:16px 0 0}
-#app #svtool .cic svg{width:18px;height:18px}
+
 .ifsh .svsh h2{margin:6px 0 6px;font-size:1.375rem;font-weight:700;letter-spacing:-.01em}.ifsh .svsh h3{margin:18px 4px 8px;font-size:.8125rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .ifsh .svsh p{margin:8px 0;line-height:1.5}.ifsh .svsm{color:var(--mute);font-size:.9375rem}
 .ifsh .svcard{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:0 0 12px;background:var(--card)}
@@ -30413,8 +30418,8 @@ html[data-theme=dark] .pzdmp{box-shadow:0 0 0 1px rgba(255,255,255,.18),0 10px 2
 .svaskc{background:var(--card,#fff);color:var(--ink);border-radius:20px;padding:22px;max-width:420px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .svaskc h2{margin:0 0 8px;font-size:1.25rem}.svaskc p{margin:0 0 16px;color:var(--mute);line-height:1.5}.svaskc .go{width:100%;margin:0 0 10px}.svaskc .opt{width:100%;text-align:center;margin:0;border-color:var(--bad,#b42318);color:var(--bad,#b42318)}
 html[data-theme="dark"] #app .svall,html[data-theme="dark"] .ifsh .svaddr b{color:#5ca3ff}
-html.clin:not([data-theme="light"]) #app .svall,html.clin:not([data-theme="light"]) .ifsh .svaddr b{color:#5ca3ff}
-html[data-theme="dark"] #app .svdue{color:#f5b955}html.clin:not([data-theme="light"]) #app .svdue{color:#f5b955}
+@media (prefers-color-scheme:dark){html.clin:not([data-theme="light"]) #app .svall,html.clin:not([data-theme="light"]) .ifsh .svaddr b{color:#5ca3ff}}
+html[data-theme="dark"] #app .svdue{color:#f5b955}@media (prefers-color-scheme:dark){html.clin:not([data-theme="light"]) #app .svdue{color:#f5b955}}
 `;document.head.appendChild(st);
 })();
 
@@ -30480,14 +30485,14 @@ html[data-theme="dark"] #app .svdue{color:#f5b955}html.clin:not([data-theme="lig
    conf:lines(e,"copy"),foot:"Made with Phyzly. Not an official record."}}
  function asText(e,inc){const P=parts(e,inc),o=[P.title];if(P.name||P.job)o.push([P.name,P.job].filter(Boolean).join(" · "));o.push([P.date,P.time,P.type].filter(Boolean).join(" · "),"");
   P.qa.forEach(x=>{o.push(x.q,x.t,"")});
-  if(P.ac.length||P.old){o.push(ACTQ);if(P.old)o.push(P.old);P.ac.forEach(a=>o.push((a.dn?"[x] ":"[ ] ")+a.t+(a.by&&!a.dn?" (by next session)":"")));o.push("")}
+  if(P.ac.length||P.old){o.push(ACTQ);if(P.old)o.push(P.old);P.ac.forEach(a=>o.push((a.dn?"[x] ":"[ ] ")+a.t));o.push("")}
   if(P.bl.length){o.push("Covered from your list");P.bl.forEach(t=>o.push("- "+t));o.push("")}
   if(P.tags.length)o.push("Tags: "+P.tags.join(", "));if(P.ev)o.push("Evidence: "+P.ev);if(P.tags.length||P.ev)o.push("");
   if(P.conf.length){P.conf.forEach(c=>o.push(c));o.push("")}o.push(P.foot);return o.join("\n").replace(/\n{3,}/g,"\n\n")}
  const rtv=(e,k,t)=>{try{if(k&&window.pzRtView){const h=window.pzRtView(e,k);if(h)return `<div class="pzrtv shp">${h}</div>`}}catch(x){}return String(t).split(/\n{2,}/).map(p=>`<p class="shp">${E(p).replace(/\n/g,"<br>")}</p>`).join("")};
  /* the body of an entry as HTML: live (tick boxes that work) on the open entry, plain in the preview */
  function bodyH(e,inc,live){const P=parts(e,inc,live);let h=P.qa.map(x=>`<p class="shq">${E(x.q)}</p>${rtv(e,x.k,x.t)}`).join("");
-  if(P.ac.length||P.old)h+=`<p class="shq">${ACTQ}</p>`+(P.old?rtv(e,"",P.old):"")+`<div class="shacs">`+P.ac.map(a=>live?`<button type="button" class="shac${a.dn?" on":""}" role="checkbox" aria-checked="${!!a.dn}" onclick="pzShAct('${E(e.id)}','${E(a.id)}')"><i aria-hidden="true">${a.dn?"✓":""}</i><span>${E(a.t)}${a.by&&!a.dn?`<small>By next session</small>`:""}</span></button>`:`<div class="shac${a.dn?" on":""}"><i aria-hidden="true">${a.dn?"✓":""}</i><span>${E(a.t)}${a.by&&!a.dn?`<small>By next session</small>`:""}</span></div>`).join("")+`</div>`;
+  if(P.ac.length||P.old)h+=`<p class="shq">${ACTQ}</p>`+(P.old?rtv(e,"",P.old):"")+`<div class="shacs">`+P.ac.map(a=>live?`<button type="button" class="shac${a.dn?" on":""}" role="checkbox" aria-checked="${!!a.dn}" onclick="pzShAct('${E(e.id)}','${E(a.id)}')"><i aria-hidden="true">${a.dn?"✓":""}</i><span>${E(a.t)}</span></button>`:`<div class="shac${a.dn?" on":""}"><i aria-hidden="true">${a.dn?"✓":""}</i><span>${E(a.t)}</span></div>`).join("")+`</div>`;
   if(P.bl.length)h+=`<p class="shq">Covered from your list</p><ul class="shbl">${P.bl.map(t=>`<li>${E(t)}</li>`).join("")}</ul>`;
   return {P,h}}
  window.pzShAct=(eid,aid)=>{const e=byId(eid),a=e&&acts(e).find(x=>x.id===aid);if(!a)return;if(a.dn)delete a.dn;else a.dn=isoD(new Date());save();if(DK()){deskFix(true)}else{home()}setTimeout(()=>{const b=document.querySelector(`#app [onclick="pzShAct('${eid}','${aid}')"]`);if(b)try{b.focus({preventScroll:true})}catch(x){}},0)};
@@ -30629,7 +30634,7 @@ html[data-theme="dark"] #app .svdue{color:#f5b955}html.clin:not([data-theme="lig
     const body=(k,t)=>{let h="";try{h=k&&window.pzRt&&pzRt.richOf?pzRt.richOf(e,k):""}catch(x){}if(h&&window.pzRtPdf){try{window.pzRtPdf(L,h,{sz:10.5,gap:9});return}catch(x){}}L.text(t,{sz:10.5,gap:9})};
     P.qa.forEach(x=>{L.need(34);L.text(x.q,{sz:9,w:"bold",c:L.mute,gap:1});body(x.k,x.t)});
     if(P.ac.length||P.old){L.need(34);L.text(ACTQ,{sz:9,w:"bold",c:L.mute,gap:2});if(P.old)L.text(P.old,{sz:10.5,gap:5});
-     P.ac.forEach(a=>{const ln=L.lines(a.t+(a.by&&!a.dn?" (by next session)":""),10.5,"normal",L.CW-18);L.need(ln.length*15+4);const y=L.y+2;doc.setDrawColor(...L.mute);doc.setLineWidth(0.9);doc.roundedRect(L.M,y,9.500,9.500,1.500,1.500,"S");if(a.dn){doc.setDrawColor(...L.ink);doc.setLineWidth(1.3);doc.line(L.M+2.200,y+5,L.M+4.200,y+7.200);doc.line(L.M+4.200,y+7.200,L.M+7.600,y+2.600)}L.text(a.t+(a.by&&!a.dn?" (by next session)":""),{sz:10.5,x:L.M+18,gap:3})});L.y+=6}
+     P.ac.forEach(a=>{const ln=L.lines(a.t,10.5,"normal",L.CW-18);L.need(ln.length*15+4);const y=L.y+2;doc.setDrawColor(...L.mute);doc.setLineWidth(0.9);doc.roundedRect(L.M,y,9.500,9.500,1.500,1.500,"S");if(a.dn){doc.setDrawColor(...L.ink);doc.setLineWidth(1.3);doc.line(L.M+2.200,y+5,L.M+4.200,y+7.200);doc.line(L.M+4.200,y+7.200,L.M+7.600,y+2.600)}L.text(a.t,{sz:10.5,x:L.M+18,gap:3})});L.y+=6}
     if(P.bl.length){L.need(34);L.text("Covered from your list",{sz:9,w:"bold",c:L.mute,gap:1});P.bl.forEach(t=>L.text("•  "+t,{sz:10.5,gap:1}));L.y+=8}
     if(P.tags.length)L.text("Tags: "+P.tags.join(", "),{sz:9.5,c:L.mute,gap:2});if(P.ev)L.text("Evidence: "+P.ev,{sz:9.5,c:L.mute,gap:2});
     if(P.conf.length){L.y+=8;L.need(40);L.rule();L.y+=10;P.conf.forEach((c,i)=>L.text(c,{sz:i?9.5:10.5,w:i?"normal":"bold",c:i?L.mute:L.ink,gap:2}))}
@@ -30699,7 +30704,7 @@ html[data-theme="dark"] #app .svdue{color:#f5b955}html.clin:not([data-theme="lig
 .shask{position:fixed;inset:0;z-index:10050;background:rgba(8,16,36,.55);display:flex;align-items:center;justify-content:center;padding:20px}
 .shaskc{background:var(--card,#fff);color:var(--ink);border-radius:20px;padding:22px;max-width:420px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .shaskc h2{margin:0 0 8px;font-size:1.25rem}.shaskc p{margin:0 0 16px;color:var(--mute);line-height:1.5}.shaskc .go{width:100%;margin:0 0 10px}.shaskc .opt{width:100%;text-align:center;margin:0}
-html[data-theme="dark"] .shsi{background:rgba(92,163,255,.16);color:#8fbfff}html.clin:not([data-theme="light"]) .shsi{background:rgba(92,163,255,.16);color:#8fbfff}
+html[data-theme="dark"] .shsi{background:rgba(92,163,255,.16);color:#8fbfff}@media (prefers-color-scheme:dark){html.clin:not([data-theme="light"]) .shsi{background:rgba(92,163,255,.16);color:#8fbfff}}
 `;document.head.appendChild(st);
  window.pzSh={flagsOf,flagH,fixIn,parts,asText,fields,fileName,state:()=>sh,ask,from:f=>{rvFrom=f||null},deskFix:()=>deskFix(true),open:id=>{rv=id},rv:()=>rv,closeAll,copyText,withLine,rtv,IC};
 })();
@@ -30764,4 +30769,12 @@ html[data-theme="dark"] .shsi{background:rgba(92,163,255,.16);color:#8fbfff}html
    The scale itself is window.PZ_SCALE (patches/patch553a.py, so the Claude version has it too). Loaded last, this
    appends it once more at the end, so it wins over the Portfolio layers' older one-off heading sizes. */
 (function(){try{if(!window.PZ_SCALE)return;const st=document.createElement("style");st.id="v596scale";st.textContent=window.PZ_SCALE;document.head.appendChild(st)}catch(e){}})();
+
+/* ===================== v642b: the first page shown is the finished one (Oliver, 23 Dec 2026) =====================
+   While this file loads, the app draws the Portfolio page before the layers that make today's page (Upcoming, Insights,
+   the order of Your tools, Supervision, Your lists) are in place. The next draw came only when the account had answered,
+   so on a phone the old page could show for seconds, and change under someone already scrolling. This draws it once more
+   at the very end of the file, before the browser has shown anything. Only when that page is what was drawn: signing in,
+   setting up and links that open somewhere else are left alone. Keep it the last thing in the build. */
+(function(){try{if(typeof tab!=="undefined"&&tab==="cpd"&&pf==="home"&&!cf&&document.querySelector("#app #pftools"))home()}catch(e){console.error("first",e)}})();
 
