@@ -24292,7 +24292,7 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
  try{if(typeof cpdScreen==="function"){const c0=cpdScreen;cpdScreen=function(){const r=c0.apply(this,arguments);try{if(V&&inPanel())draw(false);deco()}catch(e){}return r}}}catch(e){}
  /* opening an entry on the left while a recording or text is in progress: ask first */
  try{if(typeof pzOpen==="function"){const o0=pzOpen;window.pzOpen=function(){if(V&&inPanel()&&busyWith()){const a=arguments;ask("Leave Talk it through?","What you've recorded or written here will be lost.","Leave","Stay",()=>{recKill();V=null;o0.apply(window,a)});return}if(V&&inPanel()){V=null}return o0.apply(this,arguments)}}}catch(e){}
- const busyWith=()=>!!(V&&(V.st==="rec"||V.st==="work"||V.text||V.typed||REC));
+ const busyWith=()=>!!(V&&(V.st==="rec"||V.st==="work"||V.blob||V.text||V.typed||REC));
  /* computer: leaving the CPD log some other way (the sidebar, the back link, Add entry, Add a photo) while something is
     recorded or written: ask first, as opening an entry does */
  const LEAVE="#nav button,#nav a,.bkl,.phb,.pzvbtn,[onclick*='navGo'],[onclick*='pzlGo'],[onclick*='cpdNew'],[onclick*='cpdEdit'],[onclick*='openSub'],[onclick*='pzCapIntro'],[onclick*='pzDrOpen'],[onclick*='pzDrLook'],[onclick*='pzDrHere'],[onclick*='home(']";
@@ -24385,19 +24385,40 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
   V.err="";if(V.more){mergeMore(t);return}V.text=t;V.orig=null;V.secs=0;startCheck()};
 
  /* ---------- recording ---------- */
+ const MIC={audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}};
+ function mkRec(stream,want){const types=(want?[want]:[]).concat(["audio/webm;codecs=opus","audio/mp4","audio/ogg;codecs=opus","audio/webm","audio/aac"]),mime=types.find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}})||"";
+  try{const mr=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:32000}:undefined);mr.pzMime=mime;mr.ondataavailable=e=>{if(e.data&&e.data.size&&REC&&REC.mr===mr)REC.chunks.push(e.data)};return mr}catch(e){return null}}
+ function meter(stream){const R=REC;try{if(R.ac)R.ac.close()}catch(e){}R.ac=R.an=null;try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){const ac=new AC(),src=ac.createMediaStreamSource(stream),an=ac.createAnalyser();an.fftSize=1024;src.connect(an);R.ac=ac;R.an=an}}catch(e){}}
+ /* the microphone taken away (a call on an iPhone): carry on with what's recorded; muted for a moment: pause */
+ function wire(stream){stream.getTracks().forEach(t=>{t.addEventListener("ended",()=>{if(REC&&REC.stream===stream&&!REC.fin&&!REC.hold&&!REC.swap&&!REC.mut){if(secs()>=1){if(V&&V.ses)hold("mic");else finish()}else{recKill();if(V){V.st="intro";V.err="The recording stopped. Try again.";draw()}}}});t.addEventListener("mute",()=>{if(REC&&REC.stream===stream&&REC.run)recPause(true)});t.addEventListener("unmute",()=>{if(REC&&REC.stream===stream&&REC.mut&&!REC.swap){REC.mut=false;if(V&&V.st==="rec"&&!V.cx)draw(false);say("The microphone is back. Tap Resume to carry on.")}})})}
+ /* after an answered call an iPhone never gives the old microphone back (Oliver's iPhone, 25 Dec 2026): Resume asks for it
+    afresh. What was recorded before is kept as a piece of its own, and the rest goes into a new one. If the phone still
+    won't give it, the recording stays paused and says why. */
+ const stopS=s=>{try{s&&s.getTracks().forEach(t=>t.stop())}catch(e){}};
+ const within=(p,ms,late)=>new Promise(res=>{let d=false;const t=setTimeout(()=>{d=true;res(null)},ms);p.then(x=>{if(d){late&&late(x);return}clearTimeout(t);res(x)},()=>{if(!d){clearTimeout(t);res(null)}})});
+ const micGone=()=>!!(REC&&(micOff()||REC.mr.state==="inactive"||!REC.stream.getAudioTracks().some(t=>t.readyState==="live")));
+ function closePart(R){const b=R.chunks.length?new Blob(R.chunks,{type:R.mime}):null,n=Math.floor((R.acc-R.pacc)/1000);R.chunks=[];R.pacc=R.acc;if(b&&b.size)R.parts.push({blob:b,secs:Math.max(1,n)})}
+ async function remic(){const R=REC,v=V;if(!R||R.swap)return;R.swap=true;R.mut=false;draw(false);
+  const mine=()=>REC===R&&V===v&&!R.fin&&!R.hold,away=()=>v.cx||document.hidden||!!R.later||v.st!=="rec";let s=null,mr=null,ok=false;
+  try{s=await within(navigator.mediaDevices.getUserMedia(MIC),20000,stopS);const t=s&&s.getAudioTracks()[0];
+   if(t&&t.muted)await within(new Promise(r=>t.addEventListener("unmute",()=>r(1),{once:true})),1500);
+   ok=!!(t&&!t.muted&&t.readyState==="live");if(ok&&mine()&&!away()){mr=mkRec(s,R.mime);R.closing=!!mr;
+    if(mr&&R.mr.state!=="inactive")await within(new Promise(r=>{R.mr.addEventListener("stop",()=>r(1),{once:true});try{R.mr.stop()}catch(e){r(1)}}),1500)}}catch(e){ok=false}
+  const end=()=>{R.swap=R.closing=false;if(mine()&&R.later){const a=R.later;R.later=null;pzVoiceDone(a.anyway);return true}return false};
+  if(!mine()){stopS(s);R.swap=R.closing=false;return}
+  if(!ok||!mr||away()){const gone=away();stopS(s);if(end())return;if(!gone){R.mut=true;draw("#pzvc .pzvpz");say(MUTED)}else if(v.st==="rec"&&!v.cx)draw(false);return}
+  const old=R.stream;closePart(R);R.stream=s;R.mr=mr;R.mime=mr.mimeType||mr.pzMime||R.mime;stopS(old);
+  try{mr.start(1000)}catch(e){stopS(s);R.swap=R.closing=false;R.mut=true;draw("#pzvc .pzvpz");say(MUTED);return}
+  R.t0=Date.now();R.run=true;meter(s);wire(s);R.swap=R.closing=false;wake(true);draw("#pzvc .pzvpz");tick();say("Recording")}
  window.pzVoiceRec=async function(more){if(!V)return;V.err="";if(!more)V.route="rec";
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)){V.st="nomic";V.why="This browser can’t record audio. You can type or dictate it instead.";draw();return}
-  let stream=null;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}})}
+  let stream=null;try{stream=await navigator.mediaDevices.getUserMedia(MIC)}
   catch(e){V.st="nomic";V.why=e&&(e.name==="NotAllowedError"||e.name==="SecurityError")?"Phyzly can’t use the microphone. You can allow it in your browser’s settings, or type or dictate it instead.":"The microphone couldn’t be started. You can type or dictate it instead.";draw();return}
   if(!V){stream.getTracks().forEach(t=>t.stop());return}
-  const types=["audio/webm;codecs=opus","audio/mp4","audio/ogg;codecs=opus","audio/webm","audio/aac"],mime=types.find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}})||"";
-  let mr=null;try{mr=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:32000}:undefined)}catch(e){stream.getTracks().forEach(t=>t.stop());V.st="nomic";V.why="Recording isn’t supported here. You can type or dictate it instead.";draw();return}
-  REC={stream,mr,mime:mr.mimeType||mime||"audio/webm",chunks:[],acc:0,t0:Date.now(),run:true,warned:false,stuck:0,raf:0,lock:null,ac:null,an:null,more:!!more};
-  mr.ondataavailable=e=>{if(e.data&&e.data.size&&REC&&REC.mr===mr)REC.chunks.push(e.data)};
+  const mr=mkRec(stream,"");if(!mr){stream.getTracks().forEach(t=>t.stop());V.st="nomic";V.why="Recording isn’t supported here. You can type or dictate it instead.";draw();return}
+  REC={stream,mr,mime:mr.mimeType||mr.pzMime||"audio/webm",chunks:[],parts:[],pacc:0,acc:0,t0:Date.now(),run:true,warned:false,stuck:0,raf:0,lock:null,ac:null,an:null,more:!!more};
   try{mr.start(1000)}catch(e){recKill();V.st="nomic";V.why="Recording couldn’t start. You can type or dictate it instead.";draw();return}
-  try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){const ac=new AC(),src=ac.createMediaStreamSource(stream),an=ac.createAnalyser();an.fftSize=1024;src.connect(an);REC.ac=ac;REC.an=an}}catch(e){}
-  /* the microphone taken away (a call on an iPhone): carry on with what's recorded; muted for a moment: pause */
-  stream.getTracks().forEach(t=>{t.addEventListener("ended",()=>{if(REC&&REC.stream===stream&&!REC.fin&&!REC.hold){if(secs()>=1){if(V&&V.ses)hold("mic");else finish()}else{recKill();if(V){V.st="intro";V.err="The recording stopped. Try again.";draw()}}}});t.addEventListener("mute",()=>{if(REC&&REC.stream===stream&&REC.run)recPause(true)});t.addEventListener("unmute",()=>{if(REC&&REC.stream===stream&&REC.mut){REC.mut=false;if(V&&V.st==="rec"&&!V.cx)draw(false);say("The microphone is back. Tap Resume to carry on.")}})});
+  meter(stream);wire(stream);
   wake(true);V.st="rec";V.more=!!more;draw("#pzvdone");tick();say("Recording")};
  const secs=()=>REC?Math.floor((REC.acc+(REC.run?Date.now()-REC.t0:0))/1000):0;
  const clk=n=>Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
@@ -24407,7 +24428,7 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
    `<div class="pzvsc pzvrec"><h2 id="pzvch" class="pzvsr">Recording</h2><p class="pzvst${held?" pzvheld":""}" id="pzvst">${IC.dot}<span>${held?"Stopped":run?"Recording":"Paused"}</span></p><p class="pzvclk" id="pzvclk" aria-hidden="true">${clk(n)}</p>`+
    `<div class="pzvwave" aria-hidden="true">${RM()?`<span class="pzvlvl"><i id="pzvlvl"></i></span>`:`<canvas id="pzvcan" width="560" height="120"></canvas>`}</div>`+
    (held?`<p class="pzvhint pzvheldp" role="status">${REC.hold==="limit"?"That’s the 10 minutes.":"The recording has stopped."} Tap Done to use it, or Discard.</p><p class="pzvwarn" id="pzvwarn"></p>`
-    :`<p class="pzvhint">Take your time. Pause whenever you need to think.</p><p class="pzvwarn" id="pzvwarn">${REC&&REC.mut?MUTED:n>=WARNS?"1 minute left":""}</p>`)+
+    :`<p class="pzvhint">Take your time. Pause whenever you need to think.</p><p class="pzvwarn" id="pzvwarn">${REC&&REC.swap?"Getting the microphone back…":REC&&REC.mut?MUTED:n>=WARNS?"1 minute left":""}</p>`)+
    (se?`<div class="pzvstuck pzvsc2">${nl.length?`<p class="pzvsk">From your list</p><ul class="pzvsl">${nl.slice(0,8).map(x=>`<li>${E2(x.t)}</li>`).join("")}</ul>`:""}<p class="pzvsk">Your template</p><ul class="pzvsl">${se.q.map(x=>`<li>${E2(x[1])}</li>`).join("")}<li>${ACTQ}</li></ul></div>`
     :`<div class="pzvstuck"><p class="pzvsk">If you get stuck</p><p class="pzvsq" id="pzvsq">${E2(STUCK[(REC?REC.stuck:0)%STUCK.length])}</p></div>`)+
    (tog?`<p class="pzvnn">${IC.shield}<span><b>Don’t use names</b>, for patients or colleagues.</span></p>`:`<p class="pzvnn">${IC.shield}<span><b>Don’t use names</b> or anything that could identify a patient. Say “the patient”.</span></p>`)+
@@ -24435,24 +24456,24 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
   x.clearRect(0,0,W,H);x.fillStyle=getComputedStyle(c).color||"#fff";REC.hist.forEach((v,i)=>{const h=Math.max(6,v*H*.95);x.beginPath();const X=i*(bw+gap),Y=(H-h)/2;if(x.roundRect)x.roundRect(X,Y,bw,h,2);else x.rect(X,Y,bw,h);x.fill()})}
  async function wake(on){try{if(on&&navigator.wakeLock&&REC&&(!REC.lock||REC.lock.released)){REC.lock=await navigator.wakeLock.request("screen")}else if(!on&&REC&&REC.lock){await REC.lock.release();REC.lock=null}}catch(e){}}
  function recPause(auto){if(!REC||!REC.run||REC.hold)return;REC.acc+=Date.now()-REC.t0;REC.run=false;try{REC.mr.pause()}catch(e){}if(V&&V.st==="rec"){draw(false);const b=document.querySelector("#pzvc .pzvpz");if(b&&!auto)try{b.focus({preventScroll:true})}catch(e){}}say("Paused")}
- const MUTED="Your phone is still using the microphone, so nothing would be recorded. Finish your call and tap Resume again, or tap Done to use what you have.";
+ const MUTED="Something else is using the microphone, such as a call, so nothing would be recorded. Tap Resume again when it’s free, or tap Done to use what you have.";
  const micOff=()=>!!(REC&&REC.stream&&REC.stream.getAudioTracks().some(t=>t.muted));
  window.pzVoicePause=()=>recPause(false);
  window.pzVoiceResume=function(){if(!REC)return;if(REC.hold){if(V.st==="short")V.st="rec";draw("#pzvdone");return}if(V.st==="short")V.st="rec";
   /* the phone still has the microphone (a call, seen on Oliver's iPhone, 24 Dec 2026): stay paused and say so, rather than run the clock over silence */
-  if(!REC.run&&REC.mr.state!=="inactive"&&micOff()){REC.mut=true;draw("#pzvc .pzvpz");say(MUTED);return}REC.mut=false;
-  if(!REC.run){if(REC.mr.state==="inactive"){if(V.ses){hold("mic");return}finish();return}REC.t0=Date.now();REC.run=true;try{REC.mr.resume()}catch(e){}wake(true)}draw("#pzvc .pzvpz");tick();say("Recording")};
+  if(!REC.run&&micGone()){remic();return}REC.mut=false;
+  if(!REC.run){try{if(REC.ac&&REC.ac.state!=="running")REC.ac.resume().catch(()=>{})}catch(e){}REC.t0=Date.now();REC.run=true;try{REC.mr.resume()}catch(e){}wake(true)}draw("#pzvc .pzvpz");tick();say("Recording")};
  /* a call coming in, or the app going to the background: pause and keep what's recorded */
  document.addEventListener("visibilitychange",()=>{if(document.hidden&&REC&&REC.run)recPause(true)});
  window.pzVoiceCancel=function(){if(!V)return;if(!REC||secs()<1){recKill();if(V.more){V.st="draft";V.more=false;draw();return}V.st="intro";draw();return}recPause(true);V.cx=true;draw()};
  window.pzVoiceCancelNo=()=>{if(!V)return;V.cx=false;if(REC&&REC.hold){draw("#pzvdone");return}pzVoiceResume()};
  window.pzVoiceCancelYes=()=>{if(!V)return;V.cx=false;const more=V.more;recKill();if(more){V.more=false;V.st="draft";draw();return}V.st="intro";draw();say("Recording discarded")};
- window.pzVoiceDone=function(anyway){if(!REC)return;if(!anyway&&!REC.hold&&secs()<MINS){recPause(true);V.st="short";draw();return}finish()};
+ window.pzVoiceDone=function(anyway){if(!REC)return;if(REC.closing){REC.later={anyway:!!anyway};return}if(!anyway&&!REC.hold&&secs()<MINS){recPause(true);V.st="short";draw();return}finish()};
  function finish(){if(!REC||REC.fin)return;const R=REC;R.fin=true;if(R.run){R.acc+=Date.now()-R.t0;R.run=false}const n=Math.floor(R.acc/1000);
-  const go=()=>{const blob=new Blob(R.chunks,{type:R.mime});recKill();if(!V)return;V.blob=blob;V.secs=(V.more?(V.secs||0):0)+n;V.segSecs=n;V.st="work";V.wk=0;draw(false);transcribe()};
+  const go=()=>{let P;if(R.parts.length){closePart(R);P=R.parts}else P=[{blob:new Blob(R.chunks,{type:R.mime}),secs:n}];recKill();if(!V)return;V.blob=P[0].blob;V.segSecs=P[0].secs;V.rest=P.slice(1);V.got="";V.secs=(V.more?(V.secs||0):0)+n;V.st="work";V.wk=0;draw(false);transcribe()};
   try{if(R.mr.state!=="inactive"){R.mr.addEventListener("stop",go,{once:true});R.mr.stop()}else go()}catch(e){go()}}
  /* everything to do with the microphone stops, and the recording goes */
- function recKill(){if(TXA){try{TXA.abort()}catch(e){}TXA=null}const R=REC;REC=null;if(!R)return;try{cancelAnimationFrame(R.raf)}catch(e){}try{if(R.mr&&R.mr.state!=="inactive")R.mr.stop()}catch(e){}try{R.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{if(R.ac)R.ac.close()}catch(e){}try{if(R.lock)R.lock.release()}catch(e){}R.chunks=[]}
+ function recKill(){if(TXA){try{TXA.abort()}catch(e){}TXA=null}const R=REC;REC=null;if(!R)return;try{cancelAnimationFrame(R.raf)}catch(e){}try{if(R.mr&&R.mr.state!=="inactive")R.mr.stop()}catch(e){}try{R.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{if(R.ac)R.ac.close()}catch(e){}try{if(R.lock)R.lock.release()}catch(e){}R.chunks=[];R.parts=[]}
 
  /* ---------- writing it out ---------- */
  /* the speech-to-text request: the audio goes to the "voice" server function (backend/functions/voice), which passes it
@@ -24472,12 +24493,16 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
    (V.wk>=3?`<p class="pzvkept" role="status">Only the words are kept. Nobody can listen back to your recording, including you.</p>`:"")+`</div>`}
  function failH(){return top("","","Talk it through")+`<div class="pzvsc"><h2 id="pzvch">We couldn’t write that out. Try again?</h2><p class="pzvlead">Your recording is still on this device. It goes if you leave.</p></div><div class="pzvbar"><div class="pzvrow2"><button type="button" class="opt" onclick="pzVoiceDrop()">Leave</button><button type="button" class="go" data-f onclick="pzVoiceRetry()">Try again</button></div><button type="button" class="lnk pzvalt" onclick="pzVoiceDrop(1)">Type or dictate it instead</button></div>`}
  window.pzVoiceRetry=()=>{if(!V||!V.blob)return;V.st="work";V.wk=0;draw(false);transcribe()};
- window.pzVoiceDrop=type=>{if(!V)return;V.blob=null;if(type){V.route="type";V.st="type";draw("#pzvtx");return}if(V.more){V.more=false;V.st="draft";draw();return}close()};
- async function transcribe(){const v=V;let res=null;const ac=window.AbortController?new AbortController():null;TXA=ac;try{res=await window.pzVoiceTx(v.blob,ac&&ac.signal);if(TXA===ac)TXA=null}catch(e){if(TXA===ac)TXA=null;if(V!==v||(e&&e.code==="aborted"))return;
+ window.pzVoiceDrop=type=>{if(!V)return;V.blob=null;V.rest=[];V.got="";if(type){V.route="type";V.st="type";draw("#pzvtx");return}if(V.more){V.more=false;V.st="draft";draw();return}close()};
+ async function transcribe(){const v=V;let res=null,cut=false;for(;;){const ac=window.AbortController?new AbortController():null;TXA=ac;try{res=await window.pzVoiceTx(v.blob,ac&&ac.signal);if(TXA===ac)TXA=null}catch(e){if(TXA===ac)TXA=null;if(V!==v||(e&&e.code==="aborted"))return;
    if(e&&e.code==="consent"){if(VS)VS.arec=0;v.next="tx";v.st="agree";v.ack=false;v.err="";draw();return}
-   if(e&&(e.code==="free"||e.code==="day"||e.code==="off")){v.blob=null;v.st=v.more?"draft":"intro";v.more=false;v.err=e.code==="free"?"You’ve used your free goes of Talk it through.":e.code==="day"?"That’s as many recordings as can be written out today. You can type or dictate it instead.":"Talk it through isn’t available just now.";draw();say(v.err);return}
-   v.st="fail";draw();say("We couldn’t write that out.");return}
-  if(V!==v)return;const text=String(res.text||"").replace(/\s+/g," ").trim();
+   if(e&&v.got&&(e.code==="free"||e.code==="day"||e.code==="off")){v.rest=[];res={text:""};cut=true}
+   else if(e&&(e.code==="free"||e.code==="day"||e.code==="off")){v.blob=null;v.rest=[];v.st=v.more?"draft":"intro";v.more=false;v.err=e.code==="free"?"You’ve used your free goes of Talk it through.":e.code==="day"?"That’s as many recordings as can be written out today. You can type or dictate it instead.":"Talk it through isn’t available just now.";draw();say(v.err);return}
+   else{v.st="fail";draw();say("We couldn’t write that out.");return}}
+   if(V!==v)return;v.got=((v.got||"")+" "+String(res.text||"")).replace(/\s+/g," ").trim();
+   /* a recording with a call in the middle has a piece for each side of it: written out one after the other */
+   if(v.rest&&v.rest.length){const p=v.rest.shift();v.blob=p.blob;v.segSecs=p.secs;continue}break}
+  const text=v.got||"";v.got="";if(cut)try{toast("Only the first part of your recording could be written out.")}catch(e){}
   /* the recording goes now, whatever happened */
   v.blob=null;v.wk=1;draw(false);say("Written out. Checking for patient details.");
   await pause(RM()?0:500);if(V!==v)return;v.wk=2;draw(false);await pause(RM()?0:500);if(V!==v)return;v.wk=3;draw(false);say("Recording deleted. Only the words are kept.");
@@ -25086,7 +25111,9 @@ html.pzvon #pzaiq,html.pzvon #pzaip{z-index:210!important}
 .pzvc.navy{--vb:#0a1f3d;--vi:#fff;--vm:#b8c4d6;--vl:rgba(255,255,255,.14);background:radial-gradient(120% 70% at 50% 30%,#123a7a 0%,#0a1f3d 60%)!important;color:#fff}
 .pzvc.navy .pzvbk{color:#d6e0ee}
 .pzvc.navy .pzvbar{background:transparent;border-top:0}
-.pzvrec{align-items:center;text-align:center;justify-content:center;gap:14px}
+.pzvrec{align-items:center;text-align:center;justify-content:center;justify-content:safe center;gap:14px}
+/* nothing on this screen may be squeezed: the microphone message ran over the list on Oliver's iPhone (25 Dec 2026) */
+.pzvrec>*{flex-shrink:0}
 .pzvst{margin:0;display:inline-flex;align-items:center;gap:8px;font-size:16px;color:#d6e0ee}
 .pzvdot{width:9px;height:9px;border-radius:50%;background:#ff6b57;box-shadow:0 0 0 0 rgba(255,107,87,.6);animation:pzvpulse 1.6s ease-out infinite}
 @keyframes pzvpulse{0%{box-shadow:0 0 0 0 rgba(255,107,87,.55)}100%{box-shadow:0 0 0 10px rgba(255,107,87,0)}}
