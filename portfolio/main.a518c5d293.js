@@ -8214,7 +8214,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v643";let rpCtx=null,rpCat=null;
+ const RP_VER="v644";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -24159,19 +24159,25 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html.clin.nvc #nvbk{background:var(--band,#0a1f3d);box-shadow:none}html.clin.nvc.nvlt #nvbk{background:var(--card);border-color:var(--line);box-shadow:none}}
 `;document.head.appendChild(st);chk()}catch(e){console.error("v606 back",e)}})();
 
-/* ---------- v607: Talk it through (owner's brief, 8 Dec 2026 00:56; Claude Design boards "Talk it through (voice
-   reflection)" on both canvases). The user reflects out loud (or types); Phyzly writes it out, checks it for patient
-   details, then sorts the user's own words under the headings of one of the app's reflection models. The AI only sorts:
-   it never adds anything that wasn't said, and every sentence it returns is checked against the sentences it came from
-   (here, and on the server). A heading nobody talked about stays empty.
-   - Starts from: the CPD log and Portfolio home (Add entry full width, then Add a photo | Talk it through), and the
-     entry form's reflection (beside Ask me questions to reflect on), where it fills only that entry's reflection.
-   - Phone: full screen. Computer: the CPD log's right column (from the entry form, a dialog).
-   - Switches: PZ_VOICE shows Talk it through (the typed route), PZ_VOICE_REC adds recording. Both off until Oliver has
-     confirmed the speech-to-text service and the legal wording.
-   - Nothing here is saved on its own: the reflection goes into the normal New entry form, saved or kept as a draft
-     there. The recording only ever lives in this page's memory and is dropped as soon as it has been written out.
-   Portfolio only. ---------- */
+/* ---------- v644 trial (23 Dec 2026): THIS FILE IS layers/pz_voice.js PLUS dictating a supervision session (stage 3 of the
+   design chat's brief of 22 Dec 2026, section 8; Legal chat's clearance of 22 Dec 2026 23:16, section D). build.py uses
+   it in place of pz_voice.js from patch601a on, so builds of v642 and v643 (UPTO=599, UPTO=600) are untouched by it.
+   When v644 is live, pz_voice.js goes to docs/UNUSED.md. Everything new is marked "v644" and sits behind PZ_SVV; with
+   the database's agreement still at voice1 (before backend/058) it behaves as pz_voice.js does.
+   - The agreement's wording follows the database's version: voice1 as live, voice2 as cleared (the second paragraph
+     and the tick; a second tick for typing only). An agreement is recorded with the wording shown (backend/057).
+   - A session form on a supervision template offers Talk it through only once the agreement in force is voice2.
+     It opens with two choices: on my own, or together as a wrap-up. Together is never offered on a restorative
+     session, on a session the person gave, or when recording is switched off.
+   - Together: "Ask them first" every time, word for word as cleared; the tick is never remembered; the time of the
+     tick is kept with the account (voice_together_tick) and nothing about the other person; no time kept, no
+     recording.
+   - Check: the notes on the Bring list that will go, each with a tick; a note the patient-details check flags can't
+     be sent. The person's own template wording is checked before anything starts.
+   - Sent to the AI: the checked words, the template's questions and the ticked notes. Nothing else.
+   - Sorted: the template's boxes, the actions that were said (each with the sentence it came from) to untick or add
+     to, and what was covered from the list. "Use these notes" fills the session form; nothing is saved until the
+     entry is saved. ---------- */
 (()=>{try{
  if(window.PZ_ONLY!=="portfolio")return;
  const ON=()=>!!window.PZ_VOICE,RECON=()=>!!window.PZ_VOICE_REC;
@@ -24187,21 +24193,44 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
   back:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
   kb:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg>',
   tick:'<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  people:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6M16 5.2a3.2 3.2 0 010 5.6M17.5 14.6c1.7.6 2.7 2 3 4.4"/></svg>',
   dot:'<span class="pzvdot" aria-hidden="true"></span>'};
  const MAXS=600,WARNS=540,MINS=10,STUCK=["What happened?","What were you thinking or feeling?","What did you learn?","What will you do differently next time?","How will this change your practice?"];
  /* the models offered: the app's own, in the order they're suggested when they fit equally well */
  const MODELS=["wwn","std","gibbs","kolb"];
  const mName=k=>k==="gibbs"?"Gibbs reflective cycle":k==="kolb"?"Kolb's learning cycle":(FW[k]||{}).n||"";
- const heads=k=>((FW[k]||{}).f||[]).map(x=>({k:x[0],n:x[1],h:x[2]||""}));
+ const heads=k=>(V&&V.ses&&V.ses.fw===k&&V.ses.h?V.ses.h:((FW[k]||{}).f||[]).map(x=>({k:x[0],n:x[1],h:x[2]||""})));
+ /* ---------- v644: dictating a supervision session ---------- */
+ const SVV=()=>!!window.PZ_SVV;
+ const WORD="voice2";   /* the agreement wording this version of the app shows once the database asks for it */
+ const cvNow=()=>String((VS&&VS.cv)||"voice1").replace(/t$/,"");
+ const v2=()=>cvNow()===WORD;
+ const rid8=()=>(Math.random().toString(36).slice(2,10)+"00000000").slice(0,8);
+ const ACTQ="What did you agree to do next?";
+ /* the session the form holds, if it can be dictated: on a supervision template, with the voice2 agreement in force */
+ function sesNow(){try{if(!SVV()||!v2()||typeof cf==="undefined"||!cf||cf.ty!=="mentor"||!window.pzSvIsTpl||!window.pzSvIsTpl(cf.fw)||!FW[cf.fw])return null;
+   const F=(typeof fwOf==="function"&&fwOf(cf))||FW[cf.fw],sv=cf.sv||{},giv=sv.dir==="giv",rest=!!((window.pzSvRest&&window.pzSvRest(cf))||(window.pzSv&&window.pzSv.isRest&&window.pzSv.isRest(cf.fw)));
+   const q=F.f.slice(0,8).map(x=>[String(x[0]),String(x[1]||"").slice(0,120),String(x[2]||"").slice(0,160)]);
+   /* the person's own wording is checked like anything else they wrote, before it is shown beside a recording or sent */
+   const qflag=F.own?q.map(x=>scan(x[1]+". "+x[2],new Set())).find(f=>f.length):null;
+   const notes=(!giv&&S.sv&&Array.isArray(S.sv.br)?S.sv.br:[]).filter(b=>b&&b.id&&String(b.t||"").trim()).slice(0,50).map(b=>{const t=String(b.t).replace(/\s+/g," ").trim().slice(0,200);return {id:String(b.id),t,flag:scan(t,new Set()).length>0,on:true}});
+   notes.forEach(n=>{if(n.flag)n.on=false});
+   return {fw:cf.fw,name:String(F.n||"supervision"),kind:String(sv.k||"Supervision"),q,h:F.f.slice(0,8).map(x=>({k:x[0],n:x[1],h:x[2]||""})),rest,giv,tog:false,qflag:qflag?qflag[0].txt:"",notes}}catch(e){return null}}
+ /* never on a restorative session, whatever its template: the kind counts too (Legal chat, 23 Dec 2026, 11:58, Q3) */
+ const restKind=k=>/restorative/i.test(String(k||""));
+ const togOk=()=>!!(V&&V.ses&&RECON()&&!V.ses.rest&&!V.ses.giv&&!restKind(V.ses.kind));
+ window.pzVoiceTogTick=window.pzVoiceTogTick||async function(){let r=null;try{r=await PZ.sb.rpc("voice_together_tick")}catch(e){throw {code:"network"}}if(!r||r.error||!r.data||r.data.ok!==true)throw {code:(r&&r.data&&r.data.why)||"network"}};
 
  /* ---------- who can use it: Plus (the AI allowance) or the free plan's 3 goes ---------- */
  let VS=null,vsAt=0,vsBusy=false,vsUid="";
  async function vCheck(force){try{if(!(window.PZ&&PZ.on&&PZ.sb&&PZ.user&&PZ.user.id))return;const now=Date.now();if(vsBusy||(!force&&vsUid===PZ.user.id&&now-vsAt<(VS?600000:120000)))return;vsBusy=true;vsAt=now;const uid=PZ.user.id;vsUid=uid;
    /* at most 15 seconds; a check that fails keeps what was last known for this account (a passing network blip
       doesn't take the button away), and nothing is shown until the server has once said it's on */
-   const r=await Promise.race([PZ.sb.rpc("voice_status"),new Promise(res=>setTimeout(()=>res(null),15000))]);vsBusy=false;if(PZ.user.id!==uid)return;const d=r&&!r.error&&r.data;
+   const cv0=VS&&VS.uid===uid?VS.cv:"";const r=await Promise.race([PZ.sb.rpc("voice_status"),new Promise(res=>setTimeout(()=>res(null),15000))]);vsBusy=false;if(PZ.user.id!==uid)return;const d=r&&!r.error&&r.data;
    if(!d&&VS&&VS.uid===uid){redraw();return}
-   VS=d&&typeof d==="object"&&d.on!==true?{uid,off:true,left:0,agreed:+d.agreed||0,cv:/^voice\d{1,3}t?$/.test(d.cv||"")?d.cv:"voice1",on:/^\d{4}-\d{2}-\d{2}$/.test(d.agreed_on||"")?d.agreed_on:""}:d&&typeof d==="object"?{uid,left:Math.max(0,Math.round(+d.left||0)),total:Math.max(0,Math.round(+d.total||3)),agreed:+d.agreed||0,arec:+d.arec||0,cv:/^voice\d{1,3}$/.test(d.cv||"")?d.cv:"voice1",on:/^\d{4}-\d{2}-\d{2}$/.test(d.agreed_on||"")?d.agreed_on:""}:null;redraw()}catch(e){vsBusy=false}}
+   VS=d&&typeof d==="object"&&d.on!==true?{uid,off:true,left:0,agreed:+d.agreed||0,cv:/^voice\d{1,3}t?$/.test(d.cv||"")?d.cv:"voice1",on:/^\d{4}-\d{2}-\d{2}$/.test(d.agreed_on||"")?d.agreed_on:""}:d&&typeof d==="object"?{uid,left:Math.max(0,Math.round(+d.left||0)),total:Math.max(0,Math.round(+d.total||3)),agreed:+d.agreed||0,arec:+d.arec||0,cv:/^voice\d{1,3}$/.test(d.cv||"")?d.cv:"voice1",on:/^\d{4}-\d{2}-\d{2}$/.test(d.agreed_on||"")?d.agreed_on:""}:null;
+   /* the wording changed while the agreement was on screen: the tick was for the old words, so it is cleared */
+   if(V&&V.st==="agree"&&cv0&&VS&&VS.cv!==cv0){V.ack=false;V.err=""}redraw()}catch(e){vsBusy=false}}
  /* Talk it through's own agreement (Legal chat, 8 Dec 2026, item 1): recorded separately from AI drafting's ("voice1"),
     for Plus and free alike, withdrawable on its own in Profile */
  const agreed=()=>!!(VS&&VS.agreed);
@@ -24224,7 +24253,7 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
  window.pzVoiceAvail=()=>{try{return {on:visible(),lock:locked()}}catch(e){return {on:false,lock:false}}};
  window.pzVoiceOpen=function(from){if(!visible())return;try{vCheck(true)}catch(e){}if(locked()){try{pzAiPlus()}catch(e){}return}
   FOC=document.activeElement;const fr=from||"log";
-  if(fr==="entry"){if(typeof cf==="undefined"||!cf)return;V={st:"intro",from:"entry",go:newGo()};draw();return}
+  if(fr==="entry"){if(typeof cf==="undefined"||!cf||svHold())return;V={st:"intro",from:"entry",go:newGo()};V.ses=sesNow();draw();return}
   /* a computer opens it beside the log; Portfolio home moves to the log first */
   if(DK()&&!(typeof pf!=="undefined"&&pf==="cpd"&&cp.v==="list"&&!cf)){try{tab="cpd";pf="cpd";cp.v="list";cf=null}catch(e){}V={st:"intro",from:fr,go:newGo()};home();window.scrollTo(0,0);return}
   V={st:"intro",from:fr,go:newGo()};draw()};
@@ -24233,6 +24262,8 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
   if(DK()&&typeof pf!=="undefined"&&pf==="cpd"&&!cf){home()}
   if(!quiet&&FOC&&FOC.isConnected)try{FOC.focus({preventScroll:true})}catch(e){}FOC=null}
  window.pzVoiceClose=()=>close();
+ /* the way out from every step (Oliver, 24 Dec 2026: on a phone there was none after the first page). Asks first if there is something to lose */
+ window.pzVoiceExit=()=>{if(!V)return;if(V.st==="rec"||V.st==="short")pzVoiceCancel();else if(busyWith())ask("Leave Talk it through?","What you’ve recorded or written here will be lost.","Leave","Stay",()=>close());else close()};
  /* inside the CPD log's right column on a computer, or full screen (a dialog) everywhere else */
  const inPanel=()=>DK()&&V&&V.from!=="entry"&&typeof pf!=="undefined"&&pf==="cpd"&&typeof cp!=="undefined"&&cp.v==="list"&&!(typeof cf!=="undefined"&&cf)&&!!document.querySelector("#app .dk2.pzlog>.dkr");
  function host(){if(inPanel()){const o=document.getElementById("pzvc");if(o&&!o.classList.contains("pzvin"))o.remove();document.documentElement.classList.remove("pzvon");return document.querySelector("#app .dk2.pzlog>.dkr")}
@@ -24261,7 +24292,7 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
  try{if(typeof cpdScreen==="function"){const c0=cpdScreen;cpdScreen=function(){const r=c0.apply(this,arguments);try{if(V&&inPanel())draw(false);deco()}catch(e){}return r}}}catch(e){}
  /* opening an entry on the left while a recording or text is in progress: ask first */
  try{if(typeof pzOpen==="function"){const o0=pzOpen;window.pzOpen=function(){if(V&&inPanel()&&busyWith()){const a=arguments;ask("Leave Talk it through?","What you've recorded or written here will be lost.","Leave","Stay",()=>{recKill();V=null;o0.apply(window,a)});return}if(V&&inPanel()){V=null}return o0.apply(this,arguments)}}}catch(e){}
- const busyWith=()=>!!(V&&(V.st==="rec"||V.st==="work"||V.text||V.typed||REC));
+ const busyWith=()=>!!(V&&(V.st==="rec"||V.st==="work"||V.blob||V.text||V.typed||REC));
  /* computer: leaving the CPD log some other way (the sidebar, the back link, Add entry, Add a photo) while something is
     recorded or written: ask first, as opening an entry does */
  const LEAVE="#nav button,#nav a,.bkl,.phb,.pzvbtn,[onclick*='navGo'],[onclick*='pzlGo'],[onclick*='cpdNew'],[onclick*='cpdEdit'],[onclick*='openSub'],[onclick*='pzCapIntro'],[onclick*='pzDrOpen'],[onclick*='pzDrLook'],[onclick*='pzDrHere'],[onclick*='home(']";
@@ -24273,11 +24304,41 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
     const u=t.isConnected?t:(tid&&document.getElementById(tid))||(oc&&document.querySelector(`[onclick="${oc.replace(/"/g,'\\"')}"]`))||(t.matches(".phb")&&document.querySelector("#app .phb"))||(c0&&!/^(?:opt|go|lnk)$/.test(c0)&&document.querySelector("#app ."+c0+",#nav ."+c0));try{if(u)u.click()}catch(x){}})}catch(x){}},true);
 
  /* ---------- each screen ---------- */
- const top=(bk,bkLab,ttl,right)=>`<div class="pzvtop">${bk?`<button type="button" class="pzvbk" onclick="${bk}">${IC.back}<span>${E2(bkLab)}</span></button>`:"<span></span>"}<span class="pzvttl" aria-hidden="true">${E2(ttl)}</span>${right||"<span class='pzvsp'></span>"}</div>`;
+ const top=(bk,bkLab,ttl,right)=>`<div class="pzvtop">${bk?`<button type="button" class="pzvbk" onclick="${bk}">${IC.back}<span>${E2(bkLab)}</span></button>`:"<span></span>"}<span class="pzvttl" aria-hidden="true">${E2(ttl)}</span>${right||`<button type="button" class="pzvbk pzvout" aria-label="Close Talk it through" onclick="pzVoiceExit()"><span aria-hidden="true">✕</span></button>`}</div>`;
  function screen(){const s=V.st;
   if(s==="intro")return intro();if(s==="rec")return recH();if(s==="short")return recH();if(s==="work")return workH();if(s==="fail")return failH();
-  if(s==="type")return typeH();if(s==="check")return checkH();if(s==="model")return modelH();if(s==="sorting")return sortingH();if(s==="draft")return draftH();if(s==="replace")return replaceH();if(s==="agree")return agreeH();if(s==="nomic")return nomicH();return ""}
- function intro(){const fl=freeLeft(),free=!plus()&&fl!=null;
+  if(s==="type")return typeH();if(s==="check")return checkH();if(s==="model")return modelH();if(s==="sorting")return sortingH();if(s==="draft")return draftH();if(s==="replace")return replaceH();if(s==="agree")return agreeH();if(s==="nomic")return nomicH();if(s==="askt")return asktH();return ""}
+ /* v644: a session opens with how it is being recorded */
+ function sesIntro(){const fl=freeLeft(),free=!plus()&&fl!=null,se=V.ses,tg=togOk();if(!tg)se.tog=false;
+  const opt=(on,i,t,sub)=>`<button type="button" class="pzvto${on?" on":""}" role="radio" aria-checked="${on}"${on?" data-f":""} onclick="pzVoiceTog(${i})"><i aria-hidden="true">${i?IC.people:IC.mic}</i><span><b>${t}</b><small>${sub}</small></span></button>`;
+  return `<div class="pzvscrim" onclick="pzVoiceClose()"></div><div class="pzvsh"><div class="pzrw-grab" aria-hidden="true"></div><button type="button" class="pzvx" aria-label="Close" onclick="pzVoiceClose()">✕</button>`+
+   `<h2 id="pzvch">Talk it through</h2><p class="pzvlead">${RECON()?`Say it out loud, up to 10 minutes. Phyzly sorts it into your ${E2(se.name)} template.`:`Type your notes in any order. Phyzly sorts them into your ${E2(se.name)} template.`}</p>`+
+   `<div class="pzvtg" role="radiogroup" aria-label="How to record it">${opt(!se.tog,0,"On my own, afterwards","While it’s still fresh")}${tg?opt(se.tog,1,"Together, as a wrap-up","The last few minutes, with your supervisor"):""}</div>`+
+   `<div class="pzvirow"><span class="pzvgly">${IC.shield}</span><span><b>Don’t use names</b> or anything that could identify a patient. Say “the patient”.</span></div>`+
+   (RECON()?`<div class="pzvirow"><span class="pzvgly">${IC.bin}</span><span>Your recording is deleted as soon as it’s written out. Only the words you keep are saved.</span></div>`:"")+
+   (V.err?`<p class="pzverr" role="alert">${E2(V.err)}</p>`:"")+
+   (RECON()?`<button type="button" class="go pzvgo" onclick="pzVoiceGo('rec')"><span>Continue</span></button><button type="button" class="lnk pzvalt" onclick="pzVoiceGo('type')">Type or dictate it instead</button>`
+    :`<button type="button" class="go pzvgo" onclick="pzVoiceGo('type')"><span>Continue</span></button>`)+
+   (free?`<p class="pzvfree">${fl===1?"1 free go left":fl+" free goes left"}</p>`:"")+`</div>`}
+ window.pzVoiceTog=i=>{if(!V||!V.ses)return;V.ses.tog=!!i&&togOk();V.err="";draw(`#pzvc .pzvto[aria-checked="true"]`)};
+ /* "Ask them first": every time, before a recording made together. The tick is never remembered. */
+ function asktH(){return top("pzVoiceBackIntro()","Back","Wrap-up")+`<div class="pzvsc"><h2 id="pzvch">Ask them first</h2><p class="pzvlead">Show them this, or read it out:</p>`+
+   `<blockquote class="pzvscript"><p>“I’d like to record the last few minutes so my notes are right. You can say no, or ask me to stop at any time.</p><p>An app called Phyzly sends the recording to Microsoft’s speech service in London to be written out. The recording isn’t kept, and nobody can play it back.</p><p>I check the words. Then an AI service called Anthropic, in the United States, sorts them into my notes. It isn’t used to train AI.</p><p>I keep only the notes, and I’ll show you them if you’d like. Phyzly’s privacy policy is at phyzly.app/privacy.”</p></blockquote>`+
+   `<p class="pzvlead">Keep to what you agreed. Don’t mention anyone who could be identified, patients or colleagues, and nothing about anyone’s health.</p><p class="pzvlead">Record somewhere nobody else can be heard, and only if your workplace allows recording.</p>`+
+   `<button type="button" class="pzvchk${V.ack2?" on":""}" role="checkbox" aria-checked="${!!V.ack2}" aria-describedby="pzvtkd" onclick="pzVoiceAck2()"><i aria-hidden="true">${V.ack2?IC.tick:""}</i><span><b>They’ve heard or read this, and agreed to be recorded for this wrap-up.</b></span></button>`+
+   `<p class="pzvhint2 pzvh3" id="pzvtkd">We’ll ask every time you record together. Phyzly keeps the time you ticked this, not their name.</p>`+
+   (V.err?`<p class="pzverr" role="alert">${E2(V.err)}</p>`:"")+`</div><div class="pzvbar"><button type="button" class="go${V.ack2&&!V.tkBusy?"":" pzvoff"}" ${V.ack2&&!V.tkBusy?"":'aria-disabled="true"'} id="pzvtgo" onclick="pzVoiceTogStart()">${IC.mic}<span>Start recording</span></button><button type="button" class="lnk pzvalt" onclick="pzVoiceTogSolo()">Do it on my own instead</button></div>`}
+ window.pzVoiceAck2=()=>{if(!V||V.st!=="askt")return;V.ack2=!V.ack2;V.err="";draw("#pzvc .pzvchk")};
+ window.pzVoiceTogStart=async function(){if(!V||V.st!=="askt"||V.tkBusy)return;if(!V.ack2){V.err="Tick the box once they’ve agreed. If they’d rather not, choose Do it on my own instead.";draw("#pzvc .pzvchk");return}
+  if(!togOk()){V.ses.tog=false;V.st="intro";draw();return}
+  const v=V;v.tkBusy=true;v.err="";draw(false);
+  /* the time of the tick is kept first: if it can't be, nothing is recorded */
+  try{await window.pzVoiceTogTick()}catch(e){if(V!==v)return;v.tkBusy=false;if(e&&e.code==="consent"){if(VS)VS.arec=0;v.next="rec";v.st="agree";v.ack=false;v.err="";draw();return}v.err=e&&e.code==="version"?"Recording together isn’t available yet.":"That didn’t save, so nothing was recorded. Check your connection and try again.";draw("#pzvtgo");return}
+  if(V!==v)return;v.tkBusy=false;v.ack2=false;v.together=true;pzVoiceRec()};
+ window.pzVoiceTogSolo=()=>{if(!V||!V.ses)return;V.ses.tog=false;V.ack2=false;V.together=false;V.err="";pzVoiceRec()};
+ /* a recording starts here: together goes through "Ask them first", each time */
+ function recGo(){if(!V)return;V.together=false;if(V.ses&&V.ses.tog&&togOk()){V.st="askt";V.ack2=false;V.tkBusy=false;V.err="";draw();return}pzVoiceRec()}
+ function intro(){if(V.ses)return sesIntro();const fl=freeLeft(),free=!plus()&&fl!=null;
   return `<div class="pzvscrim" onclick="pzVoiceClose()"></div><div class="pzvsh"><div class="pzrw-grab" aria-hidden="true"></div><button type="button" class="pzvx" aria-label="Close" onclick="pzVoiceClose()">✕</button>`+
    `<h2 id="pzvch">Talk it through</h2><p class="pzvlead">Reflect out loud, at your own pace. Phyzly writes it out and sorts it into a reflection model for you.</p>`+
    `<div class="pzvirow"><span class="pzvgly">${IC.mic}</span><span>Talk naturally: what happened, what you learnt and what you’ll do next. Order doesn’t matter.</span></div>`+
@@ -24289,24 +24350,34 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
    (free?`<p class="pzvfree">${fl===1?"1 free go left":fl+" free goes left"}</p>`:"")+`</div>`}
  function nomicH(){return top("pzVoiceBackIntro()","Back","Talk it through")+`<div class="pzvsc"><h2 id="pzvch">Recording isn’t available</h2><p class="pzvlead" role="alert">${E2(V.why||"This device can’t record here.")}</p></div><div class="pzvbar"><button type="button" class="go" data-f onclick="pzVoiceType()">Type or dictate it instead</button></div>`}
  /* Talk it through's own agreement first, before anything is recorded or sent */
- window.pzVoiceGo=function(w){if(!V)return;if(w==="rec"?!agreedRec():!agreed()){V.next=w;V.st="agree";V.ack=false;draw();return}w==="rec"?pzVoiceRec():pzVoiceType()};
+ window.pzVoiceGo=function(w){if(!V)return;
+  /* v644: the person's own template wording can't hold a patient's details either */
+  if(V.ses&&V.ses.qflag){V.err="One of your template’s questions might identify someone (“"+V.ses.qflag+"”). Change the template first.";draw();return}
+  if(w==="rec"?!agreedRec():!agreed()){V.next=w;V.st="agree";V.ack=false;draw();return}w==="rec"?recGo():pzVoiceType()};
  function agreeH(){return top("pzVoiceBackIntro()","Back","Talk it through")+`<div class="pzvsc"><h2 id="pzvch">Before you talk it through</h2>`+
    (RECON()?`<p class="pzvlead">Your recording goes to Microsoft’s speech service in the UK (Azure, London) to be written out. Microsoft says it doesn’t keep the recording or the words once it has answered. Phyzly doesn’t keep the recording either.</p><p class="pzvlead"><b>Your recording reaches Microsoft before Phyzly can check the words for patient details, so don’t say anything that could identify a patient.</b></p>`:"")+
-   `<p class="pzvlead">The words you check go to Anthropic, an AI service that processes them in the United States, to be sorted under the headings of a reflection model. Anthropic works for Phyzly under contract and may not use them to train its AI. It says it normally deletes them within 30 days.</p><p class="pzvlead">Nothing is saved in Phyzly until you save the entry.</p>`+
-   `<button type="button" class="pzvchk${V.ack?" on":""}" role="checkbox" aria-checked="${!!V.ack}" onclick="pzVoiceAck()"><i aria-hidden="true">${V.ack?IC.tick:""}</i><span><b>${RECON()?"I agree to Phyzly sending my recording to Microsoft to be written out, and the words I check to Anthropic to be sorted, including anything about my health or anything else sensitive about me that I say.":"I agree to Phyzly sending the words I check to Anthropic to be sorted, including anything about my health or anything else sensitive about me that I write."}</b><small>You can withdraw it in ${window.PZ_LEGAL_SET?"Settings":"Profile"}.</small></span></button>`+
+   (v2()?`<p class="pzvlead">The words you check go to Anthropic, an AI service that processes them in the United States, to be sorted under the headings of a reflection model or your supervision template. For a supervision session, the template’s questions and the notes you choose from your Bring list go with them, so Phyzly can list the actions you said you agreed and show what you covered. Anthropic works for Phyzly under contract and may not use them to train its AI. It says it normally deletes them within 30 days.</p><p class="pzvlead">Nothing is saved in Phyzly until you save the entry.</p>`
+    :`<p class="pzvlead">The words you check go to Anthropic, an AI service that processes them in the United States, to be sorted under the headings of a reflection model. Anthropic works for Phyzly under contract and may not use them to train its AI. It says it normally deletes them within 30 days.</p><p class="pzvlead">Nothing is saved in Phyzly until you save the entry.</p>`)+
+   `<button type="button" class="pzvchk${V.ack?" on":""}" role="checkbox" aria-checked="${!!V.ack}" onclick="pzVoiceAck()"><i aria-hidden="true">${V.ack?IC.tick:""}</i><span><b>${v2()?(RECON()?"I agree to Phyzly sending my recording to Microsoft to be written out, and the words I check and the notes I choose from my Bring list to Anthropic to be sorted, including anything about my health or anything else sensitive about me that I say or write.":"I agree to Phyzly sending the words I check and the notes I choose from my Bring list to Anthropic to be sorted, including anything about my health or anything else sensitive about me that I write."):(RECON()?"I agree to Phyzly sending my recording to Microsoft to be written out, and the words I check to Anthropic to be sorted, including anything about my health or anything else sensitive about me that I say.":"I agree to Phyzly sending the words I check to Anthropic to be sorted, including anything about my health or anything else sensitive about me that I write.")}</b><small>You can withdraw it in ${window.PZ_LEGAL_SET?"Settings":"Profile"}.</small></span></button>`+
    (V.err?`<p class="pzverr" role="alert">${E2(V.err)}</p>`:"")+`</div><div class="pzvbar"><button type="button" class="go${V.ack?"":" pzvoff"}" ${V.ack?"":'aria-disabled="true"'} onclick="pzVoiceAgree()">Agree and continue</button><button type="button" class="lnk pzvalt" onclick="pzVoiceClose()">Not now</button></div>`}
  window.pzVoiceAck=()=>{if(!V)return;V.ack=!V.ack;V.err="";draw("#pzvc .pzvchk")};
  window.pzVoiceAgree=async function(){if(!V)return;if(!V.ack){V.err="Tick the box to continue. If you’d rather not, choose Not now.";draw("#pzvc .pzvchk");return}const v=V;let ok=false;
   /* while recording is switched off the tick covers typing only, and is recorded as such ("voice1t") */
-  try{const r=await PZ.sb.rpc("voice_consent_set",{p_v:((VS&&VS.cv)||"voice1").replace(/t$/,"")+(RECON()?"":"t"),p_agree:true});ok=!!(r&&!r.error&&r.data&&r.data.ok===true)}catch(e){}
-  if(V!==v)return;if(!ok){v.err="That didn’t save. Check your connection and try again.";draw();return}
+  /* v644: the agreement is recorded with the wording that was shown. voice1 as before; voice2 names it (backend/057);
+     a later version this app doesn't have the words for can't be agreed to here. */
+  const cur=cvNow();if(cur!=="voice1"&&cur!==WORD){v.err="Phyzly needs to update before you can carry on. Close it and open it again.";draw();return}
+  let why="";try{const r=cur===WORD?await PZ.sb.rpc("voice_consent_set",{p_v:WORD+(RECON()?"":"t"),p_agree:true,p_shown:WORD}):await PZ.sb.rpc("voice_consent_set",{p_v:"voice1"+(RECON()?"":"t"),p_agree:true});ok=!!(r&&!r.error&&r.data&&r.data.ok===true);why=String((r&&r.data&&r.data.why)||"")}catch(e){}
+  if(V!==v)return;
+  /* refused because the wording has moved on: fetch it, clear the tick and show the words now in force */
+  if(!ok&&(why==="update"||why==="version")){vsAt=0;vsBusy=false;try{await vCheck(true)}catch(e){}if(V!==v)return;if(cvNow()!==cur){v.ack=false;v.err="";draw();return}}
+  if(!ok){v.err="That didn’t save. Check your connection and try again.";draw();return}
   if(VS){VS.agreed=1;if(RECON())VS.arec=1;VS.on=isoD(new Date())}vagSet(true);
-  v.err="";const w=v.next;v.next=null;if(w==="sort"){v.st="check";sortNow();return}if(w==="tx"&&v.blob){v.st="work";v.wk=0;draw(false);transcribe();return}w==="rec"?pzVoiceRec():pzVoiceType()};
+  v.err="";const w=v.next;v.next=null;if(w==="sort"){v.st="check";sortNow();return}if(w==="tx"&&v.blob){v.st="work";v.wk=0;draw(false);transcribe();return}w==="rec"?recGo():pzVoiceType()};
  window.pzVoiceBackIntro=()=>{if(!V)return;V.st="intro";V.err="";draw()};
- window.pzVoiceType=function(){if(!V)return;recKill();V.route="type";V.st="type";draw("#pzvtx")};
- function typeH(){return top(V.from==="entry"?"pzVoiceClose()":"pzVoiceBackIntro()",V.from==="entry"?"Your entry":V.text?"Back":"CPD log","Talk it through")+
-  `<div class="pzvsc"><h2 id="pzvch">Say it or type it, however it comes out</h2><p class="pzvlead">Don’t worry about order or headings. Phyzly sorts it into a reflection model afterwards.</p>`+
-  `<label class="pzvsr" for="pzvtx">What you want to reflect on</label><textarea id="pzvtx" class="cin pzvtx" rows="10" maxlength="12000" oninput="pzVoiceTyping(this.value)">${E2(V.typed||"")}</textarea>`+
+ window.pzVoiceType=function(){if(!V)return;recKill();V.together=false;V.route="type";V.st="type";draw("#pzvtx")};
+ function typeH(){return top(V.from==="entry"?"pzVoiceExit()":"pzVoiceBackIntro()",V.from==="entry"?"Your entry":V.text?"Back":"CPD log","Talk it through")+
+  `<div class="pzvsc"><h2 id="pzvch">Say it or type it, however it comes out</h2><p class="pzvlead">${V.ses?"Don’t worry about order. Phyzly sorts it under your template’s questions afterwards.":"Don’t worry about order or headings. Phyzly sorts it into a reflection model afterwards."}</p>`+
+  `<label class="pzvsr" for="pzvtx">${V.ses?"Your notes of the session":"What you want to reflect on"}</label><textarea id="pzvtx" class="cin pzvtx" rows="10" maxlength="12000" oninput="pzVoiceTyping(this.value)">${E2(V.typed||"")}</textarea>`+
   `<p class="pzvtip">${IC.kb}<span>Tap the microphone on your keyboard to dictate instead of typing.</span></p><p class="pzvtip">${IC.shield}<span>No names. Say “the patient” or “a colleague”.</span></p>`+(V.err?`<p class="pzverr" role="alert">${E2(V.err)}</p>`:"")+`</div>`+
   `<div class="pzvbar"><button type="button" class="go" onclick="pzVoiceTyped()">Continue</button></div>`}
  window.pzVoiceTyping=v=>{if(!V)return;V.typed=v;if(V.err&&V.st==="type"){V.err="";const e=document.querySelector("#pzvc .pzverr");if(e)e.remove()}};
@@ -24326,24 +24397,35 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
   try{mr.start(1000)}catch(e){recKill();V.st="nomic";V.why="Recording couldn’t start. You can type or dictate it instead.";draw();return}
   try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){const ac=new AC(),src=ac.createMediaStreamSource(stream),an=ac.createAnalyser();an.fftSize=1024;src.connect(an);REC.ac=ac;REC.an=an}}catch(e){}
   /* the microphone taken away (a call on an iPhone): carry on with what's recorded; muted for a moment: pause */
-  stream.getTracks().forEach(t=>{t.addEventListener("ended",()=>{if(REC&&REC.stream===stream&&!REC.fin){if(secs()>=1)finish();else{recKill();if(V){V.st="intro";V.err="The recording stopped. Try again.";draw()}}}});t.addEventListener("mute",()=>{if(REC&&REC.stream===stream&&REC.run)recPause(true)})});
+  stream.getTracks().forEach(t=>{t.addEventListener("ended",()=>{if(REC&&REC.stream===stream&&!REC.fin&&!REC.hold){if(secs()>=1){if(V&&V.ses)hold("mic");else finish()}else{recKill();if(V){V.st="intro";V.err="The recording stopped. Try again.";draw()}}}});t.addEventListener("mute",()=>{if(REC&&REC.stream===stream&&REC.run)recPause(true)});t.addEventListener("unmute",()=>{if(REC&&REC.stream===stream&&REC.mut){REC.mut=false;if(V&&V.st==="rec"&&!V.cx)draw(false);say("The microphone is back. Tap Resume to carry on.")}})});
   wake(true);V.st="rec";V.more=!!more;draw("#pzvdone");tick();say("Recording")};
  const secs=()=>REC?Math.floor((REC.acc+(REC.run?Date.now()-REC.t0:0))/1000):0;
  const clk=n=>Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
  function recH(){const n=secs(),run=REC&&REC.run,short=V.st==="short";
-  return `<div class="pzvtop"><button type="button" class="pzvbk pzvcx" onclick="pzVoiceCancel()"><span>Cancel</span></button><span class="pzvttl" aria-hidden="true">Talk it through</span><span class="pzvsp"></span></div>`+
-   `<div class="pzvsc pzvrec"><h2 id="pzvch" class="pzvsr">Recording</h2><p class="pzvst" id="pzvst">${IC.dot}<span>${run?"Recording":"Paused"}</span></p><p class="pzvclk" id="pzvclk" aria-hidden="true">${clk(n)}</p>`+
+  const se=V.ses,tog=!!(se&&V.together),nl=se?se.notes.filter(x=>!x.flag):[],held=!!(REC&&REC.hold);
+  return `<div class="pzvtop"><button type="button" class="pzvbk pzvcx" onclick="pzVoiceCancel()"><span>${se?"Discard":"Cancel"}</span></button><span class="pzvttl" aria-hidden="true">${tog?"Wrap-up":"Talk it through"}</span><span class="pzvsp"></span></div>`+
+   `<div class="pzvsc pzvrec"><h2 id="pzvch" class="pzvsr">Recording</h2><p class="pzvst${held?" pzvheld":""}" id="pzvst">${IC.dot}<span>${held?"Stopped":run?"Recording":"Paused"}</span></p><p class="pzvclk" id="pzvclk" aria-hidden="true">${clk(n)}</p>`+
    `<div class="pzvwave" aria-hidden="true">${RM()?`<span class="pzvlvl"><i id="pzvlvl"></i></span>`:`<canvas id="pzvcan" width="560" height="120"></canvas>`}</div>`+
-   `<p class="pzvhint">Take your time. Pause whenever you need to think.</p><p class="pzvwarn" id="pzvwarn">${n>=WARNS?"1 minute left":""}</p>`+
-   `<div class="pzvstuck"><p class="pzvsk">If you get stuck</p><p class="pzvsq" id="pzvsq">${E2(STUCK[(REC?REC.stuck:0)%STUCK.length])}</p></div>`+
-   `<p class="pzvnn">${IC.shield}<span><b>Don’t use names</b> or anything that could identify a patient. Say “the patient”.</span></p>`+
+   (held?`<p class="pzvhint pzvheldp" role="status">${REC.hold==="limit"?"That’s the 10 minutes.":"The recording has stopped."} Tap Done to use it, or Discard.</p><p class="pzvwarn" id="pzvwarn"></p>`
+    :`<p class="pzvhint">Take your time. Pause whenever you need to think.</p><p class="pzvwarn" id="pzvwarn">${REC&&REC.mut?MUTED:n>=WARNS?"1 minute left":""}</p>`)+
+   (se?`<div class="pzvstuck pzvsc2">${nl.length?`<p class="pzvsk">From your list</p><ul class="pzvsl">${nl.slice(0,8).map(x=>`<li>${E2(x.t)}</li>`).join("")}</ul>`:""}<p class="pzvsk">Your template</p><ul class="pzvsl">${se.q.map(x=>`<li>${E2(x[1])}</li>`).join("")}<li>${ACTQ}</li></ul></div>`
+    :`<div class="pzvstuck"><p class="pzvsk">If you get stuck</p><p class="pzvsq" id="pzvsq">${E2(STUCK[(REC?REC.stuck:0)%STUCK.length])}</p></div>`)+
+   (tog?`<p class="pzvnn">${IC.shield}<span><b>Don’t use names</b>, for patients or colleagues.</span></p>`:`<p class="pzvnn">${IC.shield}<span><b>Don’t use names</b> or anything that could identify a patient. Say “the patient”.</span></p>`)+
    (short?`<div class="pzvshort" role="alertdialog" aria-labelledby="pzvsh"><p id="pzvsh"><b>That was very short. Record a little more?</b></p><div class="pzvrow2"><button type="button" class="opt" data-f onclick="pzVoiceResume()">Resume</button><button type="button" class="go" onclick="pzVoiceDone(true)">Continue anyway</button></div></div>`:"")+
-   (V.cx?`<div class="pzvshort" role="alertdialog" aria-labelledby="pzvcxh"><p id="pzvcxh"><b>Discard this recording?</b></p><div class="pzvrow2"><button type="button" class="opt" data-f onclick="pzVoiceCancelNo()">Keep recording</button><button type="button" class="go pzvbad" onclick="pzVoiceCancelYes()">Discard</button></div></div>`:"")+
-   `</div><div class="pzvbar pzvrbar"><button type="button" class="opt pzvpz" onclick="${run?"pzVoicePause()":"pzVoiceResume()"}">${run?"Pause":"Resume"}</button><button type="button" class="go pzvdn" id="pzvdone" onclick="pzVoiceDone()">Done</button></div>`}
+   (V.cx?`<div class="pzvshort" role="alertdialog" aria-labelledby="pzvcxh"><p id="pzvcxh"><b>Discard this recording?</b></p><div class="pzvrow2"><button type="button" class="opt" data-f onclick="pzVoiceCancelNo()">${held?"Go back":"Keep recording"}</button><button type="button" class="go pzvbad" onclick="pzVoiceCancelYes()">Discard</button></div></div>`:"")+
+   `</div><div class="pzvbar pzvrbar${held?" pzvone":""}">${held?"":`<button type="button" class="opt pzvpz" onclick="${run?"pzVoicePause()":"pzVoiceResume()"}">${run?"Pause":"Resume"}</button>`}<button type="button" class="go pzvdn" id="pzvdone" onclick="pzVoiceDone()">Done</button></div>`}
+ /* v644 (third review): a session's recording never goes anywhere until Done is tapped. When it has to stop by itself
+    (the 10 minutes are up, or a call takes the microphone) it is kept on the device, the microphone is let go, and the
+    person chooses Done or Discard. */
+ function hold(why){const R=REC;if(!R||R.fin||R.hold)return;if(R.run){R.acc+=Date.now()-R.t0;R.run=false}R.hold=why;try{cancelAnimationFrame(R.raf)}catch(e){}
+  const let_go=()=>{try{R.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{if(R.ac){R.ac.close();R.ac=null;R.an=null}}catch(e){}};
+  try{if(R.mr.state!=="inactive"){R.mr.addEventListener("stop",let_go,{once:true});R.mr.stop();setTimeout(let_go,1500)}else let_go()}catch(e){let_go()}try{if(R.lock){R.lock.release();R.lock=null}}catch(e){}
+  /* if "Discard this recording?" is open it stays open (with "Go back"), so a press meant for Discard can't land on Done */
+  if(V){V.st="rec";draw(V.cx?undefined:"#pzvdone")}say(why==="limit"?"That’s the 10 minutes. The recording has stopped.":"The recording has stopped.")}
  function tick(){if(!REC)return;cancelAnimationFrame(REC.raf);let last=-1,lastStuck=-1;const loop=()=>{if(!REC||!V||(V.st!=="rec"&&V.st!=="short"))return;const n=secs();
    if(n!==last){last=n;const c=document.getElementById("pzvclk");if(c)c.textContent=clk(n);
     if(n>=WARNS&&!REC.warned){REC.warned=true;const w=document.getElementById("pzvwarn");if(w)w.textContent="1 minute left";say("1 minute left")}
-    if(n>=MAXS&&REC.run){finish();return}
+    if(n>=MAXS&&REC.run){if(V.ses){hold("limit");return}finish();return}
     const k=Math.floor(n/45);if(k!==lastStuck){lastStuck=k;REC.stuck=k;const q=document.getElementById("pzvsq");if(q&&q.textContent!==STUCK[k%STUCK.length]){q.textContent=STUCK[k%STUCK.length];if(!RM())try{q.animate([{opacity:0,filter:"blur(4px)"},{opacity:1,filter:"none"}],{duration:500})}catch(e){}}}}
    wave();REC.raf=requestAnimationFrame(loop)};loop()}
  let wbuf=null;
@@ -24352,15 +24434,20 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
   const c=document.getElementById("pzvcan");if(!c)return;const x=c.getContext("2d"),W=c.width,H=c.height,N=40,bw=4,gap=(W-N*bw)/(N-1);REC.hist=REC.hist||new Array(N).fill(0);if(REC.run){REC.hist.push(lv);REC.hist.shift()}
   x.clearRect(0,0,W,H);x.fillStyle=getComputedStyle(c).color||"#fff";REC.hist.forEach((v,i)=>{const h=Math.max(6,v*H*.95);x.beginPath();const X=i*(bw+gap),Y=(H-h)/2;if(x.roundRect)x.roundRect(X,Y,bw,h,2);else x.rect(X,Y,bw,h);x.fill()})}
  async function wake(on){try{if(on&&navigator.wakeLock&&REC&&(!REC.lock||REC.lock.released)){REC.lock=await navigator.wakeLock.request("screen")}else if(!on&&REC&&REC.lock){await REC.lock.release();REC.lock=null}}catch(e){}}
- function recPause(auto){if(!REC||!REC.run)return;REC.acc+=Date.now()-REC.t0;REC.run=false;try{REC.mr.pause()}catch(e){}if(V&&V.st==="rec"){draw(false);const b=document.querySelector("#pzvc .pzvpz");if(b&&!auto)try{b.focus({preventScroll:true})}catch(e){}}say("Paused")}
+ function recPause(auto){if(!REC||!REC.run||REC.hold)return;REC.acc+=Date.now()-REC.t0;REC.run=false;try{REC.mr.pause()}catch(e){}if(V&&V.st==="rec"){draw(false);const b=document.querySelector("#pzvc .pzvpz");if(b&&!auto)try{b.focus({preventScroll:true})}catch(e){}}say("Paused")}
+ const MUTED="Something else is using the microphone, such as a call, so nothing would be recorded. Tap Resume again when it’s free, or tap Done to use what you have.";
+ const micOff=()=>!!(REC&&REC.stream&&REC.stream.getAudioTracks().some(t=>t.muted));
  window.pzVoicePause=()=>recPause(false);
- window.pzVoiceResume=function(){if(!REC)return;if(V.st==="short")V.st="rec";if(!REC.run){if(REC.mr.state==="inactive"){finish();return}REC.t0=Date.now();REC.run=true;try{REC.mr.resume()}catch(e){}wake(true)}draw("#pzvc .pzvpz");tick();say("Recording")};
+ window.pzVoiceResume=function(){if(!REC)return;if(REC.hold){if(V.st==="short")V.st="rec";draw("#pzvdone");return}if(V.st==="short")V.st="rec";
+  /* the phone still has the microphone (a call, seen on Oliver's iPhone, 24 Dec 2026): stay paused and say so, rather than run the clock over silence */
+  if(!REC.run&&REC.mr.state!=="inactive"&&micOff()){REC.mut=true;draw("#pzvc .pzvpz");say(MUTED);return}REC.mut=false;
+  if(!REC.run){if(REC.mr.state==="inactive"){if(V.ses){hold("mic");return}finish();return}REC.t0=Date.now();REC.run=true;try{REC.mr.resume()}catch(e){}wake(true)}draw("#pzvc .pzvpz");tick();say("Recording")};
  /* a call coming in, or the app going to the background: pause and keep what's recorded */
  document.addEventListener("visibilitychange",()=>{if(document.hidden&&REC&&REC.run)recPause(true)});
  window.pzVoiceCancel=function(){if(!V)return;if(!REC||secs()<1){recKill();if(V.more){V.st="draft";V.more=false;draw();return}V.st="intro";draw();return}recPause(true);V.cx=true;draw()};
- window.pzVoiceCancelNo=()=>{if(!V)return;V.cx=false;pzVoiceResume()};
+ window.pzVoiceCancelNo=()=>{if(!V)return;V.cx=false;if(REC&&REC.hold){draw("#pzvdone");return}pzVoiceResume()};
  window.pzVoiceCancelYes=()=>{if(!V)return;V.cx=false;const more=V.more;recKill();if(more){V.more=false;V.st="draft";draw();return}V.st="intro";draw();say("Recording discarded")};
- window.pzVoiceDone=function(anyway){if(!REC)return;if(!anyway&&secs()<MINS){recPause(true);V.st="short";draw();return}finish()};
+ window.pzVoiceDone=function(anyway){if(!REC)return;if(!anyway&&!REC.hold&&secs()<MINS){recPause(true);V.st="short";draw();return}finish()};
  function finish(){if(!REC||REC.fin)return;const R=REC;R.fin=true;if(R.run){R.acc+=Date.now()-R.t0;R.run=false}const n=Math.floor(R.acc/1000);
   const go=()=>{const blob=new Blob(R.chunks,{type:R.mime});recKill();if(!V)return;V.blob=blob;V.secs=(V.more?(V.secs||0):0)+n;V.segSecs=n;V.st="work";V.wk=0;draw(false);transcribe()};
   try{if(R.mr.state!=="inactive"){R.mr.addEventListener("stop",go,{once:true});R.mr.stop()}else go()}catch(e){go()}}
@@ -24538,7 +24625,11 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
   const hint=n?"Sort out the highlighted details first.":!V.tick?"Tick the patient details check to carry on.":"";
   return top("pzVoiceAgain()",typed?"Back":"Record again","Check")+`<div class="pzvsc"><h2 id="pzvch">Check what you said</h2><p class="pzvlead">${DK()?"Click":"Tap"} the text to fix anything that was ${typed?"wrong":"misheard"}.${typed?"":" Your recording has been deleted."}</p>`+flagCard+
    `<div class="pzvtr"><p class="pzvtrk">${typed?"What you wrote":"What you said"}${!typed&&V.secs?" · "+(V.secs<60?V.secs+" sec":Math.floor(V.secs/60)+" min "+(V.secs%60?String(V.secs%60):"")).trim():""}</p><div class="pzvtt" id="pzvtt" contenteditable="${plainOk()?"plaintext-only":"true"}" role="textbox" aria-multiline="true" aria-label="${typed?"What you wrote":"What you said"}" spellcheck="true" oninput="pzVoiceEdit(this)" onblur="pzVoiceBlur()">${marked(V.text,F)}</div></div>`+
-   `<button type="button" class="pzvchk${V.tick?" on":""}" role="checkbox" aria-checked="${!!V.tick}" aria-describedby="pzvchkd" onclick="pzVoiceTick()"><i aria-hidden="true">${V.tick?IC.tick:""}</i><span><b>There are no patient-identifiable details in this entry</b><small id="pzvchkd">Names, dates of birth, NHS or hospital numbers, addresses, or photos of a patient.</small></span></button></div>`+
+   `<button type="button" class="pzvchk${V.tick?" on":""}" role="checkbox" aria-checked="${!!V.tick}" aria-describedby="pzvchkd" onclick="pzVoiceTick()"><i aria-hidden="true">${V.tick?IC.tick:""}</i><span><b>There are no patient-identifiable details in this entry</b><small id="pzvchkd">Names, dates of birth, NHS or hospital numbers, addresses, or photos of a patient.</small></span></button>`+
+   /* v644: the notes from the Bring list that go with the words, for the person to untick */
+   (V.ses&&V.ses.notes.length&&!V.isMore?`<div class="pzvnl" role="group" aria-labelledby="pzvnlh"><p class="pzvnlh" id="pzvnlh">These notes from your list go with your words, so Phyzly can tick off what you covered.</p>`+
+     V.ses.notes.map((x,i)=>x.flag?`<div class="pzvnt off"><i aria-hidden="true"></i><span>${E2(x.t)}<small>This might identify someone, so it won’t be sent.</small></span></div>`
+       :`<button type="button" class="pzvchk pzvnt${x.on?" on":""}" role="checkbox" aria-checked="${!!x.on}" data-n="${i}" onclick="pzVoiceNote(${i})"><i aria-hidden="true">${x.on?IC.tick:""}</i><span>${E2(x.t)}</span></button>`).join("")+`</div>`:"")+`</div>`+
    (V.sortErr?`<p class="pzverr pzvserr" role="alert">${E2(V.sortErr)}</p>`:"")+
    `<div class="pzvbar"><button type="button" class="go${ok?"":" pzvoff"}" ${ok?"":'aria-disabled="true"'} aria-describedby="pzvhint" onclick="pzVoiceCheckGo()">Continue</button><p class="pzvhint2" id="pzvhint" role="status">${hint}</p></div>`}
  const plainOk=()=>{try{const d=document.createElement("div");d.contentEditable="plaintext-only";return d.contentEditable==="plaintext-only"}catch(e){return false}};
@@ -24561,6 +24652,7 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
  window.pzVoiceNot=function(){resync();if(!V)return;V.undo={text:V.text,flags:V.flags,ignore:new Set(V.ignore)};(V.flags||[]).forEach(f=>V.ignore.add(f.txt.toLowerCase()));V.flags=[];draw("#pzvc .pzvok .lnk");say("Sorted. Read the rest through before you carry on.")};
  window.pzVoiceUndoFix=function(){if(!V||!V.undo)return;V.text=V.undo.text;V.ignore=V.undo.ignore;V.flags=scan(V.text,V.ignore);V.undo=null;draw("#pzvc .pzvfb");say("Undone.")};
  window.pzVoiceTick=function(){if(!V)return;V.tick=!V.tick;draw("#pzvc .pzvchk")};
+ window.pzVoiceNote=i=>{if(!V||!V.ses)return;const x=V.ses.notes[i];if(!x||x.flag)return;resync();x.on=!x.on;draw(`#pzvc .pzvnl .pzvnt[data-n="${i}"]`)};
  window.pzVoiceAgain=function(){if(!V)return;
   /* checking a part added with Record more: going back leaves the reflection as it was */
   if(V.isMore){ask("Leave out the new part?","What you just added won’t be used.","Leave it out","Cancel",()=>{V.text=V.keep.text;V.tick=V.keep.tick;V.flags=[];V.keep=null;V.isMore=false;V.more=false;V.st="draft";draw()});return}
@@ -24588,12 +24680,30 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
   if(j&&typeof j.vleft==="number"&&VS)VS.left=Math.max(0,Math.round(j.vleft));
   try{if(j&&typeof j.left==="number"&&typeof pzAiSt!=="undefined"&&pzAiSt)pzAiSt.left=Math.max(0,Math.round(j.left))}catch(e){}
   if(!j||j.ok!==true||!j.result)throw {code:j&&j.why||"empty"};return j.result};
- function sortingH(){return top("","","Talk it through")+`<div class="pzvsc pzvwk"><h2 id="pzvch">Sorting it into a reflection model</h2><p class="pzvlead" role="status">${SPK(16,true)} Putting your own words under each model’s headings. Usually a few seconds.</p></div>`}
+ function sortingH(){if(V.ses)return top("","","Talk it through")+`<div class="pzvsc pzvwk"><h2 id="pzvch">Sorting it into your template</h2><p class="pzvlead" role="status">${SPK(16,true)} Putting your own words under your template’s questions. Usually a few seconds.</p></div>`;
+  return top("","","Talk it through")+`<div class="pzvsc pzvwk"><h2 id="pzvch">Sorting it into a reflection model</h2><p class="pzvlead" role="status">${SPK(16,true)} Putting your own words under each model’s headings. Usually a few seconds.</p></div>`}
  async function sortNow(more){const v=V;v.sent=split(v.text);if(!v.sent.length)return;v.st="sorting";draw(false);
   const today=isoD(new Date());let res=null;
-  try{res=await window.pzVoiceSort({sentences:v.sent,models:v.from==="entry"&&v.fw0?[v.fw0]:MODELS,today,go:v.go,entry:v.from==="entry",types:CPT.filter(x=>x[0]!=="app").map(x=>x[0])})}
+  /* v644: for a session, the template's questions and the ticked notes go with the words, and nothing else */
+  const se=v.ses,sn=se?se.notes.filter(x=>x.on&&!x.flag).map((x,i)=>({i:i+1,t:x.t,id:x.id})):[];
+  try{res=se?await window.pzVoiceSort({sentences:v.sent,models:[se.fw],session:{q:se.q,notes:sn.map(x=>({i:x.i,t:x.t}))},today,go:v.go,entry:true,types:[]})
+        :await window.pzVoiceSort({sentences:v.sent,models:v.from==="entry"&&v.fw0?[v.fw0]:MODELS,today,go:v.go,entry:v.from==="entry",types:CPT.filter(x=>x[0]!=="app").map(x=>x[0])})}
   catch(e){if(V!==v)return;if(e&&e.code==="consent"){if(VS)VS.agreed=0;v.next="sort";v.st="agree";v.ack=false;v.err="";draw();return}v.st="check";v.sortErr=e&&e.code==="pid"?"Something in it looks like an NHS number. Take it out, then try again.":e&&e.code==="consent"?"Talk it through needs your agreement first.":e&&e.code==="limit"?"You’ve used this month’s AI requests. They start again on the 1st.":e&&e.code==="free"?"You’ve used your free goes of Talk it through.":"Phyzly couldn’t sort that just now. Try again in a moment.";draw();return}
-  if(V!==v)return;v.res=clean(res,v.sent);v.sortErr="";
+  if(V!==v)return;
+  if(se){/* the answer for the template comes back under "sv" */
+   const r2=res&&typeof res==="object"?res:{};r2.models=r2.models&&typeof r2.models==="object"?r2.models:{};if(r2.models.sv&&!r2.models[se.fw])r2.models[se.fw]=r2.models.sv;v.fw0=se.fw;
+   v.res=clean(r2,v.sent);v.res.title="";v.res.ty="";v.res.date=null;v.res.mins=null;
+   /* actions: only ones tied to sentences that exist; one with a word that wasn't said is shown as the sentence itself */
+   const byI=new Map(v.sent.map(x=>[x.i,x.t])),seen=new Set();v.acts=[];
+   (Array.isArray(r2.actions)?r2.actions:[]).slice(0,30).forEach(a=>{const ss=[...new Set((Array.isArray(a&&a.src)?a.src:[]).map(n=>+n).filter(n=>byI.has(n)))].slice(0,6);if(!ss.length)return;const from=ss.map(n=>byI.get(n)).join(" ");
+    let t=String(a&&a.t||"").replace(/\s+/g," ").trim().slice(0,200);let word=false;if(!t||t.length>from.length*1.4+40||!supported(t,from)){t=from.slice(0,200);word=true}const k=t.toLowerCase(),sk=ss.join(",");
+    /* one that falls back to the sentence itself adds nothing if those sentences already gave an action */
+    if(!t||seen.has(k)||(word&&v.acts.some(x=>x.src.join(",")===sk)))return;seen.add(k);v.acts.push({id:rid8(),t,src:ss,on:!word})});
+   v.acts=v.acts.slice(0,20);
+   const cov=new Set((Array.isArray(r2.covered)?r2.covered:[]).map(n=>+n));const was=(typeof cf!=="undefined"&&cf&&cf.blT&&typeof cf.blT==="object")?cf.blT:{};v.cov=sn.map(x=>({id:x.id,t:x.t,on:cov.has(x.i)||!!was[x.id]}));
+   v.sortErr="";if(!plus()&&VS&&typeof r2.vleft==="number")VS.left=Math.max(0,Math.round(r2.vleft));
+   v.pick=se.fw;v.model=se.fw;v.mode="tidy";v.ed={};v.st="draft";draw();return}
+  v.res=clean(res,v.sent);v.sortErr="";
   if(!plus()&&VS&&res&&typeof res.vleft==="number")VS.left=Math.max(0,Math.round(res.vleft));
   const best=pick(v.res);v.pick=best;v.mode="tidy";v.ed={};v.st=v.from==="entry"&&v.fw0?"draft":"model";if(v.st==="draft")v.model=v.fw0;draw()}
  /* the checks every box goes through: sentences it names must exist, and every number, name and term in a tidied
@@ -24659,19 +24769,31 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
 
  /* ---------- your reflection ---------- */
  const boxTxt=(k,h)=>{const f=V.res.models[k].F[h.k],e=V.ed[k+":"+h.k];if(e!=null)return e;return V.mode==="word"||!f.tidy?f.word:f.tidy};
- function draftH(){const k=V.model,R=V.res,m=R.models[k],H=heads(k),dk=DK(),left=m.left.map(n=>V.sent.find(s=>s.i===n)).filter(Boolean),sel=V.selBox||"";
+ /* v644: Sorted, for a session: the template's boxes, the actions that were said, what was covered from the list */
+ function sesExtra(){const A2=V.acts||[],C=V.cov||[],q=n=>{const x=V.sent.find(s=>s.i===n);return x?x.t:""};
+  return `<div class="pzvac" role="group" aria-labelledby="pzvach"><p class="pzvbh" id="pzvach">${ACTQ}</p>`+
+    (A2.length?A2.map((a,i)=>`<button type="button" class="pzvchk pzvnt${a.on?" on":""}" role="checkbox" aria-checked="${!!a.on}" data-a="${i}" onclick="pzVoiceAct(${i})"><i aria-hidden="true">${a.on?IC.tick:""}</i><span>${E2(a.t)}${a.src&&a.src.length?`<small>You said: “${E2(a.src.map(q).filter(Boolean).join(" "))}”</small>`:""}</span></button>`).join("")
+      :`<p class="pzve">You didn’t say any actions, so none are listed.</p>`)+
+    `<div class="pzvaddr"><label class="pzvsr" for="pzvaa">Add an action</label><input id="pzvaa" class="cin" maxlength="200" onkeydown="if(event.key==='Enter'){event.preventDefault();pzVoiceActAdd()}"><button type="button" class="opt" onclick="pzVoiceActAdd()">+ Add an action</button></div></div>`+
+   (C.length?`<div class="pzvac" role="group" aria-labelledby="pzvcvh"><p class="pzvbh" id="pzvcvh">Covered from your list</p>`+C.map((c,i)=>`<button type="button" class="pzvchk pzvnt${c.on?" on":""}" role="checkbox" aria-checked="${!!c.on}" data-c="${i}" onclick="pzVoiceCov(${i})"><i aria-hidden="true">${c.on?IC.tick:""}</i><span>${E2(c.t)}</span></button>`).join("")+`<p class="pzvhint2 pzvh3">Anything unticked stays on your list for next time.</p></div>`:"")}
+ /* what has been typed into the boxes is kept when a tick redraws the screen */
+ const keepBoxes=()=>{try{document.querySelectorAll("#pzvc .pzvbx textarea").forEach(t=>{const k=t.closest(".pzvbx").dataset.k;if(V&&k)V.ed[V.model+":"+k]=t.value})}catch(e){}};
+ window.pzVoiceAct=i=>{if(!V||!V.acts||!V.acts[i])return;keepBoxes();V.acts[i].on=!V.acts[i].on;draw(`#pzvc .pzvnt[data-a="${i}"]`)};
+ window.pzVoiceCov=i=>{if(!V||!V.cov||!V.cov[i])return;keepBoxes();V.cov[i].on=!V.cov[i].on;draw(`#pzvc .pzvnt[data-c="${i}"]`)};
+ window.pzVoiceActAdd=()=>{if(!V||!V.ses)return;const e=document.getElementById("pzvaa"),t=String(e&&e.value||"").replace(/\s+/g," ").trim().slice(0,200);if(!t)return;keepBoxes();V.acts=V.acts||[];if(V.acts.length>=30){say("Up to 30 actions for one session.");return}V.acts.push({id:rid8(),t,src:[],on:true,own:1});draw("#pzvaa")};
+ function draftH(){const k=V.model,R=V.res,m=R.models[k],H=heads(k),dk=DK(),left=m.left.filter(n=>!(V.ses&&(V.acts||[]).some(a=>a.src&&a.src.includes(n)))).map(n=>V.sent.find(s=>s.i===n)).filter(Boolean),sel=V.selBox||"";
   const srcOf=new Map();H.forEach(h=>m.F[h.k].src.forEach(n=>srcOf.set(n,h.k)));
   const boxes=H.map(h=>{const f=m.F[h.k],has=f.src.length,id="pzvb-"+h.k,open=!!(V.open&&V.open[h.k]);
    return `<div class="pzvbx${sel===h.k?" sel":""}" data-k="${h.k}"><label class="pzvbh" for="${id}">${E2(h.n)}${h.h?`<span class="pzvsr">: ${E2(h.h)}</span>`:""}</label>`+
     (has?`<textarea id="${id}" class="cin pzvta" rows="3" onfocus="pzVoiceSel('${h.k}')" oninput="pzVoiceBox('${h.k}',this.value)">${E2(boxTxt(k,h))}</textarea>`+(f.tidy||V.mode==="word"?"":`<p class="pzvww">Shown word for word: the tidied version didn’t match what you said closely enough.</p>`)+
       (dk?"":`<button type="button" class="lnk pzvsw" aria-expanded="${open}" aria-controls="pzvq-${h.k}" onclick="pzVoiceSrc('${h.k}')">${open?"Hide what you said":"Show what you said"}</button><div class="pzvq" id="pzvq-${h.k}"${open?"":" hidden"}>${f.src.map(n=>`<p>“${E2(V.sent.find(s=>s.i===n).t)}”</p>`).join("")}</div>`)
-     :`<textarea id="${id}" class="cin pzvta pzvempty" rows="3" placeholder="${E2(h.h||"")}" aria-describedby="pzve-${h.k}" onfocus="pzVoiceSel('${h.k}')" oninput="pzVoiceBox('${h.k}',this.value)">${E2(V.ed[k+":"+h.k]||"")}</textarea><p class="pzve" id="pzve-${h.k}">You didn’t talk about this, so it’s been left empty. Type it here, or ${V.route==="type"?"add a little more":"record a little more"}.</p><button type="button" class="opt pzvmore" onclick="pzVoiceMore()">${V.route==="type"?"Add more":IC.mic+"<span>Record more</span>"}</button>`)+`</div>`}).join("");
-  const lo=left.length?`<div class="pzvleft"><p>Left out: ${left.length===1?"1 sentence that wasn’t":left.length+" sentences that weren’t"} part of the reflection. <button type="button" class="lnk" aria-expanded="${!!V.showLeft}" onclick="pzVoiceLeft()">${V.showLeft?"Hide":left.length===1?"Show it":"Show them"}</button></p>${V.showLeft?left.map(s=>`<p class="pzvlq">“${E2(s.t)}”</p>`).join(""):""}</div>`:"";
+     :`<textarea id="${id}" class="cin pzvta pzvempty" rows="3" placeholder="${E2(h.h||"")}" aria-describedby="pzve-${h.k}" onfocus="pzVoiceSel('${h.k}')" oninput="pzVoiceBox('${h.k}',this.value)">${E2(V.ed[k+":"+h.k]||"")}</textarea>${V.ses?`<p class="pzve" id="pzve-${h.k}">You didn’t talk about this, so it’s been left empty. You can type it here.</p>`:`<p class="pzve" id="pzve-${h.k}">You didn’t talk about this, so it’s been left empty. Type it here, or ${V.route==="type"?"add a little more":"record a little more"}.</p><button type="button" class="opt pzvmore" onclick="pzVoiceMore()">${V.route==="type"?"Add more":IC.mic+"<span>Record more</span>"}</button>`}`)+`</div>`}).join("");
+  const lo=left.length?`<div class="pzvleft"><p>Left out: ${left.length===1?"1 sentence that wasn’t":left.length+" sentences that weren’t"} part of ${V.ses?"your notes":"the reflection"}. <button type="button" class="lnk" aria-expanded="${!!V.showLeft}" onclick="pzVoiceLeft()">${V.showLeft?"Hide":left.length===1?"Show it":"Show them"}</button></p>${V.showLeft?left.map(s=>`<p class="pzvlq">“${E2(s.t)}”</p>`).join(""):""}</div>`:"";
   const tr=dk?`<div class="pzvside" aria-label="What you said"><p class="pzvtrk">What you said</p><p class="pzvsrc">${V.sent.map(s=>{const b=srcOf.get(s.i);return `<span class="${!b?"un":sel&&b===sel?"hl":""}" data-i="${s.i}">${E2(s.t)}</span> `}).join("")}</p><p class="pzvleg"><span class="hl">Highlighted</span>: the box you’re in. <span class="un">Grey</span>: not used.</p></div>`:"";
-  return top(V.from==="entry"&&V.fw0?"pzVoiceToCheck()":"pzVoiceToModel()",V.from==="entry"&&V.fw0?"Check":"Model","Your reflection")+`<div class="pzvsc"><h2 id="pzvch">${E2(mName(k))}</h2>`+
+  return top(V.from==="entry"&&V.fw0?"pzVoiceToCheck()":"pzVoiceToModel()",V.from==="entry"&&V.fw0?"Check":"Model",V.ses?"Your session":"Your reflection")+`<div class="pzvsc"><h2 id="pzvch">${E2(V.ses?V.ses.kind:mName(k))}</h2>`+
    `<div class="pzvmrow"><div class="pzvseg" role="group" aria-label="How it reads"><button type="button" class="${V.mode==="tidy"?"on":""}" aria-pressed="${V.mode==="tidy"}" onclick="pzVoiceMode('tidy')">Tidied</button><button type="button" class="${V.mode==="word"?"on":""}" aria-pressed="${V.mode==="word"}" onclick="pzVoiceMode('word')">Word for word</button></div>${V.from==="entry"&&V.fw0?"":`<button type="button" class="lnk pzvchg" onclick="pzVoiceToModel()">Change model</button>`}</div>`+
-   `<div class="pzvdr${dk?" two":""}"><div class="pzvbs">${boxes}${lo}<p class="pzaidn pzvai">${SPK(16,true)}<span>Sorted with AI from what you said. Nothing has been added, and gaps are left as gaps. Check it reads right.</span></p></div>${tr}</div></div>`+
-   `<div class="pzvbar"><button type="button" class="go" onclick="pzVoiceFinish()">Use this reflection</button></div>`}
+   `<div class="pzvdr${dk?" two":""}"><div class="pzvbs">${boxes}${V.ses?sesExtra():""}${lo}<p class="pzaidn pzvai">${SPK(16,true)}<span>Sorted with AI from what you said. Nothing has been added, and gaps are left as gaps. Check it reads right.</span></p></div>${tr}</div></div>`+
+   `<div class="pzvbar"><button type="button" class="go" onclick="pzVoiceFinish()">${V.ses?"Use these notes":"Use this reflection"}</button></div>`}
  window.pzVoiceToModel=()=>{if(!V)return;V.st="model";V.pick=V.model||V.pick;draw()};
  window.pzVoiceMode=m=>{if(!V||V.mode===m)return;V.mode=m;draw(`#pzvc .pzvseg [aria-pressed="true"]`);say(m==="word"?"Word for word":"Tidied")};
  /* an edit stays as typed in both Tidied and Word for word */
@@ -24682,7 +24804,7 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
   const m=V.res.models[V.model],S1=new Set(m.F[k].src);document.querySelectorAll("#pzvc .pzvsrc span[data-i]").forEach(s=>{const i=+s.dataset.i;if(!s.classList.contains("un"))s.classList.toggle("hl",S1.has(i))});
   const f=document.querySelector("#pzvc .pzvsrc span.hl");if(f)try{f.scrollIntoView({block:"nearest"})}catch(e){}};
  /* Record more (or Add more): the new part is checked on its own, then fills only the empty boxes */
- window.pzVoiceMore=function(){if(!V)return;V.more=true;if(V.route==="type"){V.typed="";V.st="type";draw("#pzvtx");return}pzVoiceRec(true)};
+ window.pzVoiceMore=function(){if(!V||V.ses)return;V.more=true;if(V.route==="type"){V.typed="";V.st="type";draw("#pzvtx");return}pzVoiceRec(true)};
  function mergeMore(t){const v=V;v.moreText=t;v.mflags=scan(t,v.ignore);v.st="checkmore";
   /* the same check screen, for the new part */
   v.keep={text:v.text,flags:v.flags,tick:v.tick};v.text=t;v.flags=v.mflags;v.flag0=v.flags.length;v.tick=false;v.st="check";v.isMore=true;draw()}
@@ -24703,16 +24825,28 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
     takes it with it when it's deleted (brief section 8). */
  function vtOf(k){const m=V&&V.res&&V.res.models[k];if(!m)return null;const s={};heads(k).forEach(h=>{const src=(m.F[h.k]&&m.F[h.k].src)||[];const t=src.map(n=>(V.sent.find(x=>x.i===n)||{}).t).filter(Boolean);if(t.length)s[h.k]=t});return Object.keys(s).length?{fw:k,s}:null}
  window.pzVoiceFinish=function(){if(!V)return;const k=V.model,H=heads(k),r={};H.forEach(h=>{r[h.k]=String(boxTxt(k,h)||"").trim()});const R=V.res;
-  if(V.from==="entry"){if(typeof cf==="undefined"||!cf){close();return}const had=cf.r&&Object.values(cf.r).some(x=>String(x||"").replace(/<[^>]*>/g,"").trim());
+  if(V.from==="entry"){if(typeof cf==="undefined"||!cf){close();return}const had=cf.r&&(V.ses?H.some(h=>String(cf.r[h.k]||"").replace(/<[^>]*>/g,"").trim()):Object.values(cf.r).some(x=>String(x||"").replace(/<[^>]*>/g,"").trim()));
    if(had&&!V.how){V.st="replace";V.rr=r;draw();return}putR(r,V.how);return}
   const v=V,vt=vtOf(k);Object.keys(vOpen).forEach(x=>delete vOpen[x]);close(true);cpdNew();cf.fw=k;cf.r=r;cf.vz={};if(vt)cf.vt=vt;
   if(R.title){cf.t=R.title;cf.vz.t=1}if(R.ty){cf.ty=R.ty;cf.vz.ty=1}if(R.date){cf.d=R.date.d;cf.vz.d=R.date.said}if(R.mins){cf.m=R.mins.m;cf.vz.m=R.mins.said}else{cf.m=0;cf.vz.nom=1}
   cf.vfrom=1;tab="cpd";pf="cpd";cp.v="form";home();window.scrollTo(0,0);
   noteF=true;try{formDeco()}catch(e){}};
- function replaceH(){return top("pzVoiceToDraft()","Back","Your entry")+`<div class="pzvsc"><h2 id="pzvch">Your reflection already has some text</h2><p class="pzvlead">Put what you said in its place, or add it below what’s there?</p></div><div class="pzvbar pzvcol"><button type="button" class="go" data-f onclick="pzVoiceHow('add')">Add below it</button><button type="button" class="opt" onclick="pzVoiceHow('rep')">Replace what’s there</button></div>`}
+ function replaceH(){return top("pzVoiceToDraft()","Back","Your entry")+`<div class="pzvsc"><h2 id="pzvch">${V.ses?"Your notes already have some text":"Your reflection already has some text"}</h2><p class="pzvlead">Put what you said in its place, or add it below what’s there?</p></div><div class="pzvbar pzvcol"><button type="button" class="go" data-f onclick="pzVoiceHow('add')">Add below it</button><button type="button" class="opt" onclick="pzVoiceHow('rep')">Replace what’s there</button></div>`}
  window.pzVoiceToDraft=()=>{if(!V)return;V.st="draft";draw()};
  window.pzVoiceHow=h=>{if(!V)return;V.how=h;putR(V.rr,h)};
- function putR(r,how){const k=V.model,vt=vtOf(k);Object.keys(vOpen).forEach(x=>delete vOpen[x]);close(true);if(typeof cf==="undefined"||!cf)return;if(vt)cf.vt=vt;else delete cf.vt;
+ function putR(r,how){const k=V.model,se=V.ses,tgr=!!(se&&V.together),vt=tgr?null:vtOf(k),acts=se?(V.acts||[]).filter(a=>a.on):[],cov=se?(V.cov||[]):[];Object.keys(vOpen).forEach(x=>delete vOpen[x]);close(true);if(typeof cf==="undefined"||!cf)return;
+  if(se&&cf.fw!==k){say("The session’s template has changed, so nothing was filled in.");try{toast("The session’s template has changed, so nothing was filled in.")}catch(e){}try{cfRe()}catch(e){}return}
+  /* a recording made together: the other person was told only the notes are kept, so once the notes are in the form the
+     sentences they came from go (no "Show what you said" on the form; Legal chat, 23 Dec 2026, 11:58, Q2) */
+  if(vt)cf.vt=vt;else delete cf.vt;
+  if(se){/* v644: a session. Only this template's boxes are touched; actions are added to the list, never taken away;
+            what was covered is ticked on "From your list" (it leaves the Bring list when the entry is saved) */
+   cf.r=cf.r||{};let drop=0;
+   heads(k).forEach(h=>{const nv=String(r[h.k]||"").trim();if(!nv)return;const old=String(cf.r[h.k]||"").replace(/<[^>]*>/g,"").trim();cf.r[h.k]=how==="add"&&old?String(cf.r[h.k]).trim()+"\n\n"+nv:nv;if(cf.rh)delete cf.rh[h.k]});
+   cf.ac=Array.isArray(cf.ac)?cf.ac:[];acts.forEach(a=>{if(cf.ac.some(x=>String(x.t).toLowerCase()===a.t.toLowerCase()))return;if(cf.ac.length<30)cf.ac.push({id:a.id,t:a.t});else drop++});
+   if(cov.length){cf.blT=cf.blT&&typeof cf.blT==="object"?cf.blT:{};const live=new Set((S.sv&&Array.isArray(S.sv.br)?S.sv.br:[]).map(b=>b.id));cov.forEach(c=>{if(!live.has(c.id))return;if(c.on)cf.blT[c.id]=true;else delete cf.blT[c.id]})}
+   try{cfRe()}catch(e){home()}say("Your notes have been filled in from what you said."+(drop?" Up to 30 actions for one session.":""));if(drop)try{toast("Up to 30 actions for one session.")}catch(e){}
+   setTimeout(()=>{const b=document.querySelector('#app [data-ai="vc"]');if(b)try{b.focus({preventScroll:true})}catch(e){}},60);return}
   if(how==="rep"){cf.fw=k;cf.r={};heads(k).forEach(h=>{cf.r[h.k]=""})}
   else if(cf.fw!==k){const was=cf.r||{};const keep=Object.values(was).map(x=>String(x||"").trim()).filter(Boolean);cf.fw=k;cf.r={};heads(k).forEach(h=>{cf.r[h.k]=""});if(how==="add"&&keep.length){const h0=heads(k)[0].k;cf.r[h0]=keep.join("\n\n")}}
   heads(k).forEach(h=>{const nv=String(r[h.k]||"").trim();if(!nv)return;const old=String(cf.r[h.k]||"").trim();cf.r[h.k]=how==="add"&&old?old+"\n\n"+nv:nv});
@@ -24757,7 +24891,9 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
  /* ---------- the buttons where it starts ---------- */
  /* a supervision session on one of the templates (v642), and any restorative session, has no Talk it through until
     dictating a session is built and agreed to (stage 3, PZ_SVV, agreement voice2) */
- const svHold=()=>{try{return !window.PZ_SVV&&!!(typeof cf!=="undefined"&&cf&&((window.pzSvIsTpl&&window.pzSvIsTpl(cf.fw))||(window.pzSvRest&&window.pzSvRest(cf))))}catch(e){return false}};
+ /* (third review, 23 Dec 2026: with voice2 in force the hold still stands wherever the form can't be dictated as a
+     session, such as a session template left on an entry whose type was changed, or a restorative entry of another type) */
+  const svHold=()=>{try{if(!(typeof cf!=="undefined"&&cf&&((window.pzSvIsTpl&&window.pzSvIsTpl(cf.fw))||(window.pzSvRest&&window.pzSvRest(cf)))))return false;return !(window.PZ_SVV&&v2()&&sesNow())}catch(e){return true}};
  const bt=(where)=>{const lk=locked(),fl=freeLeft();return `<button type="button" class="opt pzc pzai pzvbtn${lk?" pzlock":""}" data-ai="vc" aria-description="${lk?"Uses AI. Comes with Phyzly Plus":"Uses AI to write out and sort what you say"}" onclick="${lk?"pzAiPlus()":`pzVoiceOpen('${where}')`}">${IC.mic.replace('width="20" height="20"','width="18" height="18"')}${SPK(12)}<span class="pzail">Talk it through</span>${lk?'<span class="pzplus">PLUS</span>':""}</button>`};
  /* v633: setup's Your first entry offers it too (pz_signup.js draws it with this; s2Voice opens it) */
  window.pzVoiceBtn=w=>visible()?bt(w):"";
@@ -24857,7 +24993,7 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
   d.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();shut()}});setTimeout(()=>{const b=d.querySelector("#pzvaskn");if(b)b.focus()},20)}
  /* Escape and Tab inside the full-screen journey */
  document.addEventListener("keydown",e=>{const o=document.getElementById("pzvc");if(!V||!o||document.getElementById("pzvask")||o.classList.contains("pzvin"))return;
-  if(e.key==="Escape"){e.preventDefault();if(V.st==="rec"||V.st==="short")pzVoiceCancel();else if(busyWith())ask("Leave Talk it through?","What you’ve recorded or written here will be lost.","Leave","Stay",()=>close());else close();return}
+  if(e.key==="Escape"){e.preventDefault();pzVoiceExit();return}
   if(e.key==="Tab"){const L=[...o.querySelectorAll("button,textarea,[contenteditable],input,[tabindex='0']")].filter(x=>!x.disabled&&x.getClientRects().length);if(!L.length)return;const a0=L[0],z=L[L.length-1];if(e.shiftKey&&document.activeElement===a0){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a0.focus()}}},true);
  window.addEventListener("pagehide",()=>{recKill()});
  /* for the tests: move the recording clock on, and see whether a recording is held */
@@ -24912,6 +25048,7 @@ html.pzvon #pzaiq,html.pzvon #pzaip{z-index:210!important}
 .pzvtop{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 6px;min-height:56px}
 .pzvc.pzvin .pzvtop{padding:18px 24px 4px}
 .pzvbk{justify-self:start;display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 6px 0 0;border:0;background:none;color:var(--blue,#1a6bff);font:inherit;font-size:16px;font-weight:500;cursor:pointer}
+.pzvout{justify-self:end;justify-content:center;width:44px;padding:0;margin-right:-10px;font-size:18px}
 .pzvttl{font-weight:700;font-size:16px;text-align:center;white-space:nowrap}
 .pzvsc{flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px 16px 24px;display:flex;flex-direction:column;gap:16px}
 .pzvc.pzvin .pzvsc{padding:8px 24px 24px;overflow:visible}
@@ -25061,6 +25198,23 @@ html.clin body #app .cftyr>.pzvwhy{padding:0 16px}
 .pzvrm .pzvdot{animation:none}.pzvrm .pzvwl li.now .pzvwi{animation:none;border-top-color:var(--blue,#1a6bff)}
 @media (prefers-reduced-motion:reduce){.pzvdot{animation:none}.pzvwl li.now .pzvwi{animation:none;border-top-color:var(--blue,#1a6bff)}}
 @media (forced-colors:active){.pzvmk{forced-color-adjust:none;background:Mark;color:MarkText}}
+
+/* v644: dictating a session */
+#pzvc .pzvtg{display:grid;gap:10px;margin:14px 0 6px}
+#pzvc .pzvto{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:11px 15px;border:1px solid var(--vl);border-radius:16px;background:var(--vk);color:var(--vi);font:inherit;text-align:left;cursor:pointer}
+#pzvc .pzvto.on{border:2px solid var(--cta,#0a1f3d);padding:10px 14px}
+#pzvc .pzvto i{flex:none;width:40px;height:40px;border-radius:12px;background:var(--tint,#eaf1ff);color:var(--blue,#1a6bff);display:grid;place-items:center;font-style:normal}
+#pzvc .pzvto b{display:block;font-weight:600;font-size:17px}#pzvc .pzvto small{display:block;color:var(--vm);font-size:14px;margin-top:2px}
+#pzvc .pzvh3{text-align:left;font-size:14px;line-height:1.45;margin:8px 2px 0}
+#pzvc .pzvsc2{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.14)}#pzvc .pzvsc2 .pzvsk{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:#b8c4d6;margin:0 0 4px}
+#pzvc .pzvheld .pzvdot{animation:none;background:#b8c4d6;box-shadow:none}#pzvc .pzvheldp{font-size:16px;color:#fff}#pzvc .pzvone{grid-template-columns:1fr}
+#pzvc .pzvscript{margin:10px 0 14px;padding:14px 16px;border-radius:16px;background:var(--tint,#eaf1ff);color:var(--ink);font-size:1.0625rem;line-height:1.5}#pzvc .pzvscript p{margin:0 0 10px}#pzvc .pzvscript p:last-child{margin:0}
+#pzvc .pzvsc2{text-align:left}#pzvc .pzvsl{margin:0 0 12px;padding:0;list-style:none;font-size:16px;line-height:1.4;color:#fff}#pzvc .pzvsl:last-child{margin-bottom:0}#pzvc .pzvsl li{margin:6px 0;overflow-wrap:anywhere}
+#pzvc .pzvnl{margin:16px 0 0}#pzvc .pzvnlh{margin:0 0 8px;font-weight:600}
+#pzvc .pzvnt{margin:8px 0 0}#pzvc .pzvnt small{display:block;color:var(--mute);font-size:.875rem;font-weight:400;margin-top:3px}
+#pzvc .pzvnt.off{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px dashed var(--line);border-radius:14px;color:var(--mute)}#pzvc .pzvnt.off i{flex:none;width:24px;height:24px}
+#pzvc .pzvac{margin:18px 0 0}#pzvc .pzvac .pzvbh{display:block;margin:0 0 4px}
+#pzvc .pzvaddr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:10px 0 0}#pzvc .pzvaddr .cin{width:100%;min-width:0;margin:0;box-sizing:border-box}#pzvc .pzvaddr .opt{width:auto;min-height:44px;margin:0;white-space:nowrap;padding:0 14px}
 `;document.head.appendChild(st);
 }catch(e){console.error("v607 voice",e)}})();
 
@@ -31133,6 +31287,50 @@ html[data-theme="dark"] .cqsh .cqprev{color:#5ca3ff}@media (prefers-color-scheme
  {const t0=window.pzlTerms||pzlTerms;const nt=function(){let h=t0.apply(this,arguments);try{h=terms(h)}catch(e){console.error("pz_lg2 terms",e)}return h};window.pzlTerms=nt;try{pzlTerms=nt}catch(e){}}
  window.PZ_LGN=window.PZ_LGN||[];
  window.PZ_LGN.push({n:2,from:window.PZ_LG2_FROM,t:"They now cover asking the person who supervised or mentored you to confirm your notes of a session, by link."});
+})();
+
+/* ---------- v644 trial (23 Dec 2026): the Privacy policy and Terms wording that goes with dictating a supervision session
+   (stage 3). Wording cleared by the Phyzly Legal chat, 22 Dec 2026 23:16
+   (design/briefs/2026-12-22-supervision/legal-clearance-2026-12-22.md): Privacy policy P15 to P22, Terms T4 and T5.
+   Made on the finished text, exactly as cleared, as layers/pz_lg1.js does. Straight apostrophes, as the policy's own.
+   Where the policy is shown without its Talk it through section (Talk it through's wording off), none of this is
+   added; otherwise a place that can't be found is reported in the console (and fails app/tests/z99yz8_svv.py).
+   Portfolio only, behind PZ_LG3 (patch601a). The one-time notice gets a third line (number 3). ---------- */
+(function(){if(window.PZ_ONLY!=="portfolio"||!window.PZ_LG3||typeof window.pzLgSub!=="function")return;
+ const P15="You talk through a reflection or a supervision session, or type it, and Phyzly sorts your own words under the headings of a reflection model or your supervision template.";
+ const P16="Only the words you've checked are sent on, as numbered sentences, to the AI service (Anthropic, in the United States) to be sorted. For a supervision session, the template's questions and the notes you choose from your Bring list go with them, so Phyzly can list the actions you said you agreed and show what you covered. Nothing else in your portfolio is sent.";
+ const P17="<li>You can record the last few minutes of a supervision or mentoring session together with the other person, but only after they've agreed. The app shows you what to tell them each time. Their voice goes to Microsoft with yours, and their words, once you've checked them, go to the AI service with yours. The recording isn't kept. This isn't offered for restorative sessions.</li>";
+ const P18="the date you agreed to Talk it through and the date you withdrew if you do, and the time of each occasion you told us the other person had agreed to a recording together, without their name.";
+ const P19=" If you record the end of a session together, ask the other person first, as the app tells you to.";
+ const P20="Talk it through has its own agreement, asked before you first use it, for your recording, the words you check and the notes you choose from your Bring list, including anything sensitive about yourself that you say or write.";
+ const P21a="<span>What we use:</span> Your recording, which we don't keep, the words you check and, for a supervision session, the template's questions and the notes you choose from your Bring list</div>";
+ const P21b='<div class="pzlr"><b>Writing out and sorting what your supervisor or mentor says in a wrap-up you record together</b><div><span>What we use:</span> Their voice in the recording, which we don\'t keep, and their words as you checked them</div><div><span>Our lawful basis:</span> Legitimate interests: yours in an accurate note of what you agreed, and ours in providing the tool. Only after you tell us they\'ve agreed</div></div>';
+ const P22a=" The time of each occasion you told us the other person had agreed to a recording together: 12 months.";
+ const P22b='<div class="pzlh" role="heading" aria-level="2">If you were recorded at the end of a session</div><p>If a colleague recorded the last few minutes of a supervision or mentoring session with you using Phyzly, they should have asked you first. The recording was written out by Microsoft\'s speech service in the UK and wasn\'t kept. The words your colleague checked were sorted by an AI service, Anthropic, in the United States, which says it normally deletes them within 30 days. What remains is your colleague\'s notes, in their own portfolio. Ask them to show you, correct or remove anything about you, or email <a class="aul" href="mailto:hello@phyzly.app">hello@phyzly.app</a> and we\'ll help.</p>';
+ const T4="and, with Talk it through, your own words, spoken or typed, sorted under the headings of a reflection model or your supervision template, with a list of the actions you said you agreed.";
+ const T5="<li><b>Recording with someone else.</b> Record the end of a session with your supervisor or mentor only if they've agreed, after hearing or reading what the app shows you, and only if your workplace allows recording. Stop if they ask. Don't record anyone else, and never a patient.</li>";
+ function privacy(h){if(!window.PZ_LG3)return h;
+  /* all of it belongs with Talk it through: where the policy is shown without that section, none of it is added */
+  const tt=/If you use Talk it through/.test(h);if(!tt)return h;
+  const sub=(n,re,to)=>{h=window.pzLgSub(h,"(stage 3) "+n,re,to)},subAlways=sub;
+  sub("P15",/You talk through a reflection, or type it, and Phyzly sorts your own words under the headings of a reflection model\./,P15);
+  sub("P16 and P17",/(<li>(?:(?!<\/li>)[\s\S])*?)Only the words you've checked are sent on, as numbered sentences, to the AI service \(Anthropic, in the United States\) to be sorted\. Nothing else in your portfolio is sent\.<\/li>/,(m,a)=>a+P16+"</li>"+P17);
+  sub("P18",/and the date you agreed to Talk it through and the date you withdrew if you do\./,P18);
+  subAlways("P19",/(Add only what you need, and use a role instead of a name where you can\.)/,"$1"+P19);
+  sub("P20",/Talk it through has its own agreement, asked before you first use it, for your recording and the words you check, including anything sensitive about yourself that you say\./,P20);
+  sub("P21",/(<div class="pzlr"><b>Writing out your recording and sorting your words with Talk it through<\/b><div>)<span>What we use:<\/span> Your recording, which we don't keep, and the words you check<\/div>(<div>(?:(?!<\/div>)[\s\S])*<\/div><\/div>)/,(m,a,b)=>a+P21a+b+P21b);
+  sub("P22 (how long)",/(A record of each go: 1 day\.)/,"$1"+P22a);
+  subAlways("P22 (your rights)",/(<div class="pzlh" role="heading" aria-level="2">If you were sent a link to someone's appraisal pack<\/div><p>(?:(?!<\/p>)[\s\S])*<\/p>)/,"$1"+P22b);
+  return h}
+ function terms(h){if(!window.PZ_LG3)return h;
+  const tt=/with Talk it through, your own words/.test(h);if(!tt)return h;
+  h=window.pzLgSub(h,"(stage 3) T4",/and, with Talk it through, your own words, spoken or typed, sorted under the headings of a reflection model\./,T4);
+  h=window.pzLgSub(h,"(stage 3) T5",/(<li><b>No patient details\.<\/b>[^<]*<\/li>)/,"$1"+T5);
+  return h}
+ {const p0=window.pzlPrivacy||pzlPrivacy;const np=function(){let h=p0.apply(this,arguments);try{h=privacy(h)}catch(e){console.error("pz_lg3 privacy",e)}return h};window.pzlPrivacy=np;try{pzlPrivacy=np}catch(e){}}
+ {const t0=window.pzlTerms||pzlTerms;const nt=function(){let h=t0.apply(this,arguments);try{h=terms(h)}catch(e){console.error("pz_lg3 terms",e)}return h};window.pzlTerms=nt;try{pzlTerms=nt}catch(e){}}
+ window.PZ_LGN=window.PZ_LGN||[];
+ window.PZ_LGN.push({n:3,from:window.PZ_LG3_FROM,t:"They now cover dictating a supervision session with Talk it through, including recording the last few minutes together with the other person once they’ve agreed."});
 })();
 
 /* ===================== v596: one type scale for headings (owner 4 Dec 2026, 20:30) =====================
