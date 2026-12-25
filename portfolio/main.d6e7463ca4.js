@@ -24396,18 +24396,22 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
     won't give it, the recording stays paused and says why. */
  const stopS=s=>{try{s&&s.getTracks().forEach(t=>t.stop())}catch(e){}};
  const within=(p,ms,late)=>new Promise(res=>{let d=false;const t=setTimeout(()=>{d=true;res(null)},ms);p.then(x=>{if(d){late&&late(x);return}clearTimeout(t);res(x)},()=>{if(!d){clearTimeout(t);res(null)}})});
+ const heard=(t,ms)=>t&&t.muted?within(new Promise(r=>t.addEventListener("unmute",()=>r(1),{once:true})),ms):Promise.resolve(1);
  const micGone=()=>!!(REC&&(micOff()||REC.mr.state==="inactive"||!REC.stream.getAudioTracks().some(t=>t.readyState==="live")));
- function closePart(R){const b=R.chunks.length?new Blob(R.chunks,{type:R.mime}):null,n=Math.floor((R.acc-R.pacc)/1000);R.chunks=[];R.pacc=R.acc;if(b&&b.size)R.parts.push({blob:b,secs:Math.max(1,n)})}
+ function closePart(R){const b=R.chunks.length?new Blob(R.chunks,{type:R.mime}):null,n=Math.floor((R.acc-R.pacc)/1000);R.chunks=[];R.pacc=R.acc;if(b&&b.size)R.parts.push({blob:b,secs:Math.max(1,n),n})}
  async function remic(){const R=REC,v=V;if(!R||R.swap)return;R.swap=true;R.mut=false;draw(false);
   const mine=()=>REC===R&&V===v&&!R.fin&&!R.hold,away=()=>v.cx||document.hidden||!!R.later||v.st!=="rec";let s=null,mr=null,ok=false;
   try{s=await within(navigator.mediaDevices.getUserMedia(MIC),20000,stopS);const t=s&&s.getAudioTracks()[0];
-   if(t&&t.muted)await within(new Promise(r=>t.addEventListener("unmute",()=>r(1),{once:true})),1500);
+   await heard(t,1500);
    ok=!!(t&&!t.muted&&t.readyState==="live");if(ok&&mine()&&!away()){mr=mkRec(s,R.mime);R.closing=!!mr;
-    if(mr&&R.mr.state!=="inactive")await within(new Promise(r=>{R.mr.addEventListener("stop",()=>r(1),{once:true});try{R.mr.stop()}catch(e){r(1)}}),1500)}}catch(e){ok=false}
+    if(mr&&R.mr.state!=="inactive")await within(new Promise(r=>{R.mr.addEventListener("stop",()=>r(1),{once:true});try{R.mr.stop()}catch(e){r(1)}}),5000)}}catch(e){ok=false}
   const end=()=>{R.swap=R.closing=false;if(mine()&&R.later){const a=R.later;R.later=null;pzVoiceDone(a.anyway);return true}return false};
   if(!mine()){stopS(s);R.swap=R.closing=false;return}
   if(!ok||!mr||away()){const gone=away();stopS(s);if(end())return;if(!gone){R.mut=true;draw("#pzvc .pzvpz");say(MUTED)}else if(v.st==="rec"&&!v.cx)draw(false);return}
-  const old=R.stream;closePart(R);R.stream=s;R.mr=mr;R.mime=mr.mimeType||mr.pzMime||R.mime;stopS(old);
+  const old=R.stream,nt=s.getAudioTracks()[0];closePart(R);R.stream=s;R.mr=mr;R.mime=mr.mimeType||mr.pzMime||R.mime;stopS(old);
+  /* the iPhone mutes the new microphone for about a second as it hands it over (Oliver's log, 25 Dec 2026): the clock waits for it */
+  await heard(nt,4000);if(!mine()){stopS(s);R.swap=R.closing=false;return}
+  if(nt.muted||nt.readyState!=="live"||away()){const gone=away();stopS(s);if(end())return;if(!gone){R.mut=true;draw("#pzvc .pzvpz");say(MUTED)}else if(v.st==="rec"&&!v.cx)draw(false);return}
   try{mr.start(1000)}catch(e){stopS(s);R.swap=R.closing=false;R.mut=true;draw("#pzvc .pzvpz");say(MUTED);return}
   R.t0=Date.now();R.run=true;meter(s);wire(s);R.swap=R.closing=false;wake(true);draw("#pzvc .pzvpz");tick();say("Recording")}
  window.pzVoiceRec=async function(more){if(!V)return;V.err="";if(!more)V.route="rec";
@@ -24461,6 +24465,7 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
  window.pzVoicePause=()=>recPause(false);
  window.pzVoiceResume=function(){if(!REC)return;if(REC.hold){if(V.st==="short")V.st="rec";draw("#pzvdone");return}if(V.st==="short")V.st="rec";
   /* the phone still has the microphone (a call, seen on Oliver's iPhone, 24 Dec 2026): stay paused and say so, rather than run the clock over silence */
+  if(REC.swap){draw("#pzvc .pzvpz");return}
   if(!REC.run&&micGone()){remic();return}REC.mut=false;
   if(!REC.run){try{if(REC.ac&&REC.ac.state!=="running")REC.ac.resume().catch(()=>{})}catch(e){}REC.t0=Date.now();REC.run=true;try{REC.mr.resume()}catch(e){}wake(true)}draw("#pzvc .pzvpz");tick();say("Recording")};
  /* a call coming in, or the app going to the background: pause and keep what's recorded */
@@ -24470,7 +24475,8 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
  window.pzVoiceCancelYes=()=>{if(!V)return;V.cx=false;const more=V.more;recKill();if(more){V.more=false;V.st="draft";draw();return}V.st="intro";draw();say("Recording discarded")};
  window.pzVoiceDone=function(anyway){if(!REC)return;if(REC.closing){REC.later={anyway:!!anyway};return}if(!anyway&&!REC.hold&&secs()<MINS){recPause(true);V.st="short";draw();return}finish()};
  function finish(){if(!REC||REC.fin)return;const R=REC;R.fin=true;if(R.run){R.acc+=Date.now()-R.t0;R.run=false}const n=Math.floor(R.acc/1000);
-  const go=()=>{let P;if(R.parts.length){closePart(R);P=R.parts}else P=[{blob:new Blob(R.chunks,{type:R.mime}),secs:n}];recKill();if(!V)return;V.blob=P[0].blob;V.segSecs=P[0].secs;V.rest=P.slice(1);V.got="";V.secs=(V.more?(V.secs||0):0)+n;V.st="work";V.wk=0;draw(false);transcribe()};
+  const go=()=>{let P;if(R.parts.length){closePart(R);P=R.parts.filter(p=>p.n>=1);if(!P.length)P=R.parts}   /* a scrap under a second has no words, and could make the rest fail */
+   else P=[{blob:new Blob(R.chunks,{type:R.mime}),secs:n}];recKill();if(!V)return;V.blob=P[0].blob;V.segSecs=P[0].secs;V.rest=P.slice(1);V.got="";V.secs=(V.more?(V.secs||0):0)+n;V.st="work";V.wk=0;draw(false);transcribe()};
   try{if(R.mr.state!=="inactive"){R.mr.addEventListener("stop",go,{once:true});R.mr.stop()}else go()}catch(e){go()}}
  /* everything to do with the microphone stops, and the recording goes */
  function recKill(){if(TXA){try{TXA.abort()}catch(e){}TXA=null}const R=REC;REC=null;if(!R)return;try{cancelAnimationFrame(R.raf)}catch(e){}try{if(R.mr&&R.mr.state!=="inactive")R.mr.stop()}catch(e){}try{R.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{if(R.ac)R.ac.close()}catch(e){}try{if(R.lock)R.lock.release()}catch(e){}R.chunks=[];R.parts=[]}
