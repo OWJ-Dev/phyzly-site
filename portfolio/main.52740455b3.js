@@ -14452,7 +14452,7 @@ function apFinScreen(){const f=apFin,A=apS(),nm=apNm(A.k),h0=apShCur(),live=!!(h
   ((()=>{try{return apSoWait()}catch(e){return null}})()?`<div class="note" style="margin-top:10px">Your appraiser hasn't confirmed your ${esc(nm)} yet. If you file now, their answer won't be added to this copy.</div>`:"")+
   ((()=>{const d=apFinDropPrev(f.ob);return d.length?`<div class="note" style="margin-top:10px">To make room, ${d.length===1?"your copy from "+esc(dFmt(d[0].on||d[0].at))+" will be removed":d.length+" older copies will be removed"} from Finished appraisals. Make a PDF first if you want to keep ${d.length===1?"it":"them"}.</div>`:""})())+
   `<div class="pzsave" id="apfinbar"><button class="opt" onclick="apFin=null;apGo2('edit')">Cancel</button><button class="go" id="apfingo" ${f.busy?"disabled":""} onclick="apFinGo()">${f.busy?"Stopping your link…":"Finish and file"}</button></div>`}
-async function apFinGo(){apFinRd();const f=apFin,A=apS(),t=isoD(new Date());if(f.busy)return;f.err="";
+async function apFinGo(){apFinRd();const f=apFin,t=isoD(new Date());let A=apS();if(f.busy)return;f.err="";
  if(!apDay(f.on))f.err="Add the date of your "+apNm(A.k)+".";else if(f.on>t)f.err="The date can't be in the future. Finish it after the meeting.";
  const ob=String(f.ob||"").split(/\n+/).map(x=>x.replace(/^\s*(?:[-*•]|\d+[.)])\s*/,"").replace(/\s+/g," ").trim().slice(0,200)).filter(Boolean);
  if(!f.err&&ob.length>10)f.err="Up to 10 objectives. Combine some, or add the rest to your Development plan afterwards.";
@@ -14460,7 +14460,7 @@ async function apFinGo(){apFinRd();const f=apFin,A=apS(),t=isoD(new Date());if(f
  if(f.err){home();setTimeout(()=>{const e=document.querySelector("#app [role=alert]");if(e)e.scrollIntoView({block:"center"})},30);return}
  /* the link for the appraiser is stopped first; if that fails, nothing is filed (M2) */
  if(live0()){f.busy=true;home();try{await apShStop()}catch(e){}f.busy=false;if(!apFin)return;if(live0()){apFin.err="Your link for your appraiser is still live, so nothing has been filed. Check your connection and try again.";apGo2("fin");return}}
- A.on=f.on;const rec=apFinRec(ob,f.on),P=apPast();
+ A=apS();/* read again: a sync can swap it while the link was being stopped (v646) */A.on=f.on;const rec=apFinRec(ob,f.on),P=apPast();
  ob.forEach(x=>{const id=cpId();rec.og.push(id);G.gl.push({id,t:x,m:"",by:"",st:[],hp:"",sw:[],ev:[],pre:false,done:false,dn:"",oc:"",d:t,ap:rec.id})});
  P.unshift(rec);let drop=0;const tl=JSON.stringify(apTpl()).length;while(P.length>8||(P.length>1&&JSON.stringify(P).length+tl>AP_CAP)){P.pop();drop++}
  S.ap={k:A.k,apr:A.apr,aprr:A.aprr,tp:A.tp,fmt:A.fmt==="txt"?"txt":"pdf",lid:rec.id};if(A.qs)S.ap.qs=apQClean(A.qs);
@@ -30770,9 +30770,10 @@ html[data-theme="dark"] #app .svdue{color:#f5b955}@media (prefers-color-scheme:d
  /* Copy as text goes through the patient-details check as the PDF does (Legal chat, 23 Dec 2026, 11:58, item 3). With
     nothing flagged it copies at once; otherwise the same page as the PDF's opens, and nothing is copied until each thing
     found is replaced or marked "Not a patient detail" */
- window.pzShareCopy=function(id){const e=byId(id);if(!e)return;const inPdf=!!(sh&&sh.id===id&&document.getElementById("shpd"));
-  restFirstOnce(e,async()=>{const inc=inPdf?sh.inc:{ans:true,act:true,tags:false};
-   if(inPdf){sh.flags=scan(e);if(sh.flags.length){sh.msg="";return redraw(".shfb, .shnot")}}
+ window.pzShareCopy=function(id){const e0=byId(id);if(!e0)return;const inPdf=!!(sh&&sh.id===id&&document.getElementById("shpd"));
+  restFirstOnce(e0,async()=>{if(inPdf&&!sh)return;const e=byId(id);if(!e)return gone();const inc=inPdf?sh.inc:{ans:true,act:true,tags:false};
+   if(inPdf){const old=sh.seen!==sigOf(e,inc);sh.flags=scan(e);if(sh.flags.length){sh.msg="";return redraw(".shfb, .shnot")}
+    if(old){sh.blob=null;sh.msg="This entry has changed. Read it through, then copy it.";redraw(sh.as==="txt"?"#shgo":"#shpd-c");return prep()}}
    else if(flagsOf(fields(e,inc),new Set()).length)return openPage(e,"txt");
    const ok=await copyText(textOf(e,inc)),s=document.getElementById(inPdf?"shpd-cs":"shs-txts"),m=ok?"Copied. Nothing flagged. This check can miss things, so read it through before you send it.":"We couldn’t copy it. Try Share as a PDF instead.";
    if(inPdf){if(sh)sh.msg=ok?"Copied.":m;const n=document.getElementById("shpd-cs")||document.getElementById("shnote");if(n){n.textContent=ok?"Copied.":m;n.setAttribute("role","status")}}
@@ -30780,8 +30781,8 @@ html[data-theme="dark"] #app .svdue{color:#f5b955}@media (prefers-color-scheme:d
  /* the computer's "Copy reflection as plain text" (More menu) goes the same way (Legal chat, 23 Dec 2026, 14:46): the extra
     step on a restorative session, then the check. What it copies is as before: the answers only, so the page it opens
     when something is flagged shows and checks just those (inc.only) */
- if(typeof window.pzRtCopy==="function"&&window.pzRtParts)window.pzRtCopy=function(id){const e=byId(id);if(!e)return;restOk=null;
-  restFirstOnce(e,async()=>{const inc={ans:true,act:false,tags:false,only:true};if(flagsOf(fields(e,inc),new Set()).length)return openPage(e,"txt",inc);
+ if(typeof window.pzRtCopy==="function"&&window.pzRtParts)window.pzRtCopy=function(id){const e0=byId(id);if(!e0)return;restOk=null;
+  restFirstOnce(e0,async()=>{const e=byId(id);if(!e)return gone();const inc={ans:true,act:false,tags:false,only:true};if(flagsOf(fields(e,inc),new Set()).length)return openPage(e,"txt",inc);
    const m=(await copyText(textOf(e,inc)))?"Copied. Nothing flagged. This check can miss things, so read it through before you send it.":"We couldn’t copy it.";try{toast(m)}catch(x){say(m)}})};
  const textOf=(e,inc)=>inc.only?window.pzRtParts(e).map(x=>x[1]+"\n"+x[2]).join("\n\n"):asText(e,inc);
  /* the extra step on a restorative session is asked once for each time Share is opened, not again for each button */
@@ -30809,22 +30810,34 @@ html[data-theme="dark"] #app .svdue{color:#f5b955}@media (prefers-color-scheme:d
   return `<div class="shctl" id="shctl">${sh.inc.only?"":`<p class="shinh" id="shinh">Include</p><div class="shinc" role="group" aria-labelledby="shinh">${tick("ans","My answers",sh.inc.ans)}${acts(e).length||(e.ty==="mentor"&&e.fw!=="sup"&&String((e.r||{}).s2||"").trim())?tick("act","Actions",sh.inc.act):""}${tick("tags","Tags and evidence names",sh.inc.tags)}</div>`}`+checkH()+
    (sh.as==="txt"?cpB("go shgo","shgo")+`<p class="shnote" id="shpd-cs" role="status">${blocked?first:sh.msg||"To paste into an email or a form"}</p>`:phone?`<button type="button" class="go shgo${ready?"":" shoff"}" id="shgo" ${ready?"":'aria-disabled="true"'} onclick="pzShSend()">Share PDF</button><p class="shnote" id="shnote" role="status">${blocked?"Sort out the flagged details first.":sh.msg||"Opens your phone’s share options, such as Mail or Outlook."}</p>`
     :`<button type="button" class="go shgo${ready?"":" shoff"}" id="shgo" ${ready?"":'aria-disabled="true"'} onclick="pzShSend()">Download PDF</button>${cpB("opt shcp","shpd-c")}<p class="shnote" id="shpd-cs" role="status">${blocked?"Sort out the flagged details first.":sh.msg||""}</p><p class="shnote">To email it, attach the PDF in Outlook, Gmail or your usual email.</p>`)+`</div>`}
- const innerH=e=>`<div class="shpd" id="shpd"><div class="shpv">${DK()?`<p class="shlead">This is what they’ll see.</p>`:""}${paperH(e)}</div>${ctlH(e)}</div>`;
+ /* A sync can swap the entry for a new copy at any moment (Oliver, 25 Dec 2026: Replace cleaned a copy the log no longer held, and
+    the PDF still had the name). So nothing here keeps an entry across a question or a wait: it is read again by its id,
+    checked again just before it leaves, and compared with what was on screen (seen) and what the file was made from (sig). */
+ /* the database gives an entry's parts back in another order, which is not a change */
+ const inOrder=(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.keys(v).sort().reduce((o,x)=>{o[x]=v[x];return o},{}):v;
+ const sigOf=(e,inc)=>{try{return JSON.stringify([fileName(e),parts(e,inc),e.rh||null,inc.only?window.pzRtParts(e):null],inOrder)}catch(x){return "?"+Math.random()}};
+ const gone=()=>{say("That entry is no longer there.");const was=!!sh;sh=null;restOk=null;closeAll();if(was&&!DK()){try{cp.v="list"}catch(x){}rv=null;home()}};
+ const sameFlag=(F,x)=>F.find(y=>y.fid===x.fid&&y.f.txt===x.f.txt&&String(y.f.rep||"")===String(x.f.rep||""));
+ const innerH=e=>{sh.flags=scan(e);sh.seen=sigOf(e,sh.inc);return innerH0(e)};
+ const innerH0=e=>`<div class="shpd" id="shpd"><div class="shpv">${DK()?`<p class="shlead">This is what they’ll see.</p>`:""}${paperH(e)}</div>${ctlH(e)}</div>`;
  function pdfPageH(e){return head()+tabs()+bk("pzShPdfBack()","Back")+`<h1 class="shh1" id="shh1" tabindex="-1" style="font-size:1.6rem;margin:6px 0 2px">${nameOf()}</h1><p class="tag shmeta">This is what they’ll see.</p>`+innerH(e)}
  window.pzShPdfBack=()=>{const id=sh&&sh.id;sh=null;restOk=null;try{cp.v=id&&byId(id)?"read":"list"}catch(e){}rv=id;home();window.scrollTo(0,0)};
- window.pzSharePdf=function(id){const e=byId(id);if(!e)return;restFirstOnce(e,()=>openPage(e,"pdf"))};
+ window.pzSharePdf=function(id){const e=byId(id);if(!e)return;restFirstOnce(e,()=>{const n=byId(id);n?openPage(n,"pdf"):gone()})};
  const nameOf=()=>sh&&sh.as==="txt"?"Copy as text":"Share as a PDF";
  function openPage(e,as,inc){const id=e.id;closeAll();sh={id,as,inc:inc||{ans:true,act:true,tags:false},ignore:new Set(),flags:[],blob:null,msg:""};sh.flags=scan(e);
    if(DK()){infoSheet(innerH(e),nameOf());const s=document.querySelector(".ifbg .ifsh");if(s){s.classList.add("shdlg");s.insertAdjacentHTML("afterbegin",`<h2 class="shdh">${nameOf()}</h2>`)}
     const bg=document.querySelector(".ifbg");if(bg){const mo=new MutationObserver(()=>{if(!bg.isConnected){sh=null;restOk=null;mo.disconnect()}});mo.observe(document.body,{childList:true})}}
    else{rv=id;cp.v="shpdf";tab="cpd";pf="cpd";home();window.scrollTo(0,0)}prep()}
  function redraw(foc){const e=sh&&byId(sh.id);if(!e)return;const w=document.getElementById("shpd");if(w)w.outerHTML=innerH(e);if(foc){const f=document.querySelector(foc);if(f)try{f.focus({preventScroll:true})}catch(x){}}}
- window.pzShInc=k=>{if(!sh)return;sh.inc[k]=!sh.inc[k];const e=byId(sh.id);sh.flags=scan(e);sh.blob=null;sh.msg="";redraw(`.shtk[onclick="pzShInc('${k}')"]`);prep()};
- window.pzShNot=i=>{const x=sh&&sh.flags[i];if(!x)return;sh.ignore.add(String(x.f.txt).toLowerCase());sh.flags=scan(byId(sh.id));redraw(".shfb, #shgo");prep()};
+ window.pzShInc=k=>{if(!sh)return;if(!byId(sh.id))return gone();sh.inc[k]=!sh.inc[k];const e=byId(sh.id);sh.flags=scan(e);sh.blob=null;sh.msg="";redraw(`.shtk[onclick="pzShInc('${k}')"]`);prep()};
+ window.pzShNot=i=>{const x=sh&&sh.flags[i];if(!x)return;if(!byId(sh.id))return gone();sh.ignore.add(String(x.f.txt).toLowerCase());sh.flags=scan(byId(sh.id));redraw(".shfb, #shgo");prep()};
  /* Replace: the entry itself changes, after asking */
- window.pzShFix=i=>{const x=sh&&sh.flags[i],e=sh&&byId(sh.id);if(!x||!e)return;ask(x.f.rep?"Replace it in the entry?":"Take it out of the entry?","This changes the entry itself, not only this copy.",x.f.rep?"Replace":"Remove","Cancel",()=>{
-   if(!fixIn(e,x.key,x.f))sh.ignore.add(String(x.f.txt).toLowerCase());
-   save();sh.flags=scan(e);sh.blob=null;redraw(".shfb, #shgo");prep()})};
+ window.pzShFix=i=>{const x=sh&&sh.flags[i],s=sh;if(!x)return;if(!byId(s.id))return gone();ask(x.f.rep?"Replace it in the entry?":"Take it out of the entry?","This changes the entry itself, not only this copy.",x.f.rep?"Replace":"Remove","Cancel",()=>{
+   if(sh!==s)return;const e=byId(s.id);if(!e)return gone();
+   /* the same detail, in the same place, in the entry as it is now: otherwise nothing changes, and the check is shown again */
+   const y=sameFlag(scan(e),x);if(!y){s.blob=null;s.msg="This entry has changed, so nothing was replaced. Check it again.";redraw(".shfb, #shgo");say(s.msg);return prep()}
+   if(!fixIn(e,y.key,y.f))s.ignore.add(String(y.f.txt).toLowerCase());
+   save();s.flags=scan(e);s.blob=null;s.msg="";redraw(".shfb, #shgo");prep()})};
  function fixIn(e,k,f0){const ap=t=>window.pzVoiceApply(String(t||""),f0);
    if(k==="t")e.t=ap(e.t).slice(0,120)||"Untitled entry";else if(k==="w"&&e.sv)e.sv.who=ap(e.sv.who).slice(0,60);
    else if(k.startsWith("r:")){const f=k.slice(2);e.r[f]=ap(String(e.r[f]||"").trim());if(e.rh&&e.rh[f])delete e.rh[f]}
@@ -30847,14 +30860,18 @@ html[data-theme="dark"] #app .svdue{color:#f5b955}@media (prefers-color-scheme:d
    },P.foot)}
  window.pzShMake=makePdf;
  /* the file is made as soon as the page opens and after each change, so the button can hand it over at once */
- function prep(){if(!sh||sh.as==="txt")return;const my=++seq,s=sh,e=byId(s.id);if(!e)return;if((s.flags||[]).length){s.blob=null;return}
-  makePdf(e,s.inc).then(b=>{if(sh!==s||my!==seq)return;s.blob=b;const g=document.getElementById("shgo");if(g){g.classList.remove("shoff");g.removeAttribute("aria-disabled")}},err=>{console.error("share pdf",err);if(sh!==s||my!==seq)return;s.msg="We couldn’t make the PDF. Copy as text still works.";const n=document.getElementById(DK()?"shpd-cs":"shnote");if(n)n.textContent=s.msg})}
+ function prep(){if(!sh||sh.as==="txt")return;const my=++seq,s=sh,e=byId(s.id);if(!e)return;const F=scan(e);if(F.map(x=>x.fid+x.f.txt).join()!==(s.flags||[]).map(x=>x.fid+x.f.txt).join()){s.blob=null;redraw()}if(F.length){s.blob=null;return}
+  const g0=sigOf(e,s.inc);makePdf(e,s.inc).then(b=>{if(sh!==s||my!==seq)return;s.blob=b;s.sig=g0;const g=document.getElementById("shgo");if(g){g.classList.remove("shoff");g.removeAttribute("aria-disabled")}},err=>{console.error("share pdf",err);if(sh!==s||my!==seq)return;s.msg="We couldn’t make the PDF. Copy as text still works.";const n=document.getElementById(DK()?"shpd-cs":"shnote");if(n)n.textContent=s.msg})}
  function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>{try{URL.revokeObjectURL(u)}catch(e){}},4000)}
- window.pzShSend=function(){const e=sh&&byId(sh.id);if(!e||!sh.blob||(sh.flags||[]).length)return;const name=fileName(e),note=m=>{sh.msg=m;const n=document.getElementById(DK()?"shpd-cs":"shnote");if(n)n.textContent=m};
-  if(DK()){download(sh.blob,name);return note("Downloaded.")}
-  let file=null,can=false;try{file=new File([sh.blob],name,{type:"application/pdf"});can=!!(navigator.canShare&&navigator.share&&navigator.canShare({files:[file]}))}catch(x){can=false}
-  if(can){navigator.share({files:[file],title:e.t||"Entry"}).then(()=>{},err=>{if(err&&err.name==="AbortError")return;download(sh.blob,name);note("Your browser couldn’t share the file, so it was downloaded instead.")})}
-  else{download(sh.blob,name);note("Your browser can’t share a file, so it was downloaded instead.")}};
+ window.pzShSend=function(){if(!sh||!sh.blob||(sh.flags||[]).length)return;const e=byId(sh.id);if(!e)return gone();
+  /* the last look, at the entry as it is now */
+  if(scan(e).length){sh.blob=null;sh.msg="";return redraw(".shfb, .shnot")}
+  if(sigOf(e,sh.inc)!==sh.sig){sh.blob=null;sh.msg="This entry has changed, so we’re making the PDF again. Read it through first.";redraw("#shgo");return prep()}
+  const blob=sh.blob,name=fileName(e),note=m=>{if(sh)sh.msg=m;const n=document.getElementById(DK()?"shpd-cs":"shnote");if(n)n.textContent=m};
+  if(DK()){download(blob,name);return note("Downloaded.")}
+  let file=null,can=false;try{file=new File([blob],name,{type:"application/pdf"});can=!!(navigator.canShare&&navigator.share&&navigator.canShare({files:[file]}))}catch(x){can=false}
+  if(can){navigator.share({files:[file],title:e.t||"Entry"}).then(()=>{},err=>{if(err&&err.name==="AbortError")return;download(blob,name);note("Your browser couldn’t share the file, so it was downloaded instead.")})}
+  else{download(blob,name);note("Your browser can’t share a file, so it was downloaded instead.")}};
 
  /* ---------- the look (design/STYLE.md, "Open entry and Share") ---------- */
  const st=document.createElement("style");st.id="pzshare-css";st.textContent=`
@@ -30912,7 +30929,7 @@ html[data-theme="dark"] #app .svdue{color:#f5b955}@media (prefers-color-scheme:d
 .shaskc h2{margin:0 0 8px;font-size:1.25rem}.shaskc p{margin:0 0 16px;color:var(--mute);line-height:1.5}.shaskc .go{width:100%;margin:0 0 10px}.shaskc .opt{width:100%;text-align:center;margin:0}
 html[data-theme="dark"] .shsi{background:rgba(92,163,255,.16);color:#8fbfff}@media (prefers-color-scheme:dark){html.clin:not([data-theme="light"]) .shsi{background:rgba(92,163,255,.16);color:#8fbfff}}
 `;document.head.appendChild(st);
- window.pzSh={flagsOf,flagH,fixIn,parts,asText,fields,fileName,state:()=>sh,ask,from:f=>{rvFrom=f||null},deskFix:()=>deskFix(true),open:id=>{rv=id},rv:()=>rv,closeAll,copyText,withLine,rtv,IC};
+ window.pzSh={gone,sameFlag,flagsOf,flagH,fixIn,parts,asText,fields,fileName,state:()=>sh,ask,from:f=>{rvFrom=f||null},deskFix:()=>deskFix(true),open:id=>{rv=id},rv:()=>rv,closeAll,copyText,withLine,rtv,IC};
 })();
 
 /* ---------- v642 trial (23 Dec 2026): the Privacy policy and Terms wording that goes with the Supervision tool and
@@ -31126,7 +31143,7 @@ html[data-theme="dark"] .shsi{background:rgba(92,163,255,.16);color:#8fbfff}@med
   if(isRest(e)){if(!fromShare)return;
    /* no agreement on the account: the session is on this device only, so the agreement comes first (review, 24 Dec) */
    if(window.pzSvNoAg&&window.pzSvNoAg(e)){document.querySelectorAll(".ifbg").forEach(x=>x.remove());return window.pzSvAskNow()}
-   return window.pzSh.ask("Send this restorative session?","This session is about how you’ve been. The person you send the link to will read the parts you tick.","Carry on","Cancel",()=>open(e,true))}
+   return window.pzSh.ask("Send this restorative session?","This session is about how you’ve been. The person you send the link to will read the parts you tick.","Carry on","Cancel",()=>{const n=byId(id);if(!n||!base(n))return window.pzSh.gone();if(window.pzSvNoAg&&window.pzSvNoAg(n))return window.pzSvAskNow();open(n,true)})}
   open(e,false)};
  const tick=(k,t,sub,on2)=>`<button type="button" class="cqtk${on2?" on":""}" role="checkbox" aria-checked="${!!on2}" onclick="pzCfTick('${k}')"><i aria-hidden="true">${on2?"✓":""}</i><span>${E(t)}${sub?`<small>${E(sub)}</small>`:""}</span></button>`;
  function formH(e){const P=partsOf(e),a=ak;
@@ -31153,9 +31170,14 @@ html[data-theme="dark"] .shsi{background:rgba(92,163,255,.16);color:#8fbfff}@med
  window.pzCfNot=i=>{const e=ak&&byId(ak.id),x=e&&(ak.F||[])[i];if(!x)return;ak.ig.add(String(x.f.txt).toLowerCase());if(!found(e).length)ak.err="";reform("#cqchk .shfb, #cqchk .shnot, #cqgo")};
  window.pzCfFix=i=>{const e=ak&&byId(ak.id),w=e&&(ak.F||[])[i];if(!w)return;
   const x=found(e).find(y=>y.key===w.key&&y.f.s===w.f.s&&y.f.txt===w.f.txt)||found(e).find(y=>y.key===w.key&&y.f.txt===w.f.txt);if(!x)return reform("#cqchk .shfb, #cqchk .shnot, #cqgo");
-  const done=()=>{if(!found(e).length)ak.err="";reform("#cqchk .shfb, #cqchk .shnot, #cqgo")};
+  const cfGone=()=>{ak=null;try{if(!DK()){cp.v="list";home()}}catch(z){}window.pzSh.gone()};
+  const done=()=>{const n=byId(ak.id);if(n&&!found(n).length)ak.err="";reform("#cqchk .shfb, #cqchk .shnot, #cqgo")};
   if(x.key==="n:"){ak.note=window.pzVoiceApply(noteOf(),x.f);return done()}
-  window.pzSh.ask(x.f.rep?"Replace it in the entry?":"Take it out of the entry?","This changes the entry itself, not only this copy.",x.f.rep?"Replace":"Remove","Cancel",()=>{if(window.pzSh.fixIn(e,x.key,x.f))save();else ak.ig.add(String(x.f.txt).toLowerCase());done()})};
+  window.pzSh.ask(x.f.rep?"Replace it in the entry?":"Take it out of the entry?","This changes the entry itself, not only this copy.",x.f.rep?"Replace":"Remove","Cancel",()=>{
+   /* a sync may have swapped the entry while the question was open: read it again, and find the same detail in it */
+   if(!ak||ak.id!==e.id)return;const n=byId(ak.id);if(!n)return cfGone();const y=window.pzSh.sameFlag(found(n),x);
+   if(!y){ak.err="This entry has changed, so nothing was replaced. Check it again.";return reform("#cqchk .shfb, #cqchk .shnot, #cqgo")}
+   if(window.pzSh.fixIn(n,y.key,y.f))save();else ak.ig.add(String(y.f.txt).toLowerCase());done()})};
  window.pzCfTick=k=>{if(!ak)return;ak.sel[k]=!ak.sel[k];ak.err="";reform(`.cqtk[onclick="pzCfTick('${k}')"]`)};
  const headsSel=e=>partsOf(e).filter(p=>ak.sel[p.k]).map(p=>p.h);
  const partial=e=>partsOf(e).some(p=>p.k!=="b"&&!ak.sel[p.k]);
