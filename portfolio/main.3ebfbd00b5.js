@@ -7225,7 +7225,7 @@ function hcPastS(){const H=hcS(),p=(Array.isArray(H.past)?H.past:[]).find(x=>x.i
 function hcPastCopy(k){const p=(hcS().past||[]).find(x=>x.id===hc.pid),t=p?String(p[k]||"").trim():"";if(!t)return;const lab=k==="hist"?"Summary":"Statement";
  const say=m=>{hc.msg=m;const e=document.getElementById("hcm");if(e)e.textContent=m};
  const go=()=>{try{navigator.clipboard.writeText(t).then(()=>say(lab+" copied."),()=>say("Couldn't copy here. Select the text above and copy it."))}catch(e){say("Couldn't copy here. Select the text above and copy it.")}};
- return typeof pzPayNeed==="function"?pzPayNeed("export",go,{pack:true}):go()}
+ return go()}
 function hcPastDel(){const H=hcS();H.past=(H.past||[]).filter(x=>x.id!==hc.pid);hc.cf=null;save();hc.v="land";home();window.scrollTo(0,0);hcFocH();try{toast("Filed pack deleted")}catch(e){}}
 function hcEvUn(k){hcEvSet(k,"ok",false);hc.ed=null;cfRe()}
 function hcEvSet(k,f,v){const H=hcS();H.ev[k]=H.ev[k]||{};H.ev[k][f]=v;save()}
@@ -8214,7 +8214,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v644";let rpCtx=null,rpCat=null;
+ const RP_VER="v647";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -11137,7 +11137,12 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
      remove fails, the account is kept so nothing is left behind (finding 4).
      v454: if the account itself then can't be deleted, the photos on this device are uploaded again at the next
      backup (photos that were only in the account can't be). v455: waits for a running backup first. */
-  PZ.deleteAccount=async function(){gen++;clearTimeout(tmr);await settle();if(!PZ.user||storedUid()!==PZ.user.id)throw new Error("This page is out of date, so nothing was deleted. Close it and open Phyzly again.");const uid=PZ.user.id,st=PZ.sb.storage.from("evidence"),kept=new Error("Your photos couldn't be removed, so nothing was deleted. Try again in a moment.");let empty=false,removed=false;
+  /* v647: is this page still showing the account that is signed in here? */
+  PZ.fresh=()=>!!PZ.user&&storedUid()===PZ.user.id;
+  PZ.deleteAccount=async function(){gen++;clearTimeout(tmr);await settle();if(!PZ.user||storedUid()!==PZ.user.id)throw new Error("This page is out of date, so nothing was deleted. Close it and open Phyzly again.");
+   /* v647: any plan is ended first, before a single file is removed. Not known counts as no: nothing is deleted */
+   if(window.PZ_PLUS){if(typeof window.pzPlusClose!=="function")throw new Error("We couldn't check whether you have a plan to end, so nothing was deleted. Close Phyzly, open it and try again.");await window.pzPlusClose(PZ.user.id);if(!PZ.fresh())throw new Error("This page is out of date, so nothing was deleted. Close it and open Phyzly again.")}
+   const uid=PZ.user.id,st=PZ.sb.storage.from("evidence"),kept=new Error("Your photos couldn't be removed, so nothing was deleted. Try again in a moment.");let empty=false,removed=false;
    for(let pass=0;pass<50&&!empty;pass++){const ls=await st.list(uid,{limit:1000});if(ls.error){console.error("PZ delete list",ls.error);if(removed)SY().ph={};throw kept}const f=(ls.data||[]).filter(x=>x&&x.name);
     if(!f.length){empty=true;break}const rm=await st.remove(f.map(x=>uid+"/"+x.name));if(rm&&rm.error){console.error("PZ delete remove",rm.error);SY().ph={};throw kept}removed=true}
    if(!empty){SY().ph={};throw kept}
@@ -16117,8 +16122,6 @@ async function rcDropEntry(id){if(!rcOn()||!id)return;const uid=PZ.user.id,R=rcV
  try{const r=await PZ.sb.from("reflection_requests").delete().eq("user_id",uid).eq("entry_ref",id);if(r.error)throw r.error;R.forEach(x=>rcForget(x.id))}catch(e){}}
 {const d0=swDel;swDel=function(id){const had=(S.cpd||[]).some(e=>e.id===id),r=d0.apply(this,arguments);try{if(had&&!(S.cpd||[]).some(e=>e.id===id))rcDropEntry(id)}catch(e){}return r}}
 {const d0=cpdDel;cpdDel=function(){const id=cf&&cf.id,r=d0.apply(this,arguments);try{if(id&&!(S.cpd||[]).some(e=>e.id===id))rcDropEntry(id)}catch(e){}return r}}
-/* making a link is a Phyzly Plus link, like feedback and sign-off links */
-{const f0=rcMake;rcMake=function(){const a=arguments,t=this;return typeof pzPayNeed==="function"?pzPayNeed("link",()=>f0.apply(t,a)):f0.apply(t,a)}}
 
 /* ---------- v536: Updates (Profile) ---------- */
 let upBusy=false;
@@ -16752,153 +16755,7 @@ function prePastSwap(){const L=prePast(),x=L[pe.i];if(!x)return;const rest=L.fil
   if(!b)shown=false}catch(e){}return r}}
 
 
-/* ---------- v532: Phyzly Plus (backend/019_billing.sql and the "billing" server function) ---------- */
-const PZ_PAY_LS="pzPay1",PZ_PAY_FN={region:"eu-west-2"};
-let pzPaySt=null,pzPayAt=0,pzPayFor="",pzPayChk=null,pzPayRet=null,pzPayPick="yearly",pzPayBusy=false,pzPayOwn=false,pzPayRfq=false,pzPayRfAt=0,pzPayWgo=null,pzPayPend=false;
-/* coming back from Stripe: ?pay=done (paid), ?pay=cancel (went back), ?pay=back (from Manage or cancel). Taken out of the address at once */
-(()=>{try{const q=new URLSearchParams(location.search),v=q.get("pay");if(v==="done"||v==="cancel"||v==="back"){pzPayRet=v;q.delete("pay");const r=q.toString();history.replaceState(history.state,"",location.pathname+(r?"?"+r:"")+location.hash)}}catch(e){}})();
-const pzPayWeb=()=>{try{return !!(window.PZ_PAY&&window.PZ_PAY_LEGAL&&window.PZ&&PZ.on&&PZ.sb&&PZ.user&&PZ.user.id&&S.acct&&!S.acct.guest)}catch(e){return false}};
-const pzPayMine=()=>{try{return !!(pzPayWeb()&&pzPaySt&&pzPaySt.uid===PZ.user.id)}catch(e){return false}};
-const pzPayOn=()=>pzPayMine()&&pzPaySt.on===true;
-const pzPayPlus=()=>!pzPayOn()||pzPaySt.plus===true;
-const pzPayN=()=>(S.cpd||[]).filter(e=>e&&!e.auto).length;
-const pzPayCapped=()=>pzPayOn()&&!pzPaySt.plus&&pzPayN()>=pzPaySt.free;
-const pzPayGbp=p=>"£"+(Math.max(0,Math.round(+p||0))/100).toFixed(2);
-const pzPayDay=t=>{try{const d=new Date(t);return isNaN(d)?"":d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}catch(e){return ""}};
-const pzPayTour=()=>!!document.getElementById("obtr");
-/* the 14 days end at midnight; the last day is the day before */
-const pzPayLast=t=>{const v=Date.parse(t);return isNaN(v)?"":pzPayDay(new Date(v-1000))};
-function pzPayRead(d,uid){if(!d||typeof d!=="object"||d.on!==true)return {on:false,uid};
- const n=(x,lo,hi,df)=>{const v=Math.round(+x);return isFinite(v)&&v>=lo&&v<=hi?v:df},t=x=>typeof x==="string"&&x.length<40&&!isNaN(Date.parse(x))?x:"";
- return {on:true,uid,plus:d.plus===true,comp:d.comp===true,status:typeof d.status==="string"?d.status.replace(/[^a-z_]/g,"").slice(0,20):"",plan:d.plan==="yearly"||d.plan==="monthly"?d.plan:"",
-  end:t(d.period_end),cancel:d.cancel_at_period_end===true,had:d.had_plan===true,refund:d.refundable===true&&!(Date.parse(d.refund_until)<=Date.now()),byEmail:d.refund_by_email===true,refundTo:t(d.refund_until),
-  free:n(d.free_entries,0,100,5),pm:n(d.price_monthly,0,100000,499),py:n(d.price_yearly,0,1000000,2499),days:n(d.refund_days,14,60,14)}}
-/* the last answer is kept on this device for when the database can't be reached */
-function pzPayKeep(uid,st){try{localStorage.setItem(PZ_PAY_LS,JSON.stringify({uid,st,at:Date.now()}))}catch(e){}}
-function pzPayKept(uid){try{const c=JSON.parse(localStorage.getItem(PZ_PAY_LS)||"null");if(c&&c.uid===uid&&c.st&&c.st.uid===uid)return pzPayRead(Object.assign({},c.st,{on:c.st.on,plus:c.st.plus,comp:c.st.comp,period_end:c.st.end,cancel_at_period_end:c.st.cancel,had_plan:c.st.had,refundable:c.st.refund,refund_by_email:c.st.byEmail,refund_until:c.st.refundTo,free_entries:c.st.free,price_monthly:c.st.pm,price_yearly:c.st.py,refund_days:c.st.days}),uid)}catch(e){}return null}
-/* ask the database: are paid plans on, and do I have Plus? At most every 10 minutes unless asked to */
-async function pzPayCheck(force){if(!pzPayWeb()){pzPaySt=null;try{if(!(window.PZ&&PZ.user))localStorage.removeItem(PZ_PAY_LS)}catch(e){}return null}const uid=PZ.user.id,now=Date.now();
- if(pzPayChk)return pzPayChk;
- if(!force&&pzPayFor===uid&&now-pzPayAt<600000)return pzPayMine()?pzPaySt:null;
- pzPayAt=now;pzPayFor=uid;
- pzPayChk=(async()=>{let st=null;
-  try{const r=await PZ.sb.rpc("plan_status");if(r&&!r.error&&r.data&&typeof r.data==="object")st=pzPayRead(r.data,uid)}catch(e){}
-  if(st)pzPayKeep(uid,st);else{pzPayAt=Date.now()-570000;st=pzPayKept(uid)||(pzPayMine()?pzPaySt:null)}
-  if(!pzPayWeb()||PZ.user.id!==uid)return null;
-  const was=JSON.stringify(pzPaySt);pzPaySt=st;if(was!==JSON.stringify(st))pzPayRedraw();return st})();
- let st=null;try{st=await pzPayChk}finally{pzPayChk=null}
- if(pzPayRet&&pzPayWeb())pzPayReturn();
- return st}
-function pzPayRedraw(){try{if(tab!=="me"||document.querySelector(".ifbg,.twov,#rpov,#obtr"))return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;const y=window.scrollY;home();window.scrollTo(0,y)}catch(e){}}
-{const h0=home;home=function(){const r=h0.apply(this,arguments);try{pzPayRow()}catch(e){}try{pzPayCheck(false)}catch(e){}return r}}
-{const m0=meScreen;meScreen=function(){const r=m0.apply(this,arguments);try{pzPayRow()}catch(e){}return r}}
-
-/* ---------- the gate: free, Plus, or (in the first 14 days) "this ends your refund" ---------- */
-/* kind: entry (adding past the free entries), export, link, import. o.pack: a formatted pack or export */
-function pzPayNeed(kind,go,o){o=o||{};const run=()=>{try{return go()}catch(e){console.error("pay",e)}};
- if(!pzPayWeb()||pzPayTour())return run();
- if(!pzPayMine()){
-  /* not asked yet on this device: ask (briefly), then decide. Asked and no answer: open */
-  if(pzPayFor===PZ.user.id&&!pzPayChk)return run();
-  if(pzPayPend)return;pzPayPend=true;const tm=setTimeout(()=>{try{toast("One moment…")}catch(e){}},400);
-  Promise.race([pzPayCheck(true),new Promise(r=>setTimeout(()=>r(null),4000))]).then(()=>{clearTimeout(tm);pzPayPend=false;if(!pzPayWeb())return;if(pzPayOn())pzPayNeed(kind,go,o);else run()});return}
- if(!pzPaySt.on)return run();
- if(kind==="entry"?pzPayCapped():!pzPaySt.plus){pzPayWall(kind);return}
- if(o.pack&&pzPaySt.plus&&pzPaySt.refund&&!pzPaySt.comp){pzPayWaiveAsk(go);return}
- return run()}
-const pzPayX=()=>document.querySelectorAll(".ifbg").forEach(e=>e.remove());
-const PZ_PAY_ADDS=[["<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"6\" width=\"18\" height=\"14\" rx=\"2.5\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/><path d=\"M8.5 6l1.5-2.5h4L15.5 6\"/></svg>", "Log CPD as it happens", "Add as many entries as you need, with photos of certificates, notes or slides taken on your phone. Feedback and meetings too."], ["<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"2.5\" y=\"4\" width=\"13\" height=\"10\" rx=\"1.5\"/><path d=\"M6 17.5h6\"/><rect x=\"16.5\" y=\"8\" width=\"5\" height=\"12\" rx=\"1.5\"/></svg>", "Your portfolio on every device", "Start an entry on the ward and finish the reflection at home. Everything is backed up to your account."], ["<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l1.7 4.6L18.5 9.3l-4.8 1.7L12 15.6l-1.7-4.6L5.5 9.3l4.8-1.7z\"/><path d=\"M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z\"/></svg>", "AI helpers", "Tidy your notes into a summary of your work, draft your HCPC personal statement, turn photos into an entry, and get questions to help you reflect, up to a monthly limit."], ["<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z\"/><path d=\"M14 3v5h5M9 13h6M9 17h4\"/></svg>", "Ready when you need it", "Your HCPC audit pack, appraisal, preceptorship and career history packs, and PDF, Word and Excel exports."], ["<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1\"/><path d=\"M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1\"/></svg>", "Feedback and sign-off by link", "Ask colleagues for feedback and your preceptor or appraiser to sign off, share your appraisal pack, and import entries from elsewhere."]];
-/* the Phyzly Plus mark, as on the learning app's Plus screen: Phyzly, then Plus in the orange-to-gold gradient */
-const pzPlusMark=k=>`<span class="pzwm${k?" pzwm-"+k:""}">Phyzly <span class="pzwmp">Plus</span></span>`;
-function pzPayWall(kind){if(!pzPayOn())return;const st=pzPaySt,F=st.free;
- const ended=st.had&&!st.plus,why=(ended?"Your Phyzly Plus has ended. ":"")+({entry:ended?"Adding new entries needs Plus again.":`You've added your ${F} free CPD entries.`,export:"Packs and formatted exports come with Phyzly Plus.",link:"Links for feedback, sign-off and sharing come with Phyzly Plus.",import:"Importing entries comes with Phyzly Plus.",ai:"AI helpers come with Phyzly Plus: tidy your notes into a summary, draft your personal statement, turn photos into an entry and get questions to help you reflect."}[kind]||"");
- const mo=Math.floor(st.py/12);
- const card=(k,t,sub,tag)=>{const on=pzPayPick===k;return `<button class="opt xpf pzpwc${on?" on":""}" role="radio" aria-checked="${on}" onclick="pzPayChoose('${k}')"><span class="xpt"><b>${t}${tag?` <span class="pzpwb">${tag}</span>`:""}</b><small>${sub}</small></span><i class="xpk" aria-hidden="true">${on?"✓":""}</i></button>`};
- infoSheet(`<div class="pzpw"><div class="pzpwhw"><h2 id="pzpw-h" class="pzpwhd">${pzPlusMark("l")}</h2><p class="pzpwtag">Your CPD and portfolio, with you wherever you work.</p></div><p class="pzpwy">${esc(why)} Everything you've added is safe: you can still open, read and edit it, and download a copy.</p>`+
-  `<ul class="pzpwl">${PZ_PAY_ADDS.map(x=>`<li><span class="pzpwic">${x[0]}</span><span><b>${x[1]}</b><small>${x[2]}</small></span></li>`).join("")}</ul>`+
-  `<div class="xpfs" role="radiogroup" aria-labelledby="pzpw-h">${card("yearly",pzPayGbp(st.py)+" a year",`That's ${pzPayGbp(mo)} a month.`,"Best value")}${card("monthly",pzPayGbp(st.pm)+" a month","Cancel whenever you like.","")}</div>`+
-  `<button class="go pzpwgo" onclick="pzPayGo()">Continue to payment</button><p id="pzpw-m" class="tag" role="status"></p>`+
-  `<div class="pzpwt"><p>Your plan renews automatically until you cancel. Cancel any time in Profile, Your plan, and keep Plus until the end of what you've paid for.</p>`+
-  `<p>Changed your mind? Cancel within ${st.days} days of paying for a full refund, unless you've chosen to make a formatted pack or export by then. Phyzly asks you before your first one. You'll get an email confirming your plan and your right to cancel.</p>`+
-  `<p>Stripe takes the payment on its own secure page; Phyzly never sees your card number. The price is the total you pay: no VAT is added. <button class="lnk aul" onclick="pzPayX();pzlGo('terms')">Terms</button> · <button class="lnk aul" onclick="pzPayX();pzlGo('privacy')">Privacy</button></p></div>`+
-  `<div class="pzpwf"><button class="opt" data-close>Not now</button><button class="lnk aul" onclick="pzPayPlan()">Download a copy of my data</button></div></div>`,"Phyzly Plus")}
-function pzPayChoose(k){pzPayPick=k==="monthly"?"monthly":"yearly";const sh=document.querySelector(".ifbg .pzpw");if(!sh)return;
- sh.querySelectorAll(".pzpwc").forEach(b=>{const on=(b.getAttribute("onclick")||"").includes("'"+pzPayPick+"'");b.classList.toggle("on",on);b.setAttribute("aria-checked",on);const i=b.querySelector(".xpk");if(i)i.textContent=on?"✓":""})}
-/* the billing server function's answer, whether it said yes or no */
-async function pzPayFn(body){let r=null,j=null;try{r=await PZ.sb.functions.invoke("billing",Object.assign({body},PZ_PAY_FN))}catch(e){return null}
- j=r&&r.data;if(r&&r.error){j=null;try{const c=r.error.context;if(c&&typeof c.json==="function")j=await c.json()}catch(e){}}
- if(typeof j==="string"){try{j=JSON.parse(j)}catch(e){j=null}}return j&&typeof j==="object"?j:null}
-async function pzPayGo(){if(pzPayBusy||!pzPayOn())return;const uid=PZ.user.id,b=document.querySelector(".pzpwgo"),m=document.getElementById("pzpw-m");
- pzPayBusy=true;if(b){b.disabled=true;b.setAttribute("aria-busy","true");b.innerHTML='<span class="aispin" aria-hidden="true"></span>Opening secure payment…'}
- const j=await pzPayFn({action:"checkout",plan:pzPayPick});pzPayBusy=false;
- if(!pzPayWeb()||PZ.user.id!==uid)return;
- if(j&&j.ok===true&&typeof j.url==="string"&&/^https:\/\/checkout\.stripe\.com\//.test(j.url)){if(m)m.textContent="Opening Stripe…";location.assign(j.url);return}
- if(b){b.disabled=false;b.removeAttribute("aria-busy");b.textContent="Continue to payment"}
- if(j&&j.why==="have"){pzPayCheck(true);if(m)m.textContent="You already have Phyzly Plus, or a payment for it is going through. If it doesn't show yet, wait a minute and try again.";return}
- if(j&&j.why==="pending"){if(m)m.textContent="A payment you started a few minutes ago is still going through. Wait a few minutes, then check Your plan.";return}
- if(j&&j.why==="fix_card"){pzPayCheck(true);if(m)m.innerHTML=`Your last payment for Phyzly Plus didn't go through, so there's nothing new to buy. <button class="lnk aul" onclick="pzPayPortal()">Update your card</button>`;return}
- if(m)m.textContent=j&&j.why==="off"?"Payments aren't available just now. Try again later.":"Payment couldn't start. Check your connection and try again."}
-async function pzPayReturn(){const v=pzPayRet;pzPayRet=null;
- if(v==="cancel"){try{toast("Payment cancelled. You haven't been charged.")}catch(e){}return}
- if(v==="back"){await pzPayCheck(true);return}
- const uid=PZ.user.id,j0=await pzPayFn({action:"sync"});if(j0&&j0.none)return;
- try{toast("Thank you. Checking your payment…")}catch(e){}
- for(let i=0;i<8;i++){if(!pzPayWeb()||PZ.user.id!==uid)return;if(i===4)await pzPayFn({action:"sync"});const st=await pzPayCheck(true);if(st&&st.plus){try{toast("Phyzly Plus is on. Thank you.")}catch(e){}return}await new Promise(r=>setTimeout(r,2500))}
- try{toast("Your payment is still being confirmed. Check Your plan in Profile in a minute.")}catch(e){}}
-
-/* ---------- "this ends your refund": asked before the first pack or export in the first 14 days ---------- */
-function pzPayWaiveAsk(go){pzPayWgo=go;const st=pzPaySt,to=pzPayLast(st.refundTo);
- infoSheet(`<div class="pzpw"><h2>Before you make your first pack</h2><div class="aphb"><p>${to?`Until the end of ${esc(to)}`:`For ${st.days} days after paying`}, you can cancel Phyzly Plus for a full refund.</p>`+
-  `<p>Packs and exports are digital content. Once you make one, your right to cancel for a refund ends. You can still cancel future payments at any time. We'll email you a note of your choice.</p></div>`+
-  `<label class="pzaick" for="pzpay-ck"><input type="checkbox" id="pzpay-ck" aria-describedby="pzpay-er" onchange="if(this.checked){const e=document.getElementById('pzpay-er');if(e)e.textContent=''}"><span>I want to make it now, and I understand I'll lose my right to cancel for a refund.</span></label><p id="pzpay-er" class="tag" role="alert" style="color:var(--bad);margin:6px 0 0"></p>`+
-  `<div class="pzaif"><button class="opt" data-close>Not now</button><button class="go pzpwy2" onclick="pzPayWaiveGo()">Make it now</button></div></div>`,"Before you make your first pack")}
-async function pzPayWaiveGo(){const ck=document.getElementById("pzpay-ck"),er=document.getElementById("pzpay-er"),b=document.querySelector(".pzpwy2");if(pzPayBusy)return;
- if(!ck||!ck.checked){if(er)er.textContent="Tick the box to continue. If you'd rather keep your refund for now, choose Not now.";try{ck.focus({preventScroll:true})}catch(e){}return}
- const uid=PZ.user.id;pzPayBusy=true;if(b)b.disabled=true;let ok=false;
- const j=await pzPayFn({action:"waive"});ok=!!(j&&(j.ok===true||j.why==="none"));if(j&&j.why==="none")pzPayCheck(true);pzPayBusy=false;if(b)b.disabled=false;
- if(!pzPayWeb()||PZ.user.id!==uid||!document.getElementById("pzpay-ck"))return;
- if(!ok){if(er)er.textContent="That didn't save. Check your connection and try again.";return}
- if(pzPayMine()){pzPaySt.refund=false;pzPayKeep(uid,pzPaySt)}const go=pzPayWgo;pzPayWgo=null;pzPayX();if(typeof go==="function")try{go()}catch(e){console.error("pay",e)}}
-
-/* ---------- Your plan (Profile) ---------- */
-function pzPayRow(){if(tab!=="me"||!pzPayOn())return;const A=document.getElementById("app");if(!A||A.querySelector(".pzpayr")||(typeof meSub!=="undefined"&&meSub))return;
- const h=[...A.querySelectorAll(".mgh")].find(x=>x.textContent.trim()==="Account"),g=h&&h.nextElementSibling;if(!g||!g.classList.contains("mgrp"))return;
- const st=pzPaySt,val=st.comp?"Plus":st.plus?(st.cancel?"Plus until "+pzPayDay(st.end).replace(/ \d{4}$/,""):"Plus"):"Free";
- const b=document.createElement("button");b.className="mrow pzpayr";b.setAttribute("onclick","pzPayPlan()");
- b.innerHTML=`<span class="msq" style="background:#2F4A8A"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6.5 15h4"/></svg></span><span class="mtx"><span class="mlb">Your plan</span></span><span class="mval">${esc(val)}</span><span class="mchv"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>`;
- const first=g.querySelector(".mrow");if(first)first.after(b);else g.appendChild(b)}
-function pzPayPlanHtml(){const st=pzPaySt,n=pzPayN();let o=`<div class="pzpw"><h2>Your plan</h2>`;
- if(!pzPayOn())o+=`<p class="pzpwy">Everything in Phyzly is free for you at the moment.</p>`;
- else if(st.comp)o+=`<p class="pzpwy">${pzPlusMark("s")}</p><p class="pzpwy">Given to you free by Phyzly.</p>`;
- else if(st.plus){o+=`<p class="pzpwy">${pzPlusMark("s")}</p><p class="pzpwy"><b>${st.plan==="monthly"?"Monthly":"Yearly"}.</b> ${st.status==="past_due"?"Your last payment didn't go through. Stripe will try again; check your card in Manage or cancel.":st.cancel?`Cancelled. You have Plus until ${esc(pzPayDay(st.end))}, and you won't be charged again.`:st.end?`Renews on ${esc(pzPayDay(st.end))}.`:""}</p>`+
-   `<button class="opt pzpwm" onclick="pzPayPortal()" style="text-align:center">Manage or cancel</button><p class="tag" style="margin:4px 0 0">Change your plan or card, see receipts, or cancel, on Stripe's page.</p>`;
-  if(st.refund&&st.byEmail)o+=`<div class="sec">Changed your mind?</div><p class="tag" style="margin:0 0 8px">You can cancel for a full refund until the end of ${esc(pzPayLast(st.refundTo))}. You've had a refund from the app before, so email <b>hello@phyzly.app</b> to ask for this one.</p>`;
-  else if(st.refund)o+=`<div class="sec">Changed your mind?</div><p class="tag" style="margin:0 0 8px">You can cancel for a full refund until the end of ${esc(pzPayLast(st.refundTo))}. Your plan ends straight away and everything you've added stays.</p>`+
-   `<button class="opt pzpwrf" onclick="pzPayRefund()" style="text-align:center;${pzPayRfq?"border-color:var(--bad);color:var(--bad)":""}">${pzPayRfq?"Yes, cancel and refund my "+(st.plan==="monthly"?pzPayGbp(st.pm):pzPayGbp(st.py)):"Cancel and get a refund"}</button>`}
- else o+=`<p class="pzpwy"><b>Free plan.</b> ${n<st.free?`${n} of your ${st.free} free CPD entries used.`:`You've used your ${st.free} free CPD entries.`}${st.had?" Your Phyzly Plus has ended.":""}</p><button class="go" onclick="pzPayWall('entry')">See Phyzly Plus</button>`;
- o+=`<p id="pzpl-m" class="tag" role="status"></p><div class="sec">A copy of your data</div><p class="tag" style="margin:0 0 8px">A zip file with everything in your Portfolio, in JSON (a standard format other apps can read), and your photos and PDFs. Free, whatever your plan. Your CPD log as a CSV file is in Export.</p>`+
-  `<button class="opt" style="text-align:center" onclick="pzPayCopy()">Download a copy of my data</button><p id="cpm" class="tag" role="status">${esc(XP.ctx==="pay"&&XP.msg||"")}</p><div id="xprw">${xpReadyHtml("pay")}</div></div>`;
- return o}
-function pzPayPlan(){pzPayRfq=false;pzPayX();infoSheet(pzPayPlanHtml(),"Your plan");
- /* the download's messages and buttons go to this sheet, not to an export screen underneath it */
- try{const bg=document.querySelector(".ifbg");if(bg)document.body.insertBefore(bg,document.body.firstChild)}catch(e){}pzPayCheck(true).then(()=>{const sh=document.querySelector(".ifbg .pzpw");if(sh&&document.querySelector(".ifbg [aria-label='Your plan']"))sh.outerHTML=pzPayPlanHtml()})}
-async function pzPayPortal(){if(pzPayBusy)return;const m=document.getElementById("pzpl-m"),uid=PZ.user.id;pzPayBusy=true;if(m)m.textContent="Opening Stripe…";
- const j=await pzPayFn({action:"portal"});pzPayBusy=false;if(!pzPayWeb()||PZ.user.id!==uid)return;
- if(j&&j.ok===true&&typeof j.url==="string"&&/^https:\/\/billing\.stripe\.com\//.test(j.url)){location.assign(j.url);return}
- const t=j&&j.why==="none"?"There's no payment to manage yet.":"Stripe's page couldn't open. Check your connection and try again.";const e=document.getElementById("pzpl-m");if(e)e.textContent=t;else try{toast(t)}catch(x){}}
-async function pzPayRefund(){if(pzPayBusy||!pzPayOn()||!pzPaySt.refund||pzPaySt.byEmail)return;
- if(!pzPayRfq){pzPayRfq=true;pzPayRfAt=Date.now();const sh=document.querySelector(".ifbg .pzpw");if(sh)sh.outerHTML=pzPayPlanHtml();try{document.querySelector(".pzpwrf").focus()}catch(e){}return}
- if(Date.now()-pzPayRfAt<700)return;
- const uid=PZ.user.id,b=document.querySelector(".pzpwrf");pzPayBusy=true;if(b){b.disabled=true;b.innerHTML='<span class="aispin" aria-hidden="true"></span>Refunding…'}
- const j=await pzPayFn({action:"refund"});pzPayBusy=false;pzPayRfq=false;if(!pzPayWeb()||PZ.user.id!==uid)return;
- await pzPayCheck(true);const sh=document.querySelector(".ifbg .pzpw");if(sh)sh.outerHTML=pzPayPlanHtml();
- const st=pzPayMine()?pzPaySt:null;
- const t=(j&&j.ok===true)||(!j&&st&&st.on&&!st.plus&&st.had)?"Refunded. Your plan has ended. The money usually reaches your account in 5 to 10 days.":
-  j&&j.why==="stripe_cancel"?"Your refund has been made, but the plan couldn't be ended. Use Message Phyzly and we'll end it.":
-  j&&j.why==="not_refundable"?"This plan can no longer be refunded from the app. You can still cancel future payments in Manage or cancel. If you think that's wrong, use Message Phyzly.":
-  j&&j.why==="by_email"?"Email hello@phyzly.app to ask for this refund.":
-  j&&j.why==="nothing_paid"?"We couldn't find a payment to refund. Use Message Phyzly and we'll sort it out.":"The refund didn't go through. Nothing has changed. Try again, or use Message Phyzly.";
- const e=document.getElementById("pzpl-m");if(e)e.textContent=t;try{toast(t)}catch(x){}}
+/* v647: the parked payment code of November (v532) was removed here; the pages are layers/pz_plus.js. */
 /* the copy of your data: free, whatever your plan */
 async function pzPayCopy(){if(XP.busy)return;
  const make=async()=>{const a=S.acct||{},data={about:"A copy of everything in your Phyzly Portfolio. Photos and PDFs are in the files folder, named by the reference used for them here.",
@@ -16911,33 +16768,9 @@ async function pzPayCopy(){if(XP.busy)return;
   /* a reference with a digit is surely a file; one without might be a word, so it's looked for on this device only */
   for(const id of ids){const b=/\d/.test(id)?await xpBlob(id):await phGet(id).catch(()=>null);if(b)out.push({name:"files/"+id+(id.startsWith("pd")?".pdf":".jpg"),data:new Uint8Array(await b.arrayBuffer())})}
   return [{name:"phyzly-copy-of-my-data-"+isoD(new Date())+".zip",blob:new Blob([xpZip(out)],{type:"application/zip"})}]};
- pzPayOwn=true;let p;try{p=xpRun("zip",make,"pay")}finally{pzPayOwn=false}return p}
-
-/* ---------- where the gate sits ---------- */
-/* new entries, meetings and feedback, past the free entries (when the form opens; a form already open can be saved) */
-{const cpdNew0=cpdNew;cpdNew=function(){const a=arguments,t=this;return pzPayNeed("entry",()=>cpdNew0.apply(t,a))}
- cpdSnap=function(files){if(!files||!files.length)return;const f=Array.from(files);return pzPayNeed("entry",()=>{cpdNew0();phAdd(f)})}}
-{const f0=preMtNew;preMtNew=function(){const a=arguments,t=this;return pzPayNeed("entry",()=>f0.apply(t,a))}}
-{const f0=grFb;grFb=function(id){const a=arguments,t=this;if(id)return f0.apply(t,a);return pzPayNeed("entry",()=>f0.apply(t,a))}}
-/* packs and exports: everything that makes a file, except the CPD log's CSV and the copy of your data */
-{const f0=xpRun;xpRun=function(kind,fn,ctx){const a=arguments,t=this;if(pzPayOwn||(kind==="csv"&&(!ctx||ctx==="cpd")))return f0.apply(t,a);return pzPayNeed("export",()=>f0.apply(t,a),{pack:true})}}
-{const f0=xpGo;xpGo=function(k){const a=arguments,t=this;if(k!=="txt")return f0.apply(t,a);return pzPayNeed("export",()=>f0.apply(t,a),{pack:true})}}
-{const f0=hcCopy;hcCopy=function(){const a=arguments,t=this;return pzPayNeed("export",()=>f0.apply(t,a),{pack:true})}}
-{const f0=preXpGo;preXpGo=function(){const a=arguments,t=this;return pzPayNeed("export",()=>f0.apply(t,a),{pack:true})}}
-/* links, and import */
-{const f0=apShMake;apShMake=function(){const a=arguments,t=this;return pzPayNeed("link",()=>f0.apply(t,a),{pack:true})}}
-for(const n of ["soMake","grAskMake","apSoMake"]){const f0=window[n];if(typeof f0==="function")window[n]=function(){const a=arguments,t=this;return pzPayNeed("link",()=>f0.apply(t,a))}}
-{const f0=imOpen;imOpen=function(){const a=arguments,t=this;return pzPayNeed("import",()=>f0.apply(t,a))}}
-/* deleting an account with a plan that would renew: cancel it first, so nobody is charged for a deleted account */
-{const d0=window.pzDel;if(typeof d0==="function")window.pzDel=function(){try{const st=pzPaySt;if(pzPayOn()&&st.plus&&!st.comp&&!st.cancel&&["active","trialing","past_due"].includes(st.status)){au.del=0;
-  infoSheet(`<div class="pzpw"><h2>Cancel Phyzly Plus first</h2><p class="pzpwy">Your plan renews ${st.end?"on "+esc(pzPayDay(st.end)):"automatically"}. Cancel it first, so you aren't charged again after your account is deleted. Then come back and delete your account.</p>`+
-   (st.refund?`<p class="tag">You can still cancel for a full refund until the end of ${esc(pzPayLast(st.refundTo))}, in Your plan.</p>`:"")+`<div class="pzaif"><button class="opt" data-close>Not now</button><button class="go" onclick="pzPayPlan()">Go to Your plan</button></div></div>`,"Cancel Phyzly Plus first");return}}catch(e){}
-  const st=pzPaySt,a=arguments,t=this;
-  /* whenever paid plans could apply (even if the plan hasn't been checked on this device yet), any running plan is ended first */
-  if(au.del&&pzPayWeb()&&!(pzPayMine()&&(!st.on||(st.comp&&!st.had)))){if(pzPayBusy)return;pzPayBusy=true;try{toast("Ending your plan first…")}catch(e){}
-   return pzPayFn({action:"closing"}).then(j=>{pzPayBusy=false;if(j&&(j.ok===true||j.why==="off"))return d0.apply(t,a);au.del=0;try{toast("Your plan couldn't be ended, so your account hasn't been deleted. Check your connection and try again.")}catch(e){}try{meScreen()}catch(e){}})}
-  return d0.apply(this,arguments)}}
-
+ return xpRun("zip",make,"pay")}
+/* an entry started from a photo: the form as it is here, before the layers change it (v532, kept) */
+{const n0=cpdNew;cpdSnap=function(files){if(!files||!files.length)return;const f=Array.from(files);n0();phAdd(f)}}
 
 /* v641: the v533 payment test switch (an address flag) was removed here (Payments and Legal chats, 20 Dec 2026). */
 
@@ -21298,9 +21131,9 @@ html.clin[data-theme="dark"] #app .insz-d{border-color:#3a4d6b;background:#1b2b4
  const AD={ph:null,aq:null,hist:null,stmt:null};let ANIM=[];
  const say=m=>{try{let r=document.getElementById("pzailive");if(!r){r=document.createElement("div");r.id="pzailive";r.setAttribute("role","status");r.setAttribute("aria-live","polite");r.style.cssText="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap";document.body.appendChild(r)}r.textContent="";setTimeout(()=>{r.textContent=m},60)}catch(e){}};
  /* free plan: payments are on, this account isn't on Plus, and the AI isn't on for it */
- const lock=()=>{try{return !pzAiOn()&&pzPayOn()&&pzPaySt.plus!==true}catch(e){return false}};
+ const lock=()=>{try{return !pzAiOn()&&window.pzPlusFree()===true}catch(e){return false}};   /* v647: pz_plus.js answers (it was the parked payment code) */
  window.pzAiLock=lock;
- window.pzAiPlus=function(){try{pzPayWall("ai")}catch(e){}};
+ window.pzAiPlus=function(){try{pzPlusOpen()}catch(e){}};
  /* one AI button. k: which helper; card: the full-width card button (label row and a line under it) */
  function btn(o){const run=!!o.busy,lk=!!o.lock,lab=lk?o.label:run?o.busyLabel:o.done?"Try again":o.label;
   const at=`type="button"${o.id?` id="${o.id}"`:""} class="opt ${o.card?"aibtn ":"pzc "}pzai${run?" pzrun aibusy":""}${lk?" pzlock":""}" data-ai="${o.k}" aria-description="${lk?"Uses AI. Comes with Phyzly Plus":"Uses AI"}"${run?' aria-busy="true" aria-disabled="true"':""} onclick="${lk?"pzAiPlus()":run?"void 0":o.go}"${o.style?` style="${o.style}"`:""}`;
@@ -21582,7 +21415,7 @@ html.clin[data-theme="dark"] #app .insz-d{border-color:#3a4d6b;background:#1b2b4
  /* a change waiting to go up. Each change to a draft counts up (d.v), so a reply to an earlier send can't clear a newer
     change. "open" only moves its last-opened time (an update: it never brings back a draft deleted elsewhere) */
  const mark=(id,op)=>{const P=SY().pend,d=byId(id);if(op==="put"&&d)d.v=(d.v||0)+1;if(op==="open"&&(P[id]==="put"||P[id]==="del")){save();soon();return}P[id]=op;save();soon()};
- const free=()=>{try{return pzPayOn()&&pzPaySt.plus!==true}catch(e){return false}};
+ const free=()=>{try{return window.pzPlusFree()===true}catch(e){return false}};   /* v647: pz_plus.js answers (it was the parked payment code) */
  const full=()=>free()&&L().length>=MAXFREE;
  window.pzDrafts=()=>L().slice();
 
@@ -21769,7 +21602,7 @@ html.clin[data-theme="dark"] #app .insz-d{border-color:#3a4d6b;background:#1b2b4
  window.pzDrLook=function(){setOpen(true);showAll=true;justOpened=true;fullSaid=false;cfRe();setTimeout(()=>{const s=document.getElementById("pzdr");if(s)try{s.scrollIntoView({block:"start",behavior:RM()?"auto":"smooth"});const b=s.querySelector(".pzdrb,.pzdrr");if(b)b.focus({preventScroll:true})}catch(e){}},60)};
  window.pzDrKeepAll=function(){const kk=L().filter(d=>ago(d.op||d.cap)>=KEEP-WARN),n1=kk.length;kk.forEach(d=>{d.op=nowI();mark(d.id,"open")});say(n1===1?"Kept. It'll stay for another 90 days.":"Kept. They'll stay for another 90 days.");cfRe();focusShelf()};
  window.pzDrHere=function(){const t=document.getElementById("cf-t");if(t)try{t.focus()}catch(e){}};
- window.pzDrPlus=function(){try{pzPayWall("entry")}catch(e){}};
+ window.pzDrPlus=function(){try{pzPlusOpen()}catch(e){}};
  /* after saving, keeping or deleting: focus goes to the Drafts card (the draft's row if it's showing), or the log's title */
  function focusShelf(id){setTimeout(()=>{const s=document.getElementById("pzdr");const el=(id&&s&&s.querySelector(`.pzdrr[data-dr="${id}"]`))||(s&&s.querySelector(".pzdrb,.pzdrr"))||document.querySelector("#app h1");
   if(el){if(el.tagName==="H1")el.setAttribute("tabindex","-1");try{el.focus({preventScroll:true})}catch(e){}}},80)}
@@ -21897,10 +21730,9 @@ html.clin[data-theme="dark"] #app .insz-d{border-color:#3a4d6b;background:#1b2b4
    else{try{pzDiscarding=true;el.click()}catch(e){home()}finally{pzDiscarding=false}}
    if(typeof cf!=="undefined"&&cf&&cp.v==="form")say("In your inbox. It counts once you save it as an entry.");else{undoToast(r);focusShelf(r.d.id)}}}
 
- /* Save entry on an inbox item: the free entries rule first (the item is kept), then it becomes an entry and the item goes */
+ /* Save entry on an inbox item: it becomes an entry (v647: entries have no limit on any plan) and the item goes */
  {const s0=cpdSave;cpdSave=function(){if(!(typeof cf!=="undefined"&&cf&&cf.drf))return s0.apply(this,arguments);
    const D=byId(cf.drf);if(D&&D.src!=="entry"&&D.src!=="web"&&!cf.drChk){say("Tick the patient details check to save.");const b=document.getElementById("pzchk");if(b)try{b.focus()}catch(e){}return}
-   try{if(typeof pzPayCapped==="function"&&pzPayCapped()){pzPayWall("entry");return}}catch(e){}
    const id=cf.drf,chk=cf.drChk,me=cf;delete cf.drf;delete cf.drChk;delete cf.drDel;delete cf.drFull;cf.dsv=isoD(new Date());
    const was=new Set((S.cpd||[]).map(e=>e&&e.id));noteFiles();
    let r;try{r=s0.apply(this,arguments)}catch(e){if(cf===me){cf.drf=id;cf.drChk=chk}throw e}
@@ -22392,8 +22224,8 @@ html.pzlg #app .dkr>.pzdrhd{margin:-2px 0 12px}
    `<div class="mgh pzqh" role="heading" aria-level="2">Good to know</div><div class="s2card pzc2gk"><ul>`+
    `<li>Things in your inbox don't count towards your week streak until you save them as entries. Saved within 14 days of the activity, an entry counts for the week it happened.</li>`+
    `<li>Anything in your inbox you haven't opened for 90 days is deleted. We'll tell you a week before.</li>`+
-   (payOn()?`<li>Capture is free. On the free plan your inbox keeps 25 items, and once you've used your free entries, saving one as an entry needs Phyzly Plus.</li>`:"")+`</ul></div>`};
- const payOn=()=>{try{return typeof pzPayOn==="function"&&!!pzPayOn()}catch(e){return false}};
+   (payOn()?`<li>Capture is free. On the free plan your inbox keeps up to 25 items.</li>`:"")+`</ul></div>`};
+ const payOn=()=>{try{return typeof window.pzPlusShown==="function"&&!!pzPlusShown()}catch(e){return false}};
  window.pzCap2Os=function(k){os=k==="and"?"and":"ios";const p=document.getElementById("pzc2p");if(!p)return;p.innerHTML=steps(os);p.setAttribute("aria-labelledby","pzc2t-"+os);
   ["ios","and"].forEach(x=>{const b=document.getElementById("pzc2t-"+x);if(b){b.setAttribute("aria-selected",String(x===os));b.tabIndex=x===os?0:-1}})};
  window.pzCap2Key=function(e){if(!/^(ArrowLeft|ArrowRight|Home|End)$/.test(e.key))return;e.preventDefault();const cur=os||(isAnd()?"and":"ios");const n=e.key==="Home"?"ios":e.key==="End"?"and":cur==="and"?"ios":"and";pzCap2Os(n);const b=document.getElementById("pzc2t-"+n);if(b)b.focus()};
@@ -27500,12 +27332,12 @@ html.pzo.clin.pzqrR:not(.s2dsk):not(.s2obk) body.pznv:not(#pz-no) #app .top:not(
  const CHV='<span class="mchv"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>';
  /* the rows, by what they do */
  const KEYS=[["details",/^abGo\(/],["career",/^crGo\(/],["hc",/S\.hcTools=/],["pre",/S\.preTools=/],["cap",/pzCapOpen/],["ach",/pzAchOpen/],["ref",/pzRefStyleSheet/],
-  ["rem",/s2RemGo/],["sound",/^\s*mute\(/],["vib",/S\.hap=/],["celeb",/pzCelebT/],["acct",/meSub='Account'/],["upd",/upOpen/],["tour",/obTourAgain|pzTgOpen/],["msg",/rpOpen\('g'\)/],
+  ["rem",/s2RemGo/],["sound",/^\s*mute\(/],["vib",/S\.hap=/],["celeb",/pzCelebT/],["acct",/meSub='Account'/],["plan",/pzPlanOpen/],["upd",/upOpen/],["tour",/obTourAgain|pzTgOpen/],["msg",/rpOpen\('g'\)/],
   ["about",/pzlGo\('about'\)/],["privacy",/pzlGo\('privacy'\)/],["terms",/pzlGo\('terms'\)/],["credits",/pzlGo\('credits'\)/],["complaint",/pzlGo\('complaint'\)/],["agree",/pzVoiceUnagree|pzAiUnagree|pzAiWithdraw/]];
  const keyOf=b=>{const o=b.getAttribute("onclick")||"";const k=KEYS.find(x=>x[1].test(o));return k?k[0]:null};
  /* where each goes */
- const SET=[["Portfolio",window.PZ_OB4?["cap","ref"]:["hc","pre","*note","cap","ref"]],   /* v633: every tool shows for every role, so its two switches and their note go (owner, 11 Dec 2026) */["Reminders and feedback",["rem","sound","vib","celeb"]],["Account",["acct","*other"]],["Help",["tour","msg","upd","about"]],["Privacy and terms",["privacy","terms","credits","complaint","agree"]]];
- const SUB={cap:"Forward certificates and course emails to your inbox",acct:"Email, back-up, signing out and deleting your account",upd:"Replies through your links, and changes to your plan",details:"Name, band, registration and where you work",career:"Your roles and rotations so far",credits:"The open work Phyzly is built with"};
+ const SET=[["Portfolio",window.PZ_OB4?["cap","ref"]:["hc","pre","*note","cap","ref"]],   /* v633: every tool shows for every role, so its two switches and their note go (owner, 11 Dec 2026) */["Reminders and feedback",["rem","sound","vib","celeb"]],["Account",["plan","acct","*other"]],["Help",["tour","msg","upd","about"]],["Privacy and terms",["privacy","terms","credits","complaint","agree"]]];
+ const SUB={plan:"Free or Phyzly Plus, payments and refunds",cap:"Forward certificates and course emails to your inbox",acct:"Email, back-up, signing out and deleting your account",upd:"Replies through your links, and changes to your plan",details:"Name, band, registration and where you work",career:"Your roles and rotations so far",credits:"The open work Phyzly is built with"};
 
  function isMain(a){return tab==="me"&&!window.meSub&&!!a.querySelector('button.mrow[onclick^="abGo"]')&&!!a.querySelector('button.mrow[onclick*="pzlGo(\'privacy\')"]')}
  function who(){let full="",first="";try{const H=hcS();full=String(H&&H.name||"").trim().replace(/\s+/g," ")}catch(e){}
@@ -31386,6 +31218,396 @@ html[data-theme="dark"] .cqsh .cqprev{color:#5ca3ff}@media (prefers-color-scheme
  {const t0=window.pzlTerms||pzlTerms;const nt=function(){let h=t0.apply(this,arguments);try{h=terms(h)}catch(e){console.error("pz_lg3 terms",e)}return h};window.pzlTerms=nt;try{pzlTerms=nt}catch(e){}}
  window.PZ_LGN=window.PZ_LGN||[];
  window.PZ_LGN.push({n:3,from:window.PZ_LG3_FROM,t:"They now cover dictating a supervision session with Talk it through, including recording the last few minutes together with the other person once they’ve agreed."});
+})();
+
+/* ---------- v647 trial: Phyzly Plus and Your plan (Payments trial 4b; docs/DECISIONS.md, "Payments trial 4b").
+   Portfolio only, behind PZ_PLUS. It replaces the parked November payment code, which patch604a takes out.
+   - Your plan: a row in Settings, and a page of its own. It says what the account is on, in every state plan_me() can
+     give, and holds "End my plan", "Keep my plan" and "Cancel and get a refund" (names fixed by the Terms).
+   - Phyzly Plus: what it adds, yearly or monthly, the key information for the plan chosen (the Legal chat's wording C1,
+     word for word, in one block directly above "Continue to payment"), then Stripe's own page by a plain link.
+   - Deleting an account: any plan is ended first, before a file is removed. "Don't know" is never read as "nothing there".
+   Who sees it: accounts plan_me() says payments are on for, and then only when PZ_PAY_LEGAL is on or the account is the
+   pilot; and anyone whose plan is running, so it can always be seen and ended. For everyone else nothing changes.
+   Nothing about a plan is kept on the device. Everything shown comes from plan_me(); everything done goes through the
+   billing function, which asks Stripe. No Stripe script, key or request is in the page.
+   ---------- */
+(function(){
+ if(window.PZ_ONLY!=="portfolio"||!window.PZ_PLUS)return;
+ const A=()=>document.getElementById("app"),E2=s=>esc(String(s==null?"":s)),MAIL="hello@phyzly.app";
+ const mailto=`<a class="aul" href="mailto:${MAIL}">${MAIL}</a>`;
+ const RUN=["active","trialing","past_due","unpaid","paused","incomplete"];
+ const PLACES=200;   /* the founder offer: "[N] of 200 founder places left." is the only wording about the count */
+
+ /* ---------- coming back from Stripe: ?pay=done, cancel or back. Taken out of the address at once ---------- */
+ let RET=null,LATE=null;   /* LATE: the plan couldn't be read at the time. Nobody is moved later on; it is looked at when they next open Your plan */
+ try{const q=new URLSearchParams(location.search),v=q.get("pay");if(q.has("pay")){if(v==="done"||v==="cancel"||v==="back")RET=v;q.delete("pay");const r=q.toString();history.replaceState(history.state,"",location.pathname+(r?"?"+r:"")+location.hash)}}catch(e){}
+
+ /* ---------- what the database says about this account's plan ---------- */
+ const demo=()=>{try{return typeof window.pzDemoOn==="function"&&!!window.pzDemoOn()}catch(e){return false}};
+ const ready=()=>{try{return !!(window.PZ&&PZ.on&&PZ.sb&&PZ.user&&PZ.user.id&&S.acct&&!S.acct.guest&&!demo())}catch(e){return false}};
+ const capped=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
+ const T=x=>typeof x==="string"&&x.length<40&&!isNaN(Date.parse(x))?x:"";
+ const N=x=>typeof x==="number"&&isFinite(x)&&x>=0?Math.round(x):null;
+ /* null: not a clear answer */
+ function parse(d){if(!d||typeof d!=="object"||Array.isArray(d)||typeof d.on!=="boolean")return null;
+  const st={on:d.on,stripe:typeof d.stripe==="boolean"?d.stripe:null,run:false};if(!d.on)return st;
+  const status=typeof d.status==="string"?d.status:"";
+  return Object.assign(st,{canBuy:d.can_buy===true,pilot:d.pilot===true,plus:d.plan==="plus",why:String(d.why||""),giftUntil:T(d.gift_until),status,run:d.had_plan===true&&RUN.includes(status),
+   period:d.period==="monthly"?"monthly":"yearly",end:T(d.period_end),ending:d.cancel_at_period_end===true,had:d.had_plan===true,founder:d.founder===true,founderOk:d.founder_ok===true,founderLeft:N(d.founder_left),
+   refundable:d.refundable===true,refundTo:T(d.refund_until),cancelTo:T(d.cancel_until),unfinished:d.refund_unfinished===true,declined:d.declined===true,disputed:d.disputed===true,
+   pm:N(d.price_monthly),py:N(d.price_yearly),pf:N(d.price_founder)})}
+ const P={uid:"",st:null,at:0,err:false,n:0,p:null};
+ /* asked now, whatever was asked before. null: no clear answer (an error, no connection, another account here) */
+ async function ask(){if(!ready())return null;const uid=PZ.user.id;let r=null;try{if(!PZ.fresh())return null;r=await capped(PZ.sb.rpc("plan_me"),15000)}catch(e){}
+  if(!ready()||PZ.user.id!==uid||!PZ.fresh())return null;return r&&!r.error?parse(r.data):null}
+ async function check(force){if(!ready()){if(!demo()){if(P.uid)wipe();P.uid="";P.st=null;P.at=0}return null}
+  const uid=PZ.user.id,now=Date.now();if(P.uid!==uid){if(P.uid)wipe();P.uid=uid;P.st=null;P.at=0;P.err=false}
+  if(!force&&now-P.at<600000)return P.st;
+  P.at=now;const n=++P.n;
+  P.p=(async()=>{const st=await ask();
+   if(!ready()||PZ.user.id!==uid)return null;if(n!==P.n)return P.p;   /* someone else is here, or a later question has been asked: its answer counts */
+   if(st){P.st=st;P.err=false}else{P.err=true;P.at=Date.now()-570000}
+   look();if(RET){if(st)back();else{LATE=RET;RET=null}}return st})();
+  return P.p}
+ const mine=()=>{try{return ready()&&P.uid===PZ.user.id&&P.st?P.st:null}catch(e){return null}};
+ const open=st=>st.on&&(!!window.PZ_PAY_LEGAL||st.pilot);
+ const shown=()=>{const st=mine();return !!st&&st.on&&(open(st)||st.run)};
+ const buys=st=>!!st&&open(st)&&st.canBuy&&!st.declined&&!st.disputed&&(!st.run||st.status==="incomplete")&&st.why!=="gift"&&st.pm!==null&&st.py!==null;
+ window.pzPlusShown=shown;
+ /* the free plan's limits apply to this account (the inbox's 25, the AI buttons' Plus label) */
+ window.pzPlusFree=()=>{const st=mine();return !!st&&open(st)&&st.canBuy&&!st.plus};
+
+ /* ---------- the billing function's answer, whether it said yes or no. null: no answer ---------- */
+ async function fn(body){if(!ready()||!PZ.fresh())return null;let r=null,j=null;try{r=await capped(PZ.sb.functions.invoke("billing",{body,region:"eu-west-2"}),60000)}catch(e){return null}
+  if(!r)return null;if(r.error){try{j=await r.error.context.json()}catch(e){}}else j=r.data;return j&&typeof j==="object"?j:null}
+
+ /* ---------- words ---------- */
+ const gbp=p=>"£"+(p/100).toFixed(2);
+ const day=t=>{try{const d=new Date(t);return isNaN(d)?"":d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"Europe/London"})}catch(e){return ""}};
+ const last=t=>{const v=Date.parse(t);return isNaN(v)?"":day(new Date(v-1000))};   /* the days end at midnight: the last one is the day before */
+ const priceOf=st=>st.period==="monthly"?st.pm:st.founder?st.pf:st.py;
+ const per=st=>st.period==="monthly"?"month":"year";
+ const nameOf=st=>"Phyzly Plus, "+st.period;
+ /* Plus free of charge from Phyzly, as well as or instead of a plan: it stays whatever happens to the plan */
+ const giftOf=st=>st.why==="gift"?"free of charge":st.giftUntil?`free of charge until ${day(st.giftUntil)}`:"";
+ const p=t=>`<p class="pzplp">${t}</p>`;
+ /* the plan ends now, not at the end of the time paid for, when a payment is failing or none has gone through */
+ const endsNow=st=>st.status!=="active"&&st.status!=="trialing";
+
+ /* ---------- the pages ---------- */
+ let X="",B="",M=null,PICK="yearly",NOF=false,LEG=false;   /* the question open, what is being done, a message, the plan chosen, founder places gone, reading the Terms from here */
+ /* an action under way. Leaving the page doesn't stop it, or let a second one start. Its answer counts only for the same account,
+    and only while it is the latest */
+ let R=0;const start=k=>{B=k;return {n:++R,uid:PZ.user.id}},alive=t=>{if(t.n!==R)return false;if(ready()&&PZ.user.id===t.uid)return true;wipe();return false};
+ const wipe=()=>{R++;B="";X="";M=null;LATE=null};
+ const onPlan=()=>{try{return tab==="me"&&window.meSub==="Plan"}catch(e){return false}},onBuy=()=>{try{return tab==="me"&&window.meSub==="PlusBuy"}catch(e){return false}};
+ const live=m=>{try{let r=document.getElementById("pzpllive");if(!r){r=document.createElement("div");r.id="pzpllive";r.className="pzplsr";r.setAttribute("role","status");document.body.appendChild(r)}r.textContent="";setTimeout(()=>{r.textContent=m},80)}catch(e){}};
+ const msg=(t,bad)=>{M=t?{t,bad:!!bad,away:!onPlan()&&!onBuy()}:null;if(t)live(t)};
+ /* opening a page clears the last message, unless it came while they were somewhere else and hasn't been seen */
+ const fresh=()=>{if(M&&M.away)M.away=false;else msg("")};
+ const note=()=>M?`<div class="pzplm${M.bad?" bad":""}" id="pzplm">${M.bad?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.1"/></svg>':'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'}<p>${E2(M.t)}</p></div>`:"";
+ const btn=(id,label,go,o)=>{o=o||{};const run=B&&B===o.b;return `<button type="button" id="${id}" class="s2btn ${o.k||"s2lt"}${o.bad?" pzplbad":""}" onclick="${go}"${B?' aria-disabled="true"':""}${run?' aria-busy="true"':""}>${E2(run?o.w:label)}</button>`};
+ const card=(h,inner,id)=>`<section class="s2card pzplc"${id?` id="${id}"`:""}>${h?`<h2 class="pzplh">${E2(h)}</h2>`:""}${inner}</section>`;
+ const askBox=(h,t,b)=>`<div class="pzplq" role="group" aria-labelledby="pzplq-h"><h3 id="pzplq-h" tabindex="-1">${E2(h)}</h3>${t}<div class="pzplqb">${b}${btn("pzplno","Not now","pzPlanNo()")}</div></div>`;
+
+ const dq=st=>(st.disputed&&st.cancelTo?p(`To cancel and get your money back instead, email ${mailto} by the end of ${E2(last(st.cancelTo))}.`):"");
+ function endBox(st){const gift=giftOf(st),it=gift?"your plan":"Plus",It=gift?"Your plan":"Plus";
+  if(st.unfinished)return askBox("End your plan now?",p(It+" ends straight away. Nothing more is taken or refunded."),btn("pzplgo","End my plan","pzPlanFinish()",{bad:1,b:"end",w:"Ending your plan…"}));
+  if(endsNow(st))return askBox("End your plan now?",p(st.status==="incomplete"?"Your first payment hasn’t gone through, so your plan ends <b>now</b>, as soon as you press End my plan. You won’t be charged for it.":"Your last payment didn’t go through, so "+it+" ends <b>now</b>, as soon as you press End my plan. You won’t be charged again.")+dq(st),
+   btn("pzplgo","End my plan","pzPlanEnd()",{bad:1,b:"end",w:"Ending your plan…"}));
+  const d=day(st.end);
+  return askBox("End your plan?",p(st.disputed?`Your plan will end${d?` on ${E2(d)}`:" at the end of the time you’ve paid for"} and won’t renew.${gift?"":" Plus stays stopped while the bank decides."}`
+    :(gift?`Your plan runs until ${d?E2(d)+", ":""}`:`You keep Plus until ${d?E2(d)+", ":""}`)+`the end of the ${per(st)} you’ve paid for. It won’t renew, and you won’t be charged again.`)+
+   (st.refundable?p(`You’re within your 14 days. If you’d rather have your money back, use Cancel and get a refund instead, by the end of ${E2(last(st.refundTo))}.`):"")+dq(st),
+   btn("pzplgo","End my plan","pzPlanEnd()",{bad:1,b:"end",w:"Ending your plan…"}))}
+ function keepBox(st){const pr=priceOf(st),d=day(st.end);
+  return askBox("Keep your plan?",p(`It will renew on ${E2(d)} for ${gbp(pr)}, then every ${per(st)} at ${gbp(pr)} until you end it.`),btn("pzplgo","Keep my plan","pzPlanKeep()",{k:"s2dk",b:"keep",w:"Keeping your plan…"}))}
+ function refundBox(st){const gift=giftOf(st);return askBox("Cancel and get a refund?",p((gift?"Your plan":"Plus")+" ends straight away, and we refund your latest payment, in full, to the card you used. It can take a few days to show.")+p(gift?`You still have Plus ${E2(gift)}. Nothing you’ve added is deleted.`:"Your account goes to the free plan. Nothing you’ve added is deleted."),
+  btn("pzplgo","Cancel and get a refund","pzPlanRefund()",{bad:1,b:"refund",w:"Cancelling your plan…"}))}
+ const endBtn=()=>btn("pzplend","End my plan","pzPlanAsk('end')",{b:"check",w:"Checking your plan…"});
+
+ function planCards(st){const d=day(st.end),pr=priceOf(st),o=[];let h="",t="",b="";
+  const gift=giftOf(st);
+  if(st.unfinished){h="Your plan is still running";t=p("We’ve refunded your payment, but your plan hasn’t ended yet. End it here and nothing more is taken.");b=X==="end"?endBox(st):btn("pzplend","End my plan","pzPlanAsk('end')",{k:"s2dk",b:"check",w:"Checking your plan…"})}
+  else if(st.run){h=nameOf(st);
+   const fail=st.status==="past_due"||st.status==="unpaid"||st.status==="paused",past=!!st.end&&Date.parse(st.end)<Date.now(),amt=pr===null?"":" for "+gbp(pr),when=()=>past?"Your plan is due to renew. We’re waiting for Stripe to confirm the payment.":d?`It renews on ${E2(d)}${amt}.`:`It renews every ${per(st)}${amt}.`;
+   if(st.disputed){t=p(gift?"<b>A payment for your plan is in dispute with your bank.</b>":"<b>Plus has stopped, because a payment for your plan is in dispute with your bank.</b>")+p("We take no further payment while the bank decides. If the payment stands, "+(gift?"your plan carries on as before.":"Plus comes back and your plan carries on as before. The time Plus was stopped isn’t added back.")+" If the bank returns the payment to you, the plan it paid for ends at once.")+
+     (st.ending?p(d?`Your plan is set to end on ${E2(d)}.`:`Your plan is set to end at the end of the ${per(st)} you’ve paid for.`):"")}
+   else if(st.status==="incomplete")t=p("Your first payment hasn’t gone through yet. If you’ve just paid, it can take a few minutes to show here.");
+   else if(fail)t=p("<b>Your last payment didn’t go through.</b>")+p(st.plus&&!gift?"You keep Plus while Stripe tries again. Check that your card is up to date.":gift?"Stripe may try again. Check that your card is up to date.":"Plus has stopped until a payment goes through. Check that your card is up to date.");
+   else t=p(!st.ending?when():past?`Your plan was set to end on ${E2(d)}. We’re waiting for Stripe to confirm that it has.`:`<b>Your plan ends ${d?"on "+E2(d):`at the end of the ${per(st)} you’ve paid for`}.</b> You have Plus until then, and you won’t be charged again.`)+(st.founder&&!st.ending?p("You have a founder place."):"");
+   if(gift)t+=p(`You also have Plus ${E2(gift)}, whatever happens to this plan.`);
+   b=X==="end"?endBox(st):X==="keep"?keepBox(st):
+    (st.status==="incomplete"?btn("pzplagain","Check again","pzPlanAgain()",{k:"s2dk",b:"again",w:"Checking…"}):fail&&!st.disputed?btn("pzplcard","Update your card","pzPlanPortal()",{k:"s2dk",b:"portal",w:"Opening Stripe…"}):"")+
+    (st.ending&&!endsNow(st)?!d||past?"":btn("pzplkeep","Keep my plan","pzPlanAsk('keep')"):endBtn())}
+  else if(gift){h="Phyzly Plus";t=p(`You have Plus <b>${E2(gift)}</b>. ${st.why==="gift"?"There’s nothing to pay and nothing to end.":"We won’t ask for a card, and you won’t be charged."}`)+(st.why==="gift"?"":p("After that your account is on the free plan. Nothing you’ve added is deleted."));
+   if(buys(st))b=btn("pzplsee","See Phyzly Plus","pzPlusOpen()")}
+  else{h="Free plan";t=(st.had?p("Your paid plan has ended. Nothing you’ve added is deleted."):"")+p("Keeping your CPD record is free: no limit on entries, no end date, no card.");
+   if(st.declined)t+=p(`Phyzly Plus can’t be bought again from this account, because it has been refunded twice. If you have a question about this, email ${mailto}.`);
+   else if(st.disputed)t+=p(`A payment is still in dispute with your bank, so Plus can’t be bought until the bank has decided. If you paid in the last 14 days and want to cancel for your money back, or have a question about this, email ${mailto}.`);
+   else if(buys(st))b=btn("pzplsee","See Phyzly Plus","pzPlusOpen()",{k:"s2dk"})}
+  o.push(card(h,t+(b?`<div class="pzplb">${b}</div>`:""),"pzplmain"));
+  if(st.refundable)o.push(card("Changed your mind?",p(`You can cancel for a full refund until the end of ${E2(last(st.refundTo))}.`)+`<div class="pzplb">${X==="refund"?refundBox(st):btn("pzplref","Cancel and get a refund","pzPlanAsk('refund')")}</div>`,"pzplrf"));
+  /* in time, but a payment is in dispute: the Legal chat's wording of 25 December, 20:41 (legal/notes/2026-12-25d-legal-chat-check-payments.md) */
+  else if(st.run&&st.cancelTo&&st.disputed&&!st.unfinished)o.push(card("Changed your mind?",p(`A payment is with your bank to decide, so Cancel and get a refund is off for now. <b>You can still cancel until the end of ${E2(last(st.cancelTo))}:</b> email ${mailto} and we’ll confirm by email.`)+
+   p("If the payment you’re cancelling is the one with your bank, the money comes back through your bank, and your bank sets the timing. If it’s a different payment, we refund the card you paid with, within 14 days of you telling us."),"pzplrf"));
+  else if(st.run&&st.cancelTo&&!st.disputed&&!st.unfinished)o.push(card("Changed your mind?",p(`You can cancel for a full refund until the end of ${E2(last(st.cancelTo))}. Email ${mailto} by then.`),"pzplrf"));
+  if(st.had&&st.stripe)o.push(card("Card and receipts",p("Change your card or see your receipts on Stripe’s own page. Phyzly never sees your card number.")+`<div class="pzplb">${btn("pzplman","Open Stripe’s page","pzPlanPortal()",{b:"portal",w:"Opening Stripe…"})}</div>`));
+  return o.join("")}
+ function planBody(){const st=mine();let o=note();
+  if(!st&&!P.err)return o+card("",p("Checking your plan…"));
+  if(P.err||!st)return o+card("We couldn’t check your plan",p("Check your connection and try again.")+`<div class="pzplb">${btn("pzplagain","Try again","pzPlanAgain()",{k:"s2dk",b:"again",w:"Checking…"})}</div>`);
+  /* they left while something was being done, and have come back before it finished */
+  if(!X&&(B==="end"||B==="keep"||B==="refund"))o+=card("",p("We’re still doing what you asked. This page changes when it’s done."));
+  if(shown())o+=planCards(st);else o+=card("Free plan",p("Keeping your CPD record is free: no limit on entries, no end date, no card."));
+  o+=card("A copy of your data",p("Everything you’ve added, with your photos and PDFs, in one file. Free on every plan.")+`<div class="pzplb">${`<button type="button" id="pzplcopy" class="s2btn s2lt" onclick="pzPayCopy()">Download a copy of my data</button>`}</div><div class="pzplx"><p id="cpm" class="tag" role="status">${E2(XP.ctx==="pay"&&XP.msg||"")}</p><div id="xprw">${xpReadyHtml("pay")}</div></div>`);
+  return o}
+
+ /* ---------- Phyzly Plus: what it adds, the choice, and the key information ---------- */
+ const ADDS=["AI drafting, up to 40 requests a month, including up to 10 Talk it through goes","The HCPC audit profile builder, with the finished profile","The appraisal pack: the finished PDF, a link for your appraiser, and your appraiser’s sign-off","Requests by link for feedback, comments and confirming a session, with no yearly limit","Evidence up to 5 GB, and an inbox with no limit"];
+ const TICK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+ const fOn=st=>st.founderOk&&!NOF&&st.pf!==null;
+ /* the Legal chat's wording C1 (legal/notes/2026-12-25-legal-clearance-payments-wording.md), word for word. Only the
+    prices come from the server; at £24.99, £19.99 and £4.99 it reads exactly as cleared. No line may be dropped */
+ function key(st,pick){const f=pick==="yearly"&&fOn(st);
+  if(pick==="monthly"){const a=gbp(st.pm);return ["Phyzly Plus, monthly: what you’re agreeing to",[`${a} today, then ${a} every month until you end your plan. ${a} is the least you’ll pay.`,"It renews automatically. There’s no minimum term, and no notice to give.",
+   `To end it, use End my plan in Settings, under Your plan, or email ${MAIL}. You keep Plus until the end of the month you’ve paid for.`,"We email you a reminder about 7 days before a payment, once every six months.","You can cancel within 14 days of first paying for a full refund.",
+   "We can change the price only from a later monthly payment, and we’ll email you at least 30 days before.","There is more detail in our Terms, under Free and Phyzly Plus."]]}
+  const a=gbp(f?st.pf:st.py),m=gbp((f?st.pf:st.py)/12);
+  return ["Phyzly Plus, yearly: what you’re agreeing to",[f?`${a} today, then ${a} every year for as long as your plan keeps renewing. That is about ${m} a month. ${a} is the least you’ll pay.`:`${a} today, then ${a} every year until you end your plan. That is about ${m} a month. ${a} is the least you’ll pay.`,"It renews automatically. There’s no minimum term, and no notice to give.",
+   `To end it, use End my plan in Settings, under Your plan, or email ${MAIL}. You keep Plus until the end of the year you’ve paid for.`,"We email you a reminder about 30 days and about 7 days before each renewal.","You can cancel within 14 days of paying, and within 14 days of each yearly renewal, for a full refund.",
+   f?"The founder price doesn’t go up. The one exception is a tax the law makes us add, and we’d email you at least 30 days before.":"We can change the price only from a renewal, and we’ll email you at least 30 days before.","There is more detail in our Terms, under Free and Phyzly Plus."]]}
+ const keyHtml=(st,pick)=>{const k=key(st,pick);return `<h2 id="pzkey-h">${E2(k[0])}</h2><ul>${k[1].map(x=>`<li>${E2(x)}</li>`).join("")}</ul>`};
+ function buyBody(){const st=mine();let o=note();
+  if(!st&&!P.err)return o+card("",p("Checking your plan…"));
+  if(P.err||!st)return o+card("We couldn’t get the prices",p("Check your connection and try again.")+`<div class="pzplb">${btn("pzplagain","Try again","pzPlanAgain()",{k:"s2dk",b:"again",w:"Checking…"})}</div>`);
+  if(!buys(st))return o+card("",p("Phyzly Plus can’t be bought here just now. Your plan has the details.")+`<div class="pzplb">${btn("pzplto","Go to Your plan","pzPlanOpen()",{k:"s2dk"})}</div>`);
+  const f=fOn(st),left=f&&st.founderLeft>0?`${st.founderLeft} of ${PLACES} founder places left.`:"";
+  const row=(k,n,s,pr)=>`<button type="button" class="pzplr" id="pzpl-${k}" role="radio" aria-checked="${PICK===k}" tabindex="${PICK===k?0:-1}" onclick="pzPlusPick('${k}')" onkeydown="pzPlusKey(event)"><span class="pzplrt"><b>${n}</b><small>${s}</small></span><span class="pzplrp">${pr}</span><i aria-hidden="true">${PICK===k?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':""}</i></button>`;
+  return o+card("What Plus adds",`<ul class="pzpla">${ADDS.map(x=>`<li>${TICK}<span>${E2(x)}</span></li>`).join("")}</ul>`)+
+   card("Choose your plan",`<div class="pzplrs" role="radiogroup" aria-label="Choose your plan">${row("yearly","Yearly",f?["Founder price.",E2(left)].filter(Boolean).join(" "):`About ${gbp(st.py/12)} a month`,gbp(f?st.pf:st.py)+" a year")}${row("monthly","Monthly","Paid every month",gbp(st.pm)+" a month")}</div><p class="pzplft">Phyzly Plus is sold to people in the UK.</p>`)+
+   `<section class="s2card pzplc pzkey" id="pzkey" aria-labelledby="pzkey-h">${keyHtml(st,PICK)}</section>`+
+   `<button type="button" id="pzplpay" class="s2btn s2dk" onclick="pzPlusPay()"${B?' aria-disabled="true"':""}${B==="pay"?' aria-busy="true"':""}>${B==="pay"?"Opening Stripe…":"Continue to payment"}</button>`+
+   `<p class="pzplsold">Sold by Oliver Jones, trading as Phyzly. Stripe takes the payment on its own page. <button type="button" class="lnk aul" onclick="pzPlusLegal('terms')">Terms</button> · <button type="button" class="lnk aul" onclick="pzPlusLegal('privacy')">Privacy policy</button></p>`}
+
+ function page(){const b=onBuy();return `<div class="nvband nvsubpg pzsub"><button type="button" class="lnk bkl" onclick="pzPlanBack()">‹ ${b?"Your plan":"Settings"}</button><h1>${b?"Phyzly Plus":"Your plan"}</h1><p class="tag">${b?"What it adds, and what it costs.":"What you’re on, and what you can change."}</p></div><div class="pzpl" id="pzpl">${b?buyBody():planBody()}</div>`}
+ /* only the page's own part is drawn again. Focus stays on the same control, or goes where it's asked to */
+ function draw(to){if(!onPlan()&&!onBuy())return;const box=document.getElementById("pzpl");if(!box)return;const f=document.activeElement,fid=f&&box.contains(f)?f.id:"",had=!!(f&&box.contains(f)),y=window.scrollY;
+  box.innerHTML=onBuy()?buyBody():planBody();window.scrollTo(0,y);
+  const g=to?document.getElementById(to):fid?document.getElementById(fid):null;
+  if(g)try{g.focus({preventScroll:!to});if(to)g.scrollIntoView({block:"nearest"})}catch(e){}else if(had){const h=document.querySelector("#app .nvband h1");if(h){h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}}}
+ /* a message sits at the top of the page: the page goes there */
+ const top=()=>{draw();try{const m=document.getElementById("pzplm");if(m){m.setAttribute("tabindex","-1");window.scrollTo(0,0);m.focus({preventScroll:true})}}catch(e){}};
+ function show(sub){try{pzlPg=null}catch(e){}X="";tab="me";window.pzSettings=true;window.meSub=sub;home();window.scrollTo(0,0);setTimeout(()=>{const h=document.querySelector("#app .nvband h1");if(h&&!(M&&document.activeElement&&document.activeElement.id==="pzplm")){h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}},60)}
+ const busyForm=()=>{try{return typeof pzDirtyForm==="function"&&pzDirtyForm()}catch(e){return false}};
+
+ /* opened from a form with something typed in it (the PLUS buttons do this). A CPD entry is kept the way a closed app keeps it, and the
+    Portfolio offers it back ("You have an entry that wasn't saved"). Any other form asks first, as it does for every other way out */
+ function leaveOk(){if(!busyForm())return true;
+  try{if(pzCfDirty()){pzDraftNow();if(S.cfDraft){cf=null;cp.v="list";if(!busyForm())return true}}}catch(e){}
+  if(!busyForm())return true;
+  const a=document.activeElement,el=window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button")||(a&&a.closest&&a.closest("button"));
+  if(typeof pzDiscAsk==="function"&&el){pzDiscAsk(el)}
+  return false}
+ window.pzPlanOpen=function(){if(!shown()||!leaveOk())return;fresh();if(LATE==="done"&&!B){RET=LATE;LATE=null;back();return}show("Plan");check(true)};
+ window.pzPlusOpen=function(){const st=mine();if(!shown())return;if(!buys(st)){window.pzPlanOpen();return}if(!leaveOk())return;fresh();if(!B){NOF=false;PICK="yearly"}show("PlusBuy");check(true)};
+ window.pzPlanBack=function(){msg("");X="";if(onBuy()){show("Plan");return}window.meSub=null;window.pzSettings=true;home();window.scrollTo(0,0);setTimeout(()=>{const b=document.getElementById("pzplrow");if(b)try{b.focus({preventScroll:true})}catch(e){}},80)};
+ window.pzPlanNo=function(){if(B)return;const w=X;X="";draw(w==="end"?"pzplend":w==="keep"?"pzplkeep":"pzplref")};
+ window.pzPlanAgain=async function(){if(B)return;const t=start("again");msg("");draw();const st0=mine();if(st0&&st0.run)await fn({action:"sync"});await check(true);if(!alive(t))return;B="";draw();if(P.err)live("We couldn’t check. Try again in a moment.")};
+ window.pzPlusLegal=function(k){if(B)return;LEG=true;pzlGo(k)};
+ window.pzPlusPick=function(k){if(B)return;PICK=k==="monthly"?"monthly":"yearly";msg("");draw("pzpl-"+PICK);live("Details for the "+PICK+" plan are shown below.")};
+ window.pzPlusKey=function(e){if(!/^(ArrowUp|ArrowDown|ArrowLeft|ArrowRight)$/.test(e.key))return;e.preventDefault();window.pzPlusPick(PICK==="yearly"?"monthly":"yearly")};
+
+ /* ---------- what the buttons do. Each reads the plan again afterwards: the page shows what is true, not what was asked for ---------- */
+ const UNSURE="We couldn’t confirm that with Stripe. What you see here is your plan as it stands. Try again in a moment, or email "+MAIL+".";
+ const UNREAD="We couldn’t confirm that with Stripe, and we couldn’t check your plan. Look again before you try again, or email "+MAIL+".";
+ async function after(t,m,bad){if(!alive(t))return;X="";await check(true);if(!alive(t))return;B="";msg(m===UNSURE&&P.err?UNREAD:m,bad);top()}
+ /* before "End my plan" or "Keep my plan" is confirmed, Stripe is asked how the plan stands, so what the question says is true.
+    The answer opens the question, or says why there is none. The question is asked for again if it has been open over a minute */
+ let QAT=0;
+ async function stands(t,k){const j=await fn({action:"sync"});if(!alive(t))return null;const st=j&&j.ok===true?await check(true):null;if(!alive(t))return null;B="";
+  const no=(m,bad)=>{X="";msg(m,bad);top();return null};
+  if(!st)return no("We couldn’t check your plan with Stripe, so nothing has changed. Try again in a moment, or email "+MAIL+".",true);
+  if(!st.run)return no("Your plan has already ended.");
+  if(k==="end"&&st.ending&&!endsNow(st)&&!st.unfinished)return no("Your plan is already set to end.");
+  if(k==="keep"&&(!st.ending||endsNow(st)||st.unfinished||!st.end||priceOf(st)===null))return no(st.ending?UNSURE:"Your plan is already set to renew.",st.ending);
+  QAT=Date.now();return st}
+ window.pzPlanAsk=async function(k){if(B)return;msg("");
+  if(k==="refund"){X="refund";draw("pzplq-h");return}
+  const t=start("check");draw();if(await stands(t,k)){X=k;draw("pzplq-h")}};
+ /* true: what they read is still so */
+ async function still(k){if(Date.now()-QAT<60000)return true;const box=k==="end"?endBox:keepBox,s0=mine();if(!s0)return false;const was=box(s0),t=start("check");draw();
+  const st=await stands(t,k);if(!st)return false;if(box(st)===was)return true;
+  X=k;msg("Your plan has changed since you opened this, so it’s shown again below. Read it before you choose.",true);top();return false}
+ window.pzPlanEnd=async function(){if(B||!await still("end")||B)return;const t=start("end");draw();const j=await fn({action:"end"});
+  if(j&&j.ok===true&&j.ended===true)return after(t,"Your plan has ended. You won’t be charged again. Nothing you’ve added is deleted.");
+  if(j&&j.ok===true&&T(j.until))return after(t,"Your plan ends on "+day(j.until)+". You won’t be charged again.");
+  if(j&&j.why==="none")return after(t,"There’s no plan running, so there’s nothing to end.");
+  return after(t,UNSURE,true)};
+ window.pzPlanKeep=async function(){if(B||!await still("keep")||B)return;const t=start("keep");draw();const j=await fn({action:"keep"});
+  if(j&&j.ok===true){if(!alive(t))return;await check(true);if(!alive(t))return;const st=mine(),pr=st&&priceOf(st);X="";B="";msg(st&&!P.err&&!st.ending&&st.end&&pr!==null?`Your plan carries on. It renews on ${day(st.end)} for ${gbp(pr)}.`:"Your plan carries on.");top();return}
+  if(j&&j.why==="manage")return after(t,"This plan has an end date set at Stripe, so it can’t be changed here. Use Open Stripe’s page, or email "+MAIL+".",true);
+  if(j&&j.why==="refunded")return after(t,"Your payment has been refunded, so this plan can’t be kept.",true);
+  if(j&&j.why==="none")return after(t,"This plan has already ended, so it can’t be kept.",true);
+  return after(t,UNSURE,true)};
+ const refunded=j=>{const a=N(j.amount);return (a?`Your plan has ended, and we’ve refunded ${gbp(a)}.`:"Your plan has ended, and your payment has been refunded.")+" It can take a few days to show."};
+ window.pzPlanRefund=async function(){if(B)return;const t=start("refund");draw();const j=await fn({action:"refund"});
+  if(j&&j.ok===true)return after(t,j.refunded?refunded(j):"Your plan has ended. Nothing you’ve added is deleted.");
+  if(j&&j.why==="stripe_cancel")return after(t,j.refunded?"We’ve refunded your payment, but your plan hasn’t ended yet. Press End my plan to finish.":UNSURE,true);
+  if(j&&(j.why==="not_refundable"||j.why==="nothing_paid"))return after(t,"This payment can’t be refunded here. If you’re within your 14 days, email "+MAIL+" and we’ll do it for you.",true);
+  return after(t,UNSURE,true)};
+ /* refunded earlier but still running: the function ends the plan and refunds nothing more */
+ window.pzPlanFinish=async function(){if(B)return;const t=start("end");draw();const j=await fn({action:"refund"});
+  if(j&&j.ok===true)return after(t,"Your plan has ended. You won’t be charged again. Nothing you’ve added is deleted.");
+  return after(t,UNSURE,true)};
+ /* Stripe's own two pages, by a plain link. Any other address is refused */
+ const go=(u,h)=>{if(typeof u!=="string"||!(h==="pay"?/^https:\/\/checkout\.stripe\.com\//:/^https:\/\/billing\.stripe\.com\//).test(u))return false;location.assign(u);return true};
+ window.pzPlanPortal=async function(){if(B)return;const t=start("portal");msg("");draw();const j=await fn({action:"portal"});if(!alive(t))return;
+  if(!onPlan()){B="";draw();return}   /* they've gone somewhere else in the app: they aren't taken away from it */
+  if(j&&j.ok===true&&go(j.url,"man"))return;
+  B="";msg(j&&j.why==="none"?"There’s nothing at Stripe to show for this account yet.":"We couldn’t open Stripe’s page. Try again in a moment.",true);top()};
+ window.pzPlusPay=async function(){if(B)return;const s0=mine();if(!buys(s0))return;const pick=PICK,was=keyHtml(s0,pick),founder=pick==="yearly"&&fOn(s0);const t=start("pay");msg("");draw();
+  /* the prices and the founder places are asked for again: nobody goes to pay on key information that has changed */
+  const st=await check(true),no=(m,sub)=>{if(!alive(t))return;B="";msg(m,true);if(sub&&onBuy())show(sub);top()};
+  if(!alive(t))return;if(!onBuy()){B="";draw();return}
+  if(!st)return no("We couldn’t check the price just now. You haven’t been charged. Try again in a moment.");
+  if(!buys(st))return no("Phyzly Plus can’t be bought just now. You haven’t been charged.","Plan");
+  if(keyHtml(st,pick)!==was)return no("What you’d be agreeing to has changed, and is shown again below. You haven’t been charged. Read it, then choose again.");
+  const j=await fn(Object.assign({action:"checkout",plan:pick},founder?{founder:true}:{}));
+  if(!alive(t))return;if(!onBuy()){B="";draw();return}
+  if(j&&j.ok===true&&go(j.url,"pay"))return;
+  const w=j&&j.why;
+  if(w==="founder_gone"){NOF=true;await check(true);return no("The founder places have gone, so the yearly plan is now "+gbp(st.py)+" a year. You haven’t been charged. Read the details again, then choose.")}
+  if(w==="have"||w==="fix_card"||w==="declined"||w==="disputed"){await check(true);return no(w==="have"?"You already have a plan. You haven’t been charged again.":w==="fix_card"?"You already have a plan, and its last payment didn’t go through. Update your card to keep it.":"Phyzly Plus can’t be bought just now. You haven’t been charged.","Plan")}
+  if(w==="pending")return no("A payment you started a few minutes ago may still be going through. Wait 10 minutes, then look at Your plan before you try again.");
+  if(w==="off")return no("Payments aren’t available just now. You haven’t been charged. Try again later.");
+  return no("We couldn’t open Stripe’s page. You haven’t been charged. Try again in a moment.")};
+ /* the browser's Back from Stripe's page can bring this one back just as it was left */
+ window.addEventListener("pageshow",e=>{if(e.persisted&&(B==="pay"||B==="portal")){R++;B="";draw();check(true)}});
+
+ async function back(){const v=RET;RET=null;if(!shown()||busyForm())return;
+  if(v==="cancel"){if(buys(mine())){PICK="yearly";NOF=false;show("PlusBuy")}else show("Plan");msg("You left Stripe’s page before paying. You haven’t been charged.");top();return}
+  if(B)return;
+  show("Plan");const t=start("again"),here=()=>alive(t);
+  if(v==="back"){draw();await fn({action:"sync"});await check(true);if(here()){B="";draw()}return}
+  msg("Thank you. We’re checking your payment.");draw();
+  for(let i=0;i<8&&here();i++){if(i%3===0)await fn({action:"sync"});const st=await check(true);if(!here())return;
+   if(st&&st.why==="paid"){B="";msg("Phyzly Plus is on. Thank you.");top();return}
+   if(i<7)await new Promise(r=>setTimeout(r,2500))}
+  if(!here())return;   /* signed out, or someone else is here, during the last wait */
+  B="";msg("Your payment hasn’t been confirmed yet. It can take a few minutes. Look here again before you try to pay a second time.",true);top()}
+
+ /* ---------- deleting an account: any plan is ended first ---------- */
+ const D={busy:"",msg:"",st:null,ended:false,next:null,pre:""};
+ const NOANS="We couldn’t check whether you have a plan to end, so nothing was deleted. Check your connection and try again. If this keeps happening, email "+MAIL+".";
+ const NOEND="We couldn’t confirm that your plan has ended, so nothing was deleted. Try again, or email "+MAIL+" and we’ll end the plan and delete the account for you.";
+ const NOCUS="We couldn’t check with Stripe, so nothing was deleted. Try again, or email "+MAIL+" and we’ll delete the account for you.";
+ const known=st=>!!st&&typeof st.stripe==="boolean";
+ /* PZ.deleteAccount waits for this before it removes anything. It returns only when nothing is running at Stripe */
+ window.pzPlusClose=async function(uid){D.ended=false;D.next=null;const st=await ask();
+  if(!ready()||PZ.user.id!==uid||!known(st))throw new Error(NOANS);
+  /* the plan isn't as it was when they were asked (bought, renewed or changed somewhere else): they are asked again */
+  if(D.busy==="del"&&said(st)&&said(st)!==said(D.st)){D.next=st;throw new Error("changed")}
+  if(st.stripe===false&&!st.run)return;   /* the database said so, in so many words: nothing at Stripe */
+  const j=await fn({action:"closing"});if(!j||j.ok!==true)throw new Error(st.run?NOEND:NOCUS);
+  if(st.run)D.ended=true;
+  const s2=await ask();if(!s2)throw new Error(D.ended?"after":NOANS);if(s2.run){D.ended=false;throw new Error(NOEND)}};
+ const KEPT=m=>(m==="after"?"Your plan has ended, but your account hasn’t been deleted, and nothing has been removed from it.":"Your plan has ended, but we couldn’t finish deleting your account. Some of your photos and PDFs may already have been removed.")+" Try again, or email "+MAIL+" and we’ll delete it for you.";
+ const delFocus=id=>setTimeout(()=>{const b=document.getElementById(id);if(b)try{b.focus();b.scrollIntoView({block:"nearest"})}catch(e){}},40);
+ window.pzDel=async function(){if(D.busy)return;
+  if(!au.del){D.msg="";D.pre="";D.st=null;D.busy="check";meScreen();const st=await ask();D.busy="";
+   if(!known(st))D.msg=NOANS;else{D.st=st;au.del=1}
+   if(tab==="me"){meScreen();delFocus(D.msg||(st&&st.run)?"pzdelw":"pzdelb")}else au.del=0;return}
+  au.del=0;D.msg="";D.pre="";D.busy="del";D.ended=false;meScreen();
+  try{toast("Deleting…");await PZ.deleteAccount();D.busy="";D.st=null;delete S.acct;S.signedOut=1;save();au.v="land";tab="found";welcome();window.scrollTo(0,0);toast("Your account and everything in it have been deleted")}
+  catch(e){console.error("delete",e);const m=String(e&&e.message||"");D.busy="";
+   if(m==="changed"&&D.next){D.st=D.next;D.next=null;D.pre="Your plan has changed since you were asked, so nothing was deleted. Read this before you go on.";if(tab==="me"&&window.meSub==="Account"){au.del=1;meScreen();delFocus("pzdelw")}else{D.st=null;D.pre=""}return}
+   D.st=null;D.msg=D.ended?KEPT(m):/nothing was deleted/.test(m)?m:"Your account couldn’t be deleted. Try again in a moment, or email "+MAIL+".";
+   P.at=0;if(tab==="me"){meScreen();delFocus("pzdelw")}else try{toast(D.msg)}catch(x){}}};
+ /* what is said about the plan before the account is deleted. "" when none is running */
+ function said(st){if(!st||!st.run)return "";const paidOn=!endsNow(st)&&st.end&&Date.parse(st.end)>Date.now(),go='<br><button type="button" class="lnk aul pzdelgo" onclick="pzPlanOpen()">Go to Your plan</button>';
+  return `<b>Your plan ends first.</b> If you go on, ${giftOf(st)?"your plan":"Phyzly Plus"} ends straight away, and then your account is deleted.`+
+   (st.refundable?` You’re within your 14 days, so cancel for a refund first: use Cancel and get a refund in Your plan, by the end of ${E2(last(st.refundTo))}. If you delete your account first, you can still email ${mailto} by then.${go}`
+    :st.cancelTo&&!st.unfinished?` You can still cancel and get your money back until the end of ${E2(last(st.cancelTo))}: email ${mailto}, before or after you delete your account. Your plan has the details.${go}`
+    :paidOn&&!st.unfinished?" There’s no refund for the time left.":"")}
+ function delNote(){if(D.msg)return `<div class="note pzdelw bad" id="pzdelw" role="alert" tabindex="-1">${E2(D.msg)}</div>`;
+  const t=au.del?said(D.st):"";return t?`<div class="note pzdelw" id="pzdelw" tabindex="-1">${D.pre?`<b>${E2(D.pre)}</b><br>`:""}${t}</div>`:""}
+ {const a0=auMe;auMe=function(){const h=a0.apply(this,arguments);return typeof h!=="string"?h:h.replace(/<button\b([^>]*)onclick="pzDel\(\)"([^>]*)>([\s\S]*?)<\/button>/,(m,a,b,t)=>`${delNote()}<button id="pzdelb"${a}onclick="pzDel()"${b}${D.busy?' aria-disabled="true" aria-busy="true"':""}>${D.busy==="check"?"Checking…":D.busy==="del"?"Deleting…":t}</button>`)}}
+
+ /* ---------- where it all sits ---------- */
+ const CARD='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>';
+ const val=()=>{const st=mine();return st&&st.plus?"Plus":"Free"};
+ function row(){const a=A();if(!a||tab!=="me"||window.meSub)return;let on=false;try{on=!!pzlPg}catch(e){}if(on)return;const r=a.querySelector("#pzplrow");
+  if(!shown()){if(r)r.remove();return}
+  if(r){const v=r.querySelector(".mval");if(v&&v.textContent!==val())v.textContent=val();return}
+  if(!a.querySelector("button.mrow"))return;
+  const chv='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  a.insertAdjacentHTML("beforeend",`<div class="mgrp"><button class="mrow" id="pzplrow" onclick="pzPlanOpen()"><span class="msq">${CARD}</span><span class="mtx"><span class="mlb">Your plan</span></span><span class="mval">${val()}</span><span class="mchv">${chv}</span></button></div>`)}
+ /* a new answer: the row, or the page that's open. A question that no longer fits the plan is closed */
+ function look(){try{if(onPlan()||onBuy()){const st=mine();if(X&&!B&&st&&(!st.run||(X==="refund"&&!st.refundable)||(X==="keep"&&!st.ending)))X="";if(!B||B==="again"||B==="check")draw()}else row()}catch(e){console.error("plus",e)}}
+ {const h0=home;home=function(){const r=h0.apply(this,arguments);try{row();check(false)}catch(e){}return r}}
+ {const m0=meScreen;meScreen=function(){
+   if(window.meSub==="Plan"||window.meSub==="PlusBuy"){const a=A(),sub=window.meSub;if(!ready()){window.meSub=null}
+    else if(a){window.meSub=null;let r;try{r=m0.apply(this,arguments)}finally{window.meSub=sub}
+     const tp=a.querySelector(".top"),th=tp?tp.outerHTML:"";a.innerHTML=page();if(th){const b=a.querySelector(".nvband");if(b)b.insertAdjacentHTML("afterbegin",th)}
+     try{if(window.s2Page)s2Page()}catch(e){}return r}}
+   if(window.meSub!=="Account"&&!D.busy){D.msg="";D.pre="";D.st=null;au.del=0}
+   const r=m0.apply(this,arguments);try{row();if(LEG){let lg=false;try{lg=!!pzlPg}catch(e){}if(lg){const b=document.querySelector("#app>.nvband .lnk");if(b&&/^‹/.test(b.textContent.trim()))b.textContent="‹ Phyzly Plus"}else LEG=false}}catch(e){}return r}}
+ {const bk=window.pzBack;if(typeof bk==="function")window.pzBack=function(){try{if((onPlan()||onBuy())&&!document.querySelector(".ifbg,#rpov,[aria-modal='true']")){if(X&&!B)window.pzPlanNo();else window.pzPlanBack();return true}}catch(e){}return bk.apply(this,arguments)}}
+ {const lb=window.pzlBack;if(typeof lb==="function")window.pzlBack=pzlBack=function(){if(LEG){LEG=false;try{pzlPg=null}catch(e){}show("PlusBuy");return}return lb.apply(this,arguments)}}
+ {const ng=window.navGo;if(typeof ng==="function")window.navGo=function(){LEG=false;if(onPlan()||onBuy()){window.meSub=null;X="";msg("")}return ng.apply(this,arguments)}}
+ {const so=window.pzSetOpen;if(typeof so==="function")window.pzSetOpen=function(){LEG=false;X="";if(!(M&&M.away))msg("");return so.apply(this,arguments)}}
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&shown())check(!B&&(onPlan()||onBuy()))});
+ /* the page may already be on screen when this loads */
+ setTimeout(()=>{try{check(false)}catch(e){}},0);
+
+ const css=document.createElement("style");css.id="v647plus";css.textContent=`
+.pzplsr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#app .pzpl{display:block}
+@media (min-width:1024px){#app .pzpl{max-width:760px}}
+#app .pzplc{gap:12px}
+#app .pzplh,#app .pzkey h2{margin:0;font-size:22px;line-height:1.25;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+#app .pzplp{margin:0;font-size:17px;line-height:1.5;color:var(--ink);max-width:680px}
+#app .pzplb,#app .pzplqb{display:flex;flex-wrap:wrap;gap:12px;margin-top:4px}
+#app .pzplb>.s2btn,#app .pzplqb>.s2btn{margin:0;flex:1 1 220px;width:auto}
+#app .pzplb>.pzplq{flex:1 1 100%}
+@media (min-width:1024px){#app .pzplb>.s2btn,#app .pzplqb>.s2btn{flex:0 0 auto;min-width:200px}}
+#app .pzpl .s2btn[aria-disabled="true"]{opacity:.6;cursor:default}
+#app .pzpl .s2btn[aria-busy="true"]{opacity:1}
+#app .pzpl .s2btn:focus-visible,#app .pzplr:focus-visible{outline:2px solid var(--focus,#1a6bff);outline-offset:3px}
+#app .s2btn.pzplbad{border:1px solid var(--bad);color:var(--bad)}
+#app .pzplq{border:1px solid var(--line);border-radius:12px;background:var(--soft,#f4f7fb);padding:16px;display:flex;flex-direction:column;gap:10px}
+#app .pzplq h3{margin:0;font-size:17px;line-height:1.35;font-weight:600;color:var(--ink);outline:none}
+#app .pzplm{display:flex;gap:12px;align-items:flex-start;margin:0 0 16px;padding:14px 16px;border-radius:20px;background:var(--card);box-shadow:0 1px 3px rgba(10,31,61,.07);outline:none;color:var(--ok)}
+#app .pzplm.bad{color:var(--bad)}
+#app .pzplm svg{flex:none;margin-top:2px}
+#app .pzplm p{margin:0;font-size:17px;line-height:1.45;color:var(--ink)}
+#app .pzpla{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+#app .pzplx{margin:-12px 0 0}#app .pzplx #cpm{margin:0}#app .pzplx #cpm:not(:empty){margin:12px 0 0}
+#app .pzpla li,#app .pzkey li{margin:0!important}
+#app .pzpla li{display:flex;gap:12px;font-size:17px;line-height:1.45;color:var(--ink)}
+#app .pzpla svg{flex:none;margin-top:2px;color:var(--blue-strong,#1458d6)}
+#app .pzplrs{display:flex;flex-direction:column;gap:12px}
+#app .pzplr{display:grid;grid-template-columns:minmax(0,1fr) auto 24px;align-items:center;gap:2px 12px;width:100%;min-height:68px;margin:0;padding:12px 16px;text-align:left;border:1px solid var(--field,#6e88ad);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+#app .pzplr[aria-checked="true"]{background:var(--tint);border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)}
+#app .pzplrt{display:contents}
+#app .pzplrt b{grid-column:1;grid-row:1}#app .pzplrt small{grid-column:1/3;grid-row:2}#app .pzplrp{grid-column:2;grid-row:1}#app .pzplr i{grid-column:3;grid-row:1/3}
+#app .pzplrt b{display:block;font-size:17px;line-height:1.35;font-weight:600}
+#app .pzplrt small{display:block;font-size:13px;line-height:1.4;color:var(--mute)}
+#app .pzplrp{font-size:17px;font-weight:600;white-space:nowrap}
+#app .pzplr i{width:24px;height:24px;box-sizing:border-box;border-radius:50%;border:1.5px solid var(--field,#6e88ad);display:grid;place-items:center;color:var(--pri-ink,#fff)}
+#app .pzplr[aria-checked="true"] i{background:var(--pri);border-color:var(--pri)}
+#app .pzplft{margin:0;font-size:13px;line-height:1.45;color:var(--mute)}
+#app .pzkey ul{margin:0;padding:0 0 0 20px;display:flex;flex-direction:column;gap:8px}
+#app .pzkey li{font-size:17px;line-height:1.45;color:var(--ink);overflow-wrap:break-word}
+#app .pzplsold{max-width:none!important;margin:14px 4px 24px;font-size:13px;line-height:1.6;color:var(--mute)}
+#app .pzplsold .lnk{display:inline;min-height:0;padding:6px 0;margin:0;font-size:13px!important;line-height:inherit;font-weight:600}
+#app .pzdelw{margin:16px 0 4px;outline:none}
+#app .pzdelw.bad{border-color:var(--bad)}
+#app .pzdelw .pzdelgo{min-height:44px;padding:0;font-weight:600}
+@media (forced-colors:active){#app .pzplr[aria-checked="true"]{outline:2px solid Highlight}#app .pzplm,#app .pzplq{border:1px solid CanvasText}}
+`;document.head.appendChild(css);
 })();
 
 /* ===================== v596: one type scale for headings (owner 4 Dec 2026, 20:30) =====================
