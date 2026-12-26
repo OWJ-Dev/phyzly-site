@@ -8216,7 +8216,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v648";let rpCtx=null,rpCat=null;
+ const RP_VER="v649";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -21150,7 +21150,7 @@ html.clin[data-theme="dark"] #app .insz-d{border-color:#3a4d6b;background:#1b2b4
  /* v648: or it's on for the free plan and its requests are used up (they are given once, so there is nothing to wait for) */
  const lock=()=>{try{return window.pzPlusFree()===true&&(!pzAiOn()||(pzAiSt.total===true&&pzAiSt.left<1))}catch(e){return false}};   /* v647: pz_plus.js answers (it was the parked payment code) */
  window.pzAiLock=lock;
- window.pzAiPlus=function(){try{pzPlusOpen()}catch(e){}};
+ window.pzAiPlus=function(k){try{if(typeof window.pzLimPop==="function")return window.pzLimPop(k||"ai")}catch(e){}try{pzPlusOpen()}catch(e){}};   /* v649: a pop-up over the page first (pz_limits.js) */
  /* one AI button. k: which helper; card: the full-width card button (label row and a line under it) */
  function btn(o){const run=!!o.busy,lk=!!o.lock&&!run,lab=lk?o.label:run?o.busyLabel:o.done?"Try again":o.label;
   const at=`type="button"${o.id?` id="${o.id}"`:""} class="opt ${o.card?"aibtn ":"pzc "}pzai${run?" pzrun aibusy":""}${lk?" pzlock":""}" data-ai="${o.k}" aria-description="${lk?"Uses AI. Comes with Phyzly Plus":"Uses AI"}"${run?' aria-busy="true" aria-disabled="true"':""} onclick="${lk?"pzAiPlus()":run?"void 0":o.go}"${o.style?` style="${o.style}"`:""}`;
@@ -21625,7 +21625,7 @@ html.clin[data-theme="dark"] #app .insz-d{border-color:#3a4d6b;background:#1b2b4
  window.pzDrLook=function(){setOpen(true);showAll=true;justOpened=true;fullSaid=false;cfRe();setTimeout(()=>{const s=document.getElementById("pzdr");if(s)try{s.scrollIntoView({block:"start",behavior:RM()?"auto":"smooth"});const b=s.querySelector(".pzdrb,.pzdrr");if(b)b.focus({preventScroll:true})}catch(e){}},60)};
  window.pzDrKeepAll=function(){const kk=L().filter(d=>ago(d.op||d.cap)>=KEEP-WARN),n1=kk.length;kk.forEach(d=>{d.op=nowI();mark(d.id,"open")});say(n1===1?"Kept. It'll stay for another 90 days.":"Kept. They'll stay for another 90 days.");cfRe();focusShelf()};
  window.pzDrHere=function(){const t=document.getElementById("cf-t");if(t)try{t.focus()}catch(e){}};
- window.pzDrPlus=function(){try{pzPlusOpen()}catch(e){}};
+ window.pzDrPlus=function(){try{if(typeof window.pzLimPage==="function")return window.pzLimPage()}catch(e){}try{pzPlusOpen()}catch(e){}};   /* v649: with a way back to where it was opened */
  /* after saving, keeping or deleting: focus goes to the Drafts card (the draft's row if it's showing), or the log's title */
  function focusShelf(id){setTimeout(()=>{const s=document.getElementById("pzdr");const el=(id&&s&&s.querySelector(`.pzdrr[data-dr="${id}"]`))||(s&&s.querySelector(".pzdrb,.pzdrr"))||document.querySelector("#app h1");
   if(el){if(el.tagName==="H1")el.setAttribute("tabindex","-1");try{el.focus({preventScroll:true})}catch(e){}}},80)}
@@ -24114,7 +24114,7 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
  window.pzVoice=()=>V;
  /* v610: Quick add (+) asks whether to offer Talk it through, and whether it's locked */
  window.pzVoiceAvail=()=>{try{return {on:visible(),lock:locked()}}catch(e){return {on:false,lock:false}}};
- window.pzVoiceOpen=function(from){if(!visible())return;try{vCheck(true)}catch(e){}if(locked()){try{pzAiPlus()}catch(e){}return}
+ window.pzVoiceOpen=function(from){if(!visible())return;try{vCheck(true)}catch(e){}if(locked()){try{pzAiPlus("vc")}catch(e){}return}
   if(monthLeft()===0)return monthOut();
   FOC=document.activeElement;const fr=from||"log";
   if(fr==="entry"){if(typeof cf==="undefined"||!cf||svHold())return;V={st:"intro",from:"entry",go:newGo()};V.ses=sesNow();draw();return}
@@ -24791,7 +24791,7 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
  /* (third review, 23 Dec 2026: with voice2 in force the hold still stands wherever the form can't be dictated as a
      session, such as a session template left on an entry whose type was changed, or a restorative entry of another type) */
   const svHold=()=>{try{if(!(typeof cf!=="undefined"&&cf&&((window.pzSvIsTpl&&window.pzSvIsTpl(cf.fw))||(window.pzSvRest&&window.pzSvRest(cf)))))return false;return !(window.PZ_SVV&&v2()&&sesNow())}catch(e){return true}};
- const bt=(where)=>{const lk=locked(),fl=freeLeft();return `<button type="button" class="opt pzc pzai pzvbtn${lk?" pzlock":""}" data-ai="vc" aria-description="${lk?"Uses AI. Comes with Phyzly Plus":"Uses AI to write out and sort what you say"}" onclick="${lk?"pzAiPlus()":`pzVoiceOpen('${where}')`}">${IC.mic.replace('width="20" height="20"','width="18" height="18"')}${SPK(12)}<span class="pzail">Talk it through</span>${lk?'<span class="pzplus">PLUS</span>':""}</button>`};
+ const bt=(where)=>{const lk=locked(),fl=freeLeft();return `<button type="button" class="opt pzc pzai pzvbtn${lk?" pzlock":""}" data-ai="vc" aria-description="${lk?"Uses AI. Comes with Phyzly Plus":"Uses AI to write out and sort what you say"}" onclick="${lk?"pzAiPlus('vc')":`pzVoiceOpen('${where}')`}">${IC.mic.replace('width="20" height="20"','width="18" height="18"')}${SPK(12)}<span class="pzail">Talk it through</span>${lk?'<span class="pzplus">PLUS</span>':""}</button>`};
  /* v633: setup's Your first entry offers it too (pz_signup.js draws it with this; s2Voice opens it) */
  window.pzVoiceBtn=w=>visible()?bt(w):"";
  function deco(){try{if(ON()&&window.PZ&&PZ.on&&PZ.user&&S.acct&&!S.acct.guest)vCheck(false)}catch(e){}if(!visible())return;const a=A();if(!a)return;try{profRow(a)}catch(e){}
@@ -25819,7 +25819,7 @@ html[data-theme="dark"] #app .bd.prsoon,html[data-theme="dark"] #app .prlk2,html
  const voFrom=()=>{try{return pf==="home"&&tab==="cpd"?"home":"log"}catch(e){return "log"}};
  const newForm=()=>{try{if(typeof cf==="undefined"||!cf||cp.v!=="form")return false;return !(cf.id&&cpdAll().some(e=>e&&e.id===cf.id))}catch(e){return false}};
  function go(k){const L=items(),x=L.find(i=>i.k===k);if(!x)return;
-  if(x.lock){close("pick");try{pzAiPlus()}catch(e){}return}
+  if(x.lock){close("pick");try{pzAiPlus("vc")}catch(e){}return}
   if(k==="p"){const f=$("qafile");f.value="";close("pick");mark("p");try{f.click()}catch(e){QA=null}return}
   mark(k);if(QA)QA.pend=true;
   close("pick",false,()=>{if(QA)QA.pend=false;
@@ -31437,7 +31437,7 @@ html[data-theme="dark"] .cqsh .cqprev{color:#5ca3ff}@media (prefers-color-scheme
    `<button type="button" id="pzplpay" class="s2btn s2dk" onclick="pzPlusPay()"${B?' aria-disabled="true"':""}${B==="pay"?' aria-busy="true"':""}>${B==="pay"?"Opening Stripe…":"Continue to payment"}</button>`+
    `<p class="pzplsold">Sold by Oliver Jones, trading as Phyzly. Stripe takes the payment on its own page. <button type="button" class="lnk aul" onclick="pzPlusLegal('terms')">Terms</button> · <button type="button" class="lnk aul" onclick="pzPlusLegal('privacy')">Privacy policy</button></p>`}
 
- function page(){const b=onBuy();return `<div class="nvband nvsubpg pzsub"><button type="button" class="lnk bkl" onclick="pzPlanBack()">‹ ${b?"Your plan":"Settings"}</button><h1>${b?"Phyzly Plus":"Your plan"}</h1><p class="tag">${b?"What it adds, and what it costs.":"What you’re on, and what you can change."}</p></div><div class="pzpl" id="pzpl">${b?buyBody():planBody()}</div>`}
+ function page(){const b=onBuy();return `<div class="nvband nvsubpg pzsub"><button type="button" class="lnk bkl" onclick="pzPlanBack()">‹ ${b?FR&&FR.uid===uid()?esc(FR.label):"Your plan":"Settings"}</button><h1>${b?"Phyzly Plus":"Your plan"}</h1><p class="tag">${b?"What it adds, and what it costs.":"What you’re on, and what you can change."}</p></div><div class="pzpl" id="pzpl">${b?buyBody():planBody()}</div>`}
  /* only the page's own part is drawn again. Focus stays on the same control, or goes where it's asked to */
  function draw(to){if(!onPlan()&&!onBuy())return;const box=document.getElementById("pzpl");if(!box)return;const f=document.activeElement,fid=f&&box.contains(f)?f.id:"",had=!!(f&&box.contains(f)),y=window.scrollY;
   box.innerHTML=onBuy()?buyBody():planBody();window.scrollTo(0,y);
@@ -31450,15 +31450,26 @@ html[data-theme="dark"] .cqsh .cqprev{color:#5ca3ff}@media (prefers-color-scheme
 
  /* opened from a form with something typed in it (the PLUS buttons do this). A CPD entry is kept the way a closed app keeps it, and the
     Portfolio offers it back ("You have an entry that wasn't saved"). Any other form asks first, as it does for every other way out */
- function leaveOk(){if(!busyForm())return true;
+ function leaveOk(el0){if(!busyForm())return true;
   try{if(pzCfDirty()){pzDraftNow();if(S.cfDraft){cf=null;cp.v="list";if(!busyForm())return true}}}catch(e){}
   if(!busyForm())return true;
-  const a=document.activeElement,el=window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button")||(a&&a.closest&&a.closest("button"));
+  const a=document.activeElement,el=el0||window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button")||(a&&a.closest&&a.closest("button"));
   if(typeof pzDiscAsk==="function"&&el){pzDiscAsk(el)}
   return false}
- window.pzPlanOpen=function(){if(!shown()||!leaveOk())return;fresh();if(LATE==="done"&&!B){RET=LATE;LATE=null;back();return}show("Plan");check(true)};
- window.pzPlusOpen=function(){const st=mine();if(!shown())return;if(!buys(st)){window.pzPlanOpen();return}if(!leaveOk())return;fresh();if(!B){NOF=false;PICK="yearly"}show("PlusBuy");check(true)};
- window.pzPlanBack=function(){msg("");X="";if(onBuy()){show("Plan");return}window.meSub=null;window.pzSettings=true;home();window.scrollTo(0,0);setTimeout(()=>{const b=document.getElementById("pzplrow");if(b)try{b.focus({preventScroll:true})}catch(e){}},80)};
+ /* v649: the way back to where the Plus page was opened from (a pop-up behind a PLUS button, or an "About Plus" link). The page's own state
+    is left as it is while the Plus page shows, so only what opening it changes is put back: the tab, the open entry and the
+    place on the page. In memory only, and only for the account that left it. Any other way out of the page forgets it */
+ let FR=null;const uid=()=>{try{return window.PZ.user.id}catch(e){return ""}};
+ window.pzPlusHere=function(redo){try{if(onPlan()||onBuy())return FR;const h=document.querySelector("#app h1"),t=h?String(h.textContent||"").replace(/\s+/g," ").trim():"",fm=typeof cf!=="undefined"&&cf&&cp.v==="form";
+  return {uid:uid(),tab,pf,v:cp.v,cf:fm?cf:null,sub:window.meSub||null,set:!!window.pzSettings,y:window.scrollY,label:fm?"Your entry":t&&t.length<=24?t:"Back",redo:redo||null}}catch(e){return null}};
+ function goFrom(){const f=FR;FR=null;if(!f||f.uid!==uid())return false;msg("");X="";
+  /* a half-typed entry opens again only while the draft kept on leaving is still the one: not if it was carried on with, saved or discarded since */
+  const ok=f.cf&&(!f.dr||!!S.cfDraft&&S.cfDraft.at===f.dr);
+  try{tab=f.tab;pf=f.pf;cp.v=f.cf&&!ok?"list":f.v;if(ok)cf=f.cf;window.meSub=f.sub;window.pzSettings=f.set}catch(e){return false}
+  home();const at=()=>window.scrollTo(0,f.y);at();requestAnimationFrame(at);setTimeout(at,40);if(f.redo)try{f.redo()}catch(e){console.error("plus back",e)}return true}
+ window.pzPlanOpen=function(){if(!shown()||!leaveOk())return;FR=null;fresh();if(LATE==="done"&&!B){RET=LATE;LATE=null;back();return}show("Plan");check(true)};
+ window.pzPlusOpen=function(el,from){const st=mine();if(!shown())return;if(!buys(st)){window.pzPlanOpen();return}const half=busyForm();if(!leaveOk(el))return;FR=from||null;if(FR&&FR.cf)FR.dr=half?S.cfDraft&&S.cfDraft.at||-1:0;fresh();if(!B){NOF=false;PICK="yearly"}show("PlusBuy");check(true)};
+ window.pzPlanBack=function(){if(onBuy()&&FR&&goFrom())return;msg("");X="";if(onBuy()){show("Plan");return}window.meSub=null;window.pzSettings=true;home();window.scrollTo(0,0);setTimeout(()=>{const b=document.getElementById("pzplrow");if(b)try{b.focus({preventScroll:true})}catch(e){}},80)};
  window.pzPlanNo=function(){if(B)return;const w=X;X="";draw(w==="end"?"pzplend":w==="keep"?"pzplkeep":"pzplref")};
  window.pzPlanAgain=async function(){if(B)return;const t=start("again");msg("");draw();const st0=mine();if(st0&&st0.run)await fn({action:"sync"});await check(true);if(!alive(t))return;B="";draw();if(P.err)live("We couldn’t check. Try again in a moment.")};
  window.pzPlusLegal=function(k){if(B)return;LEG=true;pzlGo(k)};
@@ -31592,7 +31603,10 @@ html[data-theme="dark"] .cqsh .cqprev{color:#5ca3ff}@media (prefers-color-scheme
   a.insertAdjacentHTML("beforeend",`<div class="mgrp"><button class="mrow" id="pzplrow" onclick="pzPlanOpen()"><span class="msq">${CARD}</span><span class="mtx"><span class="mlb">Your plan</span></span><span class="mval">${val()}</span><span class="mchv">${chv}</span></button></div>`)}
  /* a new answer: the row, or the page that's open. A question that no longer fits the plan is closed */
  function look(){try{if(onPlan()||onBuy()){const st=mine();if(X&&!B&&st&&(!st.run||(X==="refund"&&!st.refundable)||(X==="keep"&&!st.ending)))X="";if(!B||B==="again"||B==="check")draw()}else row()}catch(e){console.error("plus",e)}}
- {const h0=home;home=function(){const r=h0.apply(this,arguments);try{row();check(false)}catch(e){}return r}}
+ {const h0=home;home=function(){const r=h0.apply(this,arguments);
+   /* any page but this one, or the Terms and Privacy opened from it: the way back is over */
+   if(FR||LEG){let lg=false;try{lg=LEG&&tab==="me"&&!!pzlPg}catch(e){}if(!onBuy()&&!lg){FR=null;LEG=false}}
+   try{row();check(false)}catch(e){}return r}}
  {const m0=meScreen;meScreen=function(){
    if(window.meSub==="Plan"||window.meSub==="PlusBuy"){const a=A(),sub=window.meSub;if(!ready()){window.meSub=null}
     else if(a){window.meSub=null;let r;try{r=m0.apply(this,arguments)}finally{window.meSub=sub}
@@ -31602,8 +31616,8 @@ html[data-theme="dark"] .cqsh .cqprev{color:#5ca3ff}@media (prefers-color-scheme
    const r=m0.apply(this,arguments);try{row();if(LEG){let lg=false;try{lg=!!pzlPg}catch(e){}if(lg){const b=document.querySelector("#app>.nvband .lnk");if(b&&/^‹/.test(b.textContent.trim()))b.textContent="‹ Phyzly Plus"}else LEG=false}}catch(e){}return r}}
  {const bk=window.pzBack;if(typeof bk==="function")window.pzBack=function(){try{if((onPlan()||onBuy())&&!document.querySelector(".ifbg,#rpov,[aria-modal='true']")){if(X&&!B)window.pzPlanNo();else window.pzPlanBack();return true}}catch(e){}return bk.apply(this,arguments)}}
  {const lb=window.pzlBack;if(typeof lb==="function")window.pzlBack=pzlBack=function(){if(LEG){LEG=false;try{pzlPg=null}catch(e){}show("PlusBuy");return}return lb.apply(this,arguments)}}
- {const ng=window.navGo;if(typeof ng==="function")window.navGo=function(){LEG=false;if(onPlan()||onBuy()){window.meSub=null;X="";msg("")}return ng.apply(this,arguments)}}
- {const so=window.pzSetOpen;if(typeof so==="function")window.pzSetOpen=function(){LEG=false;X="";if(!(M&&M.away))msg("");return so.apply(this,arguments)}}
+ {const ng=window.navGo;if(typeof ng==="function")window.navGo=function(){LEG=false;FR=null;if(onPlan()||onBuy()){window.meSub=null;X="";msg("")}return ng.apply(this,arguments)}}
+ {const so=window.pzSetOpen;if(typeof so==="function")window.pzSetOpen=function(){LEG=false;FR=null;X="";if(!(M&&M.away))msg("");return so.apply(this,arguments)}}
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&shown())check(!B&&(onPlan()||onBuy()||window.pzPlusFree()===true))});
  /* the page may already be on screen when this loads */
  setTimeout(()=>{try{check(false)}catch(e){}},0);
@@ -31674,12 +31688,69 @@ html[data-theme="dark"] .cqsh .cqprev{color:#5ca3ff}@media (prefers-color-scheme
  window.pzLimLock=locked;window.pzLimPill=PILL;
  const ask=()=>{try{if(lim())return window.pzPlusCheck(true)}catch(e){}return Promise.resolve(null)};
  window.pzLimRef=()=>{setTimeout(ask,0)};   /* something was refused: how much is used is asked again */
- /* the Plus page, from anywhere: a dialog over the page goes first */
- window.pzLimPlus=function(){const k=typed();try{document.querySelectorAll(".ifbg,.pzsh-bg").forEach(x=>x.remove());if(window.pzSh&&window.pzSh.closeAll)window.pzSh.closeAll()}catch(e){}try{pzPlusOpen()}catch(e){console.error("plus",e)}
-  if(k&&window.meSub==="PlusBuy")KEPT=k};
+ /* ---------- v649: a PLUS button opens a pop-up over the page, not the Plus page (Oliver, 26 Dec 2026) ----------
+    It says what Plus adds here and what stays free. "Not now", the cross, Escape, Back and a tap outside all leave the page, and
+    anything typed in it, as they were. It opens only when a PLUS button is pressed. A sheet it was opened from stays under it. */
+ const POP=()=>document.getElementById("pzlup");let P=null;
+ const appr="Plus gives you a PDF of your appraisal, a link for your appraiser and their sign-off.",apFree="Preparing your appraisal, copying it as text and filing it are free.";
+ const heldAp=()=>{try{const d=apS().on;return !!d&&d<=isoD(new Date())}catch(e){return false}};
+ const WORDS={
+  ai:()=>{const n=typeof pzAiSt!=="undefined"&&pzAiSt&&pzAiSt.total===true&&pzAiSt.left<1?pzAiSt.limit:0;return n?[`You’ve used your ${n} AI requests`,`The free plan has ${n} in total. Phyzly Plus has up to 40 a month.`,"You can still write everything yourself."]:["AI drafting is part of Phyzly Plus","Up to 40 requests a month.","You can still write everything yourself."]},
+  vc:()=>["You’ve used your free goes of Talk it through","Phyzly Plus has up to 10 goes a month. Each go counts as one AI request.","You can still type or dictate an entry."],
+  link:()=>{const L=lim(),m=L&&L.lmax||3;return [`You’ve used your ${m} requests by link`,"They start again on 1 April. If one hasn’t been answered, cancelling it gives it back.","Phyzly Plus has no yearly limit."]},
+  pdf:()=>["The PDF is part of Phyzly Plus",appr,heldAp()?"Copying it as text is free: choose Copy as text under Format.":"Copying it as text is free: choose Change, then Copy as text."],
+  past:()=>["The PDF is part of Phyzly Plus",appr,"Copying the text is free."],
+  share:()=>["A link for your appraiser is part of Phyzly Plus",appr,apFree],
+  sign:()=>["Your appraiser’s sign-off is part of Phyzly Plus",appr,apFree],
+  pack:()=>["Building a pack is part of Phyzly Plus","Choose your activities, write your summary and statement, and download the finished profile as a PDF.","The Audit readiness card is free."]};
+ /* the keyboard goes back to the button that was pressed: the same one, the one drawn in its place since, or the page's title.
+    b: {el, oc: what it does, ai: which helper, qa: it was in the + menu} */
+ const btnOf=el=>el?{el,oc:el.getAttribute("onclick")||"",ai:el.dataset&&el.dataset.ai||"",qa:!!el.closest("#qamenu")}:null;
+ const seen=x=>x&&x.isConnected&&x.getClientRects().length&&!x.closest("[inert]");
+ function refocus(b){try{const y=window.scrollY;let x=b&&seen(b.el)?b.el:null;
+   if(!x&&b)x=b.qa?document.getElementById("qaplus"):b.ai||b.oc?[...document.querySelectorAll("#app button,.ifsh button")].find(e=>seen(e)&&(b.ai?e.dataset.ai===b.ai:e.getAttribute("onclick")===b.oc)):null;
+   if(!x){x=document.querySelector("#app h1");if(!x)return;x.setAttribute("tabindex","-1")}
+   x.focus({preventScroll:true});if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y)}catch(e){}}
+ function shut(then){const d=POP();if(!d)return;const b=P&&P.b;P=null;d.id="";d.querySelectorAll("[aria-modal]").forEach(x=>x.removeAttribute("aria-modal"));d.classList.add("out");
+  if(then){d.remove();then();return}
+  let still=false;try{still=matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
+  if(still)d.remove();else{d.setAttribute("aria-hidden","true");setTimeout(()=>d.remove(),200)}
+  try{pzModalSync()}catch(e){}
+  setTimeout(()=>{if(!POP())refocus(b)},still?20:30);   /* also when a sheet it was opened from is under it, and has just taken the focus */
+  if(!still)setTimeout(()=>{const a=document.activeElement;if(!POP()&&(!a||a===document.body))refocus(b)},220)}
+ window.pzLimPop=function(k){
+  if(!locked())return window.pzLimPage();
+  const w=(WORDS[k]||WORDS.ai)(),ev=window.event,op=ev&&ev.target&&ev.target.closest&&ev.target.closest("button,a,[role='button']")||(document.activeElement!==document.body?document.activeElement:null),t=typed();
+  if(POP())POP().remove();const b=btnOf(op),t0=performance.now();P={b,uid:me()};
+  const d=document.createElement("div");d.id="pzlup";d.className="ifbg pzdlg pzlup";
+  d.innerHTML=`<div class="ifsh" role="dialog" aria-modal="true" aria-labelledby="pzluph" aria-describedby="pzlupt pzlupf"><span class="ifgrab"></span><button type="button" class="ifx" aria-label="Close">✕</button><h2 id="pzluph" tabindex="-1">${E(w[0])}</h2><p id="pzlupt">${E(w[1])}</p><p class="tag" id="pzlupf">${E(w[2])}</p><button type="button" class="go" id="pzlupg">See Phyzly Plus</button><button type="button" class="opt" id="pzlupn">Not now</button></div>`;
+  /* the second tap of a double tap isn't an answer to the pop-up that has just opened under it */
+  d.addEventListener("click",e=>{if(e.detail>0&&performance.now()-t0<400)e.stopPropagation()},true);
+  d.addEventListener("click",e=>{if(e.target===d&&!(e.detail>0&&performance.now()-t0<400))shut()});d.querySelector(".ifx").addEventListener("click",()=>shut());d.querySelector("#pzlupn").addEventListener("click",()=>shut());
+  d.querySelector("#pzlupg").addEventListener("click",()=>shut(()=>window.pzLimPage(t,b)));
+  document.body.appendChild(d);try{d.querySelector("#pzluph").focus({preventScroll:true})}catch(e){}try{hap("tap")}catch(e){}};
+ window.pzLimPopX=()=>{if(!POP())return false;const y=window.scrollY,at=()=>window.scrollTo(0,y);shut();requestAnimationFrame(at);setTimeout(at,40);return true};   /* the browser's own Back can move the page */
+ {const b0=window.pzBack;if(typeof b0==="function")window.pzBack=function(){if(window.pzLimPopX())return true;return b0.apply(this,arguments)}}
+ /* Plus began, or the account signed out, while it was open: what it says is no longer true */
+ const popOld=()=>{try{if(POP()&&P&&(!locked()||me()!==P.uid))shut()}catch(e){}};
+ window.pzLimPlus=k=>window.pzLimPop(k||"ai");
+ /* the Plus page, with a way back to where it was opened. A dialog over the page goes first; the question about a session's link is asked
+    for again on the way back, as what to include is chosen each time. t: what was typed in a form for a link */
+ let going=null;
+ window.pzLimPage=function(t,b){if(!b)try{const e=window.event;b=btnOf(e&&e.target&&e.target.closest&&e.target.closest("button,a"))}catch(x){}
+  const k=t&&t.k?t:typed(),cfa=(k?k.k==="cf":!!document.getElementById("cq-note"))?cfArg:null;
+  const from=window.pzPlusHere(()=>{const K=KEPT;if(cfa){try{if(cp.v==="cfask")cp.v="list"}catch(e){}window.pzCfAsk(cfa[0],cfa[1])}else if(K)putBack(K.k);if(!document.getElementById("shask"))KEPT=null;
+   setTimeout(()=>{const a=document.activeElement;if(!a||a===document.body||!a.isConnected)refocus(b)},120)});
+  /* a form that has to ask first ("Discard?") carries on through this button afterwards */
+  if(going)going.remove();going=document.createElement("button");going.type="button";going.hidden=true;going.tabIndex=-1;going.setAttribute("onclick","pzLimPage()");document.body.appendChild(going);
+  /* "Keep editing" gives the keyboard back to what opened the question */
+  {const g=going;g.focus=()=>{g.remove();if(going===g)going=null;refocus(b)}}
+  try{pzPlusOpen(going,from)}catch(e){console.error("plus",e)}
+  if(document.getElementById("pzdisc"))return;going.remove();going=null;
+  if(tab==="me"&&(window.meSub==="PlusBuy"||window.meSub==="Plan")){try{document.querySelectorAll(".ifbg,.pzsh-bg").forEach(x=>x.remove());if(window.pzSh&&window.pzSh.closeAll)window.pzSh.closeAll()}catch(e){}KEPT=k||null}};
  /* what was typed in a form for a link comes back when the same form is next opened (in memory only, for this account).
     The tick that says there are no patient details, and what to include, are asked again */
- const FLD={fb:["ga-c","ga-n","ga-w"],rc:["rc-n","rc-w","rc-m"],cf:["cq-who","cq-fn","cq-note"]};let KEPT=null,cfId="";
+ const FLD={fb:["ga-c","ga-n","ga-w"],rc:["rc-n","rc-w","rc-m"],cf:["cq-who","cq-fn","cq-note"]};let KEPT=null,cfId="",cfArg=null;
  const me=()=>{try{return window.PZ.user.id}catch(e){return ""}},idOf=k=>k==="cf"?cfId:k==="rc"?String((typeof rc!=="undefined"&&rc.ask)||""):"";
  /* two of these forms can be on a computer's page at once: the one the button is in is the one that was being written */
  function typed(){let k="";try{for(let n=window.event&&window.event.target;n&&n.querySelector&&!k;n=n.parentElement)k=Object.keys(FLD).find(x=>FLD[x].some(i=>n.querySelector("#"+i)))||""}catch(e){}
@@ -31694,21 +31765,21 @@ html[data-theme="dark"] .cqsh .cqprev{color:#5ca3ff}@media (prefers-color-scheme
  window.pzLimLine=()=>left()===null?"":`<p class="tag pzlimt" data-lim="line" role="status">${lineT()}</p>`;
  window.pzLimBtn=h=>{const n=left();if(n===null)return h;h=h.replace("<button",'<button data-lim="btn"');
   if(n>0||/disabled/.test(h))return h;
-  return h.replace(/onclick="([^"]*)"/,(m,go)=>`data-go="${go}" onclick="pzLimPlus()"`).replace("</button>",PILL+"</button>")};
+  return h.replace(/onclick="([^"]*)"/,(m,go)=>`data-go="${go}" onclick="pzLimPlus('link')"`).replace("</button>",PILL+"</button>")};
  /* the answer came while a form was open: its line and button change where they are, so nothing typed is lost */
  function lines(){const n=left();document.querySelectorAll('[data-lim="line"]').forEach(e=>{if(n===null)return e.remove();const t=lineT();if(e.textContent!==t)e.textContent=t});
   document.querySelectorAll('[data-lim="btn"]').forEach(b=>{const no=n===0,was=b.hasAttribute("data-go");if(no===was||/disabled/.test(b.outerHTML.split(">")[0]))return;
-   if(no){b.setAttribute("data-go",b.getAttribute("onclick"));b.setAttribute("onclick","pzLimPlus()");b.insertAdjacentHTML("beforeend",PILL)}
+   if(no){b.setAttribute("data-go",b.getAttribute("onclick"));b.setAttribute("onclick","pzLimPlus('link')");b.insertAdjacentHTML("beforeend",PILL)}
    else{b.setAttribute("onclick",b.getAttribute("data-go"));b.removeAttribute("data-go");b.querySelectorAll(".pzlpl").forEach(x=>x.remove())}})}
  /* opening a form asks how many are left now: one may have been used, answered or given back on another device */
  {const f0=rcAsk;rcAsk=function(){const r=f0.apply(this,arguments);putBack("rc");ask();return r}}
  {const f0=grGo;grGo=function(v){const r=f0.apply(this,arguments);if(v==="ask"){putBack("fb");ask()}return r}}
- if(typeof window.pzCfAsk==="function"){const f0=window.pzCfAsk;window.pzCfAsk=function(id){cfId=String(id||"");const r=f0.apply(this,arguments);putBack("cf");ask();return r}}
+ if(typeof window.pzCfAsk==="function"){const f0=window.pzCfAsk;window.pzCfAsk=function(id,sh){cfId=String(id||"");cfArg=[id,sh];const r=f0.apply(this,arguments);putBack("cf");ask();return r}}
 
  /* ---------- appraisals: the PDF, the appraiser's link and the appraiser's sign-off ---------- */
- {const f0=apGo;apGo=function(){if(locked()&&apS().fmt!=="txt")return window.pzLimPlus();return f0.apply(this,arguments)}}
- {const f0=apShNew;apShNew=function(){if(locked())return window.pzLimPlus();return f0.apply(this,arguments)}}
- {const f0=apSoAsk;apSoAsk=function(){if(locked())return window.pzLimPlus();return f0.apply(this,arguments)}}
+ {const f0=apGo;apGo=function(){if(locked()&&apS().fmt!=="txt")return window.pzLimPlus("pdf");return f0.apply(this,arguments)}}
+ {const f0=apShNew;apShNew=function(){if(locked())return window.pzLimPlus("share");return f0.apply(this,arguments)}}
+ {const f0=apSoAsk;apSoAsk=function(){if(locked())return window.pzLimPlus("sign");return f0.apply(this,arguments)}}
  /* a link already sent stays as it was when Plus ended: nothing is sent to it (the database would refuse) */
  {const f0=apShPush;apShPush=async function(){if(locked())return;return f0.apply(this,arguments)}}
  {const f0=apShH;apShH=function(){let o=f0.apply(this,arguments);if(!o||!locked())return o;
@@ -31719,7 +31790,7 @@ html[data-theme="dark"] .cqsh .cqprev{color:#5ca3ff}@media (prefers-color-scheme
  {const f0=apFinRec;apFinRec=function(){const r=f0.apply(this,arguments);if(r&&locked())r.fr=1;return r}}
  const noPdf=r=>!!r&&r.fr===1&&locked();
  window.pzLimPast=r=>noPdf(r)?PILL:"";
- {const f0=apPastGo;apPastGo=function(id,k){if(k!=="txt"&&noPdf(apPast().find(x=>x.id===id)))return window.pzLimPlus();return f0.apply(this,arguments)}}
+ {const f0=apPastGo;apPastGo=function(id,k){if(k!=="txt"&&noPdf(apPast().find(x=>x.id===id)))return window.pzLimPlus("past");return f0.apply(this,arguments)}}
 
  /* ---------- the audit pack: building it and finishing it ---------- */
  const str=x=>String(x==null?"":x).trim();
@@ -31738,7 +31809,7 @@ html[data-theme="dark"] .cqsh .cqprev{color:#5ca3ff}@media (prefers-color-scheme
   const st=n=>n&&n.length?" ("+(n.length===1?"standard "+n[0]:"standards "+n.slice(0,-1).join(", ")+" and "+n[n.length-1])+")":"";
   return back+`<h1 style="font-size:1.5rem;margin:6px 0 2px">Your pack so far</h1><p class="tag" style="margin:0 0 10px">${H.from&&H.to?E(dFmt(H.from))+" to "+E(dFmt(H.to))+". ":""}Here’s everything you’ve written so far. Nothing has been deleted.</p>`+
    `<div class="note"><b>Changing it is part of Phyzly Plus</b><p style="margin:6px 0 0">So is downloading the finished profile. You can read what’s here, file it to keep a copy with its own PDF, or delete it. It’s also in Download a copy of my data, in Settings under Your plan.</p></div>`+
-   `<button class="go" onclick="pzLimPlus()">See Phyzly Plus</button>`+
+   `<button class="go" onclick="pzLimPage()">See Phyzly Plus</button>`+
    `<div class="sec">Summary of recent work</div>${para(H.hist)}<div class="sec">Personal statement</div>${para(H.stmt)}`+
    (kept.length?`<div class="sec">Written for activities you’re not using now</div>${kept.map(para).join("")}`:"")+
    `<div class="sec">Activities you chose</div>${L.length?ivUl(L.map(e=>String(e.t||"")+" ("+dFmt(e.d)+", "+cpTyX(e)+")")):`<p class="tag">None chosen.</p>`}`+
@@ -31760,8 +31831,8 @@ html[data-theme="dark"] .cqsh .cqprev{color:#5ca3ff}@media (prefers-color-scheme
   hc.v="home";return whole(readH())}}
  /* "Mark as ready" is for the pack's parts; there is no pack to build here */
  {const f0=hcDoneBtn;hcDoneBtn=function(){return locked()?"":f0.apply(this,arguments)}}
- {const f0=window.pzAuStart;window.pzAuStart=function(){if(locked())return window.pzLimPlus();return f0.apply(this,arguments)}}
- {const f0=hcGoPdf;hcGoPdf=function(){if(locked())return window.pzLimPlus();return f0.apply(this,arguments)}}
+ {const f0=window.pzAuStart;window.pzAuStart=function(){if(locked())return window.pzLimPlus("pack");return f0.apply(this,arguments)}}
+ {const f0=hcGoPdf;hcGoPdf=function(){if(locked())return window.pzLimPlus("pack");return f0.apply(this,arguments)}}
 
  /* a filed pack: a PDF of what the filed copy holds. Made from the copy, so it is the same on any plan, for good */
  {const f0=hcPastS;hcPastS=function(){let h=f0.apply(this,arguments);if(!lim()||h.indexOf("hcPastDel")<0&&h.indexOf("'pdel'")<0)return h;const i=h.indexOf('<p id="hcm"');if(i<0)return h;
@@ -31784,7 +31855,7 @@ html[data-theme="dark"] .cqsh .cqprev{color:#5ca3ff}@media (prefers-color-scheme
  const size=()=>{const m=lim().smax;return m>=1024?Math.round(m/1024*10)/10+" GB":m+" MB"};
  const FULL="Your file storage is full";
  const fullT=n=>`${FULL} (${size()}), so ${n===1?"this file wasn’t":"these files weren’t"} added. You can still save without ${n===1?"it":"them"}. To make room, delete photos or files you don’t need.`;
- window.pzLimPhL=m=>String(m||"").includes(FULL)&&locked()?` <button type="button" class="lnk" style="padding:0;text-decoration:underline" onclick="pzLimPlus()">About Phyzly Plus</button>`:"";
+ window.pzLimPhL=m=>String(m||"").includes(FULL)&&locked()?` <button type="button" class="lnk" style="padding:0;text-decoration:underline" onclick="pzLimPage()">About Phyzly Plus</button>`:"";
  /* files on this device that aren't in the account yet take room too */
  async function waiting(){let t=0;try{for(const id of window.PZ.waitIds()){const b=await phGet(id);if(b)t+=b.size||0}}catch(e){}return t}
  /* g: the form's object while it is still the one on screen. An account with no limits goes straight to the page's own function */
@@ -31813,13 +31884,13 @@ html[data-theme="dark"] .cqsh .cqprev{color:#5ca3ff}@media (prefers-color-scheme
   document.querySelectorAll("#app .pht [data-ph],#app .pht [data-pn],.ifbg .pht [data-ph],.ifbg .pht [data-pn]").forEach(i=>{const b=i.closest(".pht");if(!b||!ids.includes(i.dataset.ph||i.dataset.pn)||b.querySelector(".pzlnb"))return;
    b.insertAdjacentHTML("beforeend",'<span class="pzlnb">Not backed up</span>');const l=b.getAttribute("aria-label")||"";if(l.indexOf("Not backed up")<0)b.setAttribute("aria-label",l+". Not backed up: on this device only")})}
  let mt=0;const soon=()=>{clearTimeout(mt);mt=setTimeout(mark,30)};
- {const f0=home;home=function(){const r=f0.apply(this,arguments);soon();return r}}
+ {const f0=home;home=function(){const r=f0.apply(this,arguments);popOld();soon();return r}}
  {const f0=cfRe;cfRe=function(){const r=f0.apply(this,arguments);soon();return r}}
 
  /* ---------- a new answer about the plan ---------- */
  let last="none",plus=null;
  const typing=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||!!document.querySelector(".ifbg,.phv,#apfiled,#aufiled,#pzvc")};
- window.pzLimLook=function(){const L=lim();lines();const sig=L?[locked(),L.lmax,L.smax,L.imax,full()].join("|"):"none";
+ window.pzLimLook=function(){popOld();const L=lim();lines();const sig=L?[locked(),L.lmax,L.smax,L.imax,full()].join("|"):"none";
   if(L&&plus!==null&&plus!==L.plus){try{pzAiCheck(true)}catch(e){}try{window.pzVoiceCheck(true)}catch(e){}if(L.plus)try{window.PZ.again();window.PZ.sync().catch(()=>{})}catch(e){}}
   if(L)plus=L.plus;
   if(sig===last)return;last=sig;
@@ -31831,6 +31902,11 @@ html.clin .opt>span.pzlpl.pzlpl,html.clin .opt>span.pzplus.pzplus,html.clin #app
 #app .go .pzlpl,.ifbg .go .pzlpl{background:#fff;color:#0a1f3d}
 :root[data-theme="dark"] .pzlpl{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pzlpl{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}}
+.pzlup{z-index:10040}
+.pzlup .ifsh{max-height:86vh;overflow:auto}
+.pzlup h2{margin:6px 60px 8px 0!important;font-size:1.375rem;font-weight:700;letter-spacing:-.01em;line-height:1.25;outline:none;overflow-wrap:anywhere}
+.pzlup p{margin:0 0 8px;line-height:1.5}.pzlup p.tag{margin:0}
+.pzlup .go{width:100%;margin:16px 0 0}.pzlup .opt{width:100%;text-align:center;margin:8px 0 0}
 .pzlimt{margin:12px 0 10px!important}
 .pht{position:relative}
 .pzlnb{position:absolute;left:0;right:0;bottom:0;padding:4px 2px;background:rgba(10,31,61,.88);color:#fff;font-size:11px!important;font-weight:700!important;line-height:1.2!important;letter-spacing:0!important;text-align:center}
