@@ -2408,6 +2408,8 @@ const phDel=id=>phTx("readwrite",s=>s.delete(id));
 const phKeys=()=>phTx("readonly",s=>s.getAllKeys());
 async function phUrl(id){if(PHU[id])return PHU[id];const b=await phGet(id);if(!b)return null;return PHU[id]=URL.createObjectURL(b)}
 function phShrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const mx=1600,k=Math.min(1,mx/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error("encode")),"image/jpeg",0.72)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("load"))};im.src=u})}
+/* v648: joins for the free plan's limits (layers/pz_limits.js) */
+const pzLimL=()=>window.pzLimLine?window.pzLimLine():"",pzLimB=h=>window.pzLimBtn?window.pzLimBtn(h):h,pzPhM=m=>esc(m)+(window.pzLimPhL?window.pzLimPhL(m):"");
 async function phAdd(files){if(!cf||!files||!files.length)return;const cf0=cf;cf.ph=cf.ph||[];cf.phMsg="Adding…";cfRe();let n=0;
  for(const f of Array.from(files).slice(0,12-cf.ph.length)){try{if(f.type==="application/pdf"||/\.pdf$/i.test(f.name||"")){if(f.size>31457280){cf0.phMsg="That PDF is over 30 MB. Try a smaller copy.";continue}const id="pd"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await phPut(id,f);cf0.ph.push(id);n++;continue}const b=await phShrink(f),id="ph"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await phPut(id,b);cf0.ph.push(id);n++}catch(e){}}
  if(cf!==cf0){cf0.phMsg="";return}cf.phMsg=n?"":cf.phMsg&&cf.phMsg!=="Adding…"?cf.phMsg:"That file couldn't be added. Try a photo or a PDF.";if(n&&!cpHas({r:cf.r,fw:cf.fw}))cf.nr=true;cfRe();hap("tap")}
@@ -2418,7 +2420,7 @@ async function phGc(){try{const used=new Set(),scan=o=>{(JSON.stringify(o||null)
 function phBlock(){const ph=cf.ph||[],F=fwOf(cf);
  let o=`<div class="cfl">Photos and evidence</div><p class="tag" style="margin:0 0 6px">Notes, certificates, agendas or slides from the session.</p>`+(ph.length?`<div class="phs">${ph.map(id=>isPdf(id)?`<button class="pht pdt" onclick="phView('${id}')" aria-label="View PDF"><span>📄</span><small data-pn="${id}">PDF</small></button>`:`<button class="pht" onclick="phView('${id}')" aria-label="View photo"><img alt="" data-ph="${id}"></button>`).join("")}</div>`:"")+
  (ph.length<12?`<div class="tabs"><label class="opt phb">📷 Take photo<input type="file" accept="image/*" capture="environment" onchange="phAdd(this.files)"></label><label class="opt phb">📎 Choose files<input type="file" accept="image/*,application/pdf,.pdf" multiple onchange="phAdd(this.files)"></label></div>`:"")+
- (cf.phMsg?`<p class="tag" role="status">${esc(cf.phMsg)}</p>`:"")+`<p class="tag" style="margin:4px 0 0">Saved on this device only. Check there are no patient details in the picture.</p>`;
+ (cf.phMsg?`<p class="tag" role="status">${pzPhM(cf.phMsg)}</p>`:"")+`<p class="tag" style="margin:4px 0 0">Saved on this device only. Check there are no patient details in the picture.</p>`;
  if(ph.some(i=>!isPdf(i))&&SMP){const a=cf.ai||{};
   if(a.busy)o+=`<div class="aib aibusy" aria-busy="true"><b><span class="aispin" aria-hidden="true"></span>Reading your photos…</b><p class="tag" style="margin:4px 0 0" role="status">This can take up to a minute. Your entry stays as it is until it's ready.</p></div>`;
   else if(a.res){const r=a.res;o+=`<div class="aib"><b>✨ Draft from your photos</b>${r.patient?`<div class="fb bad" style="margin:8px 0"><b>Possible patient details</b>${pzAiOn()?"One of these photos may show something that could identify a patient. It has already been sent to the AI service to be read. The service says it deletes what it is sent within 30 days. Delete that photo from this entry, don't copy any patient details into your log, and follow your employer's policy if it needs reporting.":"Your photo may show information that could identify a patient. Remove or blur it, and don't copy it into your log."}</div>`:""}${r.title?`<p><small class="abh">Title</small>${esc(r.title)}</p>`:""}${r.date||r.minutes?`<p><small class="abh">Details found</small>${r.date?esc(dFmt(r.date)):""}${r.date&&r.minutes?" · ":""}${r.minutes?esc(fmtH(r.minutes)):""}</p>`:""}${r.points&&r.points.length?`<small class="abh">Key points</small>`+ivUl(r.points):""}${F.f.filter(x=>r.fields&&r.fields[x[0]]).map(x=>`<p><small class="abh">${esc(x[1])}</small>${esc(r.fields[x[0]])}</p>`).join("")}<p class="tag">A starting point. Edit it so it's in your words and reflects what you actually took away.</p><div class="tabs"><button class="opt" style="text-align:center" onclick="cf.ai=null;cfRe()">Discard</button><button class="go" onclick="cfAiUse()">Use this draft</button></div></div>`}
@@ -2608,7 +2610,7 @@ function preMtForm(){
  `<div class="cfl">Evidence <span style="font-weight:500;color:var(--mute)">(optional)</span></div><p class="tag" style="margin:0 0 6px">A signed review form, your employer's paperwork or your notes. Photos and PDFs.</p>`+
  (ph.length?`<div class="phs">${ph.map(id=>isPdf(id)?`<button class="pht pdt" onclick="phView('${id}')" aria-label="View PDF"><span>📄</span><small data-pn="${id}">PDF</small></button>`:`<button class="pht" onclick="phView('${id}')" aria-label="View photo"><img alt="" data-ph="${id}"></button>`).join("")}</div>`:"")+
  (ph.length<12?`<div class="tabs"><label class="opt phb">📷 Take photo<input type="file" accept="image/*" capture="environment" onchange="mtPhAdd(this.files)"></label><label class="opt phb">📎 Choose files<input type="file" accept="image/*,application/pdf,.pdf" multiple onchange="mtPhAdd(this.files)"></label></div>`:"")+
- (f.phMsg?`<p class="tag" role="status">${esc(f.phMsg)}</p>`:"")+`<p class="tag" style="margin:4px 0 0">Check there are no patient details in the picture.</p>`+
+ (f.phMsg?`<p class="tag" role="status">${pzPhM(f.phMsg)}</p>`:"")+`<p class="tag" style="margin:4px 0 0">Check there are no patient details in the picture.</p>`+
  `<button class="go" onclick="preMtSave()">Save meeting</button>`+(f.id?`<button class="opt" style="text-align:center;margin-top:10px;${f.del?"border-color:var(--bad);color:var(--bad)":""}" onclick="preMtDel()">${f.del?"Yes, delete":"Delete meeting"}</button>`:"");setTimeout(phFill,0);
 }
 function preMtSave(){
@@ -2661,7 +2663,7 @@ function compForm(){
  `<label class="cfl" for="cm-n">Notes</label><div class="tag" style="margin:0 0 4px">No patient details.</div><textarea id="cm-n" class="cin" rows="3" maxlength="1500" oninput="cmf.n=this.value">${esc(f.n)}</textarea>`+
  `<div class="sec">Evidence</div><p class="tag" style="margin:0 0 6px">Add anything that shows you can do this: a signed competency form, an observed practice record, a certificate, or a CPD entry where you reflected on it.</p>`+
  `<div class="cfl" style="margin-top:4px">Files</div>`+((f.ph||[]).length?`<div class="phs">${f.ph.map(id=>isPdf(id)?`<button class="pht pdt" onclick="phView('${id}')" aria-label="View PDF"><span>📄</span><small data-pn="${id}">PDF</small></button>`:`<button class="pht" onclick="phView('${id}')" aria-label="View photo"><img alt="" data-ph="${id}"></button>`).join("")}</div>`:"")+
- ((f.ph||[]).length<12?`<div class="tabs"><label class="opt phb">📷 Take photo<input type="file" accept="image/*" capture="environment" onchange="cmPhAdd(this.files)"></label><label class="opt phb">📎 Choose files<input type="file" accept="image/*,application/pdf,.pdf" multiple onchange="cmPhAdd(this.files)"></label></div>`:"")+(f.phMsg?`<p class="tag" role="status">${esc(f.phMsg)}</p>`:"")+`<p class="tag" style="margin:4px 0 0">Saved on this device only. Check there are no patient details.</p>`+
+ ((f.ph||[]).length<12?`<div class="tabs"><label class="opt phb">📷 Take photo<input type="file" accept="image/*" capture="environment" onchange="cmPhAdd(this.files)"></label><label class="opt phb">📎 Choose files<input type="file" accept="image/*,application/pdf,.pdf" multiple onchange="cmPhAdd(this.files)"></label></div>`:"")+(f.phMsg?`<p class="tag" role="status">${pzPhM(f.phMsg)}</p>`:"")+`<p class="tag" style="margin:4px 0 0">Saved on this device only. Check there are no patient details.</p>`+
  `<div class="cfl">Linked CPD entries</div>`+(f.ev.length?f.ev.map(i=>{const e=(S.cpd||[]).find(x=>x.id===i);return e?`<div class="grow"><button class="opt" style="margin:0;flex:1" onclick="cmOpenEv('${esc(i)}')"><div class="row"><b style="font-weight:600">${esc(e.t)}</b>${e.pm?`<span class="bd t">Preceptorship</span>`:cpHas(e)?`<span class="bd t">Reflected</span>`:`<span class="bd s">Add reflection</span>`}</div><small style="color:var(--mute)">${esc(dFmt(e.d))}</small></button><button class="gx" aria-label="Unlink ${esc(e.t)}" onclick="cmEv('${esc(i)}')">✕</button></div>`:""}).join(""):`<p class="tag" style="margin:0 0 6px">None linked yet.</p>`)+
  `<button class="opt" style="text-align:center;margin-top:6px" onclick="cmLogNew()">+ Write a new CPD entry for this</button>`+
  (ev.filter(e=>!f.ev.includes(e.id)).length?`<details style="margin-top:8px"><summary class="lnk" style="cursor:pointer">Link an existing CPD entry</summary><div style="margin-top:6px">${ev.filter(e=>!f.ev.includes(e.id)).map(e=>`<button class="opt" style="margin:0 0 6px" onclick="cmEv('${esc(e.id)}')"><div class="row"><b style="font-weight:600">${esc(e.t)}</b><span>+ Link</span></div><small style="color:var(--mute)">${esc(dFmt(e.d))} · ${esc(cpTy(e))}</small></button>`).join("")}</div></details>`:"")+
@@ -8214,7 +8216,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
  }catch(e){console.error("v281",e)}
 
  /* ---------- v282: tester version: report a problem, feedback, welcome note ---------- */
- const RP_VER="v647";let rpCtx=null,rpCat=null;
+ const RP_VER="v648";let rpCtx=null,rpCat=null;
  function rpBtn(kind,id,i){return `<button class="rpb" onclick="rpOpen('${kind}','${id}',${i})">⚑ Report a problem with this card</button>`}
  function rpCtxFor(kind,id,i){try{
   if(kind==="c"){const c=LEARN[id][i],cd=typeof COND!=="undefined"&&COND.find(x=>x.id===id);return {kind:"card",layer:id,card:i,title:c.t,where:(cd?"Condition: "+cd.n:(typeof tn==="function"?tn(id):id))+" · card "+(i+1)+": "+c.t}}
@@ -10997,10 +10999,18 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
      device, so it can't put a Portfolio back after sign-out or into someone else's account (repeat check R2). */
   let gen=0;const STALE={stale:1};
   let tmr=null;
+  /* v648: the account's storage said no to this file, in so many words: no room, too large, or a kind it doesn't take.
+     Anything else (no connection, a sign-in that has run out, the server being down) isn't a no */
+  const fileNo=e=>{const m=String((e&&(e.message||e.error))||""),c=String((e&&(e.statusCode||e.status))||"");return !/^5/.test(c)&&!/jwt|exp\b|token|signature/i.test(m)&&(/row-level security|maximum allowed size|too large|mime type/i.test(m)||c==="413"||c==="415")};
+  /* files on this device that were refused; and "try them again" */
+  PZ.noIds=()=>{const sy=S.sy,o=[];if(!sy||!sy.no)return o;for(const id of photoIds())if(sy.no[id]&&!(sy.ph||{})[id])o.push(id);return o};
+  PZ.again=()=>{const n=S.sy&&S.sy.no;if(n)Object.keys(n).forEach(id=>{n[id]=1})};
+  /* files that aren't in the account yet, refused or on their way */
+  PZ.waitIds=()=>{const sy=S.sy||{};return [...photoIds()].filter(id=>!(sy.ph||{})[id])};
   const run=async function(why){const g=gen,sy=SY(),sb=PZ.sb,uid=PZ.user.id;let changed=false;
    const live=()=>{if(g!==gen||!PZ.user||PZ.user.id!==uid)throw STALE};
    try{
-    if(sy.uid&&sy.uid!==uid){sy.ent={};sy.st={};sy.ph={};sy.pull=null;sy.pullS=null;sy.prof=null;sy.base={};sy.sat={}}sy.uid=uid;sy.base=sy.base||{};sy.sat=sy.sat||{};
+    if(sy.uid&&sy.uid!==uid){sy.ent={};sy.st={};sy.ph={};sy.no={};sy.pull=null;sy.pullS=null;sy.prof=null;sy.base={};sy.sat={}}sy.uid=uid;sy.base=sy.base||{};sy.sat=sy.sat||{};
     /* 0. first sync for this account on this device: the account's saved profile and Portfolio items come first */
     if(!sy.pull){const p=await sb.from("profiles").select("*").eq("id",uid).maybeSingle();live();if(p.error)throw p.error;if(p.data){const had=!!S.role;applyProf(p.data);if(!had&&S.role)changed=true;if(p.data.role)sy.prof=hsh(profRow())}
      const gs=await sb.from("user_state").select("key,value,updated_at").eq("user_id",uid);live();if(gs.error)throw gs.error;
@@ -11037,15 +11047,16 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
       if(!f.data){sy.sat[k]=null;continue}
       take(k,f.data.value||{},f.data.updated_at)}}
     let pr=profRow(),ph=hsh(pr);if(sy.prof!==ph&&S.role){if(S.acct&&!S.acct.newsCh){const q=await sb.from("profiles").select("marketing_opt_in,marketing_opt_in_at").eq("id",uid).maybeSingle();live();if(q.error)throw q.error;if(q.data&&q.data.marketing_opt_in!=null){S.acct.news=!!q.data.marketing_opt_in;S.acct.newsAt=q.data.marketing_opt_in?(q.data.marketing_opt_in_at||new Date().toISOString()):null;pr=profRow();ph=hsh(pr)}}const {error}=await sb.from("profiles").update(pr).eq("id",uid);live();if(error)throw error;sy.prof=ph;if(S.acct&&S.acct.newsCh){delete S.acct.newsCh;save()}}
-    /* 3. photos: upload new, remove ones no longer used */
-    const want=photoIds(),hp=window.pzSvHeldPh?window.pzSvHeldPh():null;
-    /* a photo that isn't on this device (made on another one, not yet viewed here) has nothing to upload */
-    for(const id of want){if(sy.ph[id]||(hp&&hp.has(id)))continue;let b=null;try{b=await phGet(id)}catch(e){}live();if(!b){sy.ph[id]=1;continue}
-     const path=phPath(id),mime=id.startsWith("pd")?"application/pdf":"image/jpeg";
-     const u=await sb.storage.from("evidence").upload(path,b,{contentType:mime,upsert:true});live();if(u.error)throw u.error;
-     const r=await sb.from("evidence").upsert({user_id:uid,id,entry_id:null,path,mime,bytes:Math.max(1,b.size||1),deleted_at:null},{onConflict:"user_id,id"});live();if(r.error)throw r.error;sy.ph[id]=1}
+    /* 3. photos: remove ones no longer used, then upload new (v648: in that order, so room is made first) */
+    const want=photoIds(),hp=window.pzSvHeldPh?window.pzSvHeldPh():null,no=sy.no=sy.no&&typeof sy.no==="object"?sy.no:{};Object.keys(no).forEach(id=>{if(!want.has(id)||sy.ph[id])delete no[id]});
     const drop=Object.keys(sy.ph).filter(id=>!want.has(id)&&!(S.drSy&&((S.drSy.f&&S.drSy.f[id])||(S.drSy.rm&&S.drSy.rm[id]))));
-    if(drop.length){const rm=await sb.storage.from("evidence").remove(drop.map(phPath));live();if(rm&&rm.error)throw rm.error;const mk=await sb.from("evidence").update({deleted_at:new Date().toISOString()}).eq("user_id",uid).in("id",drop);live();if(mk&&mk.error)throw mk.error;drop.forEach(id=>delete sy.ph[id])}
+    let rmErr=null;if(drop.length)try{const rm=await sb.storage.from("evidence").remove(drop.map(phPath));live();if(rm&&rm.error)throw rm.error;const mk=await sb.from("evidence").update({deleted_at:new Date().toISOString()}).eq("user_id",uid).in("id",drop);live();if(mk&&mk.error)throw mk.error;drop.forEach(id=>delete sy.ph[id]);PZ.again()}catch(e){live();rmErr=e}
+    /* a photo that isn't on this device (made on another one, not yet viewed here) has nothing to upload */
+    for(const id of want){if(sy.ph[id]||(hp&&hp.has(id))||(no[id]&&Date.now()-no[id]<216e5))continue;let b=null;try{b=await phGet(id)}catch(e){}live();if(!b){sy.ph[id]=1;continue}
+     const path=phPath(id),mime=id.startsWith("pd")?"application/pdf":"image/jpeg";
+     const u=await sb.storage.from("evidence").upload(path,b,{contentType:mime,upsert:true});live();if(u.error){if(!fileNo(u.error))throw u.error;no[id]=Date.now();try{window.pzLimRef&&window.pzLimRef()}catch(e){}continue}
+     const r=await sb.from("evidence").upsert({user_id:uid,id,entry_id:null,path,mime,bytes:Math.max(1,b.size||1),deleted_at:null},{onConflict:"user_id,id"});live();if(r.error)throw r.error;sy.ph[id]=1;delete no[id]}
+    if(rmErr)throw rmErr;
     /* 4. pull what changed elsewhere: entries in pages of 1,000 with their own bookmark, saved items with theirs (R10) */
     const since=sy.pull||"1970-01-01T00:00:00Z";let maxAt=since;
     for(let from=0;from<100000;from+=1000){
@@ -11084,7 +11095,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    const ids=new Set((S.cpd||[]).map(e=>e&&e.id));if(Object.keys(sy.ent||{}).some(id=>!ids.has(id)))return true;
    if(Object.keys(GROUPS).some(k=>sy.st[k]!==hsh(GROUPS[k]())))return true;
    if(S.role&&sy.prof!==hsh(profRow()))return true;
-   for(const id of photoIds())if(!sy.ph[id])return true;if(S.drSy&&S.drSy.pend&&Object.keys(S.drSy.pend).length)return true;return false};
+   for(const id of photoIds())if(!sy.ph[id]&&!(sy.no&&sy.no[id]))return true;if(S.drSy&&S.drSy.pend&&Object.keys(S.drSy.pend).length)return true;return false};
   /* entries the person chose to keep on this phone only, or hasn't yet decided about */
   const localOnlyN=()=>{const lo=new Set((S.sy&&S.sy.lo)||[]),ask=new Set(S.pzAsk?(S.pzAskIds||[]):[]);return (S.cpd||[]).filter(e=>e&&(lo.has(e.id)||ask.has(e.id))).length||(S.pzAsk&&!S.pzAskIds?S.pzAsk:0)};
   const storedSession=()=>{try{const v=JSON.parse(localStorage.getItem("phz-auth")||"null");return v&&v.access_token?v:null}catch(e){return null}};
@@ -11100,7 +11111,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    PZ.user=u;const prev=(S.acct&&(S.acct.uid===u.id||S.acct.guest))?S.acct:{},sy=SY();
    S.acct=Object.assign({},prev.uid===u.id?prev:{},{uid:u.id,method:method(u),email:u.email||"",name:(extra&&extra.name)||prev.name||((u.user_metadata||{}).first_name)||((u.user_metadata||{}).given_name)||((u.user_metadata||{}).full_name||"").split(" ")[0]||"",last:(extra&&extra.last)||prev.last||((u.user_metadata||{}).last_name)||"",at:prev.at||Date.now()},extra&&extra.news!=null?{news:!!extra.news,newsAt:extra.news?new Date().toISOString():null,newsCh:1}:{});
    delete S.signedOut;delete S.acct.guest;
-   if(sy.uid&&sy.uid!==u.id){sy.base={};sy.sat={};sy.ent={};sy.st={};sy.ph={};sy.pull=null;sy.pullS=null;sy.prof=null;sy.lo=[]}
+   if(sy.uid&&sy.uid!==u.id){sy.base={};sy.sat={};sy.ent={};sy.st={};sy.ph={};sy.no={};sy.pull=null;sy.pullS=null;sy.prof=null;sy.lo=[]}
    const localOnly=(S.cpd||[]).filter(e=>e&&!sy.ent[e.id]&&!(sy.lo||[]).includes(e.id));if(!sy.uid&&localOnly.length&&!S.pzAsk){S.pzAsk=localOnly.length;S.pzAskIds=localOnly.map(e=>e.id)}
    save();await PZ.sync("quiet");return u};
   PZ.keepLocal=function(add){const sy=SY();if(!add){const ids=S.pzAskIds||(S.cpd||[]).filter(e=>e&&!sy.ent[e.id]).map(e=>e.id);sy.lo=Array.from(new Set((sy.lo||[]).concat(ids)))}delete S.pzAsk;delete S.pzAskIds;save();PZ.sync()};
@@ -11126,7 +11137,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    if(!force){let n=localOnlyN();if(n)return "local:"+n;
     if(PZ.user&&unsynced()){S.pzOut=PZ.user.id;try{save()}catch(e){}await capped(settle(),1500);await capped(PZ.sync("quiet"),2500)}
     if(S.pzOut){delete S.pzOut;try{save()}catch(e){}}
-    n=localOnlyN();if(n)return "local:"+n;if(unsynced())return "pending"}
+    n=localOnlyN();if(n)return "local:"+n;if(unsynced())return "pending";n=PZ.noIds().length;if(n)return "files:"+n}
    outing=true;gen++;clearTimeout(tmr);const ses=storedSession();PZ.user=null;
    if(ses){if(ses.refresh_token)DEAD.add(ses.refresh_token);if(ses.user){fence={uid:ses.user.id,until:Date.now()+30000};gone={uid:ses.user.id,until:fence.until};try{localStorage.setItem("phz-gone",JSON.stringify(gone))}catch(e){}}}LIVE.forEach(r=>r.ac.abort())
    forgetSession();dropAcct();delete S.pzHold;delete S.pzOut;delete S.acct;S.signedOut=1;try{save()}catch(e){}try{window.meSub=null}catch(e){}
@@ -11174,7 +11185,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    delete S.pzHold;try{localStorage.removeItem("phz-out");const g=JSON.parse(localStorage.getItem("phz-gone")||"null");if(!g||!(g.until>Date.now()))localStorage.removeItem("phz-gone")}catch(e){}
    /* v456: a sign-out that was still on its last backup when the tab closed */
    if(S.pzOut){const u=S.pzOut;delete S.pzOut;try{save()}catch(e){}
-    if(S.acct&&!S.acct.guest&&S.acct.uid===u){if(!localOnlyN()&&!unsynced())PZ.signOut(true);
+    if(S.acct&&!S.acct.guest&&S.acct.uid===u){if(!localOnlyN()&&!unsynced()&&!PZ.noIds().length)PZ.signOut(true);
      else setTimeout(()=>{try{toast("Sign-out didn't finish because some changes aren't backed up yet. Go to Settings, then Account, to try again.")}catch(e){}},1500)}}
    if(!S.acct&&(S.signedOut||(S.sy&&S.sy.uid))){const had=ACCT_K.some(k=>S[k]!==undefined)||!!S.sy;if(had){dropAcct();try{save()}catch(e){}wipePhotos()}}
    /* v525: no accountless Portfolio. A session left on this device from before invitations is deleted, with its photos */
@@ -11207,12 +11218,14 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
     .pzspin{display:inline-block;width:16px;height:16px;margin-right:10px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-3px;animation:pzspin .8s linear infinite;flex-shrink:0}
     @keyframes pzspin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.pzspin{animation:none;border-right-color:currentColor;opacity:.6}}`;document.head.appendChild(st)}
    const resendClick=()=>{au.t=Date.now();const up=au.mode==="up";PZ.sendCode(au.email.trim().toLowerCase(),up?au.name.trim():"",up&&pzInv()?pzInvN(au.inv):"",up).then(()=>toast("Code sent again")).catch(e=>toast(nice(e)));welcome()};window.pzResend=resendClick;
+   /* v648: said before signing out: the files that are only on this device go with it */
+   const pzNoSay=n=>(n===1?"1 photo or file isn't":n+" photos or files aren't")+" backed up"+(window.pzLimFull&&window.pzLimFull()?", because your file storage is full":"")+". "+(n===1?"It's":"They're")+" only on this device, and will be deleted from it if you sign out.";
    auOut=async function(){if(au.ob)return;const fp=()=>hsh([S.cpd,localOnlyN(),S.sy&&S.sy.ent,S.plc,S.iv]);const anyway=au.oc2&&au.oc2.fp===fp()&&Date.now()-au.oc2.at<120000;
     if(!anyway&&!au.oc){au.oc2=0;au.oc=1;meScreen();return}au.oc=0;au.ob=1;meScreen();let r;
     if(anyway){au.oc2=0;try{await PZ.signOut(true)}finally{au.ob=0}r="ok"}
     else{au.oc2=0;try{r=await PZ.signOut(false)}finally{au.ob=0}}
     if(r==="other")return;
-    if(r!=="ok"){if(!au.oc2){const n=/^local:(\d+)$/.exec(r);au.oc2={fp:fp(),at:Date.now(),loc:!!n,msg:n?(n[1]==="1"?"1 entry is":n[1]+" entries are")+" kept on this phone only and will be deleted from this phone if you sign out. Export them first, or choose Sign out anyway.":"Some changes aren't backed up yet. Wait a moment for them to back up, or choose Sign out anyway."};meScreen();setTimeout(()=>{const w=document.getElementById("pzoutw");if(w)w.scrollIntoView({block:"center"})},30);return}au.oc2=0;await PZ.signOut(true)}
+    if(r!=="ok"){if(!au.oc2){const n=/^local:(\d+)$/.exec(r),fl=PZ.noIds().length,fm=fl?pzNoSay(fl):"";au.oc2={fp:fp(),at:Date.now(),loc:!!n,files:fl,msg:(fm?fm+" ":"")+(/^files:/.test(r)?"Download a copy of your data first if you want to keep "+(fl===1?"it":"them")+", or choose Sign out anyway.":n?(n[1]==="1"?"1 entry is":n[1]+" entries are")+" kept on this phone only and will be deleted from this phone if you sign out. Export them first, or choose Sign out anyway.":"Some changes aren't backed up yet. Wait a moment for them to back up, or choose Sign out anyway.")};if(fl&&n)au.oc2.msg=au.oc2.msg.replace("Export them first","Download a copy of your data first");meScreen();setTimeout(()=>{const w=document.getElementById("pzoutw");if(w)w.scrollIntoView({block:"center"})},30);return}au.oc2=0;await PZ.signOut(true)}
     au.oc2=0;delete S.acct;S.signedOut=1;save();au.v="land";tab="found";welcome();window.scrollTo(0,0)};
    /* v454: no session confirmed yet on this device (usually no connection): say so plainly and keep Sign out (R1b) */
    const me0=auMe;auMe=function(){const a=S.acct;if(a&&!a.guest&&!PZ.user)return `<div class="sec">Account</div><div class="note"><b>Not connected.</b> Your Portfolio is on this device and will back up when you're connected again.</div>`+
@@ -11220,7 +11233,7 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
     const how=a.method==="apple"?"Signed in with Apple":a.method==="google"?"Signed in with Google":"Signed in with email";
     const st=PZ.err==="offline"?"Offline. Changes will back up when you're connected.":PZ.err?(/too large/.test(PZ.err)?esc(PZ.err):"Not backed up yet. We'll keep trying. If this keeps happening, sign out and back in, or use Message Phyzly."):PZ.last?(Date.now()-PZ.last<60000?"Backed up just now":"Backed up "+new Date(PZ.last).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})):"Backing up…";
     return `<div class="sec">Account</div><div class="lr me"><span class="av">${esc((a.name||"🙂").slice(0,1).toUpperCase())}</span><div class="nm">${esc(a.name||"Your account")}<small>${esc(a.email||how)}${a.email?" · "+how:""}</small></div></div>`+
-     `<p class="tag pzsy">${st}</p><button class="opt" id="pzbk" style="text-align:center;margin-top:8px" onclick="pzBackNow()">Back up now</button>`+
+     `<p class="tag pzsy">${st}</p>${window.pzLimNo?window.pzLimNo():""}<button class="opt" id="pzbk" style="text-align:center;margin-top:8px" onclick="pzBackNow()">Back up now</button>`+
      `${pzOutWarn()}<button class="opt" style="text-align:center;margin-top:8px;${(au.oc||pzOutOn())?"border-color:var(--bad);color:var(--bad)":""}" onclick="auOut()"${au.ob?" disabled":""}>${au.ob?"Signing out…":pzOutOn()?"Sign out anyway":au.oc?"Yes, sign out":"Sign out"}</button>`+
      `<p class="tag">Signing out removes your Portfolio from this device. It stays safe in your account.</p>`+
      `<div class="cfl" style="margin-top:16px">Emails from Phyzly</div><button class="ock pznews${a.news?" on":""}" role="checkbox" aria-checked="${!!a.news}" onclick="pzNews()"><i>${a.news?"✓":""}</i><span>Email me occasional Phyzly news<br><small style="color:var(--mute)">Change this whenever you like. Sign-in codes are always sent.</small></span></button>`+
@@ -11229,11 +11242,11 @@ Object.entries(QV).forEach(([k,v])=>v.forEach((a,i)=>{const o=B[k]&&B[k][i];if(o
    window.pzBackNow=async function(){const b=document.getElementById("pzbk");if(b){if(b.getAttribute("aria-disabled")==="true")return;b.setAttribute("aria-disabled","true");b.textContent="Backing up…"}
     const t0=Date.now();let ok=false;
     /* a back-up already running may have started before the latest change: let it finish, then back up again */
-    try{if(PZ.busy&&PZ.cur){try{await PZ.cur}catch(e){}}await PZ.sync();ok=!!PZ.user&&!PZ.err&&!!PZ.last&&PZ.last>=t0-1000}catch(e){ok=false}
+    try{if(PZ.busy&&PZ.cur){try{await PZ.cur}catch(e){}}PZ.again();await PZ.sync();ok=!!PZ.user&&!PZ.err&&!!PZ.last&&PZ.last>=t0-1000}catch(e){ok=false}
     const w=Math.max(0,600-(Date.now()-t0));if(w)await new Promise(r=>setTimeout(r,w));
     /* only redraw if the person is still on the Account page; anywhere else, just the message */
     if(typeof tab!=="undefined"&&tab==="me"&&document.getElementById("pzbk")){try{meScreen()}catch(e){}setTimeout(()=>{const n=document.getElementById("pzbk");if(n)try{n.focus({preventScroll:true})}catch(e){}},0)}
-    toast(ok?"Backed up":PZ.err==="offline"||navigator.onLine===false?"You're offline. Your changes will back up when you're connected.":PZ.err&&/too large/.test(PZ.err)?PZ.err:"Couldn't back up just now. We'll keep trying.")};
+    const nf=ok?PZ.noIds().length:0;toast(nf?"Backed up, except "+(nf===1?"1 photo or file":nf+" photos or files"):ok?"Backed up":PZ.err==="offline"||navigator.onLine===false?"You're offline. Your changes will back up when you're connected.":PZ.err&&/too large/.test(PZ.err)?PZ.err:"Couldn't back up just now. We'll keep trying.")};
    /* "Backed up just now" becomes the time once the minute is up, without waiting for a redraw */
    setInterval(()=>{try{const e=document.querySelector("#app .pzsy");if(e&&/just now/.test(e.textContent)&&PZ.last&&Date.now()-PZ.last>=60000)e.textContent="Backed up "+new Date(PZ.last).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}catch(e){}},15000);
    window.pzSignInAgain=function(){au.v='form';au.mode='in';au.email=(S.acct&&S.acct.email)||'';delete S.acct;save();welcome()};
@@ -12951,7 +12964,7 @@ function grFbForm(){const f=grf,ph=f.ph||[],G=grS(),n=f.id?G.sw.filter(x=>x.ev.s
  `<div class="cfl">Evidence <span style="font-weight:500;color:var(--mute)">(optional)</span></div><p class="tag" style="margin:0 0 6px">A feedback form, an email or a card. Photos and PDFs.</p>`+
  (ph.length?`<div class="phs">${ph.map(id=>isPdf(id)?`<button class="pht pdt" onclick="phView('${id}')" aria-label="View PDF"><span>📄</span><small data-pn="${id}">PDF</small></button>`:`<button class="pht" onclick="phView('${id}')" aria-label="View photo"><img alt="" data-ph="${id}"></button>`).join("")}</div>`:"")+
  (ph.length<12?`<div class="tabs"><label class="opt phb">📷 Take photo<input type="file" accept="image/*" capture="environment" onchange="grPhAdd(this.files)"></label><label class="opt phb">📎 Choose files<input type="file" accept="image/*,application/pdf,.pdf" multiple onchange="grPhAdd(this.files)"></label></div>`:"")+
- (f.phMsg?`<p class="tag" role="status">${esc(f.phMsg)}</p>`:"")+`<p class="tag" style="margin:4px 0 0">Cover any patient details, and check the person is happy for you to keep a copy.</p>`+
+ (f.phMsg?`<p class="tag" role="status">${pzPhM(f.phMsg)}</p>`:"")+`<p class="tag" style="margin:4px 0 0">Cover any patient details, and check the person is happy for you to keep a copy.</p>`+
  `<button class="go" onclick="grFbSave()">Save feedback</button>`+
  (f.id?`<button class="opt" style="text-align:center;margin-top:10px" onclick="grFbRd();grFbToSw()">Use in my SWOC${n?" ("+n+" so far)":""}</button>`+(()=>{const x=grS().fb.find(i=>i.id===f.id);return x?grSugOneH(x):""})()+`<button class="opt" style="text-align:center;margin-top:10px;${f.del?"border-color:var(--bad);color:var(--bad)":""}" onclick="grFbDel()">${f.del?"Yes, delete":"Delete feedback"}</button>`+grUsedH("fb",f.id):"");setTimeout(phFill,0)}
 async function grPhAdd(files){if(!grf||grf.k!=="fb"||!files||!files.length)return;grFbRd();const f=grf;f.ph=f.ph||[];f.phMsg="Adding…";cfRe();let n=0;
@@ -13065,9 +13078,12 @@ function grAskForm(){const a=gv.a=gv.a||{fn:String((S.acct&&S.acct.name)||"").sl
  `<label class="cfl" for="ga-n">Your first name</label><input id="ga-n" class="cin" maxlength="40" value="${esc(a.fn)}" autocomplete="given-name" oninput="gv.a.fn=this.value">`+
  `<label class="cfl" for="ga-w">Who are you asking? <span style="font-weight:500;color:var(--mute)">(optional)</span></label><input id="ga-w" class="cin" maxlength="60" value="${esc(a.who)}" placeholder="e.g. Sam, Band 7" oninput="gv.a.who=this.value"><p class="tag" style="margin:4px 0 0">Only you see this. It helps you tell your links apart.</p>`+
  `<div class="note">The link works once and for 30 days. Anyone who has it can answer, so send it straight to the person, not to a group.</div>`+
- `<button class="go" ${a.busy?"disabled":""} onclick="grAskMake()">${a.busy?"Making your link…":"Make the link"}</button>`}
+ pzLimL()+pzLimB(`<button class="go" ${a.busy?"disabled":""} onclick="grAskMake()">${a.busy?"Making your link…":"Make the link"}</button>`)}
 const grHex=b=>Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("");
 function grUuid(){try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}const b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const h=grHex(b);return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20)}
+/* v648: what the database's answer means when the free plan's limit, or something that is part of Plus, is the reason */
+const pzLimSay=m=>{const t=pzLimSay0(m);if(t)try{window.pzLimRef&&window.pzLimRef()}catch(e){}return t};
+const pzLimSay0=m=>/link allowance:/.test(m)?"You've used your "+((/has (\d+) link/.exec(m)||[])[1]||"3")+" requests by link for this year. They start again on 1 April.":/plus only: appraisal sign-off/.test(m)?"Your appraiser's sign-off by link is part of Phyzly Plus.":/plus only: the appraiser/.test(m)?"A link for your appraiser is part of Phyzly Plus.":"";
 async function grAskMake(){const a=gv.a;if(!a||a.busy||!grAskOn())return;const cl=(x,n)=>String(x||"").replace(/\s+/g," ").trim().slice(0,n),fn=cl(a.fn,40),ctx=cl(a.ctx,80),who=cl(a.who,60);
  if(!fn){a.err="Add your first name, so they know who it's for.";return home()}
  if(soHasLink(fn+" "+ctx)){a.err="Take out any web or email addresses from your name and what it's for.";return home()}
@@ -13081,7 +13097,7 @@ async function grAskMake(){const a=gv.a;if(!a||a.busy||!grAskOn())return;const c
   const G=grS(),d=isoD(new Date());G.rq.push({id,who,fn,ctx,d,x:isoD(new Date(Date.now()+30*864e5))});S.rqT=(S.rqT&&typeof S.rqT==="object")?S.rqT:{};S.rqT[id]=tk;save();
   if(pf==="gr"&&gv.v==="ask"){gv={v:"lnk",tab:"fb",id,isNew:1};home();window.scrollTo(0,0)}
  }catch(e){const m=String((e&&e.message)||e||"");a.busy=false;
-  a.err=/web and email addresses/.test(m)?"Take out any web or email addresses from your name and what it's for.":/10 links are already waiting/.test(m)?"You already have 10 links waiting for an answer. Cancel one you don't need first.":/40 links made/.test(m)?"You've made a lot of links this month. Try again in a few days.":/does not exist|schema cache|PGRST20|42P01|permission denied/i.test(m)?"Asking for feedback by link isn't switched on yet.":(PZ.nice?PZ.nice(e):"That didn't work. Check your connection and try again.");
+  a.err=pzLimSay(m)||(/web and email addresses/.test(m)?"Take out any web or email addresses from your name and what it's for.":/10 links are already waiting/.test(m)?"You already have 10 links waiting for an answer. Cancel one you don't need first.":/40 links made/.test(m)?"You've made a lot of links this month. Try again in a few days.":/does not exist|schema cache|PGRST20|42P01|permission denied/i.test(m)?"Asking for feedback by link isn't switched on yet.":(PZ.nice?PZ.nice(e):"That didn't work. Check your connection and try again."));
   if(pf==="gr"&&gv.v==="ask")home()}}
 
 /* the link, to send */
@@ -14075,7 +14091,7 @@ window.addEventListener("popstate",e=>{const d=pzGDepth(e.state);if(pzLeaving||d
 /* the sign-out warning */
 function pzOutOn(){return !!(typeof au!=="undefined"&&au.oc2&&au.oc2.msg&&Date.now()-au.oc2.at<120000)}
 function pzOutWarn(){if(!pzOutOn())return "";const o=au.oc2;
- return `<div class="fb bad" id="pzoutw" role="alert"><b>Not signed out yet</b><p>${esc(o.msg)}</p>${o.loc?`<button class="lnk" onclick="pzOutExport()">Export them first</button>`:""}</div>`}
+ return `<div class="fb bad" id="pzoutw" role="alert"><b>Not signed out yet</b><p>${esc(o.msg)}</p>${o.files?`<button class="opt" id="pzoutcp" style="text-align:center;margin-top:8px" onclick="pzPayCopy()">Download a copy of my data</button><p id="cpm" class="tag" role="status">${esc(XP.ctx==="pay"?XP.msg||"":"")}</p><div id="xprw">${xpReadyHtml("pay")}</div>`:o.loc?`<button class="lnk" onclick="pzOutExport()">Export them first</button>`:""}</div>`}
 function pzOutExport(){au.oc2=0;au.oc=0;tab="cpd";pf="cpd";cf=null;cp.x="cpd";cp.v="export";home();window.scrollTo(0,0)}
 
 
@@ -14455,7 +14471,7 @@ function apFinScreen(){const f=apFin,A=apS(),nm=apNm(A.k),h0=apShCur(),live=!!(h
   `<label class="cfl" for="ap-fo" style="margin-top:12px">Objectives you agreed (optional)</label><p class="tag" style="margin:0 0 4px">One per line, up to 200 characters each. Each becomes a goal in your development plan, marked as from this ${esc(nm)}, so you can add steps and dates.${apQs().some(q=>q[0]==="next")&&String(A.next||"").trim()?" Suggested from your note on next year; change them to what you agreed.":""}</p><textarea id="ap-fo" class="cin cfgr" rows="4" maxlength="2000">${esc(f.ob)}</textarea>`+
   (live?`<div class="note" style="margin-top:10px">Your link for your appraiser stops when you file.</div>`:"")+
   ((()=>{try{return apSoWait()}catch(e){return null}})()?`<div class="note" style="margin-top:10px">Your appraiser hasn't confirmed your ${esc(nm)} yet. If you file now, their answer won't be added to this copy.</div>`:"")+
-  ((()=>{const d=apFinDropPrev(f.ob);return d.length?`<div class="note" style="margin-top:10px">To make room, ${d.length===1?"your copy from "+esc(dFmt(d[0].on||d[0].at))+" will be removed":d.length+" older copies will be removed"} from Finished appraisals. Make a PDF first if you want to keep ${d.length===1?"it":"them"}.</div>`:""})())+
+  ((()=>{const d=apFinDropPrev(f.ob);return d.length?`<div class="note" style="margin-top:10px">To make room, ${d.length===1?"your copy from "+esc(dFmt(d[0].on||d[0].at))+" will be removed":d.length+" older copies will be removed"} from Finished appraisals. ${window.pzLimPast&&d.some(r=>window.pzLimPast(r))?"Copy the text":"Make a PDF"} first if you want to keep ${d.length===1?"it":"them"}.</div>`:""})())+
   `<div class="pzsave" id="apfinbar"><button class="opt" onclick="apFin=null;apGo2('edit')">Cancel</button><button class="go" id="apfingo" ${f.busy?"disabled":""} onclick="apFinGo()">${f.busy?"Stopping your link…":"Finish and file"}</button></div>`}
 async function apFinGo(){apFinRd();const f=apFin,t=isoD(new Date());let A=apS();if(f.busy)return;f.err="";
  if(!apDay(f.on))f.err="Add the date of your "+apNm(A.k)+".";else if(f.on>t)f.err="The date can't be in the future. Finish it after the meeting.";
@@ -14491,7 +14507,7 @@ function apPastScreen(r){const nm=apNm(r.k),D=r.cpd||[];
  const G=grGl().filter(g=>g.ap===r.id);
  if((r.ob||[]).length)h+=`<div class="sec">Objectives you agreed</div><div class="pfgrp aplob" role="list">`+r.ob.map((t,i)=>{const g=G.find(x=>x.id===(r.og||[])[i]);return `<div role="listitem">${g?`<button class="opt" onclick="grGlOpen('${esc(g.id)}','ap:${esc(r.id)}')"><div class="row"><b>${esc(t)}</b><span class="bd ${g.done?"t":"s"}">${esc(apGlSt(g))}</span></div>${g.t!==t?`<small style="color:var(--mute)">Now: ${esc(g.t)}</small>`:""}</button>`:`<div class="opt" style="cursor:default"><b>${esc(t)}</b><small style="display:block;color:var(--mute)">No longer in your goals</small></div>`}</div>`}).join("")+`</div>`;
  if((r.qa||[]).length)h+=`<div class="sec">Your notes</div><dl class="apqa">`+r.qa.map(x=>`<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join("")+`</dl>`;
- h+=`<div class="sec">Your copy</div><div class="tabs"><button class="go" ${XP.busy?"disabled":""} onclick="apPastGo('${esc(r.id)}','pdf')">Create PDF</button><button class="opt" style="text-align:center" onclick="apPastGo('${esc(r.id)}','txt')">Copy text</button></div><p id="cpm" class="tag" role="status">${esc(XP.msg||"")}</p><div id="xprw">${xpReadyHtml("ap")}</div>`+
+ h+=`<div class="sec">Your copy</div><div class="tabs"><button class="go" ${XP.busy?"disabled":""} onclick="apPastGo('${esc(r.id)}','pdf')">Create PDF${window.pzLimPast?window.pzLimPast(r):""}</button><button class="opt" style="text-align:center" onclick="apPastGo('${esc(r.id)}','txt')">Copy text</button></div><p id="cpm" class="tag" role="status">${esc(XP.msg||"")}</p><div id="xprw">${xpReadyHtml("ap")}</div>`+
   `<div class="sec">Delete</div><button class="opt apqx${apFin&&apFin.pdel===r.id?" on":""}" id="appdel" onclick="apPastDel('${esc(r.id)}')">${apFin&&apFin.pdel===r.id?"Yes, delete this appraisal":"Delete this appraisal"}</button><p class="tag" style="margin:4px 0 0">Goals made from it stay in your development plan, but won't show which appraisal they came from, and your next appraisal won't list them as last year's objectives.</p>`;
  app.innerHTML=h}
 function apPastDel(id){if(!(apFin&&apFin.pdel===id)){apFin={pdel:id};home();setTimeout(()=>{const b=document.getElementById("appdel");if(b)try{b.focus()}catch(e){}},30);return}S.apPast=apPast().filter(r=>r.id!==id);apFin=null;save();apHome();try{toast("Appraisal deleted")}catch(e){}}
@@ -16064,7 +16080,7 @@ function rcAskH(){const f=rc.f||{};
  `<label class="cfl" for="rc-m">A note for them <span style="font-weight:500;color:var(--mute)">(optional)</span></label><textarea id="rc-m" class="cin" maxlength="300" rows="2" placeholder="e.g. I'd like your view on how I could apply this" oninput="rc.f.note=this.value">${esc(f.note||"")}</textarea>`+
  `<p class="tag" style="margin:8px 0 0">They'll see your first name, the note, and this entry's title, date, type, time and reflection. Not your photos or files, and nothing else in your Portfolio.</p>`+
  `<button id="rc-ok" class="ock${f.ok?" on":""}" role="checkbox" aria-checked="${!!f.ok}" style="margin-top:10px" onclick="rcTick()"><i>${f.ok?"✓":""}</i><span>I've checked this reflection has no patient details<br><small style="color:var(--mute)">No names, dates of birth, NHS or hospital numbers, bed numbers or anything else that could identify someone.</small></span></button>`+
- `<div class="rcbt"><button id="rc-go" class="go" ${rc.busy?"disabled":""} onclick="rcMake()">${rc.busy?"Making your link…":"Make the link"}</button><button id="rc-cx" class="opt" onclick="rc.ask=null;rc.err='';rcRe()">Cancel</button></div>`+
+ pzLimL()+`<div class="rcbt">${pzLimB(`<button id="rc-go" class="go" ${rc.busy?"disabled":""} onclick="rcMake()">${rc.busy?"Making your link…":"Make the link"}</button>`)}<button id="rc-cx" class="opt" onclick="rc.ask=null;rc.err='';rcRe()">Cancel</button></div>`+
  `<p class="tag" style="margin:8px 0 0">The link takes one comment and works for 14 days. Send it to one person, not a group.</p></div>`}
 async function rcMake(){const f=rc.f,e=rcSaved();if(!f||!e||rc.busy||!rcOn())return;const cl=(x,n)=>String(x||"").replace(/\s+/g," ").trim().slice(0,n),fn=cl(f.fn,40),who=cl(f.who,60),note=cl(f.note,300),C=rcContent(e);
  const all=[C.t].concat(C.f.map(x=>x[1])).concat([note]).join("\n");
@@ -16086,7 +16102,7 @@ async function rcMake(){const f=rc.f,e=rcSaved();if(!f||!e||rc.busy||!rcOn())ret
   const V=rcV();S.rcV={u:uid,rq:V.rq.concat([{id,e:e.id,fn,d:isoD(new Date()),x:isoD(new Date(Date.now()+14*864e5)),a:0}]),l:V.l};save();
   rc.busy=false;rc.ask=null;rc.show=id;rcRe();setTimeout(()=>{const n=document.getElementById("rc-u");if(n)try{n.scrollIntoView({block:"center",behavior:"smooth"})}catch(x){}},40)
  }catch(err){const m=String((err&&err.message)||err||"");rc.busy=false;
-  rc.err=/5 links are already waiting/.test(m)?"You already have 5 comment links waiting. Cancel one you don't need first.":/20 links made/.test(m)?"You've made a lot of comment links this month. Try again in a few days.":/web and email addresses/.test(m)?"Take out any web or email addresses from your name and the note.":/could not be read/.test(m)?"This reflection couldn't be shared. Check it has some reflection written, save it, then try again.":/does not exist|schema cache|PGRST20|42P01|permission denied/i.test(m)?"Asking for comments by link isn't switched on yet.":(PZ.nice?PZ.nice(err):"That didn't work. Check your connection and try again.");
+  rc.err=pzLimSay(m)||(/5 links are already waiting/.test(m)?"You already have 5 comment links waiting. Cancel one you don't need first.":/20 links made/.test(m)?"You've made a lot of comment links this month. Try again in a few days.":/web and email addresses/.test(m)?"Take out any web or email addresses from your name and the note.":/could not be read/.test(m)?"This reflection couldn't be shared. Check it has some reflection written, save it, then try again.":/does not exist|schema cache|PGRST20|42P01|permission denied/i.test(m)?"Asking for comments by link isn't switched on yet.":(PZ.nice?PZ.nice(err):"That didn't work. Check your connection and try again."));
   rcRe()}}
 function rcLinkH(r){const url=rcUrl(r.id),T=rcTk(r.id),B=(f,l,go)=>`<button class="${go?"go":"opt"}" onclick="${f}('${r.id}')">${l}</button>`;
  return `<div class="rcpn" role="group" aria-label="Your comment link">`+(url?`<label class="cfl" for="rc-u">Your link${T&&T.who?" for "+esc(T.who):""}</label><input id="rc-u" class="cin" readonly value="${esc(url)}" onfocus="this.select()"><div class="rcbt rc4">${grAskPhone()?B("rcCopy","Copy link",1)+(navigator.share?B("rcShare","Share…"):"")+B("rcMail","Email it")+B("rcCopyMsg","Copy message"):B("rcCopyMsg","Copy message",1)+B("rcOwa","Outlook on the web")+B("rcMail","Email it")+B("rcCopy","Copy link")}</div><p id="rcm" class="tag" role="status"></p>${grAskPhone()?"":`<p class="tag" style="margin:4px 0 0">Using email in your browser? Copy the message and paste it into a new email.</p>`}<p class="tag" style="margin:4px 0 0">Works once, until ${esc(dFmt(r.x))}. Anyone who has the link can comment, so send it straight to the person.</p>`
@@ -16286,7 +16302,7 @@ async function apSoMake(){const f=apSo&&apSo.v==="so"&&apSo.f;if(!f||f.busy||!so
   apSoL().push({id,who,fn,it,h:on,d:isoD(new Date()),x:isoD(new Date(Date.now()+30*864e5)),t:Date.now()});S.soT=(S.soT&&typeof S.soT==="object")?S.soT:{};S.soT[id]=tk;save();
   if(apSo&&apSo.v==="so"){apSo={v:"sol",id,isNew:1};home();window.scrollTo(0,0)}
  }catch(e){const m=String((e&&e.message)||e||"");f.busy=false;
-  f.err=/5 links are already waiting/.test(m)?"You already have 5 sign-off links waiting for an answer. Cancel one you don't need first.":/20 links made/.test(m)?"You've made a lot of sign-off links this month. Try again in a few days.":/web and email addresses/.test(m)?"Take out any web or email addresses from your name and the note.":/check the date/.test(m)?"Check your appraisal date, then try again.":/kind|does not exist|schema cache|PGRST20|42P01|42703|permission denied/i.test(m)?"Asking your appraiser by link isn't switched on yet.":(PZ.nice?PZ.nice(e):"That didn't work. Check your connection and try again.");
+  f.err=/5 links are already waiting/.test(m)?"You already have 5 sign-off links waiting for an answer. Cancel one you don't need first.":/20 links made/.test(m)?"You've made a lot of sign-off links this month. Try again in a few days.":pzLimSay(m)?pzLimSay(m):/web and email addresses/.test(m)?"Take out any web or email addresses from your name and the note.":/check the date/.test(m)?"Check your appraisal date, then try again.":/kind|does not exist|schema cache|PGRST20|42P01|42703|permission denied/i.test(m)?"Asking your appraiser by link isn't switched on yet.":(PZ.nice?PZ.nice(e):"That didn't work. Check your connection and try again.");
   if(apSo&&apSo.v==="so")home()}}
 function apSoRq(){const id=apSo&&apSo.id;return apSoL().find(q=>q.id===id)||null}
 function apSoMsg(q,url){return "Hi,\n\nCould you please confirm my "+apNm((S.ap||{}).k)+" on "+dFmt(q.h,{day:"numeric",month:"long",year:"numeric"})+" for my portfolio? It should only take a minute, and you don't need an account:\n\n"+url+"\n\nThe link can be used once, until "+dFmt(q.x)+".\n\nThank you for your help"+(q.fn?",\n"+q.fn:"")}
@@ -16393,7 +16409,7 @@ async function apShMake(){const f=apSh&&apSh.v==="new"&&apSh.f;if(!f||f.busy||!a
   apShNext=0;try{await apShSync(true)}catch(e){}
   if(apSh&&apSh.v==="new"){apSh={v:"link",isNew:1};home();window.scrollTo(0,0)}
  }catch(e){const m=String((e&&e.message)||e||"");f.busy=false;
-  f.err=/web and email addresses/.test(m)?"Take out any web or email address from your name.":/used before/.test(m)?"That didn't work. Try Make the link again.":/content|value too long|check constraint/i.test(m)&&!/does not exist/.test(m)?"Your pack is too long to share by link. Choose a later From date, then try again.":/does not exist|schema cache|PGRST20|42P01|permission denied/i.test(m)?"Sharing your pack by link isn't switched on yet.":(PZ.nice?PZ.nice(e):"That didn't work. Check your connection and try again.");
+  f.err=pzLimSay(m)||(/web and email addresses/.test(m)?"Take out any web or email address from your name.":/used before/.test(m)?"That didn't work. Try Make the link again.":/content|value too long|check constraint/i.test(m)&&!/does not exist/.test(m)?"Your pack is too long to share by link. Choose a later From date, then try again.":/does not exist|schema cache|PGRST20|42P01|permission denied/i.test(m)?"Sharing your pack by link isn't switched on yet.":(PZ.nice?PZ.nice(e):"That didn't work. Check your connection and try again."));
   if(apSh&&apSh.v==="new")home()}}
 function apShUrl(){const h=apShCur(),tk=h&&S.shT&&typeof S.shT==="object"?S.shT[h.id]:"";return /^[0-9a-f]{64}$/.test(String(tk||""))?PK_BASE()+"#t="+tk:""}
 function apShMsg(url){const h=apShCur(),nm=apNm((S.ap||{}).k);return "Hi,\n\nHere's my "+nm+" pack to read. It's read only and you don't need an account:\n\n"+url+"\n\nThe link works until "+apShWhen(h.x)+". Please don't pass it on.\n\nThank you"+(h.fn?",\n"+h.fn:"")}
@@ -16486,7 +16502,7 @@ const pzAiWeb=()=>{try{return !!(window.PZ_AI&&window.PZ&&PZ.on&&PZ.sb&&PZ.user&
 const pzAiOn=()=>{try{return !!(pzAiWeb()&&pzAiSt&&pzAiSt.on&&pzAiSt.uid===PZ.user.id)}catch(e){return false}};
 const pzAiNm=()=>pzAiOn()?"AI":"Claude";
 function pzAiLeftH(){if(!pzAiOn())return "";const l=pzAiSt.left,n=pzAiSt.limit;
- return `<p class="tag pzail" style="margin:4px 0 0">${l>0?`${l} of ${n} AI requests left this month.`:`You've used this month's ${n} AI requests. They start again on the 1st.`} <button class="lnk aul pzailk" onclick="pzAiInfo()">How AI drafting works</button></p>`}
+ return `<p class="tag pzail" style="margin:4px 0 0">${pzAiSt.total?(l>0?`${l} of ${n} AI requests left on the free plan.`:`You've used the ${n} AI requests on the free plan.`):l>0?`${l} of ${n} AI requests left this month.`:`You've used this month's ${n} AI requests. They start again on the 1st.`} <button class="lnk aul pzailk" onclick="pzAiInfo()">How AI drafting works</button></p>`}
 /* the helpers show while AI is on for this account, and go when it isn't */
 function pzAiSync(){const on=pzAiOn();
  try{if(on){if(!HTS||HTS.web)HTS=PZ_AI_SRV;if(!SMP||SMP.web){SMP=PZ_AI_SRV;SMPL={images:{maxCount:3}}}}
@@ -16496,7 +16512,7 @@ function pzAiSet(st){const was=pzAiOn();pzAiSt=st;const on=pzAiSync();
 /* ask the database once in a while: is AI on for me, and how many requests are left? "No" and "can't tell" both mean off */
 async function pzAiCheck(force){if(!pzAiWeb()){if(pzAiSt)pzAiSet(null);return}const now=Date.now(),uid=PZ.user.id;
  if(pzAiChk||(!force&&pzAiSt!==null&&pzAiSt.uid===uid&&now-pzAiAt<600000)||(!force&&pzAiSt===null&&now-pzAiAt<600000&&pzAiAt))return;pzAiChk=true;pzAiAt=now;let st={on:false,uid};
- try{const r=await PZ.sb.rpc("ai_status");const d=r&&!r.error&&r.data;if(d&&d.on===true)st={on:true,uid,left:Math.max(0,Math.round(+d.left||0)),limit:Math.max(0,Math.round(+d.limit||0)),agreed:Math.round(+d.agreed||0),agreedOn:typeof d.agreed_on==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d.agreed_on)?d.agreed_on:""}}catch(e){}
+ try{const r=await PZ.sb.rpc("ai_status");const d=r&&!r.error&&r.data;if(d&&d.on===true)st={on:true,uid,left:Math.max(0,Math.round(+d.left||0)),limit:Math.max(0,Math.round(+d.limit||0)),total:d.total===true,agreed:Math.round(+d.agreed||0),agreedOn:typeof d.agreed_on==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d.agreed_on)?d.agreed_on:""}}catch(e){}
  pzAiChk=false;if(!pzAiWeb()||PZ.user.id!==uid)return;pzAiSet(st)}
 /* before anything is drawn, the helpers match the account that is signed in now (so nothing lingers after signing out) */
 {const h0=home;home=function(){try{pzAiSync()}catch(e){}const r=h0.apply(this,arguments);try{pzAiCheck(false)}catch(e){}return r}}
@@ -16507,7 +16523,7 @@ function pzAiNote(){const n=pzAiSt&&pzAiSt.limit?pzAiSt.limit:40;
  `<ul class="pzaiul"><li><b>A summary:</b> your notes and your profession.</li><li><b>A statement:</b> the entries you chose, your profession and your summary of work.</li><li><b>An entry from photos:</b> up to three photos attached to it.</li><li><b>Questions:</b> the title, type and reflection of the entry you have open.</li><li><b>SWOC suggestions:</b> the feedback you've typed in, and feedback colleagues sent through your link after the page told them about AI (what was said and the role of the person who said it; a name is sent only if it's in the words), and the points in your SWOC.</li></ul>`+
  `<p>Nothing else in your portfolio is sent. Your name, email address and account details aren't sent unless they're in what you wrote.</p>`+
  `<p>Anthropic works for Phyzly under contract and may not use what is sent to train its AI. It says it deletes what is sent, and the draft, within 30 days. If its safety checks flag a request as breaking its rules it can keep it for up to two years, and it keeps things longer if the law requires it.</p>`+
- `<p>Phyzly keeps no separate copy of what you send or of the draft. A summary or statement draft is added to your audit pack straight away, where you can edit it, undo it or delete it. Phyzly keeps a count of the requests you've used. You have ${n} a month.</p>`+
+ `<p>Phyzly keeps no separate copy of what you send or of the draft. A summary or statement draft is added to your audit pack straight away, where you can edit it, undo it or delete it. Phyzly keeps a count of the requests you've used. ${pzAiSt&&pzAiSt.total?`The free plan has ${n} in total, once for each account.`:`You have ${n} a month.`}</p>`+
  `<p><b>Don't send anything that could identify a patient.</b> Check photos of notes before you use them. Leave out colleagues' names where you can.</p>`+
  `<p>A draft is a starting point, and it can be wrong. Check it, and put it in your own words. You're responsible for what you submit.</p></div>`}
 /* the agreement is recorded with the account, in the database, which refuses any request without it */
@@ -16562,8 +16578,8 @@ async function pzAiCall(task,input){if(!pzAiOn())throw {code:"off"};const uid=PZ
  if(!j||j.ok!==true||!j.result||typeof j.result!=="object"){const why=j&&typeof j.why==="string"?j.why:(r&&r.error?"network":"empty");if(why==="off"||why==="no_access"){pzAiAt=0;pzAiCheck(true)}if(why==="consent"&&pzAiSt){pzAiSt.agreed=0;pzAiSt.agreedOn=""}throw {code:why,cost:!!(pzAiSt&&pzAiSt.left<was)}}
  if(j.result.unreadable===true&&pzAiSt&&pzAiSt.left<was)j.result.cost=true;
  return j.result}
-const PZ_AI_COST=" This try used one of this month's requests.";
-const pzAiErr=(e,what)=>{const c=e&&e.code;return (c==="cancelled"?"":c==="consent"?"AI drafting needs your agreement first. Try again.":c==="limit"?"You've used this month's AI requests. They start again on the 1st.":c==="region"?"AI drafting isn't available just now. Try again later. It didn't count towards your requests.":c==="busy"?"Too many requests just now. Try again in a minute.":c==="day"?"AI drafting has reached today's limit. Try again tomorrow.":c==="signin"?"Sign in again, then try once more.":c==="off"||c==="no_access"?"AI drafting isn't switched on for your account.":c==="big"?"Those photos are too large to send. Try fewer.":c==="network"?"That didn't send. Check your connection and try again.":c==="pid"?"That has a 10-digit number in it that passes the NHS number check, so it wasn't sent. Take it out (or, if it's something else such as a book's ISBN, write it differently) and try again. It didn't count towards your requests.":what)+(e&&e.cost&&c!=="cancelled"?PZ_AI_COST:"")};
+const PZ_AI_COST=" This try used one of this month's requests.";const pzAiCostT=()=>pzAiSt&&pzAiSt.total?" This try used one of your requests.":PZ_AI_COST;
+const pzAiErr=(e,what)=>{const c=e&&e.code;return (c==="cancelled"?"":c==="consent"?"AI drafting needs your agreement first. Try again.":c==="free"||(c==="limit"&&pzAiSt&&pzAiSt.total)?"You've used the AI requests on the free plan.":c==="plus"?"Drafting for the audit profile is part of Phyzly Plus.":c==="limit"?"You've used this month's AI requests. They start again on the 1st.":c==="region"?"AI drafting isn't available just now. Try again later. It didn't count towards your requests.":c==="busy"?"Too many requests just now. Try again in a minute.":c==="day"?"AI drafting has reached today's limit. Try again tomorrow.":c==="signin"?"Sign in again, then try once more.":c==="off"||c==="no_access"?"AI drafting isn't switched on for your account.":c==="big"?"Those photos are too large to send. Try fewer.":c==="network"?"That didn't send. Check your connection and try again.":c==="pid"?"That has a 10-digit number in it that passes the NHS number check, so it wasn't sent. Take it out (or, if it's something else such as a book's ISBN, write it differently) and try again. It didn't count towards your requests.":what)+(e&&e.cost&&c!=="cancelled"?pzAiCostT():"")};
 /* a photo, shrunk on the device before it is sent (redrawn, so nothing stored inside the file, such as where it was taken, goes with it) */
 async function pzAiImg(blob){try{const bm=await createImageBitmap(blob);let side=1400,q=.78,out=null;
   for(let i=0;i<3;i++){const k=Math.min(1,side/Math.max(bm.width,bm.height)),w=Math.max(1,Math.round(bm.width*k)),h=Math.max(1,Math.round(bm.height*k)),c=document.createElement("canvas");c.width=w;c.height=h;
@@ -16589,7 +16605,7 @@ async function pzAiImg(blob){try{const bm=await createImageBitmap(blob);let side
   if(!images.length){cf.ai={err:"Couldn't read your photos on this device. Try a different photo."};return cfRe()}
   const r=await pzAiCall("cpd_photo",{images,fields:F.f.map(x=>x[0])});
   if(cf!==me)return;
-  if(r.unreadable||(!r.title&&!(r.points||[]).length)){cf.ai={err:(r.patient===true?"One of these photos may show something that could identify a patient. It has already been sent to the AI service to be read. The service says it deletes what it is sent within 30 days. Delete that photo from this entry, and follow your employer's policy if it needs reporting.":"Couldn't read the photos clearly. Try a sharper, well-lit photo taken straight on.")+(r.cost?PZ_AI_COST:"")};return cfRe()}
+  if(r.unreadable||(!r.title&&!(r.points||[]).length)){cf.ai={err:(r.patient===true?"One of these photos may show something that could identify a patient. It has already been sent to the AI service to be read. The service says it deletes what it is sent within 30 days. Delete that photo from this entry, and follow your employer's policy if it needs reporting.":"Couldn't read the photos clearly. Try a sharper, well-lit photo taken straight on.")+(r.cost?pzAiCostT():"")};return cfRe()}
   cf.ai={res:{title:String(r.title||"").slice(0,120),type:typeof r.type==="string"?r.type:"",date:typeof r.date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)?r.date:"",minutes:+r.minutes>0&&+r.minutes<=1440?Math.round(+r.minutes):null,points:(Array.isArray(r.points)?r.points:[]).map(String).slice(0,8),fields:r.fields&&typeof r.fields==="object"&&!Array.isArray(r.fields)?Object.fromEntries(Object.entries(r.fields).map(([k,v])=>[k,String(v==null?"":v)])):{},patient:!!r.patient}};cfRe()}
  catch(e){if(cf!==me)return;cf.ai={err:pzAiErr(e,"Couldn't read your photos this time. Try again.")};cfRe()}}}
 /* reflection questions (new): questions to think about, never the reflection itself */
@@ -21131,11 +21147,12 @@ html.clin[data-theme="dark"] #app .insz-d{border-color:#3a4d6b;background:#1b2b4
  const AD={ph:null,aq:null,hist:null,stmt:null};let ANIM=[];
  const say=m=>{try{let r=document.getElementById("pzailive");if(!r){r=document.createElement("div");r.id="pzailive";r.setAttribute("role","status");r.setAttribute("aria-live","polite");r.style.cssText="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap";document.body.appendChild(r)}r.textContent="";setTimeout(()=>{r.textContent=m},60)}catch(e){}};
  /* free plan: payments are on, this account isn't on Plus, and the AI isn't on for it */
- const lock=()=>{try{return !pzAiOn()&&window.pzPlusFree()===true}catch(e){return false}};   /* v647: pz_plus.js answers (it was the parked payment code) */
+ /* v648: or it's on for the free plan and its requests are used up (they are given once, so there is nothing to wait for) */
+ const lock=()=>{try{return window.pzPlusFree()===true&&(!pzAiOn()||(pzAiSt.total===true&&pzAiSt.left<1))}catch(e){return false}};   /* v647: pz_plus.js answers (it was the parked payment code) */
  window.pzAiLock=lock;
  window.pzAiPlus=function(){try{pzPlusOpen()}catch(e){}};
  /* one AI button. k: which helper; card: the full-width card button (label row and a line under it) */
- function btn(o){const run=!!o.busy,lk=!!o.lock,lab=lk?o.label:run?o.busyLabel:o.done?"Try again":o.label;
+ function btn(o){const run=!!o.busy,lk=!!o.lock&&!run,lab=lk?o.label:run?o.busyLabel:o.done?"Try again":o.label;
   const at=`type="button"${o.id?` id="${o.id}"`:""} class="opt ${o.card?"aibtn ":"pzc "}pzai${run?" pzrun aibusy":""}${lk?" pzlock":""}" data-ai="${o.k}" aria-description="${lk?"Uses AI. Comes with Phyzly Plus":"Uses AI"}"${run?' aria-busy="true" aria-disabled="true"':""} onclick="${lk?"pzAiPlus()":run?"void 0":o.go}"${o.style?` style="${o.style}"`:""}`;
   const head=`${SPK(20)}<span class="pzail">${esc(lab)}</span>${lk?'<span class="pzplus">PLUS</span>':""}`;
   if(!o.card)return `<button ${at}>${head}</button>`;
@@ -21150,11 +21167,11 @@ html.clin[data-theme="dark"] #app .insz-d{border-color:#3a4d6b;background:#1b2b4
  /* ---------- 1. Draft this entry from the photos ---------- */
  const phOk=()=>{try{return !!(cf&&(cf.ph||[]).some(i=>!isPdf(i)))}catch(e){return false}};
  {const f0=phBlock;phBlock=function(){const s=SMP;SMP=null;let o;try{o=f0.apply(this,arguments)}finally{SMP=s}
-  if(!phOk()||!(SMP||lock()))return o;const a=cf.ai||{},d=AD.ph&&AD.ph.cf===cf?AD.ph:null,n=(cf.ph||[]).filter(i=>!isPdf(i)).length;
-  if(lock())return o+btn({k:"ph",card:1,lock:1,label:"Draft this entry from the photos",sub:"AI reads your notes or certificate and drafts the title, date, hours, key points and reflection for you to edit."});
+  if(!phOk()||!(SMP||lock()))return o;const LK=pzAiOn()&&lock();   /* v648: the last draft, its Undo and any message stay on show; only the button changes */const a=cf.ai||{},d=AD.ph&&AD.ph.cf===cf?AD.ph:null,n=(cf.ph||[]).filter(i=>!isPdf(i)).length;
+  if(lock()&&!LK)return o+btn({k:"ph",card:1,lock:1,label:"Draft this entry from the photos",sub:"AI reads your notes or certificate and drafts the title, date, hours, key points and reflection for you to edit."});
   if(a.res&&a.res.patient&&a.hold)return o+`<div class="aib" role="group" aria-label="Draft from your photos"><div class="fb bad" role="alert" style="margin:0 0 8px"><b>Possible patient details</b> One of these photos may show something that could identify a patient. It has already been sent to the AI service to be read. The service says it deletes what it is sent within 30 days. Delete that photo from this entry, don't copy any patient details into your log, and follow your employer's policy if it needs reporting.</div>${a.res.title?`<p style="margin:0 0 8px"><small class="abh">Title</small> ${esc(a.res.title)}</p>`:""}<p class="tag">Check the draft has no patient details before you use it.</p><div class="tabs"><button class="opt" style="text-align:center" onclick="cf.ai=null;cfRe()">Discard</button><button class="go" data-ai="phuse" onclick="pzAiPhUse()">Use this draft</button></div></div>`+pzAiLeftH();
   const busy=!!(a.busy||(a.res&&!a.hold));
-  o+=btn({k:"ph",card:1,busy,done:!!d,go:"pzAiAgain('ph')",label:"Draft this entry from the photos",busyLabel:n>1?"Reading your photos…":"Reading your photo…",
+  o+=btn({k:"ph",card:1,busy,lock:LK,done:!!d,go:"pzAiAgain('ph')",label:"Draft this entry from the photos",busyLabel:n>1?"Reading your photos…":"Reading your photo…",
    sub:"AI reads your notes or certificate and drafts the title, date, hours, key points and reflection for you to edit. "+(n>3?"The first three photos":"Up to three photos")+" are sent to the AI service. Check they show no patient details first."});
   if(busy)o+=wait("This can take up to a minute. Your entry stays as it is until it's ready.");
   if(d&&d.patient)o+=`<div class="fb bad" role="alert" style="margin:8px 0 0"><b>Possible patient details</b> One of these photos may show something that could identify a patient. It has already been sent to the AI service to be read. The service says it deletes what it is sent within 30 days. Delete that photo from this entry, don't copy any patient details into your log, and follow your employer's policy if it needs reporting.</div>`;
@@ -21201,7 +21218,7 @@ html.clin[data-theme="dark"] #app .insz-d{border-color:#3a4d6b;background:#1b2b4
  {const f0=aqBlock;aqBlock=function(){if(!cf)return "";
   if(!pzAiOn()){if(!lock())return f0.apply(this,arguments);return btn({k:"aq",card:1,lock:1,label:"Ask me questions to reflect on",sub:"AI asks three questions to help you reflect. It doesn't write your reflection."})}
   const a=cf.aq||{},d=!!(a.qs&&a.qs.length);
-  return btn({k:"aq",card:1,busy:!!a.busy,done:d,go:"pzAiAgain('aq')",label:"Ask me questions to reflect on",busyLabel:"Finding prompts…",sub:"AI asks three questions to help you reflect. It doesn't write your reflection."})+
+  return btn({k:"aq",card:1,busy:!!a.busy,lock:lock(),done:d,go:"pzAiAgain('aq')",label:"Ask me questions to reflect on",busyLabel:"Finding prompts…",sub:"AI asks three questions to help you reflect. It doesn't write your reflection."})+
    (a.busy?wait("Usually a few seconds."):"")+(d&&!a.busy?done("aq",MSG.aq):"")+(a.err&&!a.busy?`<p class="tag" role="alert" style="color:var(--bad)">${esc(a.err)}</p>`:"")+pzAiLeftH()}}
  {const f0=aqAsk;aqAsk=async function(){if(lock())return pzAiPlus();if(!cf||(cf.aq&&cf.aq.busy))return;const me=cf;
   await f0.apply(this,arguments);
@@ -21417,6 +21434,9 @@ html.clin[data-theme="dark"] #app .insz-d{border-color:#3a4d6b;background:#1b2b4
  const mark=(id,op)=>{const P=SY().pend,d=byId(id);if(op==="put"&&d)d.v=(d.v||0)+1;if(op==="open"&&(P[id]==="put"||P[id]==="del")){save();soon();return}P[id]=op;save();soon()};
  const free=()=>{try{return window.pzPlusFree()===true}catch(e){return false}};   /* v647: pz_plus.js answers (it was the parked payment code) */
  const full=()=>free()&&L().length>=MAXFREE;
+ /* v648: the server says "full" for two things. "in": the inbox is; "st": file storage is (on Plus the inbox has no limit);
+    "": it was one of them when the email came, and neither is now. An account with no limits: "in", as before */
+ const fullWhy=()=>{try{const l=window.pzPlusLim&&window.pzPlusLim();if(!l||full())return "in";return l.imax==null||window.pzLimFull()?"st":""}catch(e){return "in"}};
  window.pzDrafts=()=>L().slice();
 
  /* ---------- files that leave the inbox (4 Dec 2026; v588) ----------
@@ -21514,7 +21534,7 @@ html.clin[data-theme="dark"] #app .insz-d{border-color:#3a4d6b;background:#1b2b4
    upOk=!bad;
    /* stage 1b: notices about emails (backend 031); none until it's set up */
    try{const ev=await PZ.sb.from("capture_events").select("id,kind,sender,draft_id,email_ref,n,created_at").order("created_at",{ascending:false}).limit(20);
-    if(!ev.error&&sbOk()&&PZ.user.id===uid){const nx=(ev.data||[]).filter(x=>x&&x.id&&KINDS.includes(x.kind)&&!evGone.has(+x.id));if(JSON.stringify(nx)!==JSON.stringify(EV)){EV=nx;changed=true}}}catch(e){}
+    if(!ev.error&&sbOk()&&PZ.user.id===uid){const nx=(ev.data||[]).filter(x=>x&&x.id&&KINDS.includes(x.kind)&&!evGone.has(+x.id));if(JSON.stringify(nx)!==JSON.stringify(EV)){EV=nx;changed=true;if(nx.some(x=>x.kind==="full"))try{window.pzLimRef&&window.pzLimRef()}catch(x){}}}}catch(e){}
    /* not opened for 90 days (going by the account's last-opened time, so one kept on another device stays) */
    const gone=L().filter(d=>ago(d.op||d.cap)>=KEEP&&!pend2[d.id]);if(gone.length){S.drafts=L().filter(d=>!gone.includes(d));changed=true}
    if(changed){save();redraw()}}
@@ -21573,6 +21593,9 @@ html.clin[data-theme="dark"] #app .insz-d{border-color:#3a4d6b;background:#1b2b4
   if((e=first("turned_away")))return e.sender?sec(e,"An email couldn't be added",`It came from ${who(e)}, which isn't one of your addresses. If that's you, add it and forward the email again.`,`<button type="button" class="opt" onclick="pzCapClose(${+e.id})">Not me</button><button type="button" class="go" onclick="pzCapAdd(${+e.id})">Add this address</button>`)
    :sec(e,"An email couldn't be added","Phyzly couldn't tell which address it came from, so it wasn't added. Forward it again from one of your addresses.",`<button type="button" class="go" onclick="pzCapClose(${+e.id})">OK</button>`);
   if((e=first("unverified")))return sec(e,"An email couldn't be added",e.sender?`Phyzly couldn't confirm it really came from ${who(e)}, so it wasn't added. If you sent it, forward it again from your usual email app.`:"Phyzly couldn't confirm who sent it, so it wasn't added. If you sent it, forward it again from your usual email app.",`<button type="button" class="go" onclick="pzCapClose(${+e.id})">OK</button>`);
+  /* v648: "full" also means no room for its files (the free plan's 250 MB, or 5 GB on Plus) */
+  if((e=first("full"))&&fullWhy()==="")return sec(e,"An email couldn't be added",`There wasn't room for the email from ${who(e)}: your inbox or your file storage was full. Make some room, then forward it again.`,`<button type="button" class="opt" onclick="pzCapClose(${+e.id})">OK</button>${free()?`<button type="button" class="go" onclick="pzDrPlus()">About Plus</button>`:""}`);
+  if((e=first("full"))&&fullWhy()==="st")return sec(e,"An email couldn't be added",`Your file storage is full, so the email from ${who(e)} wasn't added. Delete photos or files you don't need to make room${free()?", or get Phyzly Plus for up to 5 GB":""}, then forward it again.`,`<button type="button" class="${free()?"opt":"go"}" onclick="pzCapClose(${+e.id})">OK</button>${free()?`<button type="button" class="go" onclick="pzDrPlus()">About Plus</button>`:""}`);
   if((e=first("full")))return sec(e,"An email couldn't be added",`Your inbox is full, so the email from ${who(e)} wasn't added. The free plan keeps 25 items in your inbox. Save or delete some to make room, or get Phyzly Plus to keep as many as you like.`,`<button type="button" class="opt" onclick="pzCapClose(${+e.id});pzDrLook()">Open your inbox</button><button type="button" class="go" onclick="pzDrPlus()">About Plus</button>`);
   if((e=first("big"))&&byId(e.draft_id)){const n=Math.max(1,+e.n||1);return sec(e,"Some files were left out",`An email you forwarded is in your inbox, but ${n===1?"a file in it was":n+" files in it were"} left out because the email went over 20 MB. Send ${n===1?"it":"them"} on ${n===1?"its":"their"} own to add ${n===1?"it":"them"}.`,`<button type="button" class="go" onclick="pzCapOpenItem(${+e.id})">Open it</button>`)}
   if((e=first("odd"))&&byId(e.draft_id)){const n=Math.max(1,+e.n||1);return sec(e,"Some files couldn't be added",`An email you forwarded is in your inbox, but Phyzly can't open ${n===1?"one of its files":n+" of its files"}. PDFs and photos (JPEG, PNG or WebP) can be added, up to 12 an email.`,`<button type="button" class="go" onclick="pzCapOpenItem(${+e.id})">Open it</button>`)}
@@ -21596,7 +21619,7 @@ html.clin[data-theme="dark"] #app .insz-d{border-color:#3a4d6b;background:#1b2b4
   const d=r&&r.data;
   if(d&&d.ok){evDrop(x=>+x.id===+id);say("A copy is in your inbox.");try{toast("A copy is in your inbox")}catch(e){}soon()}
   else if(d&&d.why==="gone"){evDrop(x=>+x.id===+id);try{toast("That email isn't available any more. Forward it again.")}catch(e){}}
-  else if(d&&d.why==="full"){try{toast("Your inbox is full. Save or delete something to make room, then try again.")}catch(e){}}
+  else if(d&&d.why==="full"){try{const y=fullWhy();try{window.pzLimRef&&window.pzLimRef()}catch(x){}toast(y==="st"?"Your file storage is full. Delete photos or files you don't need, then try again.":y===""?"There isn't room for it: your inbox or your file storage is full. Make some room, then try again.":"Your inbox is full. Save or delete something to make room, then try again.")}catch(e){}}
   else{try{toast("We couldn't do that just now. Try again in a moment.")}catch(e){}}
   afterClose()};
  window.pzDrLook=function(){setOpen(true);showAll=true;justOpened=true;fullSaid=false;cfRe();setTimeout(()=>{const s=document.getElementById("pzdr");if(s)try{s.scrollIntoView({block:"start",behavior:RM()?"auto":"smooth"});const b=s.querySelector(".pzdrb,.pzdrr");if(b)b.focus({preventScroll:true})}catch(e){}},60)};
@@ -22798,7 +22821,7 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
    bEl.dataset.pzr=1;bEl.setAttribute("aria-label",String(b));bEl.classList.add("pzrollb");
    if(RM()){bEl.textContent=String(b);return}
    /* the old figure stays until 1.3s, then the new one slides up into place with a small green +n beside it */
-   bEl.textContent=String(a);setTimeout(()=>{if(!bEl.isConnected)return;bEl.innerHTML=`<i class="pzrolln">${E2(b)}</i><i class="pzplus" aria-hidden="true">+${Math.round(d*10)/10}</i>`},1300);
+   bEl.textContent=String(a);setTimeout(()=>{if(!bEl.isConnected)return;bEl.innerHTML=`<i class="pzrolln">${E2(b)}</i><i class="pzrollp" aria-hidden="true">+${Math.round(d*10)/10}</i>`},1300);
    setTimeout(()=>{if(bEl.isConnected){bEl.textContent=String(b);bEl.classList.remove("pzrollb");bEl.removeAttribute("aria-label");delete bEl.dataset.pzr}},3400)})}
  function land(id){const row=document.querySelector(`#app .swp[data-id="${CSS.escape(String(id))}"]`);if(!row)return;
   const r=row.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;row.classList.add(RM()?"pzlandrm":"pzland");setTimeout(()=>row.classList.remove("pzland","pzlandrm"),4000)}
@@ -22908,8 +22931,8 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
 .pzrollb{position:relative}
 .pzrolln{display:inline-block;font:inherit!important;font-style:normal!important;color:inherit!important;animation:pzrollin .9s cubic-bezier(.5,0,.1,1) both}
 @keyframes pzrollin{from{opacity:0;transform:translateY(.45em);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
-.pzplus,.pzrolln{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important;width:auto!important;height:auto!important;min-width:0!important}
-.pzplus{display:inline-block;vertical-align:top;margin:0 0 0 4px!important;line-height:1!important;white-space:nowrap;font-style:normal!important;font-family:inherit!important;font-size:13px!important;font-weight:700!important;color:#16813f!important;animation:pzp1 1.6s ease both}
+.pzrollp,.pzrolln{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important;width:auto!important;height:auto!important;min-width:0!important}
+.pzrollp{display:inline-block;vertical-align:top;margin:0 0 0 4px!important;line-height:1!important;white-space:nowrap;font-style:normal!important;font-family:inherit!important;font-size:13px!important;font-weight:700!important;color:#16813f!important;animation:pzp1 1.6s ease both}
 @keyframes pzp1{0%{opacity:0;transform:translateY(4px)}25%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
 #app .swp.pzland{position:relative;isolation:isolate;animation:pzland 1.1s cubic-bezier(.5,0,.1,1) .5s backwards}
 #app .swp.pzland::before{content:"";position:absolute;inset:-4px -8px;border-radius:14px;background:#eaf1ff;opacity:0;animation:pzglow 2.6s ease 1.2s both;z-index:-1;pointer-events:none}
@@ -22975,7 +22998,7 @@ html.pzrtfmt #cfbar{opacity:0!important;pointer-events:none!important}
 .pzrw.rm .pzrw-t .c,.pzrw.rm .pzrw-t .t{animation:none;stroke-dashoffset:0}
 .pzrw.rm .pzrise,.pzrw.rm .pzrw-wk i.now,.pzrw.rm .pzrw-b i.gain,.pzrw.rm .pzrw-lv.up{animation:pzfade .3s ease}
 .pzrw.rm .pzrw-sh{animation:pzfade .3s ease}
-@media (prefers-reduced-motion:reduce){.pzrolln,.pzplus{animation:none}.pzplus{display:none}}
+@media (prefers-reduced-motion:reduce){.pzrolln,.pzrollp{animation:none}.pzrollp{display:none}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pzrw-qt{background:#0e2748;color:#e8f1ff}:root:not([data-theme="light"]) .pzrw-wk i{background:#e8f1ff}:root:not([data-theme="light"]) .pzrw-wk i.off,:root:not([data-theme="light"]) .pzrw-b{background:#1a3354}:root:not([data-theme="light"]) .pzrw-b i{background:#e8f1ff}:root:not([data-theme="light"]) .pzrw-chip{background:#1a3354;color:#e8f1ff}:root:not([data-theme="light"]) #app .swp.pzland::before{background:#12305a}}
 :root[data-theme="dark"] .pzrw-qt{background:#0e2748;color:#e8f1ff}:root[data-theme="dark"] .pzrw-wk i{background:#e8f1ff}:root[data-theme="dark"] .pzrw-wk i.off,:root[data-theme="dark"] .pzrw-b{background:#1a3354}:root[data-theme="dark"] .pzrw-b i{background:#e8f1ff}:root[data-theme="dark"] .pzrw-chip{background:#1a3354;color:#e8f1ff}
 .pzspill{padding-top:12px;padding-bottom:12px}
@@ -24060,9 +24083,11 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
       doesn't take the button away), and nothing is shown until the server has once said it's on */
    const cv0=VS&&VS.uid===uid?VS.cv:"";const r=await Promise.race([PZ.sb.rpc("voice_status"),new Promise(res=>setTimeout(()=>res(null),15000))]);vsBusy=false;if(PZ.user.id!==uid)return;const d=r&&!r.error&&r.data;
    if(!d&&VS&&VS.uid===uid){redraw();return}
-   VS=d&&typeof d==="object"&&d.on!==true?{uid,off:true,left:0,agreed:+d.agreed||0,cv:/^voice\d{1,3}t?$/.test(d.cv||"")?d.cv:"voice1",on:/^\d{4}-\d{2}-\d{2}$/.test(d.agreed_on||"")?d.agreed_on:""}:d&&typeof d==="object"?{uid,left:Math.max(0,Math.round(+d.left||0)),total:Math.max(0,Math.round(+d.total||3)),agreed:+d.agreed||0,arec:+d.arec||0,cv:/^voice\d{1,3}$/.test(d.cv||"")?d.cv:"voice1",on:/^\d{4}-\d{2}-\d{2}$/.test(d.agreed_on||"")?d.agreed_on:""}:null;
+   VS=d&&typeof d==="object"&&d.on!==true?{uid,off:true,left:0,agreed:+d.agreed||0,cv:/^voice\d{1,3}t?$/.test(d.cv||"")?d.cv:"voice1",on:/^\d{4}-\d{2}-\d{2}$/.test(d.agreed_on||"")?d.agreed_on:""}:d&&typeof d==="object"?{uid,left:Math.max(0,Math.round(+d.left||0)),total:Math.max(0,Math.round(+d.total||3)),goes:typeof d.goes==="number"?Math.max(0,Math.round(d.goes)):null,gl:Math.max(0,Math.round(+d.goes_left||0)),agreed:+d.agreed||0,arec:+d.arec||0,cv:/^voice\d{1,3}$/.test(d.cv||"")?d.cv:"voice1",on:/^\d{4}-\d{2}-\d{2}$/.test(d.agreed_on||"")?d.agreed_on:""}:null;
    /* the wording changed while the agreement was on screen: the tick was for the old words, so it is cleared */
-   if(V&&V.st==="agree"&&cv0&&VS&&VS.cv!==cv0){V.ack=false;V.err=""}redraw()}catch(e){vsBusy=false}}
+   if(V&&V.st==="agree"&&cv0&&VS&&VS.cv!==cv0){V.ack=false;V.err=""}
+   /* v648: the answer came after it was opened: the month's goes are used, so it is said before anything is recorded */
+   if(V&&V.st==="intro"&&!busyWith()&&monthLeft()===0){close(true);monthOut();return}redraw()}catch(e){vsBusy=false}}
  /* Talk it through's own agreement (Legal chat, 8 Dec 2026, item 1): recorded separately from AI drafting's ("voice1"),
     for Plus and free alike, withdrawable on its own in Profile */
  const agreed=()=>!!(VS&&VS.agreed);
@@ -24071,7 +24096,13 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
  const vagKey=()=>{try{return "pzvag:"+PZ.user.id}catch(e){return "pzvag:"}};
  const vagSet=on=>{try{on?localStorage.setItem(vagKey(),"1"):localStorage.removeItem(vagKey())}catch(e){}};
  window.pzVoiceCheck=vCheck;
- const plus=()=>{try{return pzAiOn()}catch(e){return false}};
+ /* v648: with payments on, the free plan has AI requests too (10, once), and its 3 goes are counted apart from them */
+ const plus=()=>{try{return pzAiOn()&&pzAiSt.total!==true}catch(e){return false}};
+ /* v648: on Plus, up to 10 goes a month, each one an AI request. null: this account has no such limit */
+ const monthLeft=()=>{try{return plus()&&VS&&VS.uid===PZ.user.id&&VS.goes!=null?Math.max(0,Math.min(VS.gl,pzAiSt.left)):null}catch(e){return null}};
+ const leftH=()=>{const fl=freeLeft(),ml=monthLeft();if(!plus()&&fl!=null)return `<p class="pzvfree">${fl===1?"1 free go left":fl+" free goes left"}</p>`;
+  return ml!=null?`<p class="pzvfree">${ml===1?"1 go left this month":ml+" goes left this month"}</p>`:""};
+ const monthOut=()=>infoSheet(`<h2 style="margin:6px 0 10px;font-size:1.25rem">No goes left this month</h2><p>${VS&&VS.gl<1?`You’ve used this month’s ${VS.goes} goes of Talk it through.`:"Each go counts as one AI request, and you’ve used this month’s."} They start again on the 1st. You can still type or dictate an entry.</p>`,"No goes left this month");
  const freeLeft=()=>VS&&window.PZ&&PZ.user&&VS.uid===PZ.user.id?VS.left:null;
  /* locked: no AI allowance, and the free goes are used up */
  const locked=()=>!plus()&&freeLeft()===0;
@@ -24084,6 +24115,7 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
  /* v610: Quick add (+) asks whether to offer Talk it through, and whether it's locked */
  window.pzVoiceAvail=()=>{try{return {on:visible(),lock:locked()}}catch(e){return {on:false,lock:false}}};
  window.pzVoiceOpen=function(from){if(!visible())return;try{vCheck(true)}catch(e){}if(locked()){try{pzAiPlus()}catch(e){}return}
+  if(monthLeft()===0)return monthOut();
   FOC=document.activeElement;const fr=from||"log";
   if(fr==="entry"){if(typeof cf==="undefined"||!cf||svHold())return;V={st:"intro",from:"entry",go:newGo()};V.ses=sesNow();draw();return}
   /* a computer opens it beside the log; Portfolio home moves to the log first */
@@ -24141,7 +24173,7 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
   if(s==="intro")return intro();if(s==="rec")return recH();if(s==="short")return recH();if(s==="work")return workH();if(s==="fail")return failH();
   if(s==="type")return typeH();if(s==="check")return checkH();if(s==="model")return modelH();if(s==="sorting")return sortingH();if(s==="draft")return draftH();if(s==="replace")return replaceH();if(s==="agree")return agreeH();if(s==="nomic")return nomicH();if(s==="askt")return asktH();return ""}
  /* v644: a session opens with how it is being recorded */
- function sesIntro(){const fl=freeLeft(),free=!plus()&&fl!=null,se=V.ses,tg=togOk();if(!tg)se.tog=false;
+ function sesIntro(){const se=V.ses,tg=togOk();if(!tg)se.tog=false;
   const opt=(on,i,t,sub)=>`<button type="button" class="pzvto${on?" on":""}" role="radio" aria-checked="${on}"${on?" data-f":""} onclick="pzVoiceTog(${i})"><i aria-hidden="true">${i?IC.people:IC.mic}</i><span><b>${t}</b><small>${sub}</small></span></button>`;
   return `<div class="pzvscrim" onclick="pzVoiceClose()"></div><div class="pzvsh"><div class="pzrw-grab" aria-hidden="true"></div><button type="button" class="pzvx" aria-label="Close" onclick="pzVoiceClose()">✕</button>`+
    `<h2 id="pzvch">Talk it through</h2><p class="pzvlead">${RECON()?`Say it out loud, up to 10 minutes. Phyzly sorts it into your ${E2(se.name)} template.`:`Type your notes in any order. Phyzly sorts them into your ${E2(se.name)} template.`}</p>`+
@@ -24151,7 +24183,7 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
    (V.err?`<p class="pzverr" role="alert">${E2(V.err)}</p>`:"")+
    (RECON()?`<button type="button" class="go pzvgo" onclick="pzVoiceGo('rec')"><span>Continue</span></button><button type="button" class="lnk pzvalt" onclick="pzVoiceGo('type')">Type or dictate it instead</button>`
     :`<button type="button" class="go pzvgo" onclick="pzVoiceGo('type')"><span>Continue</span></button>`)+
-   (free?`<p class="pzvfree">${fl===1?"1 free go left":fl+" free goes left"}</p>`:"")+`</div>`}
+   leftH()+`</div>`}
  window.pzVoiceTog=i=>{if(!V||!V.ses)return;V.ses.tog=!!i&&togOk();V.err="";draw(`#pzvc .pzvto[aria-checked="true"]`)};
  /* "Ask them first": every time, before a recording made together. The tick is never remembered. */
  function asktH(){return top("pzVoiceBackIntro()","Back","Wrap-up")+`<div class="pzvsc"><h2 id="pzvch">Ask them first</h2><p class="pzvlead">Show them this, or read it out:</p>`+
@@ -24170,7 +24202,7 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
  window.pzVoiceTogSolo=()=>{if(!V||!V.ses)return;V.ses.tog=false;V.ack2=false;V.together=false;V.err="";pzVoiceRec()};
  /* a recording starts here: together goes through "Ask them first", each time */
  function recGo(){if(!V)return;V.together=false;if(V.ses&&V.ses.tog&&togOk()){V.st="askt";V.ack2=false;V.tkBusy=false;V.err="";draw();return}pzVoiceRec()}
- function intro(){if(V.ses)return sesIntro();const fl=freeLeft(),free=!plus()&&fl!=null;
+ function intro(){if(V.ses)return sesIntro();
   return `<div class="pzvscrim" onclick="pzVoiceClose()"></div><div class="pzvsh"><div class="pzrw-grab" aria-hidden="true"></div><button type="button" class="pzvx" aria-label="Close" onclick="pzVoiceClose()">✕</button>`+
    `<h2 id="pzvch">Talk it through</h2><p class="pzvlead">Reflect out loud, at your own pace. Phyzly writes it out and sorts it into a reflection model for you.</p>`+
    `<div class="pzvirow"><span class="pzvgly">${IC.mic}</span><span>Talk naturally: what happened, what you learnt and what you’ll do next. Order doesn’t matter.</span></div>`+
@@ -24179,7 +24211,7 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
    (V.err?`<p class="pzverr" role="alert">${E2(V.err)}</p>`:"")+
    (RECON()?`<button type="button" class="go pzvgo" data-f onclick="pzVoiceGo('rec')">${IC.mic}<span>Start recording</span></button><button type="button" class="lnk pzvalt" onclick="pzVoiceGo('type')">Type or dictate it instead</button>`
     :`<button type="button" class="go pzvgo" data-f onclick="pzVoiceGo('type')">${IC.kb}<span>Type or dictate it</span></button>`)+
-   (free?`<p class="pzvfree">${fl===1?"1 free go left":fl+" free goes left"}</p>`:"")+`</div>`}
+   leftH()+`</div>`}
  function nomicH(){return top("pzVoiceBackIntro()","Back","Talk it through")+`<div class="pzvsc"><h2 id="pzvch">Recording isn’t available</h2><p class="pzvlead" role="alert">${E2(V.why||"This device can’t record here.")}</p></div><div class="pzvbar"><button type="button" class="go" data-f onclick="pzVoiceType()">Type or dictate it instead</button></div>`}
  /* Talk it through's own agreement first, before anything is recorded or sent */
  window.pzVoiceGo=function(w){if(!V)return;
@@ -24541,8 +24573,10 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
   let r=null;try{r=await PZ.sb.functions.invoke("ai",{body:{task:"voice_sort",input},region:"eu-west-2"})}catch(e){throw {code:"network"}}
   let j=r&&r.data;if(r&&r.error){j=null;try{const c=r.error.context;if(c&&typeof c.json==="function")j=await c.json()}catch(e){}}if(typeof j==="string")try{j=JSON.parse(j)}catch(e){j=null}
   if(j&&typeof j.vleft==="number"&&VS)VS.left=Math.max(0,Math.round(j.vleft));
-  try{if(j&&typeof j.left==="number"&&typeof pzAiSt!=="undefined"&&pzAiSt)pzAiSt.left=Math.max(0,Math.round(j.left))}catch(e){}
-  if(!j||j.ok!==true||!j.result)throw {code:j&&j.why||"empty"};return j.result};
+  const gone=!!(j&&j.why==="limit"&&VS&&VS.goes!=null&&(j.goes||j.limit===VS.goes));   /* v648: the month's goes, not its AI requests: its "left" is the goes */
+  try{if(j&&!gone&&typeof j.left==="number"&&typeof pzAiSt!=="undefined"&&pzAiSt)pzAiSt.left=Math.max(0,Math.round(j.left))}catch(e){}
+  if(!j||j.ok!==true||!j.result){if(gone)VS.gl=0;throw {code:j&&j.why||"empty",goes:gone}}
+  if(VS&&VS.goes!=null){vsAt=0;vCheck(true)}return j.result};   /* v648: how many goes are left is asked again straight away */
  function sortingH(){if(V.ses)return top("","","Talk it through")+`<div class="pzvsc pzvwk"><h2 id="pzvch">Sorting it into your template</h2><p class="pzvlead" role="status">${SPK(16,true)} Putting your own words under your template’s questions. Usually a few seconds.</p></div>`;
   return top("","","Talk it through")+`<div class="pzvsc pzvwk"><h2 id="pzvch">Sorting it into a reflection model</h2><p class="pzvlead" role="status">${SPK(16,true)} Putting your own words under each model’s headings. Usually a few seconds.</p></div>`}
  async function sortNow(more){const v=V;v.sent=split(v.text);if(!v.sent.length)return;v.st="sorting";draw(false);
@@ -24551,7 +24585,7 @@ html.clin.nvc.nvlt #nvbk:focus-visible{outline-color:var(--fring,#1a6bff)}
   const se=v.ses,sn=se?se.notes.filter(x=>x.on&&!x.flag).map((x,i)=>({i:i+1,t:x.t,id:x.id})):[];
   try{res=se?await window.pzVoiceSort({sentences:v.sent,models:[se.fw],session:{q:se.q,notes:sn.map(x=>({i:x.i,t:x.t}))},today,go:v.go,entry:true,types:[]})
         :await window.pzVoiceSort({sentences:v.sent,models:v.from==="entry"&&v.fw0?[v.fw0]:MODELS,today,go:v.go,entry:v.from==="entry",types:CPT.filter(x=>x[0]!=="app").map(x=>x[0])})}
-  catch(e){if(V!==v)return;if(e&&e.code==="consent"){if(VS)VS.agreed=0;v.next="sort";v.st="agree";v.ack=false;v.err="";draw();return}v.st="check";v.sortErr=e&&e.code==="pid"?"Something in it looks like an NHS number. Take it out, then try again.":e&&e.code==="consent"?"Talk it through needs your agreement first.":e&&e.code==="limit"?"You’ve used this month’s AI requests. They start again on the 1st.":e&&e.code==="free"?"You’ve used your free goes of Talk it through.":"Phyzly couldn’t sort that just now. Try again in a moment.";draw();return}
+  catch(e){if(V!==v)return;if(e&&e.code==="consent"){if(VS)VS.agreed=0;v.next="sort";v.st="agree";v.ack=false;v.err="";draw();return}v.st="check";v.sortErr=e&&e.code==="pid"?"Something in it looks like an NHS number. Take it out, then try again.":e&&e.code==="consent"?"Talk it through needs your agreement first.":e&&e.code==="limit"?(e.goes?"You’ve used this month’s goes of Talk it through. They start again on the 1st.":"You’ve used this month’s AI requests. They start again on the 1st."):e&&e.code==="free"?"You’ve used your free goes of Talk it through.":"Phyzly couldn’t sort that just now. Try again in a moment.";draw();return}
   if(V!==v)return;
   if(se){/* the answer for the template comes back under "sv" */
    const r2=res&&typeof res==="object"?res:{};r2.models=r2.models&&typeof r2.models==="object"?r2.models:{};if(r2.models.sv&&!r2.models[se.fw])r2.models[se.fw]=r2.models.sv;v.fw0=se.fw;
@@ -25352,7 +25386,7 @@ html.clin body #app .cftyr>.pzvwhy{padding:0 16px}
   `<div class="cfl">Evidence <span class="prop">(optional)</span></div>`+
   (ph.length?`<div class="phs">${ph.map(id=>isPdf(id)?`<button class="pht pdt" onclick="phView('${id}')" aria-label="View PDF"><span>📄</span><small data-pn="${id}">PDF</small></button>`:`<button class="pht" onclick="phView('${id}')" aria-label="View photo"><img alt="" data-ph="${id}"></button>`).join("")}</div>`:"")+
   (ph.length<12?`<div class="tabs"><label class="opt phb">📷 Take photo<input type="file" accept="image/*" capture="environment" onchange="mtPhAdd(this.files)"></label><label class="opt phb">📎 Choose files<input type="file" accept="image/*,application/pdf,.pdf" multiple onchange="mtPhAdd(this.files)"></label></div>`:"")+
-  (f.phMsg?`<p class="tag" role="status">${E(f.phMsg)}</p>`:"")+`<p class="tag" style="margin:4px 0 0">A signed review form, your employer’s paperwork or your notes. Check there are no patient details in the picture.</p>`+
+  (f.phMsg?`<p class="tag" role="status">${typeof pzPhM==="function"?pzPhM(f.phMsg):E(f.phMsg)}</p>`:"")+`<p class="tag" style="margin:4px 0 0">A signed review form, your employer’s paperwork or your notes. Check there are no patient details in the picture.</p>`+
   `<div id="prsoz"${k?"":" hidden"}>${soBlock(f,k)}</div>`+
   (f.ask?`<div class="prask" role="alertdialog" aria-labelledby="praskt"><p id="praskt"><b>This will un-tick the ${E(low(rvName(f.ask.rv)||"review"))}. Continue?</b></p><div class="tabs"><button class="opt" onclick="preMtAskNo()">Cancel</button><button class="go" onclick="${f.ask.del?"preMtDel(1)":"preMtSave(1)"}">${f.ask.del?"Yes, delete":"Yes, un-tick it"}</button></div></div>`:"")+
   `<button class="go" id="prsave" onclick="preMtSave()">${k&&!isDone(k)?"Save and tick off the review":"Save meeting"}</button>`+(f.id?`<button class="opt" style="text-align:center;margin-top:10px;${f.del?"border-color:var(--bad);color:var(--bad)":""}" onclick="preMtDel()">${f.del?"Yes, delete":"Delete meeting"}</button>`:"");
@@ -26060,7 +26094,9 @@ html.pzqaopen #qaw .qahalo{opacity:0}
  window.pzAuRows=rows;
 
  /* ---------- pack, filing and the "Been picked?" panel ---------- */
- const packOn=()=>{try{const H=S.hc;return !!H&&(hcGoOn()||!!H.started)}catch(e){return false}};
+ /* v648: the pack is part of Plus. Without it, only something written counts as a pack in progress */
+ const lk=()=>!!(window.pzLimLock&&window.pzLimLock());
+ const packOn=()=>{try{const H=S.hc;return !!H&&(lk()?window.pzLimWrote():hcGoOn()||!!H.started)}catch(e){return false}};
  const npKey=P=>P.dl||"";
  const dismissed=P=>{try{return !!(S.auNP&&S.auNP[npKey(P)])}catch(e){return false}};
  const filedNew=P=>{try{const p=(S.hc&&Array.isArray(S.hc.past)?S.hc.past:[])[0];if(!p||!p.at)return null;return days(p.at,P.t)<=60&&p.to<P.cs?p:null}catch(e){return null}};
@@ -26072,7 +26108,7 @@ html.pzqaopen #qaw .qahalo{opacity:0}
    exp?{t:exp===1?"1 gap to explain":exp+" gaps to explain",row:exp===1?"1 gap to explain":exp+" gaps to explain",c:"blu"}:
    D.R.slice(0,3).every(r=>r.s==="met")?{t:"On track",row:"Log on track",c:"grn"}:
    filedNew(P)?{t:"New cycle",row:"New cycle started",c:"gry"}:{t:"Getting started",row:"Getting started",c:"gry"};
-  if(on){const b=D.none?{t:"Getting started",c:"gry"}:by();return Object.assign({},b,{row:"Pack: "+PARTS()+" of 6 parts ready",amb:0})}
+  if(on&&!lk()){const b=D.none?{t:"Getting started",c:"gry"}:by();return Object.assign({},b,{row:"Pack: "+PARTS()+" of 6 parts ready",amb:0})}
   let o;if(!P.pick)o={t:"Building good habits",row:"Can't be picked yet",c:"gry"};else if(D.none&&filedNew(P))o={t:"New cycle",row:"New cycle started",c:"gry"};else if(D.none)o={t:"Nothing to check yet",row:"Nothing to check yet",c:"gry"};else o=by();
   if(P.win&&P.pick&&!dismissed(P))o=Object.assign({},o,{row:"Renewal open",amb:0});
   return o}
@@ -26152,13 +26188,14 @@ html.pzqaopen #qaw .qahalo{opacity:0}
   h+=`<p class="auline" data-au="line">${P.row?E(clockLine(P)):NOPROF}</p>`+(P.row?`<div class="auclk" data-au="clock">${track(P)}</div>`:"");
   if(hcUndoable()&&hcLastClr.k==="fin")h+=`<div class="note">Pack filed. A copy is under Filed audit packs. <button class="lnk" style="padding:0;text-decoration:underline" onclick="hcClrUndo()">Undo</button></div>`;
   let main="";
-  if(on){const nxp=parts().find(x=>x.s==="look")||parts().find(x=>x.s!=="met");const n=PARTS();
+  if(on&&lk())main+=`<section class="aupack card" aria-labelledby="aupk"><small>YOUR AUDIT PACK</small><h2 id="aupk">What you’ve written so far</h2><p>It’s all kept, and you can read it or file it. Changing it is part of Phyzly Plus.</p><button type="button" class="go" onclick="openHc()">Read your pack</button></section>`+card({noNext:true});
+  else if(on){const nxp=parts().find(x=>x.s==="look")||parts().find(x=>x.s!=="met");const n=PARTS();
    main+=`<section class="aupack card" aria-labelledby="aupk"><small>YOUR AUDIT PACK</small><h2 id="aupk">${n} of 6 parts ready</h2><div class="aupbar" role="img" aria-label="${n} of 6 parts ready"><i style="width:${(n/6*100).toFixed(1)}%"></i></div><p>${nxp?"Next in your pack: "+E(nxp.next[3])+".":"Next: get ready to submit."}${P.row&&P.win?" Your profile is due by "+E(long(P.dl))+".":""}</p><button type="button" class="go" onclick="openHc()">Continue your pack</button></section>`+card({title:"From your log",from:1})}
-  else{if(showPick)main+=`<section class="aupick card" aria-labelledby="aupkh"><h2 id="aupkh">Been picked for audit?</h2><p>The HCPC tells you at the start of your renewal window. If you’ve been picked, your profile is due by ${E(long(P.dl))}.</p><button type="button" class="aupkb" onclick="pzAuStart()">I’ve been picked: start my pack</button><button type="button" class="aunot" onclick="pzAuNot()">I haven’t been picked</button></section>`;
+  else{if(showPick)main+=`<section class="aupick card" aria-labelledby="aupkh"><h2 id="aupkh">Been picked for audit?</h2><p>The HCPC tells you at the start of your renewal window. If you’ve been picked, your profile is due by ${E(long(P.dl))}.</p><button type="button" class="aupkb" onclick="pzAuStart()">I’ve been picked: start my pack${lk()?window.pzLimPill:""}</button><button type="button" class="aunot" onclick="pzAuNot()">I haven’t been picked</button></section>`;
    else if(undo)main+=`<p class="auund" role="status">Hidden until your next renewal window. <button type="button" class="aulnk" onclick="pzAuNotUndo()">Undo</button></p>`;
    main+=card({noNext:showPick})}
   const packLine=!P.pick?"You won’t need one for "+yr(P.dl)+". You can still try one to see what’s involved.":D.none?"You build a pack if you’re picked for audit. It’s worth a look once you have a few entries.":pl.c==="grn"?"Your log looks ready. Build a pack when you’re picked, or try one now.":D.R[0].s==="exp"?"Build a pack when you’re picked, or try one now. It will ask you about the gap.":filedNew(P)?"Build a pack when you’re next picked, or try one at any time.":P.month<=12?"You build a pack if you’re picked for audit. You can try one at any time.":"Build a pack when you’re picked, or try one now to see what’s involved.";
-  const side=(on||showPick?"":`<section class="auside card" aria-labelledby="auap"><h2 id="auap">Audit pack</h2><p>${E(packLine)}</p><button type="button" class="opt aust" id="hcstart" onclick="pzAuStart()">${P.pick?"Start an audit pack":"Try an audit pack"}</button><p class="ausm">A profile has four parts: a summary of your work, a personal statement, a list of your activities, and your evidence.</p></section>`)+
+  const side=(on||showPick?"":`<section class="auside card" aria-labelledby="auap"><h2 id="auap">Audit pack</h2><p>${E(packLine)}</p><button type="button" class="opt aust" id="hcstart" onclick="pzAuStart()">${P.pick?"Start an audit pack":"Try an audit pack"}${lk()?window.pzLimPill:""}</button><p class="ausm">${lk()?"Building a pack is part of Phyzly Plus. The Audit readiness card is free. ":""}A profile has four parts: a summary of your work, a personal statement, a list of your activities, and your evidence.</p></section>`)+
    `<div class="sec">Filed audit packs</div>`+(Pa.length?`<div class="hcpast hcland" role="list">${Pa.map(p=>`<div role="listitem"><button class="opt" onclick="hc.pid='${E(p.id)}';hcGoV('past')"><div class="row"><b>${E(yr(p.from))} to ${E(yr(p.to))}</b><span aria-hidden="true">›</span></div><small style="color:var(--mute)">Filed ${E(dFmt(p.at))} · ${(p.acts||[]).length} ${(p.acts||[]).length===1?"activity":"activities"}</small></button></div>`).join("")}</div><p class="tag hcltg">Open one to read or copy what you wrote, or to delete it.${P.row&&P.t<P.cs&&Pa[0]&&Pa[0].to<P.cs?` If the HCPC asks you to send your ${E(yr(Pa[0].from))} to ${E(yr(Pa[0].to))} profile again, open it to copy what you wrote. Deleting it puts this card back on those two years.`:""}</p>`:`<p class="tag">None yet. A pack you finish is kept here.</p>`)+
    `<div class="note">Set out to match the HCPC's online service for CPD audits. Check their current guidance and your audit letter before you submit, as requirements can change.</div>`;
   return h+`<div class="auland"><div class="aucol1">${main}</div><div class="aucol2">${side}</div></div>`}
@@ -28411,9 +28448,11 @@ html.clin[data-theme="dark"] #app :is(.grpl2 .grraised,.grget){box-shadow:0 8px 
    `<p class="ap2sm">Your employer’s appraisal form is the official record. Check the pack for patient details before you share it.</p>`;
   /* the bar */
   const txt=A.fmt==="txt",GO=txt?"Copy text":"Create PDF";
-  const bar=`<p id="cpm" class="tag" role="status">${E(XP.msg||"")}</p><div id="xprw">${xpReadyHtml("ap")}</div><div class="pzsave apbar ap2bar2" id="apbar">`+
-   (st.after?`<button class="opt apfmt" id="apfmt" ${XP.busy?"disabled":""} onclick="apGo()" aria-label="${txt?"Copy as text":"Create PDF"}"><span>${txt?"Text":"PDF"}</span><small>${txt?"Copy":"Create"}</small></button><button class="go xpgo ap2fin" onclick="apFinOpen()">Finish and file</button>`
-    :`<button class="opt apfmt" id="apfmt" aria-haspopup="dialog" aria-label="Format: ${txt?"Copy as text":"PDF document"}. Change" onclick="pzApFmt()"><span>${txt?"Text":"PDF"}</span><small>Change</small></button><button class="go xpgo" ${XP.busy?"disabled":""} onclick="apGo()">${GO}</button>`)+`</div>`;
+  /* v648: the PDF comes with Plus; copying the text and filing stay free */
+  const lk=!!(window.pzLimLock&&window.pzLimLock());
+  const bar=(lk&&!txt?`<p class="ap2sm">The PDF comes with Phyzly Plus. Copying it as text is free: ${st.after?"choose Copy as text under Format":"choose Change, then Copy as text"}.</p>`:"")+`<p id="cpm" class="tag" role="status">${E(XP.msg||"")}</p><div id="xprw">${xpReadyHtml("ap")}</div><div class="pzsave apbar ap2bar2" id="apbar">`+
+   (st.after?`<button class="opt apfmt" id="apfmt" ${XP.busy?"disabled":""} onclick="apGo()" aria-label="${txt?"Copy as text":lk?"Create PDF. Comes with Phyzly Plus":"Create PDF"}"><span>${txt?"Text":"PDF"}</span><small>${txt?"Copy":lk?"Plus":"Create"}</small></button><button class="go xpgo ap2fin" onclick="apFinOpen()">Finish and file</button>`
+    :`<button class="opt apfmt" id="apfmt" aria-haspopup="dialog" aria-label="Format: ${txt?"Copy as text":"PDF document"}. Change" onclick="pzApFmt()"><span>${txt?"Text":"PDF"}</span><small>Change</small></button><button class="go xpgo" ${XP.busy?"disabled":""} onclick="apGo()">${GO}${lk&&!txt?window.pzLimPill:""}</button>`)+`</div>`;
   const lob=(()=>{try{return apLobH()}catch(e){return ""}})(),rem=(()=>{try{return apRemIn()}catch(e){return ""}})();
   if(DK())app.innerHTML=head0+`<div class="ap2dk">`+`<div class="ap2l">${rem}${port}${before}${more.replace('<p class="ap2sm">','<p class="ap2sm ap2off">')}${lob}</div><div class="ap2r"><div class="ap2panel">${notes.replace(" ap2raised","")}<p class="ap2sm">Your employer’s appraisal form is the official record. Check the pack for patient details before you share it.</p>${bar}</div></div></div>`;
   else app.innerHTML=head0+rem+notes+lob+port+before+more+bar};
@@ -28427,7 +28466,7 @@ html.clin[data-theme="dark"] #app :is(.grpl2 .grraised,.grget){box-shadow:0 8px 
    const sh=apShOn()?apShH():"";if(sh)o.share=strip(sh,/^<div class="sec">Share by link<\/div>/);
    const so=soOn()?apSoH():"";if(so)o.conf=strip(so,/^<div class="sec">Appraiser's confirmation by link<\/div>/)}catch(e){console.error("ap2 core",e)}return o}
  const PPL=()=>{try{return PP}catch(e){return []}};
- window.pzApFmt=function(){const A=apS(),txt=A.fmt==="txt";const o=(on,t,s,v)=>`<button class="opt"${on?' aria-current="true"':""} data-close onclick="apSet('fmt','${v}');XP.ready=null;home()"><span><b>${t}</b><small style="display:block;color:var(--mute);font-weight:500">${s}</small></span>${on?'<span aria-hidden="true">✓</span>':""}</button>`;
+ window.pzApFmt=function(){const A=apS(),txt=A.fmt==="txt";const o=(on,t,s,v)=>`<button class="opt"${on?' aria-current="true"':""} data-close onclick="apSet('fmt','${v}');XP.ready=null;home()"><span><b>${t}${v==="pdf"&&window.pzLimLock&&window.pzLimLock()?window.pzLimPill:""}</b><small style="display:block;color:var(--mute);font-weight:500">${s}</small></span>${on?'<span aria-hidden="true">✓</span>':""}</button>`;
   pzSheet(`<h2 style="margin:6px 0 4px;font-size:1.25rem">Format</h2><div class="cftyl" role="group" aria-label="Format">${o(!txt,"PDF document","To read, print or send to your appraiser.","pdf")+o(txt,"Copy as text","To paste into your employer's appraisal form.","txt")}</div>`,"Format","apfmt")};
  window.pzApDates=function(){apSuOpen("edit");setTimeout(()=>{const x=document.getElementById("ap-sf");if(x)try{x.focus();x.scrollIntoView({block:"center"})}catch(e){}},80)};
  window.apPortGo=function(k){try{if(k==="cpd"||k==="rf"){tab="cpd";pf="cpd";cp={v:"list",x:"cpd"};cf=null;home();window.scrollTo(0,0);return}if(k==="pp"){ppHelp();return}openGr(k)}catch(e){console.error(e)}};
@@ -29078,7 +29117,7 @@ html.pzhd.clin body #app .nvband.pzhb.pzhb:has(+ .mcard .pzab:not(.pzcred))>.pzl
    `<div role="separator" class="pzacsep"></div>`+
    ROWS.map(([k,t,ic])=>`<button type="button" role="menuitem" tabindex="-1" class="pzaci" data-k="${k}">${SV(ic)}<span>${t}</span></button>`).join("")+
    `<div role="separator" class="pzacsep"></div>`+
-   (warn&&warn.loc?`<button type="button" role="menuitem" tabindex="-1" class="pzaci pzacexp" data-k="exp">${SV('<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>')}<span>Export them first</span></button>`:"")+
+   (warn&&(warn.files||warn.loc)?`<button type="button" role="menuitem" tabindex="-1" class="pzaci pzacexp" data-k="${warn.files?"copy":"exp"}">${SV('<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>')}<span>${warn.files?"Download a copy of my data":"Export them first"}</span></button>`:"")+
    `<button type="button" role="menuitem" tabindex="-1" class="pzaci pzacout${M.sure||warn?" sure":""}" data-k="out"${M.busy?' aria-disabled="true"':""}>${SV(IC.out)}<span>${outT}</span></button>`+
    `</div>`+
    (M.sure&&!warn&&!M.busy?`<p class="pzacq" id="pzacq">This removes your Portfolio from this computer. It stays safe in your account.</p>`:"");
@@ -29122,6 +29161,8 @@ html.pzhd.clin body #app .nvband.pzhb.pzhb:has(+ .mcard .pzab:not(.pzcred))>.pzl
   if(k==="det"){tab="me";try{abGo()}catch(e){home()}}
   else if(k==="set"){pzSetOpen()}
   else if(k==="acct"){pzSetOpen();const r=[...document.querySelectorAll("#app button")].find(b=>/meSub='Account'/.test(b.getAttribute("onclick")||""));if(r)r.click();else{window.meSub="Account";home()}}
+  /* v648: photos that are only here: the copy is made on Account, under the same warning */
+  else if(k==="copy"){pzSetOpen();window.meSub="Account";home();try{pzPayCopy()}catch(e){}}
   else if(k==="exp"){try{pzOutExport()}catch(e){}}
   window.scrollTo(0,0);
   setTimeout(()=>{const h=document.querySelector("#app h1");if(h){if(!h.hasAttribute("tabindex"))h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}},60)}
@@ -30985,7 +31026,7 @@ html[data-theme="dark"] .shsi{background:rgba(92,163,255,.16);color:#8fbfff}@med
    `<div class="cfl cqwt" id="cqwt">What they’ll see</div><div class="cqcard cqtks" role="group" aria-labelledby="cqwt">${P.map(p=>tick(p.k,p.h,p.k==="a"?p.ac.length+" agreed":p.k==="b"?"Private unless you tick it":"",a.sel[p.k])).join("")}</div>`+
    `<button type="button" class="lnk cqprev" onclick="pzCfPreview()">Preview it as they’ll see it</button>`+
    `<div class="cqcard cqonce"><span class="cqsi">${window.pzSh.IC.shield}</span><p><b>Works once, for 30 days.</b> Send it to one person, not a group. You can cancel it until they answer.</p></div>`+
-   `<div id="cqchk">${chkH(e)}</div><p class="cqerr" id="cqerr" role="alert"${a.err?"":" hidden"}>${E(a.err)}</p><button type="button" class="go cqgo" id="cqgo" ${a.busy?'aria-disabled="true"':""} onclick="pzCfMake()">${a.busy?"Making the link…":"Make the link"}</button>`}
+   `<div id="cqchk">${chkH(e)}</div><p class="cqerr" id="cqerr" role="alert"${a.err?"":" hidden"}>${E(a.err)}</p>${pzLimL()}${pzLimB(`<button type="button" class="go cqgo" id="cqgo" ${a.busy?'aria-disabled="true"':""} onclick="pzCfMake()">${a.busy?"Making the link…":"Make the link"}</button>`)}`}
  window.pzShPages.cfask=()=>{const e=ak&&byId(ak.id);if(!e)return null;return head()+tabs()+bk("pzCfBack()",e.t||"Entry")+`<h1 class="shh1" id="shh1" tabindex="-1" style="font-size:1.6rem;margin:6px 0 2px">Ask someone to confirm it</h1><p class="tag shmeta">${E(kindOf(e))}, ${E(longD(e.d))}. They don’t need an account.</p><div class="cqsh pzwc" id="cqsh">${formH(e)}</div>`};
  window.pzCfBack=()=>{const id=ak&&ak.id;ak=null;if(DK())return window.pzSh.closeAll();try{cp.v=id&&byId(id)?"read":"list"}catch(e){}window.pzSh.open(id);home();window.scrollTo(0,0)};
  const reform=foc=>{const e=ak&&byId(ak.id),w=document.getElementById("cqsh");if(!e||!w)return;w.innerHTML=formH(e);if(foc){const f=w.querySelector(foc);if(f)try{f.focus({preventScroll:true})}catch(x){}}};
@@ -31049,7 +31090,7 @@ html[data-theme="dark"] .shsi{background:rgba(92,163,255,.16);color:#8fbfff}@med
    if(!S.cfV||S.cfV.u!==uid)S.cfV={u:uid,rq:[],l:[]};S.cfV.rq.push({id,e:e.id,fn,d:isoD(new Date()),x:isoD(new Date(Date.now()+30*864e5)),a:0,p:heads,pa:pa?1:0,fp,s:1});save();
    ak=null;if(DK())window.pzSh.closeAll();else{cp.v="read";window.pzSh.open(e.id);home();window.scrollTo(0,0)}
    if(DK())window.pzSh.deskFix();next=0;sync(true);pzCfShow(id,true)}
-  catch(x){const m=String((x&&x.message)||"");fail(/5 links are already waiting/.test(m)?"5 links are already waiting for an answer. Cancel one, or wait for an answer.":/20 links made/.test(m)?"You’ve made 20 links in the last 30 days. Try again later.":/addresses are not allowed/.test(m)?"Take out any web or email addresses from your name and the note.":"That didn’t work. Check your connection and try again.")}};
+  catch(x){const m=String((x&&x.message)||"");fail(pzLimSay(m)?pzLimSay(m):/5 links are already waiting/.test(m)?"5 links are already waiting for an answer. Cancel one, or wait for an answer.":/20 links made/.test(m)?"You’ve made 20 links in the last 30 days. Try again later.":/addresses are not allowed/.test(m)?"Take out any web or email addresses from your name and the note.":"That didn’t work. Check your connection and try again.")}};
 
  /* ---------- the link screen ("Your link is ready"), as feedback links have ---------- */
  let ls=null;
@@ -31256,7 +31297,9 @@ html[data-theme="dark"] .cqsh .cqprev{color:#5ca3ff}@media (prefers-color-scheme
   return Object.assign(st,{canBuy:d.can_buy===true,pilot:d.pilot===true,plus:d.plan==="plus",why:String(d.why||""),giftUntil:T(d.gift_until),status,run:d.had_plan===true&&RUN.includes(status),
    period:d.period==="monthly"?"monthly":"yearly",end:T(d.period_end),ending:d.cancel_at_period_end===true,had:d.had_plan===true,founder:d.founder===true,founderOk:d.founder_ok===true,founderLeft:N(d.founder_left),
    refundable:d.refundable===true,refundTo:T(d.refund_until),cancelTo:T(d.cancel_until),unfinished:d.refund_unfinished===true,declined:d.declined===true,disputed:d.disputed===true,
-   pm:N(d.price_monthly),py:N(d.price_yearly),pf:N(d.price_founder)})}
+   pm:N(d.price_monthly),py:N(d.price_yearly),pf:N(d.price_founder),
+   /* v648: the limits: links made this year, items in the inbox, file storage. null: no limit, or not said */
+   lmax:N((d.links||{}).max),lused:N((d.links||{}).used),imax:N(d.inbox_max),smax:N((d.storage||{}).max_mb),sused:N((d.storage||{}).used)})}
  const P={uid:"",st:null,at:0,err:false,n:0,p:null};
  /* asked now, whatever was asked before. null: no clear answer (an error, no connection, another account here) */
  async function ask(){if(!ready())return null;const uid=PZ.user.id;let r=null;try{if(!PZ.fresh())return null;r=await capped(PZ.sb.rpc("plan_me"),15000)}catch(e){}
@@ -31268,7 +31311,7 @@ html[data-theme="dark"] .cqsh .cqprev{color:#5ca3ff}@media (prefers-color-scheme
   P.p=(async()=>{const st=await ask();
    if(!ready()||PZ.user.id!==uid)return null;if(n!==P.n)return P.p;   /* someone else is here, or a later question has been asked: its answer counts */
    if(st){P.st=st;P.err=false}else{P.err=true;P.at=Date.now()-570000}
-   look();if(RET){if(st)back();else{LATE=RET;RET=null}}return st})();
+   look();try{if(window.pzLimLook)window.pzLimLook()}catch(e){console.error("limits",e)}if(RET){if(st)back();else{LATE=RET;RET=null}}return st})();
   return P.p}
  const mine=()=>{try{return ready()&&P.uid===PZ.user.id&&P.st?P.st:null}catch(e){return null}};
  const open=st=>st.on&&(!!window.PZ_PAY_LEGAL||st.pilot);
@@ -31277,6 +31320,9 @@ html[data-theme="dark"] .cqsh .cqprev{color:#5ca3ff}@media (prefers-color-scheme
  window.pzPlusShown=shown;
  /* the free plan's limits apply to this account (the inbox's 25, the AI buttons' Plus label) */
  window.pzPlusFree=()=>{const st=mine();return !!st&&open(st)&&st.canBuy&&!st.plus};
+ /* v648: the plan's limits for this account, or null when it has none or they aren't known (nothing is locked on a guess) */
+ window.pzPlusLim=()=>{const st=mine();return st&&open(st)&&st.canBuy?{plus:st.plus,had:st.had||!!st.giftUntil,lmax:st.lmax,lused:st.lused,imax:st.imax,smax:st.smax,sused:st.sused,at:P.at}:null};
+ window.pzPlusCheck=check;
 
  /* ---------- the billing function's answer, whether it said yes or no. null: no answer ---------- */
  async function fn(body){if(!ready()||!PZ.fresh())return null;let r=null,j=null;try{r=await capped(PZ.sb.functions.invoke("billing",{body,region:"eu-west-2"}),60000)}catch(e){return null}
@@ -31447,7 +31493,7 @@ html[data-theme="dark"] .cqsh .cqprev{color:#5ca3ff}@media (prefers-color-scheme
   return after(t,UNSURE,true)};
  window.pzPlanKeep=async function(){if(B||!await still("keep")||B)return;const t=start("keep");draw();const j=await fn({action:"keep"});
   if(j&&j.ok===true){if(!alive(t))return;await check(true);if(!alive(t))return;const st=mine(),pr=st&&priceOf(st);X="";B="";msg(st&&!P.err&&!st.ending&&st.end&&pr!==null?`Your plan carries on. It renews on ${day(st.end)} for ${gbp(pr)}.`:"Your plan carries on.");top();return}
-  if(j&&j.why==="manage")return after(t,"This plan has an end date set at Stripe, so it can’t be changed here. Use Open Stripe’s page, or email "+MAIL+".",true);
+  if(j&&j.why==="manage")return after(t,"This plan has an end date set at Stripe, so it can’t be changed here. Email "+MAIL+" and we’ll help.",true);
   if(j&&j.why==="refunded")return after(t,"Your payment has been refunded, so this plan can’t be kept.",true);
   if(j&&j.why==="none")return after(t,"This plan has already ended, so it can’t be kept.",true);
   return after(t,UNSURE,true)};
@@ -31558,7 +31604,7 @@ html[data-theme="dark"] .cqsh .cqprev{color:#5ca3ff}@media (prefers-color-scheme
  {const lb=window.pzlBack;if(typeof lb==="function")window.pzlBack=pzlBack=function(){if(LEG){LEG=false;try{pzlPg=null}catch(e){}show("PlusBuy");return}return lb.apply(this,arguments)}}
  {const ng=window.navGo;if(typeof ng==="function")window.navGo=function(){LEG=false;if(onPlan()||onBuy()){window.meSub=null;X="";msg("")}return ng.apply(this,arguments)}}
  {const so=window.pzSetOpen;if(typeof so==="function")window.pzSetOpen=function(){LEG=false;X="";if(!(M&&M.away))msg("");return so.apply(this,arguments)}}
- document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&shown())check(!B&&(onPlan()||onBuy()))});
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&shown())check(!B&&(onPlan()||onBuy()||window.pzPlusFree()===true))});
  /* the page may already be on screen when this loads */
  setTimeout(()=>{try{check(false)}catch(e){}},0);
 
@@ -31609,6 +31655,187 @@ html[data-theme="dark"] .cqsh .cqprev{color:#5ca3ff}@media (prefers-color-scheme
 @media (forced-colors:active){#app .pzplr[aria-checked="true"]{outline:2px solid Highlight}#app .pzplm,#app .pzplq{border:1px solid CanvasText}}
 `;document.head.appendChild(css);
 })();
+
+/* ---------- v648 trial: the free plan's limits, and what is part of Phyzly Plus (docs/DECISIONS.md, "Payments trial 4",
+   part 4c). Portfolio only, behind PZ_LIM (patch605a, which holds the joins in the core page).
+   Everything here asks two questions of pz_plus.js:
+   - pzPlusLim(): this account's limits. null when it has none (payments aren't on for it) or they aren't known. Then every
+     screen is exactly as it is for everyone else: nothing is locked on a guess, and the database still refuses what only
+     it can give.
+   - pzPlusFree(): are the things that are part of Plus locked for it now?
+   Free on every plan: the readiness card, preparing an appraisal, copying it as text, filing it, preceptorship sign-off,
+   reading anything already written, deleting it, and a copy of all the data. ---------- */
+(function(){try{
+ if(window.PZ_ONLY!=="portfolio"||!window.PZ_LIM||typeof window.pzPlusLim!=="function"||typeof hcScreen!=="function"||typeof apGo!=="function")return;
+ const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const lim=()=>{try{return window.pzPlusLim()}catch(e){return null}};
+ const locked=()=>{try{return window.pzPlusFree()===true}catch(e){return false}};
+ const MB=1048576,PILL='<span class="pzlpl">PLUS</span>';
+ window.pzLimLock=locked;window.pzLimPill=PILL;
+ const ask=()=>{try{if(lim())return window.pzPlusCheck(true)}catch(e){}return Promise.resolve(null)};
+ window.pzLimRef=()=>{setTimeout(ask,0)};   /* something was refused: how much is used is asked again */
+ /* the Plus page, from anywhere: a dialog over the page goes first */
+ window.pzLimPlus=function(){const k=typed();try{document.querySelectorAll(".ifbg,.pzsh-bg").forEach(x=>x.remove());if(window.pzSh&&window.pzSh.closeAll)window.pzSh.closeAll()}catch(e){}try{pzPlusOpen()}catch(e){console.error("plus",e)}
+  if(k&&window.meSub==="PlusBuy")KEPT=k};
+ /* what was typed in a form for a link comes back when the same form is next opened (in memory only, for this account).
+    The tick that says there are no patient details, and what to include, are asked again */
+ const FLD={fb:["ga-c","ga-n","ga-w"],rc:["rc-n","rc-w","rc-m"],cf:["cq-who","cq-fn","cq-note"]};let KEPT=null,cfId="";
+ const me=()=>{try{return window.PZ.user.id}catch(e){return ""}},idOf=k=>k==="cf"?cfId:k==="rc"?String((typeof rc!=="undefined"&&rc.ask)||""):"";
+ /* two of these forms can be on a computer's page at once: the one the button is in is the one that was being written */
+ function typed(){let k="";try{for(let n=window.event&&window.event.target;n&&n.querySelector&&!k;n=n.parentElement)k=Object.keys(FLD).find(x=>FLD[x].some(i=>n.querySelector("#"+i)))||""}catch(e){}
+  if(!k)return null;const v={};let any=false;FLD[k].forEach(i=>{const e=document.getElementById(i);if(e){v[i]=e.value;if(e.value)any=true}});return any?{k,id:idOf(k),uid:me(),v}:null}
+ function putBack(k){const K=KEPT;if(!K||K.k!==k||K.uid!==me()||K.id!==idOf(k)||!FLD[k].some(i=>document.getElementById(i)))return;KEPT=null;
+  FLD[k].forEach(i=>{const e=document.getElementById(i);if(e&&K.v[i]!=null&&e.value!==K.v[i]){e.value=K.v[i];e.dispatchEvent(new Event("input",{bubbles:true}))}})}
+
+ /* ---------- requests by link: feedback, comments on a reflection, confirming a session ---------- */
+ const left=()=>{const L=lim();return L&&L.lmax!=null?Math.max(0,L.lmax-(L.lused||0)):null};
+ const lineT=()=>{const n=left(),m=lim().lmax;return n>0?`${n} of ${m} requests by link left. They’re shared between feedback, comments on a reflection and confirming a session, and start again each 1 April.`
+  :`You’ve used your ${m} requests by link. They start again on 1 April. If one hasn’t been answered, cancelling it gives it back. Phyzly Plus has no yearly limit.`};
+ window.pzLimLine=()=>left()===null?"":`<p class="tag pzlimt" data-lim="line" role="status">${lineT()}</p>`;
+ window.pzLimBtn=h=>{const n=left();if(n===null)return h;h=h.replace("<button",'<button data-lim="btn"');
+  if(n>0||/disabled/.test(h))return h;
+  return h.replace(/onclick="([^"]*)"/,(m,go)=>`data-go="${go}" onclick="pzLimPlus()"`).replace("</button>",PILL+"</button>")};
+ /* the answer came while a form was open: its line and button change where they are, so nothing typed is lost */
+ function lines(){const n=left();document.querySelectorAll('[data-lim="line"]').forEach(e=>{if(n===null)return e.remove();const t=lineT();if(e.textContent!==t)e.textContent=t});
+  document.querySelectorAll('[data-lim="btn"]').forEach(b=>{const no=n===0,was=b.hasAttribute("data-go");if(no===was||/disabled/.test(b.outerHTML.split(">")[0]))return;
+   if(no){b.setAttribute("data-go",b.getAttribute("onclick"));b.setAttribute("onclick","pzLimPlus()");b.insertAdjacentHTML("beforeend",PILL)}
+   else{b.setAttribute("onclick",b.getAttribute("data-go"));b.removeAttribute("data-go");b.querySelectorAll(".pzlpl").forEach(x=>x.remove())}})}
+ /* opening a form asks how many are left now: one may have been used, answered or given back on another device */
+ {const f0=rcAsk;rcAsk=function(){const r=f0.apply(this,arguments);putBack("rc");ask();return r}}
+ {const f0=grGo;grGo=function(v){const r=f0.apply(this,arguments);if(v==="ask"){putBack("fb");ask()}return r}}
+ if(typeof window.pzCfAsk==="function"){const f0=window.pzCfAsk;window.pzCfAsk=function(id){cfId=String(id||"");const r=f0.apply(this,arguments);putBack("cf");ask();return r}}
+
+ /* ---------- appraisals: the PDF, the appraiser's link and the appraiser's sign-off ---------- */
+ {const f0=apGo;apGo=function(){if(locked()&&apS().fmt!=="txt")return window.pzLimPlus();return f0.apply(this,arguments)}}
+ {const f0=apShNew;apShNew=function(){if(locked())return window.pzLimPlus();return f0.apply(this,arguments)}}
+ {const f0=apSoAsk;apSoAsk=function(){if(locked())return window.pzLimPlus();return f0.apply(this,arguments)}}
+ /* a link already sent stays as it was when Plus ended: nothing is sent to it (the database would refuse) */
+ {const f0=apShPush;apShPush=async function(){if(locked())return;return f0.apply(this,arguments)}}
+ {const f0=apShH;apShH=function(){let o=f0.apply(this,arguments);if(!o||!locked())return o;
+  if(/onclick="apShStop\(\)"/.test(o))return o.replace(/<div class="fb bad" role="alert"><b>Your pack is now too long[^]*?<\/b><\/div>/,"").replace(/<p class="tag" style="margin:6px 0 0">[^]*?<\/p>/,`<p class="tag" style="margin:6px 0 0">The shared copy no longer follows your pack. It stays as it was when Plus ended. You can stop sharing at any time.</p>`);
+  return o.replace(/(onclick="apShNew\(\)">)([^<]*)(<\/button>)/,`$1$2${PILL}$3`)}}
+ {const f0=apSoH;apSoH=function(){const o=f0.apply(this,arguments);return o&&locked()?o.replace(/(onclick="apSoAsk\(\)">)([^<]*)(<\/button>)/,`$1$2${PILL}$3`):o}}
+ /* an appraisal filed on the free plan says so (fr). Every other filed one, from Plus or from before there were plans, keeps its PDF */
+ {const f0=apFinRec;apFinRec=function(){const r=f0.apply(this,arguments);if(r&&locked())r.fr=1;return r}}
+ const noPdf=r=>!!r&&r.fr===1&&locked();
+ window.pzLimPast=r=>noPdf(r)?PILL:"";
+ {const f0=apPastGo;apPastGo=function(id,k){if(k!=="txt"&&noPdf(apPast().find(x=>x.id===id)))return window.pzLimPlus();return f0.apply(this,arguments)}}
+
+ /* ---------- the audit pack: building it and finishing it ---------- */
+ const str=x=>String(x==null?"":x).trim();
+ /* something of their own is in the unfinished pack */
+ function wrote(){try{const H=S.hc;if(!H||typeof H!=="object")return false;const s=H.ss&&typeof H.ss==="object"?H.ss:{};
+  return !!(str(H.hist)||str(H.stmt)||str(s.o)||str(s.c)||Object.values(s.a||{}).some(str)||(H.pick||[]).length||Object.values(H.gap||{}).some(str))}catch(e){return false}}
+ window.pzLimWrote=wrote;
+ let del=false;
+ const para=t=>str(t)?`<div class="hcpk">${E(str(t))}</div>`:`<p class="tag">Nothing written.</p>`;
+ const back=`<button class="lnk" onclick="hcLand()">‹ HCPC audit pack</button>`;
+ function readH(){const H=hcS();let L=[],ev=[],gp=[];
+  try{L=(H.pick||[]).map(id=>cpdAll().find(e=>e.id===id)).filter(Boolean)}catch(e){}try{ev=L.length?hcEv():[]}catch(e){}
+  try{gp=hcGaps().filter(g=>str((H.gap||{})[g.k])).map(g=>hcMo(g.a)+" to "+hcMo(g.b)+": "+str(H.gap[g.k]))}catch(e){}
+  /* text from activities no longer chosen is theirs too: it is in the statement only while they are */
+  const s=H.ss&&typeof H.ss==="object"?H.ss:{},kept=Object.keys(s.a||{}).filter(id=>!(H.pick||[]).includes(id)&&str(s.a[id])).map(id=>str(s.a[id]));
+  const st=n=>n&&n.length?" ("+(n.length===1?"standard "+n[0]:"standards "+n.slice(0,-1).join(", ")+" and "+n[n.length-1])+")":"";
+  return back+`<h1 style="font-size:1.5rem;margin:6px 0 2px">Your pack so far</h1><p class="tag" style="margin:0 0 10px">${H.from&&H.to?E(dFmt(H.from))+" to "+E(dFmt(H.to))+". ":""}Here’s everything you’ve written so far. Nothing has been deleted.</p>`+
+   `<div class="note"><b>Changing it is part of Phyzly Plus</b><p style="margin:6px 0 0">So is downloading the finished profile. You can read what’s here, file it to keep a copy with its own PDF, or delete it. It’s also in Download a copy of my data, in Settings under Your plan.</p></div>`+
+   `<button class="go" onclick="pzLimPlus()">See Phyzly Plus</button>`+
+   `<div class="sec">Summary of recent work</div>${para(H.hist)}<div class="sec">Personal statement</div>${para(H.stmt)}`+
+   (kept.length?`<div class="sec">Written for activities you’re not using now</div>${kept.map(para).join("")}`:"")+
+   `<div class="sec">Activities you chose</div>${L.length?ivUl(L.map(e=>String(e.t||"")+" ("+dFmt(e.d)+", "+cpTyX(e)+")")):`<p class="tag">None chosen.</p>`}`+
+   `<div class="sec">Evidence</div>${ev.length?ivUl(ev.map(x=>"Evidence "+x.n+": "+x.d+st(x.st))):`<p class="tag">None.</p>`}`+
+   (gp.length?`<div class="sec">Gaps you explained</div>${ivUl(gp)}`:"")+
+   `<div class="sec">When you’ve finished with it</div><button class="opt" style="text-align:center" onclick="hcGoV('fin')">Finish and file this pack</button>`+
+   (del?`<div class="hcwarn" style="margin-top:10px"><b>Delete what you’ve written in this pack?</b><p style="margin:4px 0 8px">You can’t undo this. Your CPD log and filed packs aren’t changed.</p><button class="go hcred" id="pzlimdel" onclick="pzLimDel(1)">Delete it</button><button class="opt" style="text-align:center;margin-top:8px" onclick="pzLimDel(0)">Keep it</button></div>`
+    :`<button class="lnk" id="pzlimdq" style="color:var(--bad);margin-top:14px" onclick="pzLimDel(2)">Delete what I’ve written</button>`)}
+ window.pzLimDel=function(k){if(k===1){if(!locked())return;del=false;hcClrGo();try{hcLastClr=null;if(S.hc)delete S.hc.started;save()}catch(e){}hcLand();try{toast("Deleted")}catch(e){}return}
+  del=k===2;cfRe();setTimeout(()=>{const b=document.getElementById(del?"pzlimdel":"pzlimdq");if(b)try{b.focus()}catch(e){}},30)};
+ const whole=h=>{app.innerHTML=head()+tabs()+h+foot()};
+ {const f0=hcScreen;hcScreen=function(){if(!locked()){del=false;return f0.apply(this,arguments)}
+  const v=hc.v||"home";if(v!=="home")del=false;
+  if(v==="land"||v==="past")return f0.apply(this,arguments);
+  /* Registration and audit period sets the dates the free readiness card uses. Finish and file: what they wrote is theirs to file */
+  if(v==="det")return whole(hcDet().replace(/^<button class="lnk"[^]*?<\/button>/,back));
+  if(!wrote()){hc.v="land";return f0.apply(this,arguments)}
+  if(v==="fin")return whole(hcFinS().replace(/<div class="note"><b>Download your own copy first<\/b>[^]*?<div id="xprw">[^]*?(?=<button class="go" onclick="hcFinGo\(\)")/,`<div class="note"><b>What the copy holds</b><p style="margin:6px 0 0">Text only, with a PDF of it. Your photos and documents stay on their entries in your CPD log.</p></div>`));
+  hc.v="home";return whole(readH())}}
+ /* "Mark as ready" is for the pack's parts; there is no pack to build here */
+ {const f0=hcDoneBtn;hcDoneBtn=function(){return locked()?"":f0.apply(this,arguments)}}
+ {const f0=window.pzAuStart;window.pzAuStart=function(){if(locked())return window.pzLimPlus();return f0.apply(this,arguments)}}
+ {const f0=hcGoPdf;hcGoPdf=function(){if(locked())return window.pzLimPlus();return f0.apply(this,arguments)}}
+
+ /* a filed pack: a PDF of what the filed copy holds. Made from the copy, so it is the same on any plan, for good */
+ {const f0=hcPastS;hcPastS=function(){let h=f0.apply(this,arguments);if(!lim()||h.indexOf("hcPastDel")<0&&h.indexOf("'pdel'")<0)return h;const i=h.indexOf('<p id="hcm"');if(i<0)return h;
+  return h.slice(0,i)+`<div class="sec">Your copy</div><button class="opt" id="pzlimpp" style="text-align:center" onclick="pzLimPastPdf()">Create PDF</button><p class="tag" style="margin:4px 0 0">What’s on this page, as a PDF. Your photos and documents aren’t in it: they’re on their entries in your CPD log.</p>`+
+   h.slice(i).replace("</p>",`</p><div id="xprw">${xpReadyHtml("hcp:"+hc.pid)}</div>`)}}
+ async function pastPdf(p){const ev=p.ev||[],ac=p.acts||[],no=str(p.no);
+  return xpPdf(async L=>{L.h1("Continuing professional development profile");L.y+=4;
+   L.table([{t:"",w:.35},{t:"",w:.65}],[["Profession",p.prof||""],["CPD number",no],["Period covered",xpNice(p.from)+" to "+xpNice(p.to)],["Filed in Phyzly",xpNice(p.at)]],{noHead:true});
+   L.h2("Summary of recent work or practice");L.text(wc(p.hist)+" words",{sz:9,c:L.mute,gap:4});L.text(str(p.hist)||"-",{gap:6});
+   L.h2("Personal statement");L.text(wc(p.stmt)+" words",{sz:9,c:L.mute,gap:4});L.text(str(p.stmt)||"-",{gap:6});
+   L.need(80);L.h2("Activities written about");L.table([{t:"Date",w:.22},{t:"Activity",w:.5},{t:"Type",w:.28}],ac.length?ac.map(a=>[xpNice(a.d),String(a.t||""),String(a.ty||"")]):[["-","-","-"]]);
+   L.need(80);L.h2("Summary of supporting evidence");L.table([{t:"Evidence number",w:.18},{t:"Brief description of evidence",w:.58},{t:"CPD standard(s) this evidence relates to",w:.24}],ev.length?ev.map(x=>[String(x.n),String(x.d||""),(x.st||[]).join(", ")]):[["-","-","-"]]);
+   L.y+=8;L.text("A copy of what was filed in Phyzly. Evidence files aren’t included.",{sz:9,c:L.mute})
+  },"CPD profile"+(no?" · "+no:""))}
+ window.pzLimPastPdf=function(){const p=(hcS().past||[]).find(x=>x.id===hc.pid);if(!p)return;xpRun("pdf",async()=>[{name:"hcpc-cpd-profile-filed-"+p.at+".pdf",blob:await pastPdf(p)}],"hcp:"+p.id)};
+
+ /* ---------- photos and PDFs: room for files ---------- */
+ const full=()=>{const L=lim();return !!L&&L.smax!=null&&L.sused!=null&&L.sused>=L.smax*MB};
+ window.pzLimFull=full;
+ const size=()=>{const m=lim().smax;return m>=1024?Math.round(m/1024*10)/10+" GB":m+" MB"};
+ const FULL="Your file storage is full";
+ const fullT=n=>`${FULL} (${size()}), so ${n===1?"this file wasn’t":"these files weren’t"} added. You can still save without ${n===1?"it":"them"}. To make room, delete photos or files you don’t need.`;
+ window.pzLimPhL=m=>String(m||"").includes(FULL)&&locked()?` <button type="button" class="lnk" style="padding:0;text-decoration:underline" onclick="pzLimPlus()">About Phyzly Plus</button>`:"";
+ /* files on this device that aren't in the account yet take room too */
+ async function waiting(){let t=0;try{for(const id of window.PZ.waitIds()){const b=await phGet(id);if(b)t+=b.size||0}}catch(e){}return t}
+ /* g: the form's object while it is still the one on screen. An account with no limits goes straight to the page's own function */
+ const room=(f0,g)=>async function(files){const L=lim();if(!L||L.smax==null||!files||!files.length)return f0.apply(this,arguments);
+  const list=Array.from(files),o=g();if(!o)return;const was=o.phMsg;let max=L.smax*MB;
+  if((L.sused||0)>max*.8){o.phMsg="Adding…";cfRe();await Promise.race([ask(),new Promise(r=>setTimeout(r,4000))]);if(g()!==o){if(o.phMsg==="Adding…")o.phMsg="";return}}
+  const N=lim();if(!N||N.smax==null){o.phMsg=was;return f0.call(this,list)}max=N.smax*MB;
+  let used=(N.sused||0)+await waiting();if(g()!==o){if(o.phMsg==="Adding…")o.phMsg="";return}
+  const ok=[];for(const f of list){if(used>=max)break;ok.push(f);used+=/pdf/i.test(f.type||f.name||"")?f.size||0:Math.min(f.size||0,5e5)}
+  const no=list.length-ok.length;
+  if(ok.length){await f0.call(this,ok);if(g()!==o||!no)return}
+  o.phMsg=fullT(no);cfRe()};
+ phAdd=room(phAdd,()=>typeof cf!=="undefined"?cf:null);
+ mtPhAdd=room(mtPhAdd,()=>typeof pe!=="undefined"&&pe&&pe.v==="mt"?(mtRead(),pe.f):null);
+ cmPhAdd=room(cmPhAdd,()=>typeof cmf!=="undefined"?cmf:null);
+ grPhAdd=room(grPhAdd,()=>typeof grf!=="undefined"&&grf&&grf.k==="fb"?(grFbRd(),grf):null);
+
+ /* ---------- a file the account's storage refused: said on the file, and in Settings (every account; it shows only then) ---------- */
+ const noIds=()=>{try{const n=S.sy&&S.sy.no;if(!n||!Object.keys(n).length)return [];return window.PZ.noIds()}catch(e){return []}};
+ window.pzLimNo=()=>{const n=noIds().length;return n?`<p class="tag pzsy pzlimno"><b>${n===1?"1 photo or file isn’t":n+" photos or files aren’t"} backed up.</b> ${full()?`Your file storage is full (${size()}). Delete photos or files you don’t need, then choose Back up now.`:`Phyzly will try again. If ${n===1?"it still doesn’t":"they still don’t"} back up, add a smaller copy instead.`} Until then ${n===1?"it’s":"they’re"} only on this device.</p>`:""};
+ function mark(){const ids=noIds();document.querySelectorAll(".pzlnb").forEach(x=>{const b=x.parentElement,i=b&&b.querySelector("[data-ph],[data-pn]");if(!i||!ids.includes(i.dataset.ph||i.dataset.pn))x.remove()});
+  /* "Backed up to your account" isn't said under a photo that isn't, or one there was no room for */
+  document.querySelectorAll("#app p.tag").forEach(p=>{if(!/^Backed up to your account\. Check there/.test(p.textContent))return;const pv=p.previousElementSibling,w=p.parentElement;
+   if(pv&&/file storage is full/.test(pv.textContent||"")||ids.length&&[...w.querySelectorAll("[data-ph],[data-pn]")].some(i=>ids.includes(i.dataset.ph||i.dataset.pn)))p.textContent=p.textContent.replace(/^Backed up to your account\. /,"")});
+  if(!ids.length)return;
+  document.querySelectorAll("#app .pht [data-ph],#app .pht [data-pn],.ifbg .pht [data-ph],.ifbg .pht [data-pn]").forEach(i=>{const b=i.closest(".pht");if(!b||!ids.includes(i.dataset.ph||i.dataset.pn)||b.querySelector(".pzlnb"))return;
+   b.insertAdjacentHTML("beforeend",'<span class="pzlnb">Not backed up</span>');const l=b.getAttribute("aria-label")||"";if(l.indexOf("Not backed up")<0)b.setAttribute("aria-label",l+". Not backed up: on this device only")})}
+ let mt=0;const soon=()=>{clearTimeout(mt);mt=setTimeout(mark,30)};
+ {const f0=home;home=function(){const r=f0.apply(this,arguments);soon();return r}}
+ {const f0=cfRe;cfRe=function(){const r=f0.apply(this,arguments);soon();return r}}
+
+ /* ---------- a new answer about the plan ---------- */
+ let last="none",plus=null;
+ const typing=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||!!document.querySelector(".ifbg,.phv,#apfiled,#aufiled,#pzvc")};
+ window.pzLimLook=function(){const L=lim();lines();const sig=L?[locked(),L.lmax,L.smax,L.imax,full()].join("|"):"none";
+  if(L&&plus!==null&&plus!==L.plus){try{pzAiCheck(true)}catch(e){}try{window.pzVoiceCheck(true)}catch(e){}if(L.plus)try{window.PZ.again();window.PZ.sync().catch(()=>{})}catch(e){}}
+  if(L)plus=L.plus;
+  if(sig===last)return;last=sig;
+  try{if((tab==="cpd"||tab==="me")&&!typing()&&!window.pzSettings&&!(cp.v==="form"&&cf))cfRe()}catch(e){}};
+
+ {const st=document.createElement("style");st.id="pzlimcss";st.textContent=`
+.pzlpl{display:inline-flex;align-items:center;vertical-align:middle;height:20px;margin:0 0 0 8px;padding:0 8px;border-radius:999px;background:var(--navy,#0a1f3d);color:#fff;font-size:11px!important;font-weight:700!important;letter-spacing:.02em;line-height:1!important;white-space:nowrap}
+html.clin .opt>span.pzlpl.pzlpl,html.clin .opt>span.pzplus.pzplus,html.clin #app span.pzplus{font-size:11px!important;font-weight:700!important;letter-spacing:.02em}
+#app .go .pzlpl,.ifbg .go .pzlpl{background:#fff;color:#0a1f3d}
+:root[data-theme="dark"] .pzlpl{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pzlpl{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}}
+.pzlimt{margin:12px 0 10px!important}
+.pht{position:relative}
+.pzlnb{position:absolute;left:0;right:0;bottom:0;padding:4px 2px;background:rgba(10,31,61,.88);color:#fff;font-size:11px!important;font-weight:700!important;line-height:1.2!important;letter-spacing:0!important;text-align:center}
+@media (forced-colors:active){.pzlpl,.pzlnb{border:1px solid CanvasText}}`;document.head.appendChild(st)}
+}catch(e){console.error("limits",e)}})();
 
 /* ===================== v596: one type scale for headings (owner 4 Dec 2026, 20:30) =====================
    The scale itself is window.PZ_SCALE (patches/patch553a.py, so the Claude version has it too). Loaded last, this
